@@ -332,6 +332,10 @@ static void UpdateLogInSceneView()
 
 void PlayLogInSceneMusic()
 {
+    // The in-game reconnect passes through this scene behind the frozen game frame: no login theme.
+    if (ReconnectManager::Instance().IsActive())
+        return;
+
     // The credits have their own theme. A login that went through leaves for the character select this frame,
     // and that screen asks for no music of its own: it keeps the login theme, also when the credits were opened
     // while the login was on its way. Tracks loop; asking every frame also starts the track once the music is

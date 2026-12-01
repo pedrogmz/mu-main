@@ -11,6 +11,13 @@
 	     come from the transform the overlay draws in; everything inside #panel is reference px;
 	     text is .sharp-text at the native size, counter-scaled out of the panel. Only Cancel takes
 	     the pointer (the original let every other click through). -->
+	<!-- The game frame captured at disconnect, over the scenes the re-login passes through. Black
+	     under it, so the capture's alpha never lets those scenes show through. -->
+	<div id="frozen" data-if="frozen_src != ''"
+	     style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: #000000; pointer-events: none;">
+		<img data-attr-src="frozen_src"
+		     style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none;"/>
+	</div>
 	<div id="dim" data-style-opacity="dim_alpha"></div>
 	<div id="panel" data-style-left="root_x + 'px'" data-style-top="root_y + 'px'"
 	     data-style-transform="'scale(' + root_scale + ')'" data-style---root-scale="root_scale">
