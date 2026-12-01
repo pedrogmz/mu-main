@@ -93,6 +93,7 @@ void CNPCQuest::BindRmlModel(Rml::DataModelConstructor& c, NPCQuestRmlModel& mod
     textLine.RegisterMember("text", &NPCQuestTextLine::text);
     c.RegisterArray<std::vector<NPCQuestTextLine>>();
     c.Bind("message_lines", &model.messageLines);
+    c.Bind("message_text", &model.messageText);
 
     auto answer = c.RegisterStruct<NPCQuestAnswerEntry>();
     answer.RegisterMember("text", &NPCQuestAnswerEntry::text);
@@ -419,9 +420,20 @@ void CNPCQuest::SyncRmlModel()
     }
 
     model.messageLines.clear();
+    model.messageText.clear();
     for (int i = 0; i < g_iNumLineMessageBoxCustom; ++i)
-        model.messageLines.push_back({ StringUtils::WideToNarrow(g_lpszMessageBoxCustom[i]) });
+    {
+        Rml::String line = StringUtils::WideToNarrow(g_lpszMessageBoxCustom[i]);
+        if (!line.empty())
+        {
+            if (!model.messageText.empty())
+                model.messageText += ' ';
+            model.messageText += line;
+        }
+        model.messageLines.push_back({ std::move(line) });
+    }
     m_RmlView.MarkDirty("message_lines");
+    m_RmlView.MarkDirty("message_text");
 
     model.answers.clear();
     for (int j = 0; j < g_iNumAnswer; ++j)

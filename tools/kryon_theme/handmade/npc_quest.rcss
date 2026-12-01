@@ -56,3 +56,75 @@
 .nq-answer-row {
 	font-size: calc(12px * var(--root-scale, 1));
 }
+
+/* ---- Layout for the wider Kryon serif ---- */
+/* The dialogue keeps a margin off the frame and, with no quest in progress, starts right under the
+   title instead of at the old anchor near the bottom, so long texts fit above the cost readout. */
+#nq_dialogue {
+	box-sizing: border-box;
+	padding: 0 calc(12px * var(--root-scale, 1));
+}
+#nq_dialogue.answers-anchored {
+	top: 60px;
+	justify-content: flex-start;
+}
+.nq-message-line { line-height: 1.3; }
+.nq-answers { margin-top: calc(8px * var(--root-scale, 1)); }
+.nq-answer-row { line-height: 1.4; }
+
+/* Condition rows keep their 32px pitch (the 3D item preview is placed by it) but wrap a long item
+   name onto a second line instead of running past the frame. */
+.nq-condition-row {
+	display: flex;
+	align-items: center;
+	white-space: normal;
+	line-height: 1.15;
+	font-size: calc(11px * var(--root-scale, 1));
+}
+
+/* Complete: wide enough for its spaced-capital label. */
+.nq-btn-complete {
+	left: 15px;
+	width: calc(160px * var(--root-scale, 1));
+	font-size: calc(11px * var(--root-scale, 1));
+	letter-spacing: 0.6dp;
+	white-space: nowrap;
+	text-align: center;
+}
+
+/* Cost: the theme's zen readout (base.rcss .modern-wallet-px) instead of the legacy money sprite. */
+.nq-cost {
+	left: 15px;
+	top: 360px;
+	width: 160px;
+	height: 24px;
+	background-color: token(kryon-well-top);
+	decorator: linear-gradient(180deg, token(kryon-well-top) 0%, token(kryon-well-bottom) 100%);
+	border: 1px token(kryon-well-border);
+	border-radius: token(radius-sm)px;
+	box-shadow: inset 0 2px 5px #000000;
+}
+.nq-cost-coin {
+	display: block;
+	position: absolute;
+	left: 6px;
+	top: 5px;
+	width: 13px;
+	height: 13px;
+	decorator: image(icons/coin.tga contain);
+}
+.nq-cost-label {
+	left: 24px;
+	top: 6px;
+	color: token(kryon-label);
+	font-weight: normal;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	font-size: calc(9px * var(--root-scale, 1));
+}
+.nq-cost-amount {
+	left: 0;
+	top: 5px;
+	width: calc(151px * var(--root-scale, 1));
+	font-family: "token(font-title)";
+}

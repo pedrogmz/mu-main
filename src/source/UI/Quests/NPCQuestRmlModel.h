@@ -39,6 +39,9 @@ namespace mu::ui::window
         Rml::String costTier; // UI::RmlBridge::GoldTierKey() of the cost
 
         std::vector<NPCQuestTextLine> messageLines; // g_lpszMessageBoxCustom
+        // The same lines joined by spaces, for themes that let RmlUi wrap the text to their own width
+        // (the native split is measured for the legacy font, so a wider font orphans words).
+        Rml::String messageText;
         std::vector<NPCQuestAnswerEntry> answers;    // g_lpszDialogAnswer (NUM_LINE_DA == 1 in this
                                                       // build, so each answer is already one line)
 
