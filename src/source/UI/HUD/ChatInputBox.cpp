@@ -1,4 +1,4 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "UI/Chat/ChatInput.h"
 #include "UI/HUD/ChatInputBox.h"
 #include "Core/Input/SyntheticInput.h"
@@ -470,7 +470,7 @@ void mu::ui::window::CChatInputBox::SendChatMessage()
                 }
                 else
                 {
-                    if (Hero->SafeZone || !GameLogic::Items::IsRideableMountModel(Hero->Helper.Type))
+                    if (CanUseChatEmote())
                     {
                         UI::Chat::CheckChatText(szChatText);
                     }

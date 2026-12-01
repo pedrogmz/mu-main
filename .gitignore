@@ -135,3 +135,6 @@ in-game-test-results/
 analysis/
 
 __pycache__/
+# Camera data (Data/Camera/PlayerZoom.json).
+!src/bin/Data/Camera/
+!src/bin/Data/Camera/**

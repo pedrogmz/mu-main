@@ -6,6 +6,7 @@
 #include "Core/Utilities/Log/MuLogger.h"
 #include "UI/Chat/Chat.h"
 #include "UI/Chat/ChatMessages.h"
+#include "UI/Chat/IncomingFilters.h"
 #include "UI/Combat/SiegeUpdates.h"
 #include "UI/Events/DoppelgangerUpdates.h"
 #include "UI/Events/EmpireGuardianUpdates.h"
@@ -19,8 +20,10 @@
 #include "UI/MuHelper/MuHelperUpdates.h"
 #include "UI/Windows/LoginSceneUpdates.h"
 #include "UI/Core/WindowAccess.h"
+#include "UI/Core/NpcWindowHandlers.h"
 #include "UI/Social/SocialUpdates.h"
 #include <memory>
+#include <cmath>
 #include <vector>
 #include "Guild/GuildCache.h"
 #include "Guild/GuildTypes.h"
@@ -28,6 +31,7 @@
 #include "Engine/Object/ZzzInfomation.h"
 #include "Engine/Object/ZzzObject.h"
 #include "Engine/Object/ZzzCharacter.h"
+#include "GameLogic/Monsters/MonsterPacks.h"
 #include "Engine/Object/ZzzInterface.h"
 #include "UI/Chat/Whisper.h"
 #include "Core/Input/ImeInput.h"
@@ -39,6 +43,7 @@
 #include "Engine/Object/Movement/FlightFeel.h"
 #include "Render/Textures/ZzzTexture.h"
 #include "Render/Effects/StatDownDebuffLights.h"
+#include "GameLogic/Buffs/BuffServerValues.h"
 #include "Render/Effects/ZzzEffect.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
 #include "Engine/Object/ZzzOpenData.h"
@@ -72,6 +77,7 @@
 #include "GameLogic/NPCs/npcGateSwitch.h"
 #include "GameLogic/Items/CComGem.h"
 #include "GameLogic/Items/InventoryUtils.h"
+#include "GameLogic/Items/PendingItemUses.h"
 #include "UI/Inventory/InventoryContents.h"
 #include "GameLogic/Commands/ChatCommandCatalog.h"
 #include "GameLogic/Warps/ServerWarpList.h"
@@ -1033,6 +1039,7 @@ extern void StopMusic();
 void InitGame()
 {
     EnableUse = 0;
+    GameLogic::Items::HeroPendingItemUses().Clear();
     SendGetItem = -1;
     SummonLife = 0;
     SoccerTime = 0;
@@ -1188,6 +1195,7 @@ void ResetClientToLoginScene()
     App::Control::Events::RecordDisconnected("the game session was torn down");
     // Before ReleaseMainData: a map load's steps hold world state that it releases.
     World::MapLoad::Cancel();
+    GameLogic::Monsters::Packs::Cancel();
     // A long load showed the loading screen, which only an entered world closes.
     HideLoadingSceneOverlay();
 
@@ -1255,16 +1263,24 @@ int GetJoinMapServerStage(std::span<const BYTE> packet)
 
 static void FinishJoinMapServer(CHARACTER* c, BYTE posX, BYTE posY, BYTE angle, BYTE pk, BYTE ctlCode);
 
+// What a hero starts a world with, before the join packet is read: no ability running, and no time or value the server
+// sent for its buffs before (a new hero, or the same one in a new world).
+void ResetHeroForNewWorld()
+{
+    CharacterAttribute->Ability = 0;
+    CharacterAttribute->AbilityTime[0] = 0;
+    CharacterAttribute->AbilityTime[1] = 0;
+    CharacterAttribute->AbilityTime[2] = 0;
+    GameLogic::Buffs::ForgetHeroSentBuffs();
+}
+
 BOOL ReceiveJoinMapServer(std::span<const BYTE> ReceiveBuffer)
 {
     MouseLButton = false;
     HeroIndex = Random::Rand() % MAX_CHARACTERS_CLIENT;
     CHARACTER* c = &CharactersClient[HeroIndex];
 
-    CharacterAttribute->Ability = 0;
-    CharacterAttribute->AbilityTime[0] = 0;
-    CharacterAttribute->AbilityTime[1] = 0;
-    CharacterAttribute->AbilityTime[2] = 0;
+    ResetHeroForNewWorld();
 
     BYTE posX = 0, posY = 0, angle = 0, pk = 0, ctlCode = 0, invExt = 0;
     WORD map = 0;
@@ -1919,7 +1935,10 @@ void ReceiveDeleteInventory(const BYTE* ReceiveBuffer)
 
     if (Data->Value)
     {
+        // The answer to a use: the used item is gone.
         EnableUse = 0;
+        if (Data->SubCode != 0xff)
+            GameLogic::Items::HeroPendingItemUses().Answered(Data->SubCode);
     }
 
     g_ConsoleDebug->Write(MCD_RECEIVE, L"0x28 [ReceiveDeleteInventory(%d %d)]", Data->SubCode, Data->Value);
@@ -2227,6 +2246,11 @@ void ReceiveChatWhisper(const BYTE* ReceiveBuffer)
     CMultiLanguage::ConvertFromUtf8(Text, Data->ChatText, messageSize);
     Text[messageSize] = L'\0';
 
+    if (!UI::Chat::FilterIncoming(UI::Chat::IncomingKind::Whisper, ID, Text))
+    {
+        return;
+    }
+
     UI::Chat::Whisper::Register(10, ID);
 
     if (UI::Options::IsWhisperSoundOn())
@@ -2283,6 +2307,21 @@ void ReceiveNotice(const BYTE* ReceiveBuffer)
     auto Data = (LPPRECEIVE_NOTICE)ReceiveBuffer;
     wchar_t Text[256]{};
     CMultiLanguage::ConvertFromUtf8(Text, Data->Notice);
+    g_ConsoleDebug->Write(MCD_RECEIVE, L"0x0D [ReceiveNotice(%ls)]", Text);
+
+    // A system line also answers a refused item use. A filter hides the line, not that answer.
+    if (Data->Result == 1 && CHARACTER_SCENE != SceneFlag)
+    {
+        EnableUse = 0;
+    }
+
+    const UI::Chat::IncomingKind kind = Data->Result == 1   ? UI::Chat::IncomingKind::System
+                                        : Data->Result == 2 ? UI::Chat::IncomingKind::Guild
+                                                            : UI::Chat::IncomingKind::Banner;
+    if (!UI::Chat::FilterIncoming(kind, L"", Text))
+    {
+        return;
+    }
 
     if (Data->Result == 0)
     {
@@ -2293,7 +2332,6 @@ void ReceiveNotice(const BYTE* ReceiveBuffer)
         if (CHARACTER_SCENE != SceneFlag)
         {
             UI::Chat::PostSystem(Text, mu::ui::window::TYPE_SYSTEM_MESSAGE);
-            EnableUse = 0;
         }
         else
         {
@@ -2315,8 +2353,6 @@ void ReceiveNotice(const BYTE* ReceiveBuffer)
                                     Data->Color);
         }
     }
-
-    g_ConsoleDebug->Write(MCD_RECEIVE, L"0x0D [ReceiveNotice(%ls)]", Text);
 }
 
 void ReceiveMoveCharacter(std::span<const BYTE> ReceiveBuffer)
@@ -3051,6 +3087,35 @@ void ReceiveCreatePlayerViewportExtended(std::span<const BYTE> ReceiveBuffer)
     g_ConsoleDebug->Write(MCD_RECEIVE, L"0x12 [ReceiveCreatePlayerViewportExtended]");
 }
 
+namespace
+{
+// A summon or a transformed player whose monster files are still on the way stands in; when they arrive, its own
+// packet entry makes it again, where the stand-in is by then and without the appear effect. Buffs and equipment
+// changes received while it waited are not replayed.
+template <typename Entry, typename Handler>
+void RespawnFromEntry(int key, const BYTE* packet, std::size_t offset, std::size_t length, Handler handle)
+{
+    std::vector<BYTE> single(packet, packet + sizeof(PWHEADER_DEFAULT_WORD));
+    single.insert(single.end(), packet + offset, packet + offset + length);
+    reinterpret_cast<PWHEADER_DEFAULT_WORD*>(single.data())->Value = 1;
+
+    GameLogic::Monsters::Packs::SetRespawn(
+        key,
+        [single, handle](const CHARACTER& standIn) mutable
+        {
+            auto& entry = *reinterpret_cast<Entry*>(single.data() + sizeof(PWHEADER_DEFAULT_WORD));
+            entry.KeyH &= 0x7F;
+            entry.PositionX = static_cast<BYTE>(standIn.PositionX);
+            entry.PositionY = static_cast<BYTE>(standIn.PositionY);
+            entry.TargetX = static_cast<BYTE>(standIn.TargetX);
+            entry.TargetY = static_cast<BYTE>(standIn.TargetY);
+            const int direction = (static_cast<int>(std::lround(standIn.Object.Angle[2] / 45.f)) + 1) & 0x0F;
+            entry.Path = static_cast<BYTE>((direction << 4) | (entry.Path & 0x0F));
+            handle(single);
+        });
+}
+} // namespace
+
 void ReceiveCreateTransformViewport(std::span<const BYTE> ReceiveBuffer)
 {
     auto Data = safe_cast<PWHEADER_DEFAULT_WORD>(ReceiveBuffer);
@@ -3176,6 +3241,9 @@ void ReceiveCreateTransformViewport(std::span<const BYTE> ReceiveBuffer)
             memset(c->ID, 0, sizeof c->ID);
             CMultiLanguage::ConvertFromUtf8(c->ID, Data2->ID, MAX_USERNAME_SIZE);
 
+            RespawnFromEntry<PCREATE_TRANSFORM_EXTENDED>(Key, ReceiveBuffer.data(), Offset, *EntryLength,
+                                                         [](const std::vector<BYTE>& packet)
+                                                         { ReceiveCreateTransformViewport(packet); });
         }
 
         Offset += *EntryLength;
@@ -3341,7 +3409,11 @@ void ReceiveCreateSummonViewport(const BYTE* ReceiveBuffer)
             c->Movement = true;
         }
 
-        Offset += (sizeof(PCREATE_SUMMON) - (sizeof(BYTE) * (MAX_BUFF_SLOT_INDEX - Data2->s_BuffCount)));
+        const std::size_t entryLength =
+            sizeof(PCREATE_SUMMON) - (sizeof(BYTE) * (MAX_BUFF_SLOT_INDEX - Data2->s_BuffCount));
+        RespawnFromEntry<PCREATE_SUMMON>(Key, ReceiveBuffer, Offset, entryLength, [](const std::vector<BYTE>& packet)
+                                         { ReceiveCreateSummonViewport(packet.data()); });
+        Offset += static_cast<int>(entryLength);
     }
 
     g_ConsoleDebug->Write(MCD_RECEIVE, L"0x1F [ReceiveCreateSummonViewport(%d)]", Data->Value);
@@ -3988,6 +4060,9 @@ void ReceiveAction(const BYTE* ReceiveBuffer, int Size)
     case AT_HUSTLE:
         SetAction(o, PLAYER_HUSTLE);
         break;
+    case AT_POINT_DANCE:
+        SetAction(o, PLAYER_POINT_DANCE);
+        break;
     case AT_DAMAGE1:
         SetAction(&c->Object, MONSTER01_SHOCK);
         break;
@@ -4050,9 +4125,64 @@ void ReceiveAction(const BYTE* ReceiveBuffer, int Size)
     g_ConsoleDebug->Write(MCD_RECEIVE, L"0x18 [ReceiveAction(%d)]", Data->Angle);
 }
 
-void ReceiveSkillStatus(const BYTE* ReceiveBuffer)
+namespace
 {
-    auto Data = (LPPMSG_VIEWSKILLSTATE)ReceiveBuffer;
+// Names each value of the buff the client can't use in MuError.log, once per id (buffs design B23).
+void LogUnknownSentValues(const GameLogic::Buffs::ExtendedBuffStatus& status, eBuffState buff,
+                          GameLogic::Buffs::ServerBuffValues& values)
+{
+    for (const GameLogic::Buffs::UnknownSentValue& unknown : status.unknown)
+    {
+        if (!values.NoteUnknownId(unknown.id))
+        {
+            continue;
+        }
+        const std::wstring id = Data::Buffs::FormatOpenMuId(unknown.id);
+        if (unknown.knownAttribute)
+        {
+            g_ErrorReport.Write(L"Buff %d: the server sent a value of attribute %ls of kind %d, which the client "
+                                L"doesn't know.\r\n",
+                                static_cast<int>(buff), id.c_str(), static_cast<int>(unknown.kind));
+        }
+        else
+        {
+            g_ErrorReport.Write(
+                L"Buff %d: the server sent a value of attribute %ls, which the client doesn't know.\r\n",
+                static_cast<int>(buff), id.c_str());
+        }
+    }
+}
+
+// The time and the values OpenMU sends with the extended C1 07 for a buff on the hero (buffs design B22 to B25): the
+// time wins (0 means the server sends none for the buff), the values replace those of an earlier activation.
+void ApplyExtendedBuffStatus(std::span<const BYTE> packet, const CHARACTER* c, eBuffState buff)
+{
+    if (c != Hero)
+    {
+        return;
+    }
+    std::optional<GameLogic::Buffs::ExtendedBuffStatus> status = GameLogic::Buffs::ReadExtendedBuffStatus(packet);
+    if (!status.has_value())
+    {
+        return;
+    }
+
+    GameLogic::Buffs::ServerBuffValues& values = GameLogic::Buffs::HeroServerBuffValues();
+    LogUnknownSentValues(*status, buff, values);
+
+    TheBuffTimeControl().SetSentTime(buff, status->seconds);
+    values.Set(static_cast<int>(buff), std::move(status->values));
+    CharacterMachine->CalculateAll();
+}
+} // namespace
+
+void ReceiveSkillStatus(std::span<const BYTE> ReceiveBuffer)
+{
+    if (ReceiveBuffer.size() < sizeof(PMSG_VIEWSKILLSTATE))
+    {
+        return;
+    }
+    auto Data = (LPPMSG_VIEWSKILLSTATE)ReceiveBuffer.data();
     int Key = ((int)(Data->KeyH) << 8) + Data->KeyL;
     CHARACTER* c = &CharactersClient[FindCharacterIndex(Key)];
     OBJECT* o = &c->Object;
@@ -4106,6 +4236,9 @@ void ReceiveSkillStatus(const BYTE* ReceiveBuffer)
 
             g_ConsoleDebug->Write(MCD_RECEIVE, L"RegisterBuff ID : %ls, Buff : %d", c->ID, static_cast<int>(bufftype));
         }
+
+        // A recast or an update of a buff that is already on comes the same way.
+        ApplyExtendedBuffStatus(ReceiveBuffer, c, bufftype);
     }
     else // clear
     {
@@ -6605,6 +6738,8 @@ void ReceiveModifyItemExtended(std::span<const BYTE> ReceiveBuffer)
     itemData = itemData.subspan(0, length);
 
     int itemindex = Data->Index;
+    // The answer to a use on this item (a jewel on a weapon), if one waits.
+    GameLogic::Items::HeroPendingItemUses().Answered(itemindex);
     UI::Inventory::DiscardPickedItemUpdatedBy(itemindex);
 
     if (IsPlayerInventorySlot(itemindex) && UI::Inventory::FindPlayerItem(itemindex))
@@ -6631,6 +6766,13 @@ BOOL ReceiveTalk(const BYTE* ReceiveBuffer, BOOL bEncrypted)
     auto Data = (LPPHEADER_DEFAULT)ReceiveBuffer;
 
     UI::Windows::HideAll();
+
+    if (UI::NpcWindowHandlers::Handle(Data->Value))
+    {
+        PlayBuffer(SOUND_CLICK01);
+        PlayBuffer(SOUND_INTERFACE01);
+        return (TRUE);
+    }
 
     switch (Data->Value)
     {
@@ -7235,7 +7377,10 @@ void ReceiveStatsExtended(const BYTE* ReceiveBuffer)
 
         break;
     case 0xfd:
+        // The server refused the use of an item (ItemConsumptionFailed). It answers the uses in the order they were
+        // sent, so the refusal is the oldest one which waits for an answer.
         EnableUse = 0;
+        UI::Inventory::RefusePickedItemUse(GameLogic::Items::HeroPendingItemUses().TakeOldest());
         break;
     default:
         // todo: is that ever used?
@@ -7332,7 +7477,9 @@ void ReceiveDurability(const BYTE* ReceiveBuffer)
 
     if (Data->KeyL)
     {
+        // The answer to a use: the used item lost durability.
         EnableUse = 0;
+        GameLogic::Items::HeroPendingItemUses().Answered(Data->Value);
     }
 
     g_ConsoleDebug->Write(MCD_RECEIVE, L"0x2A [ReceiveDurability(%d %d)]", Data->Value, Data->KeyL);
@@ -8013,7 +8160,6 @@ void ReceiveGuildBeginWar(const BYTE* ReceiveBuffer)
         }
     }
     SetActionClass(Hero, &Hero->Object, PLAYER_RUSH1, AT_RUSH1);
-    SendRequestAction(Hero->Object, AT_RUSH1);
 
     UI::Windows::Show(mu::ui::window::INTERFACE_BATTLE_SOCCER_SCORE);
 
@@ -8077,11 +8223,9 @@ void ReceiveGuildEndWar(const BYTE* ReceiveBuffer)
     {
     case 2:
         SetActionClass(Hero, &Hero->Object, PLAYER_WIN1, AT_WIN1);
-        SendRequestAction(Hero->Object, AT_WIN1);
         break;
     case 0:
         SetActionClass(Hero, &Hero->Object, PLAYER_CRY1, AT_CRY1);
-        SendRequestAction(Hero->Object, AT_CRY1);
         break;
     }
 
@@ -13883,7 +14027,7 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
         ReceiveMagicFinish(ReceiveBuffer);
         break;
     case 0x07: // setmagicstatus
-        ReceiveSkillStatus(ReceiveBuffer);
+        ReceiveSkillStatus(std::span<const BYTE>(ReceiveBuffer, static_cast<std::size_t>(Size)));
         break;
     // case 0x16://die character(exp)
     //     if (!ReceiveDieExp(ReceiveBuffer, bEncrypted))
@@ -15243,7 +15387,7 @@ bool CheckExceptionBuff(eBuffState buff, OBJECT* o, bool iserase)
     return true;
 }
 
-void InsertBuffLogicalEffect(eBuffState buff, OBJECT* o, const int bufftime)
+void InsertBuffLogicalEffect(eBuffState buff, OBJECT* o)
 {
     if (o && o == &Hero->Object)
     {
@@ -15255,8 +15399,6 @@ void InsertBuffLogicalEffect(eBuffState buff, OBJECT* o, const int bufftime)
         case eBuff_Hellowin4:
         case eBuff_Hellowin5:
         {
-            g_RegisterBuffTime(buff, bufftime);
-
             if (buff == eBuff_Hellowin2)
             {
                 CharacterMachine->CalculateDamage();
@@ -15265,31 +15407,6 @@ void InsertBuffLogicalEffect(eBuffState buff, OBJECT* o, const int bufftime)
             {
                 CharacterMachine->CalculateDefense();
             }
-        }
-        break;
-        case eBuff_PcRoomSeal1:
-        case eBuff_PcRoomSeal2:
-        case eBuff_PcRoomSeal3:
-        {
-            g_RegisterBuffTime(buff, bufftime);
-        }
-        break;
-        case eBuff_Seal1:
-        case eBuff_Seal2:
-        case eBuff_Seal3:
-        case eBuff_Seal4:
-        case eBuff_Seal_HpRecovery:
-        case eBuff_Seal_MpRecovery:
-        case eBuff_GuardCharm:
-        case eBuff_ItemGuardCharm:
-        case eBuff_AscensionSealMaster:
-        case eBuff_WealthSealMaster:
-        case eBuff_NewWealthSeal:
-        case eBuff_AG_Addition:
-        case eBuff_SD_Addition:
-        case eBuff_PartyExpBonus:
-        {
-            g_RegisterBuffTime(buff, bufftime);
         }
         break;
         case eBuff_EliteScroll1:
@@ -15302,8 +15419,6 @@ void InsertBuffLogicalEffect(eBuffState buff, OBJECT* o, const int bufftime)
         case eBuff_Scroll_Strengthen:
         case eBuff_Scroll_Healing:
         {
-            g_RegisterBuffTime(buff, bufftime);
-
             if (buff == eBuff_EliteScroll2)
             {
                 CharacterMachine->CalculateDefense();
@@ -15324,8 +15439,6 @@ void InsertBuffLogicalEffect(eBuffState buff, OBJECT* o, const int bufftime)
         case eBuff_SecretPotion4:
         case eBuff_SecretPotion5:
         {
-            g_RegisterBuffTime(buff, bufftime);
-
             CharacterMachine->CalculateAll();
         }
         break;
@@ -15333,8 +15446,6 @@ void InsertBuffLogicalEffect(eBuffState buff, OBJECT* o, const int bufftime)
         case eBuff_CherryBlossom_RiceCake:
         case eBuff_CherryBlossom_Petal:
         {
-            g_RegisterBuffTime(buff, bufftime);
-
             if (buff == eBuff_CherryBlossom_Petal)
             {
                 CharacterMachine->CalculateDamage();
@@ -15343,8 +15454,6 @@ void InsertBuffLogicalEffect(eBuffState buff, OBJECT* o, const int bufftime)
         break;
         case eBuff_SwellOfMagicPower:
         {
-            g_RegisterBuffTime(buff, bufftime);
-
             if (buff == eBuff_SwellOfMagicPower)
             {
                 CharacterMachine->CalculateMagicDamage();
@@ -15359,8 +15468,6 @@ void InsertBuffLogicalEffect(eBuffState buff, OBJECT* o, const int bufftime)
         case eBuff_QuickOfSanta:
         case eBuff_LuckOfSanta:
         {
-            g_RegisterBuffTime(buff, bufftime);
-
             wchar_t _Temp[64] = {
                 0,
             };
@@ -15417,11 +15524,6 @@ void InsertBuffLogicalEffect(eBuffState buff, OBJECT* o, const int bufftime)
             UI::Windows::Show(mu::ui::window::INTERFACE_DUELWATCH_USERLIST);
         }
         break;
-        case eBuff_HonorOfGladiator:
-        {
-            g_RegisterBuffTime(buff, bufftime);
-        }
-        break;
         default:
             break;
         }
@@ -15440,8 +15542,6 @@ void ClearBuffLogicalEffect(eBuffState buff, OBJECT* o)
         case eBuff_Hellowin4:
         case eBuff_Hellowin5:
         {
-            g_UnRegisterBuffTime(buff);
-
             if (buff == eBuff_Hellowin2)
             {
                 int iBaseClass = gCharacterManager.GetBaseClass(Hero->Class);
@@ -15461,31 +15561,6 @@ void ClearBuffLogicalEffect(eBuffState buff, OBJECT* o)
             }
         }
         break;
-        case eBuff_PcRoomSeal1:
-        case eBuff_PcRoomSeal2:
-        case eBuff_PcRoomSeal3:
-        {
-            g_UnRegisterBuffTime(buff);
-        }
-        break;
-        case eBuff_Seal1:
-        case eBuff_Seal2:
-        case eBuff_Seal3:
-        case eBuff_Seal4:
-        case eBuff_Seal_HpRecovery:
-        case eBuff_Seal_MpRecovery:
-        case eBuff_GuardCharm:
-        case eBuff_ItemGuardCharm:
-        case eBuff_AscensionSealMaster:
-        case eBuff_WealthSealMaster:
-        case eBuff_NewWealthSeal:
-        case eBuff_AG_Addition:
-        case eBuff_SD_Addition:
-        case eBuff_PartyExpBonus:
-        {
-            g_UnRegisterBuffTime(buff);
-        }
-        break;
         case eBuff_EliteScroll1:
         case eBuff_EliteScroll2:
         case eBuff_EliteScroll3:
@@ -15496,8 +15571,6 @@ void ClearBuffLogicalEffect(eBuffState buff, OBJECT* o)
         case eBuff_Scroll_Strengthen:
         case eBuff_Scroll_Healing:
         {
-            g_UnRegisterBuffTime(buff);
-
             if (buff == eBuff_EliteScroll2)
             {
                 CharacterMachine->CalculateDefense();
@@ -15518,8 +15591,6 @@ void ClearBuffLogicalEffect(eBuffState buff, OBJECT* o)
         case eBuff_SecretPotion4:
         case eBuff_SecretPotion5:
         {
-            g_UnRegisterBuffTime(buff);
-
             CharacterMachine->CalculateAll();
         }
         break;
@@ -15527,8 +15598,6 @@ void ClearBuffLogicalEffect(eBuffState buff, OBJECT* o)
         case eBuff_CherryBlossom_RiceCake:
         case eBuff_CherryBlossom_Petal:
         {
-            g_UnRegisterBuffTime(buff);
-
             if (buff == eBuff_CherryBlossom_Petal)
             {
                 CharacterMachine->CalculateDamage();
@@ -15537,8 +15606,6 @@ void ClearBuffLogicalEffect(eBuffState buff, OBJECT* o)
         break;
         case eBuff_SwellOfMagicPower:
         {
-            g_UnRegisterBuffTime(buff);
-
             CharacterMachine->CalculateMagicDamage();
         }
         break;
@@ -15550,8 +15617,6 @@ void ClearBuffLogicalEffect(eBuffState buff, OBJECT* o)
         case eBuff_QuickOfSanta:
         case eBuff_LuckOfSanta:
         {
-            g_UnRegisterBuffTime(buff);
-
             if (buff == eBuff_BlessingOfXmax)
             {
                 CharacterMachine->CalculateDamage();
@@ -15573,11 +15638,6 @@ void ClearBuffLogicalEffect(eBuffState buff, OBJECT* o)
             UI::Windows::Hide(mu::ui::window::INTERFACE_DUELWATCH_USERLIST);
             UI::Windows::Show(mu::ui::window::INTERFACE_MAINFRAME);
             UI::Windows::Show(mu::ui::window::INTERFACE_BUFF_WINDOW);
-        }
-        break;
-        case eBuff_HonorOfGladiator:
-        {
-            g_UnRegisterBuffTime(buff);
         }
         break;
         default:
@@ -15984,9 +16044,17 @@ void RegisterBuff(eBuffState buff, OBJECT* o, const int bufftime)
         g_CharacterRegisterBuff(o, buff);
         GameLogic::Monsters::Setup::NoteServerBuff(*o, static_cast<int>(buff), true);
 
+        if (o == &Hero->Object)
+        {
+            // Any buff of the hero keeps its time, and a new one restarts it (buffs design section 4, P1, P2). The
+            // values the server sent for an earlier activation are gone; an extended C1 07 brings the new ones.
+            g_RegisterBuffTime(buff, bufftime);
+            GameLogic::Buffs::HeroServerBuffValues().Clear(static_cast<int>(buff));
+        }
+
         if (buffclasstype != eBuffClass_Count)
         {
-            InsertBuffLogicalEffect(buff, o, bufftime);
+            InsertBuffLogicalEffect(buff, o);
         }
     }
 }
@@ -16004,6 +16072,12 @@ void UnRegisterBuff(eBuffState buff, OBJECT* o)
     if (CheckExceptionBuff(buff, o, true))
     {
         g_CharacterUnRegisterBuff(o, buff);
+
+        if (o == &Hero->Object)
+        {
+            g_UnRegisterBuffTime(buff);
+            GameLogic::Buffs::HeroServerBuffValues().Clear(static_cast<int>(buff));
+        }
 
         if (buffclasstype != eBuffClass_Count)
         {
