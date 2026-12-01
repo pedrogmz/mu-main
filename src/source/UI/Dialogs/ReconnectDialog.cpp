@@ -2,7 +2,7 @@
 #include "ReconnectDialog.h"
 
 #include "Network/Reconnect/ReconnectManager.h"
-#include "Render/Textures/ZzzOpenglUtil.h" // BeginBitmap/EndBitmap, RenderColorBitmap
+#include "Render/Textures/ZzzOpenglUtil.h"
 #include <vector>
 #include "I18N/All.h"
 #include "Render/Renderer/MuRenderer.h"
@@ -15,7 +15,10 @@
 #include "UI/RmlBridge/RmlTheme.h"
 #include "UI/Scaling/UITransform.h"
 
+#include <RmlUi/Core/Core.h>
 #include <RmlUi/Core/ElementDocument.h>
+
+#include <string>
 
 namespace UI::Reconnect
 {
@@ -25,10 +28,17 @@ namespace
     std::uint32_t s_backgroundTex = 0;
     bool s_hasBackground = false;
 
+    // The frozen frame as the dialog document's image source. A new capture takes a new name, so
+    // RmlUi never keeps a handle to a texture the capture replaced.
+    constexpr char kBackgroundPrefix[] = "reconnect-frame:";
+    std::uint64_t s_backgroundSerial = 0;
+    Rml::String s_backgroundSource;
+
     // The dialog in RmlUi (reconnect_dialog.rml): one main-context document above every other
     // document, the tooltip included, as the original drew it after the whole frame. RenderDialog()
-    // fills it every frame and hides it while no reconnect runs. The frozen frame stays native
-    // (a scene background, drawn before RmlUi's pass); the dim over it is the document's.
+    // fills it every frame and hides it while no reconnect runs. The frozen frame is the document's
+    // too, under its dim: once the world is torn down for the re-login, the login, character and
+    // loading scenes' own documents would otherwise show above a natively drawn frame.
     void BindModel(Rml::DataModelConstructor& c, ReconnectDialogRmlModel& model);
     UI::RmlBridge::ThemedView<ReconnectDialogRmlModel> s_view{"reconnect_dialog", BindModel,
         {{"Data/Interface/RmlUi/reconnect_dialog.rml"}}};
@@ -74,6 +84,7 @@ namespace
     void BindModel(Rml::DataModelConstructor& c, ReconnectDialogRmlModel& model)
     {
         c.Bind("dim_alpha", &model.dimAlpha);
+        c.Bind("frozen_src", &model.frozenSrc);
         c.Bind("root_x", &model.rootX);
         c.Bind("root_y", &model.rootY);
         c.Bind("root_scale", &model.rootScale);
@@ -88,7 +99,7 @@ namespace
     }
 
     // DrawBackdrop()'s dim and DrawNative()'s panel, gauge and Cancel.
-    void SyncView(float dimAlpha, float fraction)
+    void SyncView(float dimAlpha, Rml::String frozenSrc, float fraction)
     {
         UI::RmlBridge::SyncDocumentVisibilityInFront(s_view.Document(), true);
 
@@ -96,6 +107,7 @@ namespace
         const UI::Scaling::Transform transform =
             UI::Scaling::ScreenOverlayTransform(static_cast<int>(WindowWidth), static_cast<int>(WindowHeight));
         SyncField(s_view.Binder(), &ReconnectDialogRmlModel::dimAlpha, "dim_alpha", dimAlpha);
+        SyncField(s_view.Binder(), &ReconnectDialogRmlModel::frozenSrc, "frozen_src", std::move(frozenSrc));
         SyncField(s_view.Binder(), &ReconnectDialogRmlModel::rootX, "root_x", UI::Scaling::PositionX(transform, PANEL_X));
         SyncField(s_view.Binder(), &ReconnectDialogRmlModel::rootY, "root_y", UI::Scaling::PositionY(transform, PANEL_Y));
         SyncField(s_view.Binder(), &ReconnectDialogRmlModel::rootScale, "root_scale", transform.scaleX);
@@ -130,8 +142,29 @@ void CaptureBackground()
         return;
     }
 
+    // The capture may replace the texture (a new window size): drop RmlUi's handle to it first.
+    if (!s_backgroundSource.empty() && RmlUiRuntime::Instance().IsCreated())
+        Rml::ReleaseTexture(s_backgroundSource);
+    s_backgroundSource.clear();
+
     s_backgroundTex = mu::GetRenderer().CaptureFrameTexture(s_backgroundTex);
     s_hasBackground = s_backgroundTex != 0u;
+    if (s_hasBackground)
+        s_backgroundSource = kBackgroundPrefix + std::to_string(++s_backgroundSerial);
+}
+
+bool IsBackgroundSource(const Rml::String& source)
+{
+    return source.rfind(kBackgroundPrefix, 0) == 0;
+}
+
+void* ResolveBackground(const Rml::String& source, int& width, int& height)
+{
+    if (!s_hasBackground || source != s_backgroundSource)
+        return nullptr;
+    width = static_cast<int>(WindowWidth);
+    height = static_cast<int>(WindowHeight);
+    return mu::GetRenderer().GetRawTexture(s_backgroundTex);
 }
 
 void RenderDialog()
@@ -148,18 +181,13 @@ void RenderDialog()
     if (s_view.Document() == nullptr)
         return;
 
-    // Natively only the frozen frame (the re-login phase); the dim, panel and Cancel are the
-    // document's. Cancel is its click, as the original's press on the button.
+    // While probing the live game is still on screen; once it is torn down for the re-login, the
+    // frozen frame covers every scene the reconnect passes through. Cancel is the document's click,
+    // as the original's press on the button.
     const bool probing = mgr.GetPhase() == ReconnectManager::Phase::Probing;
     const bool frozenFrame = !probing && s_hasBackground && s_backgroundTex != 0;
-    if (frozenFrame)
-    {
-        BeginBitmap();
-        RenderColorBitmap(static_cast<int>(s_backgroundTex), 0.0f, 0.0f, REFERENCE_WIDTH, REFERENCE_HEIGHT, 0.0f, 0.0f,
-                          1.0f, 1.0f, 0xFFFFFFFF);
-        EndBitmap();
-    }
-    SyncView(probing || frozenFrame ? DIM_ALPHA : OPAQUE_ALPHA, Progress());
+    SyncView(probing || frozenFrame ? DIM_ALPHA : OPAQUE_ALPHA, frozenFrame ? s_backgroundSource : Rml::String(),
+             Progress());
     if (s_cancelClicked)
     {
         s_cancelClicked = false;

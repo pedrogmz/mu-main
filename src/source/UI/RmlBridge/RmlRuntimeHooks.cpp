@@ -21,6 +21,7 @@
 #include "UI/Scaling/UITransform.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/HUD/ChatLogWindow.h"
+#include "UI/Dialogs/ReconnectDialog.h"
 
 namespace UI::RmlBridge
 {
@@ -71,6 +72,11 @@ void InstallRuntimeHooks()
     hooks.createFileInterface = [] { return std::make_unique<ThemeFileInterface>(); };
     hooks.resolveTexture = [](const Rml::String& source, void*& texture, int& width, int& height)
     {
+        if (UI::Reconnect::IsBackgroundSource(source))
+        {
+            texture = UI::Reconnect::ResolveBackground(source, width, height);
+            return true;
+        }
         if (!RenderTarget::IsSource(source))
             return false;
         texture = RenderTarget::Resolve(source, width, height);

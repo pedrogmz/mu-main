@@ -29,6 +29,7 @@ constexpr int STEP_COUNT = 4;                  // progress-bar steps
 }
 
 extern double WorldTime;
+extern int LoadingWorld;
 extern int LogIn;
 extern wchar_t LogInID[MAX_USERNAME_SIZE + 1];
 extern BYTE Version[SIZE_PROTOCOLVERSION];
@@ -369,7 +370,9 @@ void ReconnectManager::UpdateSelectingChar()
 
 void ReconnectManager::UpdateJoining()
 {
-    if (SceneFlag == MAIN_SCENE)
+    // The scene turns MAIN_SCENE right after the loading flash, before the world is back from the
+    // server: the dialog stays over the frozen frame until the world draws (RenderMainScene()).
+    if (SceneFlag == MAIN_SCENE && LoadingWorld <= 30)
     {
         // Back in the world exactly where we left off.
         if (m_muHelperWasActive)

@@ -8,6 +8,9 @@ struct ReconnectDialogRmlModel
 {
     // The screen dim: its alpha 0 .. 1 (0.45 over the game or the frozen frame, 1 without one).
     float dimAlpha = 0.f;
+    // The game frame captured at disconnect, covering whatever scene the re-login passes through
+    // (login, character select, loading); empty while the live game is still on screen.
+    Rml::String frozenSrc;
     // The panel's reference-space corner in physical px and the active transform's scale.
     float rootX = 0.f, rootY = 0.f, rootScale = 1.f;
     float textPx = 0.f;     // native normal text size in physical px
