@@ -126,7 +126,10 @@ int32_t CORECLR_DELEGATE_CALLTYPE BeginConnect(const char16_t* host, int32_t por
     {
         hostName = "127.0.0.1";
     }
-    const std::string url = "ws://" + hostName + ":" + std::to_string(kProxyPort);
+    // The proxy routes by the server port asked for here (a game server port some connect server redirect named),
+    // so a connection opened without a fresh redirect, like the in-game auto-reconnect's, still reaches its game
+    // server. A port it doesn't know falls back to the redirect it stored, or to the connect server.
+    const std::string url = "ws://" + hostName + ":" + std::to_string(kProxyPort) + "/?port=" + std::to_string(port);
 
     EmscriptenWebSocketCreateAttributes attributes;
     emscripten_websocket_init_create_attributes(&attributes);
