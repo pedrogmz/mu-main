@@ -1,11 +1,43 @@
-/* Kryon settings screen: modern's full-screen layout with the web's settings look instead of
-   frosted glass -- a dark steel scrim, the title in spaced capitals over a gold rule, the
-   categories as framed tabs, the page on a Kryon card, bronze switches and sliders, dark input
-   wells for the dropdowns and framed keycaps. */
+/* Kryon settings window: modern's layout shrunk to a centred Kryon card about the MU Helper's size
+   (mu_helper_kryon.rcss) instead of a full screen -- the title in spaced capitals over a gold
+   rule, the categories as framed tabs, the page in a framed well, bronze switches and sliders,
+   dark input wells for the dropdowns. The close button and Esc close it, so the footer is left
+   out. #panel stays full-screen and transparent: it still takes the clicks around the card, so the
+   window keeps working as a modal. */
 
 #panel {
-	background-color: rgba(2, 4, 6, 214);
-	decorator: radial-gradient(ellipse, rgba(20, 23, 27, 120) 0%, rgba(2, 4, 6, 230) 100%);
+	background-color: transparent;
+	backdrop-filter: none;
+	decorator: none;
+}
+
+.opt-shell {
+	left: 50%;
+	right: auto;
+	top: 50%;
+	bottom: auto;
+	width: 480dp;
+	max-width: 94%;
+	height: 350dp;
+	max-height: 92%;
+	transform: translate(-50%, -50%);
+	box-sizing: border-box;
+	padding: 10dp 16dp 16dp 16dp;
+	background-color: token(kryon-card-bottom);
+	decorator:
+		radial-gradient(circle at 50% 0%, token(kryon-card-glow), transparent 55%),
+		linear-gradient(110deg, token(kryon-card-top) 0%, token(kryon-card-mid) 50%, token(kryon-card-bottom) 100%);
+	border: 1dp token(kryon-card-border);
+	border-radius: token(radius-md)dp;
+	box-shadow:
+		0 0 0 3dp token(kryon-ring-outer),
+		0 0 0 4dp token(kryon-ring-gold),
+		0 16dp 40dp rgba(0, 0, 0, 187),
+		inset 0 0 0 5dp token(kryon-ring-inner-dark),
+		inset 0 0 0 6dp token(kryon-filete);
+}
+.opt-footer {
+	display: none;
 }
 
 /* Header */
@@ -189,4 +221,130 @@
 .opt-footer-label {
 	letter-spacing: 1.4dp;
 	text-transform: uppercase;
+}
+
+/* ---- Card sizes: the full-screen sizes above, scaled to the card ---- */
+.opt-header {
+	height: 36dp;
+}
+.opt-title {
+	font-size: 12dp;
+	letter-spacing: 3dp;
+}
+.opt-close {
+	width: 24dp;
+	height: 24dp;
+}
+.opt-close-bar {
+	left: 5dp;
+	top: 10dp;
+	width: 13dp;
+	height: 1.5dp;
+}
+.opt-body {
+	margin-top: 12dp;
+}
+.opt-nav {
+	width: 128dp;
+	margin-right: 12dp;
+}
+.opt-nav-item {
+	height: 28dp;
+	line-height: 26dp;
+	margin-bottom: 5dp;
+	padding-left: 10dp;
+	font-size: 9dp;
+	letter-spacing: 1.6dp;
+}
+/* The page sits in a framed well inside the card, not on a second card. */
+.opt-pane {
+	background-color: rgba(4, 6, 8, 110);
+	decorator: none;
+	border: 1dp token(kryon-tab-idle-border);
+	border-radius: token(radius-sm)dp;
+	box-shadow: inset 0 1dp 6dp rgba(0, 0, 0, 160);
+}
+.opt-scroll {
+	padding: 10dp 14dp;
+}
+.opt-page-title {
+	padding-bottom: 6dp;
+	margin-bottom: 2dp;
+	font-size: 10dp;
+	letter-spacing: 2dp;
+}
+.opt-section {
+	margin: 12dp 0 2dp;
+	font-size: 9dp;
+}
+.opt-row {
+	height: 30dp;
+	padding: 0 8dp;
+}
+.opt-label {
+	margin-right: 10dp;
+	font-size: 10dp;
+}
+.opt-sub-row .opt-label {
+	padding-left: 12dp;
+}
+.opt-control {
+	width: 48%;
+	max-width: 200dp;
+}
+.opt-toggle-row .opt-control {
+	width: auto;
+}
+.opt-toggle {
+	width: 32dp;
+	height: 16dp;
+	border-radius: 9dp;
+}
+.opt-toggle-knob {
+	width: 12dp;
+	height: 12dp;
+	border-radius: 6dp;
+}
+.opt-toggle.checked .opt-toggle-knob {
+	left: 18dp;
+}
+.opt-value {
+	width: 38dp;
+	margin-left: 10dp;
+	font-size: 10dp;
+}
+.option-dropdown,
+.option-dropdown-value {
+	height: 22dp;
+}
+.option-dropdown-value {
+	line-height: 20dp;
+	padding: 0 24dp 0 8dp;
+	font-size: 10dp;
+}
+.opt-caret {
+	right: 9dp;
+	top: 6dp;
+	width: 5dp;
+	height: 5dp;
+	border-right-width: 1.5dp;
+	border-bottom-width: 1.5dp;
+}
+.option-dropdown-value.open .opt-caret {
+	top: 9dp;
+}
+.option-dropdown-list {
+	max-height: 170dp;
+}
+.option-dropdown-option {
+	height: 22dp;
+	line-height: 22dp;
+	padding: 0 8dp;
+	font-size: 10dp;
+}
+.opt-row-tip {
+	left: 8dp;
+	right: 8dp;
+	width: auto;
+	font-size: 9dp;
 }
