@@ -26,12 +26,13 @@
 
 		<div class="nq-divider" data-class-hidden="!show_conditions"></div>
 		<div id="conditions_anchor" class="nq-conditions" data-class-hidden="!show_conditions">
-			<div class="nq-condition-row" data-for="c : conditions" data-style-color="c.color">{{c.text}}</div>
+			<div class="nq-condition-row" data-for="c : conditions" data-style-color="c.color"><span class="nq-condition-text">{{c.text}}</span></div>
 		</div>
 		<div id="btn_complete" class="btn btn-ok nq-btn-complete" data-class-hidden="!show_conditions"
 		     data-class-disabled="!complete_enabled" data-event-click="npcquest_complete">{{complete_label}}</div>
 
 		<div class="nq-cost" data-class-hidden="!show_cost">
+			<span class="nq-cost-coin"></span>
 			<span class="nq-cost-label">{{cost_label}}</span>
 			<span class="nq-cost-amount gold-amount"
 			      data-class-gold-base="cost_tier == 'base'"
@@ -43,7 +44,8 @@
 		<!-- The messages and the answers, centred together on the dialogue band; with no quest in
 		     progress the block starts at the anchor under the cost banner. -->
 		<div id="nq_dialogue" data-class-answers-anchored="!show_conditions">
-			<span class="nq-message-line" data-for="m : message_lines">{{m.text}}</span>
+			<!-- One wrapped paragraph: the native line split is measured for the legacy font. -->
+			<div class="nq-message-line">{{message_text}}</div>
 			<div class="nq-answers">
 				<div class="nq-answer-row" data-for="a : answers"
 				     data-attr-data-answer="a.index" data-event-click="npcquest_select_answer(a.index)">{{a.text}}</div>
