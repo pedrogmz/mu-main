@@ -63,6 +63,16 @@
 #nq_dialogue {
 	box-sizing: border-box;
 	padding: 0 calc(12px * var(--root-scale, 1));
+	text-align: left;
+}
+/* With a quest in progress the band runs from under the title down to the condition rows (top
+   244px), from its top instead of centred, so a long text no longer spills over the items. Past
+   that it scrolls instead of overlapping them. */
+#nq_dialogue {
+	top: 56px;
+	height: calc(184px * var(--root-scale, 1));
+	justify-content: flex-start;
+	overflow-y: auto;
 }
 #nq_dialogue.answers-anchored {
 	top: 60px;
@@ -82,15 +92,30 @@
 	font-size: calc(11px * var(--root-scale, 1));
 }
 
-/* Complete: wide enough for its spaced-capital label. */
+/* Complete: on the close button's row (#btn_exit: left 13px, top 392px, 36x28), filling the rest of
+   it up to the frame's matching 13px right margin. A longer translation wraps onto a second line. */
 .nq-btn-complete {
-	left: 15px;
-	width: calc(160px * var(--root-scale, 1));
-	font-size: calc(11px * var(--root-scale, 1));
-	letter-spacing: 0.6dp;
-	white-space: nowrap;
+	left: 55px;
+	top: 392px;
+	width: calc(122px * var(--root-scale, 1));
+	height: calc(28px * var(--root-scale, 1));
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	padding: 0 calc(4px * var(--root-scale, 1));
+	line-height: 1.1;
+	font-size: calc(10px * var(--root-scale, 1));
+	letter-spacing: 0.3dp;
+	white-space: normal;
 	text-align: center;
 }
+/* The divider over the buttons sits 8px above their row instead of at the old 325px, which left an
+   empty band under it now that Complete shares the close button's row. */
+.nq-divider { top: 384px; }
+
+/* RmlUi doesn't draw bare text placed directly in a flex container, so the label is its own item. */
+.nq-btn-complete-label { display: block; width: 100%; }
 
 /* Cost: the theme's zen readout (base.rcss .modern-wallet-px) instead of the legacy money sprite. */
 .nq-cost {
