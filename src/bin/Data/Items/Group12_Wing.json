@@ -78,7 +78,8 @@
       },
       "classRequirements": {
         "darkWizard": 1,
-        "magicGladiator": 1
+        "magicGladiator": 1,
+        "runeWizard": 1
       }
     },
     {
@@ -266,7 +267,8 @@
         "level": 215
       },
       "classRequirements": {
-        "darkWizard": 2
+        "darkWizard": 2,
+        "runeWizard": 2
       }
     },
     {
@@ -1601,7 +1603,8 @@
         "level": 180
       },
       "classRequirements": {
-        "summoner": 1
+        "summoner": 1,
+        "growLancer": 1
       }
     },
     {
@@ -3360,7 +3363,8 @@
       },
       "classRequirements": {
         "darkWizard": 1,
-        "magicGladiator": 1
+        "magicGladiator": 1,
+        "runeWizard": 1
       }
     },
     {
@@ -3879,6 +3883,181 @@
       }
     },
     {
+      "number": 173,
+      "name": {
+        "en": "Iron Cloak"
+      },
+      "tags": ["cape", "valuable"],
+      "description": [
+        {
+          "text": "@damageIncrease",
+          "values": {"percent": "table:wingDamageIncrease1st"}
+        },
+        {
+          "text": "@damageAbsorb",
+          "values": {"percent": "table:wingDamageAbsorb1st"}
+        },
+        {
+          "text": "@increaseSpeed"
+        }
+      ],
+      "options": ["luck", "wingsOfCurse"],
+      "width": 2,
+      "height": 3,
+      "slot": "wings",
+      "wingTier": "first",
+      "statProfile": "firstTierWing",
+      "level": 100,
+      "durability": 200,
+      "defense": 20,
+      "requirements": {
+        "level": 150
+      },
+      "classRequirements": {
+        "illusionKnight": 1
+      }
+    },
+    {
+      "number": 174,
+      "name": {
+        "en": "Black Cloak"
+      },
+      "tags": ["cape", "valuable"],
+      "description": [
+        {
+          "text": "@damageIncrease",
+          "values": {"percent": "table:wingDamageIncrease2nd"}
+        },
+        {
+          "text": "@damageAbsorb",
+          "values": {"percent": "table:wingDamageAbsorb2nd"}
+        },
+        {
+          "text": "@increaseSpeed"
+        }
+      ],
+      "options": ["secondTierWing", "luck"],
+      "nameLines": [
+        {
+          "text": {
+            "en": "{name}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": ["level>=7"],
+              "color": "yellow"
+            },
+            {
+              "when": ["hasOptions"],
+              "color": "blue"
+            }
+          ],
+          "levels": [0, 0]
+        },
+        {
+          "text": {
+            "en": "{name} +{level}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": ["level>=7"],
+              "color": "yellow"
+            },
+            {
+              "when": ["hasOptions"],
+              "color": "blue"
+            }
+          ]
+        }
+      ],
+      "width": 2,
+      "height": 3,
+      "slot": "wings",
+      "wingTier": "second",
+      "statProfile": "secondTierCape",
+      "level": 150,
+      "durability": 200,
+      "defense": 45,
+      "requirements": {
+        "level": 215
+      },
+      "classRequirements": {
+        "illusionKnight": 2
+      }
+    },
+    {
+      "number": 176,
+      "name": {
+        "en": "Cloak of Death"
+      },
+      "tags": ["cape", "valuable"],
+      "description": [
+        {
+          "text": "@damageIncrease",
+          "values": {"percent": "table:wingDamageIncrease3rd"}
+        },
+        {
+          "text": "@damageAbsorb",
+          "values": {"percent": "table:wingDamageAbsorb3rd"}
+        },
+        {
+          "text": "@increaseSpeed"
+        }
+      ],
+      "options": ["thirdTierWing", "luck", "wingOfStorm"],
+      "nameLines": [
+        {
+          "text": {
+            "en": "{name}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": ["level>=7"],
+              "color": "yellow"
+            },
+            {
+              "when": ["hasOptions"],
+              "color": "blue"
+            }
+          ],
+          "levels": [0, 0]
+        },
+        {
+          "text": {
+            "en": "{name} +{level}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": ["level>=7"],
+              "color": "yellow"
+            },
+            {
+              "when": ["hasOptions"],
+              "color": "blue"
+            }
+          ]
+        }
+      ],
+      "width": 2,
+      "height": 3,
+      "slot": "wings",
+      "wingTier": "third",
+      "statProfile": "thirdTierWing",
+      "level": 150,
+      "durability": 220,
+      "defense": 60,
+      "requirements": {
+        "level": 400
+      },
+      "classRequirements": {
+        "illusionKnight": 3
+      }
+    },
+    {
       "number": 262,
       "name": {
         "en": "Cloak of Death",
@@ -3949,7 +4128,9 @@
       },
       "classRequirements": {
         "darkLord": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "illusionKnight": 2
       }
     },
     {
@@ -4098,7 +4279,8 @@
       "classRequirements": {
         "darkWizard": 2,
         "magicGladiator": 1,
-        "summoner": 2
+        "summoner": 2,
+        "runeWizard": 2
       }
     },
     {
@@ -4172,6 +4354,146 @@
       },
       "classRequirements": {
         "fairyElf": 2
+      }
+    },
+    {
+      "number": 269,
+      "name": {
+        "en": "Cloak of Limit"
+      },
+      "tags": ["cape", "valuable"],
+      "description": [
+        {
+          "text": "@damageIncrease",
+          "values": {"percent": "table:wingDamageIncrease2nd"}
+        },
+        {
+          "text": "@damageAbsorb",
+          "values": {"percent": "table:wingDamageAbsorb2nd"}
+        },
+        {
+          "text": "@increaseSpeed"
+        }
+      ],
+      "options": ["secondTierWing", "luck"],
+      "nameLines": [
+        {
+          "text": {
+            "en": "{name}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": ["level>=7"],
+              "color": "yellow"
+            },
+            {
+              "when": ["hasOptions"],
+              "color": "blue"
+            }
+          ],
+          "levels": [0, 0]
+        },
+        {
+          "text": {
+            "en": "{name} +{level}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": ["level>=7"],
+              "color": "yellow"
+            },
+            {
+              "when": ["hasOptions"],
+              "color": "blue"
+            }
+          ]
+        }
+      ],
+      "width": 2,
+      "height": 3,
+      "slot": "wings",
+      "wingTier": "second",
+      "statProfile": "secondTierCape",
+      "level": 150,
+      "durability": 200,
+      "defense": 15,
+      "requirements": {
+        "level": 180
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 270,
+      "name": {
+        "en": "Cloak of Transcendence"
+      },
+      "tags": ["cape", "valuable"],
+      "description": [
+        {
+          "text": "@damageIncrease",
+          "values": {"percent": "table:wingDamageIncrease3rd"}
+        },
+        {
+          "text": "@damageAbsorb",
+          "values": {"percent": "table:wingDamageAbsorb3rd"}
+        },
+        {
+          "text": "@increaseSpeed"
+        }
+      ],
+      "options": ["thirdTierWing", "luck", "wingOfStorm"],
+      "nameLines": [
+        {
+          "text": {
+            "en": "{name}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": ["level>=7"],
+              "color": "yellow"
+            },
+            {
+              "when": ["hasOptions"],
+              "color": "blue"
+            }
+          ],
+          "levels": [0, 0]
+        },
+        {
+          "text": {
+            "en": "{name} +{level}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": ["level>=7"],
+              "color": "yellow"
+            },
+            {
+              "when": ["hasOptions"],
+              "color": "blue"
+            }
+          ]
+        }
+      ],
+      "width": 2,
+      "height": 3,
+      "slot": "wings",
+      "wingTier": "third",
+      "statProfile": "thirdTierWing",
+      "level": 150,
+      "durability": 220,
+      "defense": 45,
+      "requirements": {
+        "level": 400
+      },
+      "classRequirements": {
+        "growLancer": 3
       }
     },
     {
@@ -4756,6 +5078,76 @@
       },
       "classRequirements": {
         "rageFighter": 3
+      }
+    },
+    {
+      "number": 467,
+      "name": {
+        "en": "Wings of Disillusion"
+      },
+      "tags": ["valuable"],
+      "description": [
+        {
+          "text": "@damageIncrease",
+          "values": {"percent": "table:wingDamageIncrease3rd"}
+        },
+        {
+          "text": "@damageAbsorb",
+          "values": {"percent": "table:wingDamageAbsorb3rd"}
+        },
+        {
+          "text": "@increaseSpeed"
+        }
+      ],
+      "options": ["thirdTierWing", "luck", "wingOfStorm"],
+      "nameLines": [
+        {
+          "text": {
+            "en": "{name}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": ["level>=7"],
+              "color": "yellow"
+            },
+            {
+              "when": ["hasOptions"],
+              "color": "blue"
+            }
+          ],
+          "levels": [0, 0]
+        },
+        {
+          "text": {
+            "en": "{name} +{level}"
+          },
+          "color": "white",
+          "colors": [
+            {
+              "when": ["level>=7"],
+              "color": "yellow"
+            },
+            {
+              "when": ["hasOptions"],
+              "color": "blue"
+            }
+          ]
+        }
+      ],
+      "width": 4,
+      "height": 3,
+      "slot": "wings",
+      "wingTier": "third",
+      "statProfile": "thirdTierWing",
+      "level": 150,
+      "durability": 220,
+      "defense": 45,
+      "requirements": {
+        "level": 400
+      },
+      "classRequirements": {
+        "runeWizard": 3
       }
     }
   ]

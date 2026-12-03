@@ -1626,6 +1626,428 @@
       "classRequirements": {
         "rageFighter": 1
       }
+    },
+    {
+      "number": 91,
+      "name": {
+        "en": "Robust Helmet"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "helm",
+      "statProfile": "armor",
+      "level": 20,
+      "durability": 28,
+      "defense": 13,
+      "attackType": 4,
+      "requirements": {
+        "strength": 96,
+        "dexterity": 72
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 92,
+      "name": {
+        "en": "Gru Hill Helmet"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "helm",
+      "statProfile": "armor",
+      "level": 50,
+      "durability": 44,
+      "defense": 17,
+      "attackType": 4,
+      "requirements": {
+        "strength": 388,
+        "dexterity": 267
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 93,
+      "name": {
+        "en": "Princie Helmet"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "helm",
+      "statProfile": "armor",
+      "level": 70,
+      "durability": 64,
+      "defense": 21,
+      "requirements": {
+        "strength": 387,
+        "dexterity": 328
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 94,
+      "name": {
+        "en": "Hirat Helmet"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "helm",
+      "statProfile": "armor",
+      "level": 91,
+      "durability": 74,
+      "defense": 27,
+      "attackType": 4,
+      "requirements": {
+        "strength": 1046,
+        "dexterity": 308
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 95,
+      "name": {
+        "en": "Sate Helmet"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "helm",
+      "statProfile": "armor",
+      "level": 91,
+      "durability": 74,
+      "defense": 25,
+      "attackType": 4,
+      "requirements": {
+        "strength": 308,
+        "dexterity": 1046
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 116,
+      "name": {
+        "en": "Rune Pad Helm"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "helm",
+      "statProfile": "armor",
+      "level": 4,
+      "durability": 28,
+      "defense": 4,
+      "attackType": 4,
+      "requirements": {
+        "strength": 27
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 117,
+      "name": {
+        "en": "Rune Spink Mask"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "helm",
+      "statProfile": "armor",
+      "level": 31,
+      "durability": 36,
+      "defense": 13,
+      "attackType": 4,
+      "requirements": {
+        "strength": 56
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 118,
+      "name": {
+        "en": "Rune Legendary Helmet"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "helm",
+      "statProfile": "armor",
+      "level": 49,
+      "durability": 42,
+      "defense": 21,
+      "attackType": 4,
+      "requirements": {
+        "strength": 72,
+        "dexterity": 28
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 119,
+      "name": {
+        "en": "Kanaz Hood"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "helm",
+      "statProfile": "armor",
+      "level": 80,
+      "durability": 67,
+      "defense": 37,
+      "attackType": 4,
+      "requirements": {
+        "strength": 116,
+        "dexterity": 57,
+        "energy": 105
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 120,
+      "name": {
+        "en": "Rune Divine Helmet"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "helm",
+      "statProfile": "armor",
+      "level": 108,
+      "durability": 86,
+      "defense": 53,
+      "requirements": {
+        "level": 380,
+        "strength": 182,
+        "dexterity": 72,
+        "energy": 646
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 121,
+      "name": {
+        "en": "Rune Light Helmet"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "helm",
+      "statProfile": "armor",
+      "level": 142,
+      "durability": 90,
+      "defense": 65,
+      "excellentRaisesLevel": false,
+      "requirements": {
+        "level": 400,
+        "strength": 217,
+        "dexterity": 80,
+        "energy": 810
+      },
+      "classRequirements": {
+        "runeWizard": 3
+      }
+    },
+    {
+      "number": 148,
+      "name": {
+        "en": "Grace Helm"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "helm",
+      "statProfile": "armor",
+      "level": 111,
+      "durability": 86,
+      "defense": 37,
+      "requirements": {
+        "level": 380,
+        "strength": 284,
+        "dexterity": 210
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 149,
+      "name": {
+        "en": "Constant Helm"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "helm",
+      "statProfile": "armor",
+      "level": 143,
+      "durability": 90,
+      "defense": 48,
+      "excellentRaisesLevel": false,
+      "requirements": {
+        "level": 400,
+        "strength": 377,
+        "dexterity": 280
+      },
+      "classRequirements": {
+        "growLancer": 3
+      }
+    },
+    {
+      "number": 300,
+      "name": {
+        "en": "Illusion Knight Scale Helmet"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "helm",
+      "statProfile": "armor",
+      "level": 20,
+      "durability": 32,
+      "defense": 15,
+      "attackType": 4,
+      "requirements": {
+        "strength": 37,
+        "dexterity": 74
+      },
+      "classRequirements": {
+        "illusionKnight": 1
+      }
+    },
+    {
+      "number": 301,
+      "name": {
+        "en": "Illusion Knight Iron Plate Helmet"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "helm",
+      "statProfile": "armor",
+      "level": 35,
+      "durability": 42,
+      "defense": 20,
+      "attackType": 4,
+      "requirements": {
+        "strength": 72,
+        "dexterity": 125
+      },
+      "classRequirements": {
+        "illusionKnight": 1
+      }
+    },
+    {
+      "number": 302,
+      "name": {
+        "en": "Steel Plate Helmet"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "helm",
+      "statProfile": "armor",
+      "level": 60,
+      "durability": 45,
+      "defense": 39,
+      "attackType": 4,
+      "requirements": {
+        "strength": 129,
+        "dexterity": 334
+      },
+      "classRequirements": {
+        "illusionKnight": 1
+      }
+    },
+    {
+      "number": 303,
+      "name": {
+        "en": "Black Origin Helmet"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "helm",
+      "statProfile": "armor",
+      "level": 85,
+      "durability": 69,
+      "defense": 55,
+      "attackType": 4,
+      "requirements": {
+        "strength": 197,
+        "dexterity": 527
+      },
+      "classRequirements": {
+        "illusionKnight": 2
+      }
+    },
+    {
+      "number": 304,
+      "name": {
+        "en": "Primal Helmet"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "helm",
+      "statProfile": "armor",
+      "level": 110,
+      "durability": 84,
+      "defense": 58,
+      "excellentRaisesLevel": false,
+      "requirements": {
+        "level": 380,
+        "strength": 336,
+        "dexterity": 533
+      },
+      "classRequirements": {
+        "illusionKnight": 2
+      }
+    },
+    {
+      "number": 305,
+      "name": {
+        "en": "Apex Helmet"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "helm",
+      "statProfile": "armor",
+      "level": 140,
+      "durability": 91,
+      "defense": 64,
+      "excellentRaisesLevel": false,
+      "requirements": {
+        "level": 400,
+        "strength": 430,
+        "dexterity": 721
+      },
+      "classRequirements": {
+        "illusionKnight": 3
+      }
     }
   ]
 }

@@ -1773,6 +1773,444 @@
       "classRequirements": {
         "magicGladiator": 1
       }
+    },
+    {
+      "number": 91,
+      "name": {
+        "en": "Robust Gloves"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "gloves",
+      "statProfile": "armor",
+      "level": 10,
+      "durability": 24,
+      "defense": 10,
+      "attackSpeed": 5,
+      "attackType": 4,
+      "requirements": {
+        "strength": 71,
+        "dexterity": 57
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 92,
+      "name": {
+        "en": "Gru Hill Gloves"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "gloves",
+      "statProfile": "armor",
+      "level": 40,
+      "durability": 40,
+      "defense": 12,
+      "attackSpeed": 5,
+      "attackType": 4,
+      "requirements": {
+        "strength": 314,
+        "dexterity": 240
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 93,
+      "name": {
+        "en": "Princie Gloves"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "gloves",
+      "statProfile": "armor",
+      "level": 60,
+      "durability": 60,
+      "defense": 15,
+      "attackSpeed": 6,
+      "requirements": {
+        "strength": 351,
+        "dexterity": 309
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 94,
+      "name": {
+        "en": "Hirat Gloves"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "gloves",
+      "statProfile": "armor",
+      "level": 81,
+      "durability": 70,
+      "defense": 20,
+      "attackSpeed": 6,
+      "attackType": 4,
+      "requirements": {
+        "strength": 1029,
+        "dexterity": 271
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 95,
+      "name": {
+        "en": "Sate Gloves"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "gloves",
+      "statProfile": "armor",
+      "level": 81,
+      "durability": 70,
+      "defense": 18,
+      "attackSpeed": 6,
+      "attackType": 4,
+      "requirements": {
+        "strength": 271,
+        "dexterity": 1029
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 116,
+      "name": {
+        "en": "Rune Pad Gloves"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "gloves",
+      "statProfile": "armor",
+      "level": 2,
+      "durability": 28,
+      "defense": 2,
+      "attackSpeed": 5,
+      "attackType": 4,
+      "requirements": {
+        "strength": 26
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 117,
+      "name": {
+        "en": "Rune Spink Gloves"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "gloves",
+      "statProfile": "armor",
+      "level": 27,
+      "durability": 36,
+      "defense": 8,
+      "attackSpeed": 5,
+      "attackType": 4,
+      "requirements": {
+        "strength": 41
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 118,
+      "name": {
+        "en": "Rune Legendary Gloves"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "gloves",
+      "statProfile": "armor",
+      "level": 43,
+      "durability": 42,
+      "defense": 14,
+      "attackSpeed": 6,
+      "attackType": 4,
+      "requirements": {
+        "strength": 51,
+        "dexterity": 27
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 119,
+      "name": {
+        "en": "Kanaz Gloves"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "gloves",
+      "statProfile": "armor",
+      "level": 69,
+      "durability": 67,
+      "defense": 30,
+      "attackSpeed": 7,
+      "attackType": 4,
+      "requirements": {
+        "strength": 99,
+        "dexterity": 48,
+        "energy": 88
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 120,
+      "name": {
+        "en": "Rune Divine Gloves"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "gloves",
+      "statProfile": "armor",
+      "level": 99,
+      "durability": 86,
+      "defense": 43,
+      "attackSpeed": 7,
+      "requirements": {
+        "level": 380,
+        "strength": 171,
+        "dexterity": 69,
+        "energy": 584
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 121,
+      "name": {
+        "en": "Rune Light Gloves"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "gloves",
+      "statProfile": "armor",
+      "level": 141,
+      "durability": 90,
+      "defense": 55,
+      "attackSpeed": 8,
+      "excellentRaisesLevel": false,
+      "requirements": {
+        "level": 400,
+        "strength": 216,
+        "dexterity": 80,
+        "energy": 779
+      },
+      "classRequirements": {
+        "runeWizard": 3
+      }
+    },
+    {
+      "number": 148,
+      "name": {
+        "en": "Grace Gloves"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "gloves",
+      "statProfile": "armor",
+      "level": 111,
+      "durability": 86,
+      "defense": 32,
+      "excellentRaisesLevel": false,
+      "requirements": {
+        "level": 380,
+        "strength": 268,
+        "dexterity": 189
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 149,
+      "name": {
+        "en": "Constant Gloves"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "gloves",
+      "statProfile": "armor",
+      "level": 143,
+      "durability": 90,
+      "defense": 42,
+      "excellentRaisesLevel": false,
+      "requirements": {
+        "level": 400,
+        "strength": 361,
+        "dexterity": 259
+      },
+      "classRequirements": {
+        "growLancer": 3
+      }
+    },
+    {
+      "number": 300,
+      "name": {
+        "en": "Illusion Knight Scale Gloves"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "gloves",
+      "statProfile": "armor",
+      "level": 22,
+      "durability": 40,
+      "defense": 10,
+      "attackSpeed": 5,
+      "attackType": 4,
+      "requirements": {
+        "strength": 33,
+        "dexterity": 71
+      },
+      "classRequirements": {
+        "illusionKnight": 1
+      }
+    },
+    {
+      "number": 301,
+      "name": {
+        "en": "Illusion Knight Iron Plate Gloves"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "gloves",
+      "statProfile": "armor",
+      "level": 42,
+      "durability": 50,
+      "defense": 15,
+      "attackSpeed": 5,
+      "attackType": 4,
+      "requirements": {
+        "strength": 72,
+        "dexterity": 133
+      },
+      "classRequirements": {
+        "illusionKnight": 1
+      }
+    },
+    {
+      "number": 302,
+      "name": {
+        "en": "Steel Plate Gloves"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "gloves",
+      "statProfile": "armor",
+      "level": 61,
+      "durability": 54,
+      "defense": 35,
+      "attackSpeed": 6,
+      "requirements": {
+        "strength": 120,
+        "dexterity": 326
+      },
+      "classRequirements": {
+        "illusionKnight": 1
+      }
+    },
+    {
+      "number": 303,
+      "name": {
+        "en": "Black Origin Gloves"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "gloves",
+      "statProfile": "armor",
+      "level": 70,
+      "durability": 67,
+      "defense": 50,
+      "attackSpeed": 6,
+      "attackType": 4,
+      "requirements": {
+        "strength": 159,
+        "dexterity": 434
+      },
+      "classRequirements": {
+        "illusionKnight": 2
+      }
+    },
+    {
+      "number": 304,
+      "name": {
+        "en": "Primal Gloves"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "gloves",
+      "statProfile": "armor",
+      "level": 100,
+      "durability": 86,
+      "defense": 53,
+      "attackSpeed": 7,
+      "requirements": {
+        "level": 380,
+        "strength": 294,
+        "dexterity": 481
+      },
+      "classRequirements": {
+        "illusionKnight": 2
+      }
+    },
+    {
+      "number": 305,
+      "name": {
+        "en": "Apex Gloves"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "gloves",
+      "statProfile": "armor",
+      "level": 142,
+      "durability": 90,
+      "defense": 59,
+      "attackSpeed": 7,
+      "excellentRaisesLevel": false,
+      "requirements": {
+        "level": 400,
+        "strength": 400,
+        "dexterity": 709
+      },
+      "classRequirements": {
+        "illusionKnight": 3
+      }
     }
   ]
 }

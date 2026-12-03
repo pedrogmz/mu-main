@@ -160,7 +160,8 @@
         "darkKnight": 1,
         "fairyElf": 1,
         "magicGladiator": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "runeWizard": 1
       }
     },
     {
@@ -194,7 +195,8 @@
         "darkWizard": 1,
         "darkKnight": 1,
         "fairyElf": 1,
-        "magicGladiator": 1
+        "magicGladiator": 1,
+        "runeWizard": 1
       }
     },
     {
@@ -620,6 +622,115 @@
       },
       "classRequirements": {
         "darkLord": 1
+      }
+    },
+    {
+      "number": 28,
+      "name": {
+        "en": "Elemental Rune Mace"
+      },
+      "options": ["luck", "physicalDamageOption", "excellentPhysicalAttack"],
+      "width": 1,
+      "height": 3,
+      "slot": "mainHand",
+      "weaponKind": "mace",
+      "statProfile": "weapon",
+      "level": 52,
+      "durability": 0,
+      "damageMin": 22,
+      "damageMax": 23,
+      "attackSpeed": 50,
+      "magicPower": 58,
+      "attackType": 1,
+      "requirements": {
+        "strength": 38,
+        "dexterity": 30
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 29,
+      "name": {
+        "en": "El Hazard Mace"
+      },
+      "options": ["luck", "physicalDamageOption", "excellentPhysicalAttack"],
+      "width": 1,
+      "height": 3,
+      "slot": "mainHand",
+      "weaponKind": "mace",
+      "statProfile": "weapon",
+      "level": 90,
+      "durability": 0,
+      "damageMin": 55,
+      "damageMax": 59,
+      "attackSpeed": 50,
+      "magicPower": 103,
+      "attackType": 1,
+      "requirements": {
+        "strength": 115,
+        "dexterity": 70,
+        "energy": 126
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 30,
+      "name": {
+        "en": "Frost Rune Mace"
+      },
+      "options": ["luck", "physicalDamageOption", "excellentPhysicalAttack"],
+      "width": 1,
+      "height": 3,
+      "slot": "mainHand",
+      "weaponKind": "mace",
+      "statProfile": "weapon",
+      "level": 122,
+      "durability": 0,
+      "damageMin": 62,
+      "damageMax": 66,
+      "attackSpeed": 50,
+      "magicPower": 135,
+      "attackType": 1,
+      "requirements": {
+        "level": 380,
+        "strength": 163,
+        "dexterity": 73,
+        "energy": 556
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 31,
+      "name": {
+        "en": "Light Road Runic Mace"
+      },
+      "options": ["luck", "physicalDamageOption", "excellentPhysicalAttack"],
+      "width": 1,
+      "height": 3,
+      "slot": "mainHand",
+      "weaponKind": "mace",
+      "statProfile": "weapon",
+      "level": 148,
+      "durability": 0,
+      "damageMin": 72,
+      "damageMax": 74,
+      "attackSpeed": 50,
+      "magicPower": 155,
+      "attackType": 1,
+      "requirements": {
+        "level": 400,
+        "strength": 203,
+        "dexterity": 93,
+        "energy": 790
+      },
+      "classRequirements": {
+        "runeWizard": 3
       }
     }
   ]

@@ -1855,6 +1855,425 @@
       "classRequirements": {
         "rageFighter": 1
       }
+    },
+    {
+      "number": 91,
+      "name": {
+        "en": "Robust Pants"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "pants",
+      "statProfile": "armor",
+      "level": 24,
+      "durability": 30,
+      "defense": 16,
+      "attackType": 4,
+      "requirements": {
+        "strength": 119,
+        "dexterity": 88
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 92,
+      "name": {
+        "en": "Gru Hill Pants"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "pants",
+      "statProfile": "armor",
+      "level": 54,
+      "durability": 46,
+      "defense": 20,
+      "attackType": 4,
+      "requirements": {
+        "strength": 360,
+        "dexterity": 284
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 93,
+      "name": {
+        "en": "Princie Pants"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "pants",
+      "statProfile": "armor",
+      "level": 74,
+      "durability": 66,
+      "defense": 24,
+      "attackType": 4,
+      "requirements": {
+        "strength": 405,
+        "dexterity": 356
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 94,
+      "name": {
+        "en": "Hirat Pants"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "pants",
+      "statProfile": "armor",
+      "level": 95,
+      "durability": 76,
+      "defense": 30,
+      "requirements": {
+        "strength": 1062,
+        "dexterity": 313
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 95,
+      "name": {
+        "en": "Sate Pants"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "pants",
+      "statProfile": "armor",
+      "level": 95,
+      "durability": 76,
+      "defense": 28,
+      "requirements": {
+        "strength": 313,
+        "dexterity": 1062
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 116,
+      "name": {
+        "en": "Rune Pad Pants"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "pants",
+      "statProfile": "armor",
+      "level": 7,
+      "durability": 28,
+      "defense": 5,
+      "attackType": 4,
+      "requirements": {
+        "strength": 34
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 117,
+      "name": {
+        "en": "Rune Spink Pants"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "pants",
+      "statProfile": "armor",
+      "level": 33,
+      "durability": 36,
+      "defense": 15,
+      "attackType": 4,
+      "requirements": {
+        "strength": 70
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 118,
+      "name": {
+        "en": "Rune Legendary Pants"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "pants",
+      "statProfile": "armor",
+      "level": 52,
+      "durability": 42,
+      "defense": 23,
+      "attackType": 4,
+      "requirements": {
+        "strength": 93,
+        "dexterity": 29
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 119,
+      "name": {
+        "en": "Kanaz Pants"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "pants",
+      "statProfile": "armor",
+      "level": 85,
+      "durability": 67,
+      "defense": 40,
+      "attackType": 4,
+      "requirements": {
+        "strength": 124,
+        "dexterity": 62,
+        "energy": 114
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 120,
+      "name": {
+        "en": "Rune Divine Pants"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "pants",
+      "statProfile": "armor",
+      "level": 113,
+      "durability": 86,
+      "defense": 56,
+      "requirements": {
+        "level": 380,
+        "strength": 188,
+        "dexterity": 74,
+        "energy": 680
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 121,
+      "name": {
+        "en": "Rune Light Pants"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "pants",
+      "statProfile": "armor",
+      "level": 144,
+      "durability": 90,
+      "defense": 68,
+      "excellentRaisesLevel": false,
+      "requirements": {
+        "level": 400,
+        "strength": 220,
+        "dexterity": 81,
+        "energy": 833
+      },
+      "classRequirements": {
+        "runeWizard": 3
+      }
+    },
+    {
+      "number": 148,
+      "name": {
+        "en": "Grace Pants"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "pants",
+      "statProfile": "armor",
+      "level": 111,
+      "durability": 86,
+      "defense": 41,
+      "requirements": {
+        "level": 380,
+        "strength": 276,
+        "dexterity": 202
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 149,
+      "name": {
+        "en": "Constant Pants"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "pants",
+      "statProfile": "armor",
+      "level": 143,
+      "durability": 90,
+      "defense": 46,
+      "excellentRaisesLevel": false,
+      "requirements": {
+        "level": 400,
+        "strength": 371,
+        "dexterity": 264
+      },
+      "classRequirements": {
+        "growLancer": 3
+      }
+    },
+    {
+      "number": 300,
+      "name": {
+        "en": "Illusion Knight Scale Pants"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "pants",
+      "statProfile": "armor",
+      "level": 26,
+      "durability": 32,
+      "defense": 19,
+      "attackType": 4,
+      "requirements": {
+        "strength": 45,
+        "dexterity": 96
+      },
+      "classRequirements": {
+        "illusionKnight": 1
+      }
+    },
+    {
+      "number": 301,
+      "name": {
+        "en": "Illusion Knight Iron Plate Pants"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "pants",
+      "statProfile": "armor",
+      "level": 41,
+      "durability": 42,
+      "defense": 25,
+      "attackType": 4,
+      "requirements": {
+        "strength": 83,
+        "dexterity": 149
+      },
+      "classRequirements": {
+        "illusionKnight": 1
+      }
+    },
+    {
+      "number": 302,
+      "name": {
+        "en": "Steel Plate Pants"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "pants",
+      "statProfile": "armor",
+      "level": 66,
+      "durability": 45,
+      "defense": 44,
+      "requirements": {
+        "strength": 152,
+        "dexterity": 384
+      },
+      "classRequirements": {
+        "illusionKnight": 1
+      }
+    },
+    {
+      "number": 303,
+      "name": {
+        "en": "Black Origin Pants"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "pants",
+      "statProfile": "armor",
+      "level": 91,
+      "durability": 69,
+      "defense": 60,
+      "attackType": 4,
+      "requirements": {
+        "strength": 218,
+        "dexterity": 584
+      },
+      "classRequirements": {
+        "illusionKnight": 2
+      }
+    },
+    {
+      "number": 304,
+      "name": {
+        "en": "Primal Pants"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "pants",
+      "statProfile": "armor",
+      "level": 116,
+      "durability": 84,
+      "defense": 64,
+      "requirements": {
+        "level": 380,
+        "strength": 371,
+        "dexterity": 573
+      },
+      "classRequirements": {
+        "illusionKnight": 2
+      }
+    },
+    {
+      "number": 305,
+      "name": {
+        "en": "Apex Pants"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "pants",
+      "statProfile": "armor",
+      "level": 146,
+      "durability": 91,
+      "defense": 69,
+      "excellentRaisesLevel": false,
+      "requirements": {
+        "level": 400,
+        "strength": 471,
+        "dexterity": 756
+      },
+      "classRequirements": {
+        "illusionKnight": 3
+      }
     }
   ]
 }

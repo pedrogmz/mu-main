@@ -34,7 +34,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -68,7 +71,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -101,7 +107,9 @@
         "fairyElf": 1,
         "magicGladiator": 1,
         "darkLord": 1,
-        "summoner": 1
+        "summoner": 1,
+        "growLancer": 1,
+        "runeWizard": 1
       }
     },
     {
@@ -199,7 +207,8 @@
         "darkKnight": 1,
         "fairyElf": 1,
         "magicGladiator": 1,
-        "darkLord": 1
+        "darkLord": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -451,7 +460,8 @@
       "classRequirements": {
         "darkKnight": 1,
         "fairyElf": 1,
-        "magicGladiator": 1
+        "magicGladiator": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -1093,6 +1103,107 @@
       },
       "classRequirements": {
         "rageFighter": 1
+      }
+    },
+    {
+      "number": 101,
+      "name": {
+        "en": "Silver Blade"
+      },
+      "options": ["luck", "physicalDamageOption", "excellentPhysicalAttack"],
+      "width": 1,
+      "height": 4,
+      "slot": "mainHand",
+      "weaponKind": "sword",
+      "statProfile": "weapon",
+      "level": 45,
+      "durability": 45,
+      "damageMin": 55,
+      "damageMax": 65,
+      "attackSpeed": 35,
+      "attackType": 1,
+      "requirements": {
+        "strength": 84,
+        "dexterity": 149
+      },
+      "classRequirements": {
+        "illusionKnight": 1
+      }
+    },
+    {
+      "number": 102,
+      "name": {
+        "en": "Xeno Blade"
+      },
+      "options": ["luck", "physicalDamageOption", "excellentPhysicalAttack"],
+      "width": 1,
+      "height": 4,
+      "slot": "mainHand",
+      "weaponKind": "sword",
+      "statProfile": "weapon",
+      "level": 85,
+      "durability": 80,
+      "damageMin": 85,
+      "damageMax": 95,
+      "attackSpeed": 35,
+      "attackType": 1,
+      "requirements": {
+        "strength": 161,
+        "dexterity": 414
+      },
+      "classRequirements": {
+        "illusionKnight": 1
+      }
+    },
+    {
+      "number": 103,
+      "name": {
+        "en": "Dragon Blade"
+      },
+      "options": ["luck", "physicalDamageOption", "excellentPhysicalAttack"],
+      "width": 1,
+      "height": 4,
+      "slot": "mainHand",
+      "weaponKind": "sword",
+      "statProfile": "weapon",
+      "level": 133,
+      "durability": 100,
+      "damageMin": 125,
+      "damageMax": 155,
+      "attackSpeed": 40,
+      "requirements": {
+        "level": 380,
+        "strength": 236,
+        "dexterity": 860
+      },
+      "classRequirements": {
+        "illusionKnight": 2
+      }
+    },
+    {
+      "number": 104,
+      "name": {
+        "en": "Blood Blade"
+      },
+      "options": ["luck", "physicalDamageOption", "excellentPhysicalAttack"],
+      "width": 1,
+      "height": 4,
+      "slot": "mainHand",
+      "weaponKind": "sword",
+      "statProfile": "weapon",
+      "level": 149,
+      "durability": 100,
+      "damageMin": 150,
+      "damageMax": 180,
+      "attackSpeed": 40,
+      "excellentRaisesLevel": false,
+      "requirements": {
+        "level": 400,
+        "strength": 284,
+        "dexterity": 970
+      },
+      "classRequirements": {
+        "illusionKnight": 3
       }
     }
   ]

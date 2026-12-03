@@ -66,7 +66,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -117,7 +120,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -154,7 +160,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -224,7 +233,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -445,7 +457,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       },
       "resistances": {
         "ice": 1
@@ -478,7 +493,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       },
       "resistances": {
         "poison": 1
@@ -635,7 +653,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -712,7 +733,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       },
       "resistances": {
         "lightning": 1
@@ -745,7 +769,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       },
       "resistances": {
         "fire": 1
@@ -1807,7 +1834,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -1837,7 +1867,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       },
       "resistances": {
         "fire": 1
@@ -1870,7 +1903,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       },
       "resistances": {
         "earth": 1
@@ -1903,7 +1939,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       },
       "resistances": {
         "wind": 1
@@ -1936,7 +1975,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -1966,7 +2008,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       },
       "resistances": {
         "ice": 1
@@ -1999,7 +2044,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       },
       "resistances": {
         "wind": 1
@@ -2032,7 +2080,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       },
       "resistances": {
         "water": 1
@@ -2064,7 +2115,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -2585,7 +2639,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 2,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 2,
+        "illusionKnight": 2
       }
     },
     {
@@ -2647,7 +2704,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -2725,7 +2785,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -2763,7 +2826,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -2860,7 +2926,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -3016,7 +3085,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       },
       "resistances": {
         "ice": 255,
@@ -4069,7 +4141,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -4144,7 +4219,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -4237,7 +4315,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -4276,7 +4357,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -4644,7 +4728,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -4711,7 +4798,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -5628,7 +5718,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -5672,7 +5765,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -5722,7 +5818,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -5772,7 +5871,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -5822,7 +5924,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -5872,7 +5977,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -5922,7 +6030,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -5972,7 +6083,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -6010,7 +6124,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -6322,7 +6439,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
@@ -6442,7 +6562,10 @@
         "magicGladiator": 1,
         "darkLord": 1,
         "summoner": 1,
-        "rageFighter": 1
+        "rageFighter": 1,
+        "growLancer": 1,
+        "runeWizard": 1,
+        "illusionKnight": 1
       }
     },
     {
