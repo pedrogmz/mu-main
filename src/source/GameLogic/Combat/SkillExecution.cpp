@@ -216,6 +216,31 @@ bool IsSkillActionReady(const CHARACTER* c)
     return true;
 }
 
+namespace
+{
+// The skill data marks a buff skill with TypeSkill 1 (Swell Life, Infinity Arrow, ...).
+bool IsBuffSkill(ActionSkillType skill)
+{
+    return SkillAttribute[skill].TypeSkill == 1;
+}
+
+// The classes of later seasons have no cast code of their own yet (their animations and effects come later):
+// a buff skill is sent as a cast on the hero, which the server spreads to the party where the skill does.
+void CastLaterSeasonBuff(CHARACTER* c, ActionSkillType skill)
+{
+    c->SkillSuccess = false;
+    if (!IsBuffSkill(skill) || !gSkillManager.CheckSkillDelay(Hero->CurrentSkill))
+    {
+        return;
+    }
+
+    SendRequestMagic(skill, HeroKey);
+    SetAction(&c->Object, PLAYER_SKILL_VITALITY);
+    c->Movement = false;
+    c->SkillSuccess = true;
+}
+} // namespace
+
 int ExecuteSkill(CHARACTER* c, ActionSkillType Skill, float Distance)
 {
     OBJECT* o = &c->Object;
@@ -285,6 +310,10 @@ int ExecuteSkill(CHARACTER* c, ActionSkillType Skill, float Distance)
             Attacking = -1;
         }
         else if (Skill == AT_SKILL_BRAND_OF_SKILL)
+        {
+            Attacking = -1;
+        }
+        else if (!gCharacterManager.IsLegacyClass(static_cast<CLASS_TYPE>(ClassIndex)) && IsBuffSkill(Skill))
         {
             Attacking = -1;
         }
@@ -425,6 +454,10 @@ int ExecuteSkill(CHARACTER* c, ActionSkillType Skill, float Distance)
     if ((Skill >= AT_SKILL_STUN && Skill <= AT_SKILL_REMOVAL_BUFF))
     {
         GameLogic::Combat::AttackCommon(c, Skill, Distance);
+    }
+    if (!gCharacterManager.IsLegacyClass(static_cast<CLASS_TYPE>(ClassIndex)))
+    {
+        CastLaterSeasonBuff(c, Skill);
     }
 
     return (int) ExecuteSkillComplete(c);
