@@ -1132,6 +1132,329 @@
         "rotation": [270, 0, -45],
         "bodyHeight": -70
       }
+    },
+    {
+      "number": 91,
+      "file": "Data/Item/NewClasses/GrowLancer/GloveMale92.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0038,
+        "bodyHeight": -70
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -70
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 92,
+      "file": "Data/Item/NewClasses/GrowLancer/GloveMale93.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0038,
+        "bodyHeight": -70
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -70
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 93,
+      "file": "Data/Item/NewClasses/GrowLancer/GloveMale94.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0038,
+        "bodyHeight": -70
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -70
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 94,
+      "file": "Data/Item/NewClasses/GrowLancer/GloveMale95.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0038,
+        "bodyHeight": -70
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -70
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 95,
+      "file": "Data/Item/NewClasses/GrowLancer/GloveMale96.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0038,
+        "bodyHeight": -70
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -70
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 116,
+      "file": "Data/Item/NewClasses/RuneWizard/GloveMale122.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0038,
+        "bodyHeight": -70
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -70
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 117,
+      "file": "Data/Item/NewClasses/RuneWizard/GloveMale124.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0038,
+        "bodyHeight": -70
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -70
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 118,
+      "file": "Data/Item/NewClasses/RuneWizard/GloveMale121.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0038,
+        "bodyHeight": -70
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -70
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 119,
+      "file": "Data/Item/NewClasses/RuneWizard/GloveMale123.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0038,
+        "bodyHeight": -70
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -70
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 120,
+      "file": "Data/Item/NewClasses/RuneWizard/GloveMale51.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0038,
+        "bodyHeight": -70
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -70
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 121,
+      "file": "Data/Item/NewClasses/RuneWizard/GloveMail3003.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0038,
+        "bodyHeight": -70
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -70
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 148,
+      "file": "Data/Item/NewClasses/GrowLancer/GloveMale106.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0038,
+        "bodyHeight": -70
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -70
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 149,
+      "file": "Data/Item/NewClasses/GrowLancer/GloveMale108.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0038,
+        "bodyHeight": -70
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -70
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 300,
+      "file": "Data/Item/NewClasses/IllusionKnight/GloveMale07.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0038,
+        "bodyHeight": -70
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -70
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 301,
+      "file": "Data/Item/NewClasses/IllusionKnight/GloveMale10.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0038,
+        "bodyHeight": -70
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -70
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 302,
+      "file": "Data/Item/NewClasses/IllusionKnight/GloveMale153.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0038,
+        "bodyHeight": -70
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -70
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 303,
+      "file": "Data/Item/NewClasses/IllusionKnight/GloveMale154.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0038,
+        "bodyHeight": -70
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -70
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 304,
+      "file": "Data/Item/NewClasses/IllusionKnight/GloveMale155.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0038,
+        "bodyHeight": -70
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -70
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 305,
+      "file": "Data/Item/NewClasses/IllusionKnight/GloveMale156.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0038,
+        "bodyHeight": -70
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -70
+      },
+      "material": {
+        "specular": 0.6
+      }
     }
   ]
 }
