@@ -349,7 +349,7 @@ constexpr BYTE ThirdClassLevel = 3;
 // class for it.
 void ValidateClassRequirements(const ItemDefinition& definition, std::vector<ItemDataIssue>& issues)
 {
-    const std::span<const char* const> keys = GetClassKeys();
+    const std::span<const char* const> keys = GetItemClassKeys();
     for (size_t index = 0; index < definition.classRequirements.size() && index < keys.size(); ++index)
     {
         const BYTE level = definition.classRequirements[index];

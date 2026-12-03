@@ -56,8 +56,10 @@ animations: the player model has no actions of the new classes yet.
 
 The classes have no skills of their own yet, and:
 
-- The item, skill and set data only has columns for the seven Season 6 classes. The new classes
-  can't equip any item and get no set mastery options.
+- The skill and set data only has columns for the seven Season 6 classes, so the new classes get
+  no set mastery options. The item data has a column for each of them (`growLancer`,
+  `runeWizard`, `illusionKnight` in `classRequirements`, `MAX_ITEM_CLASS`); the `.bmd` item files
+  keep seven.
 
 ## Class quests
 

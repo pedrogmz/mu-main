@@ -391,6 +391,10 @@ constexpr int ITEM_GROUP_ETC = 15;
 #define MAX_RESISTANCE		7
 
 #define MAX_CLASS			7
+// The base classes the item data has a class requirement column for: the MAX_CLASS Season 6 classes, then the Grow
+// Lancer, the Rune Wizard and the Illusion Knight (CCharacterManager::GetItemClassColumn). The .bmd item files keep
+// MAX_CLASS columns.
+#define MAX_ITEM_CLASS		(MAX_CLASS + 3)
 #define MAX_CLASS_STAGES	3
 
 #define MAX_MONSTER			1024

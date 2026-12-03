@@ -327,6 +327,35 @@ bool CCharacterManager::IsLegacyClass(const CLASS_TYPE byClass)
     return byClass <= CLASS_TEMPLENIGHT;
 }
 
+namespace
+{
+// The base classes of the item class requirement columns after the MAX_CLASS Season 6 ones.
+constexpr std::array<CLASS_TYPE, MAX_ITEM_CLASS - MAX_CLASS> LaterItemClassColumns = {CLASS_GROWLANCER, CLASS_RUNEWIZARD,
+                                                                                      CLASS_ILLUSIONKNIGHT};
+} // namespace
+
+int CCharacterManager::GetItemClassColumn(const CLASS_TYPE byClass)
+{
+    if (byClass == CLASS_UNDEFINED)
+        return -1;
+    const CLASS_TYPE baseClass = this->GetBaseClass(byClass);
+    if (this->IsLegacyClass(baseClass))
+        return baseClass;
+    const auto later = std::ranges::find(LaterItemClassColumns, baseClass);
+    return later == LaterItemClassColumns.end() ? -1
+                                                : MAX_CLASS + static_cast<int>(later - LaterItemClassColumns.begin());
+}
+
+CLASS_TYPE CCharacterManager::GetItemClassColumnClass(int column, int step)
+{
+    if (column < MAX_CLASS || column >= MAX_ITEM_CLASS || step < 1 || step > 3)
+        return CLASS_UNDEFINED;
+    // The forms of a class of a later season: the first class, then its second and third, MAX_ITEM_CLASS - MAX_CLASS
+    // classes apart in CLASS_TYPE.
+    constexpr int ClassesPerStep = MAX_ITEM_CLASS - MAX_CLASS;
+    return static_cast<CLASS_TYPE>(LaterItemClassColumns[column - MAX_CLASS] + (step - 1) * ClassesPerStep);
+}
+
 CLASS_TYPE CCharacterManager::GetModelStandInClass(const CLASS_TYPE byClass)
 {
     switch (byClass)

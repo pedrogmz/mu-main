@@ -186,7 +186,8 @@ ItemTooltipValues ComputeItemTooltipValues(const ITEM& item, TooltipValueScope s
     values.setItem = g_csItemOption.GetSetItemName(setName, item.Type, item.AncientDiscriminator);
     // As the original client (RequireClass): an item that some class can use only from its second or third class
     // keeps its class lines, which say so.
-    values.allClasses = std::all_of(std::begin(attribute->RequireClass), std::end(attribute->RequireClass),
+    // The Season 6 classes decide it: no Season 6 item names the classes of later seasons.
+    values.allClasses = std::all_of(std::begin(attribute->RequireClass), std::begin(attribute->RequireClass) + MAX_CLASS,
                                     [](BYTE level) { return level == 1; });
     values.boots = type >= ITEM_BOOTS && type < ITEM_BOOTS + MAX_ITEM_INDEX;
     values.gloves = type >= ITEM_GLOVES && type < ITEM_GLOVES + MAX_ITEM_INDEX;

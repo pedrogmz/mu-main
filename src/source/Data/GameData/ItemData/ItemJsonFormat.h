@@ -42,6 +42,10 @@ std::string WriteItemGroupJson(int group, std::span<const ItemDefinition> items)
 // The names of the classes in "classRequirements", in the order of their numbers (CLASS_WIZARD, ...).
 std::span<const char* const> GetClassKeys();
 
+// The names of the classes in "classRequirements", in the order of its columns (ItemDefinition::classRequirements):
+// GetClassKeys, then "growLancer", "runeWizard" and "illusionKnight".
+std::span<const char* const> GetItemClassKeys();
+
 // A tag that only picked tooltip lines, gone since the tooltip layout presets (D73), and what an item file writes
 // instead: the preset its "tooltipLayout" names (`bothPreset` for an item that had both noClassLines and
 // noDurabilityLine), or, without one, the line ids its "tooltipLayoutChanges" hides. An item file that still has the

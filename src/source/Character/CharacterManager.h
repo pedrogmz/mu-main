@@ -29,6 +29,11 @@ public:
     // Whether the class is one of the Season 6 classes. Only those have a column in the tables that hold MAX_CLASS
     // base classes (item and skill requirements, quests, model slots).
     bool IsLegacyClass(const CLASS_TYPE byClass);
+    // The column of the class's base class in the item class requirements (RequireClass, MAX_ITEM_CLASS columns),
+    // -1 for none.
+    int GetItemClassColumn(const CLASS_TYPE byClass);
+    // The class of the item class requirement column `column` at class step `step` (1 to 3), CLASS_UNDEFINED for none.
+    CLASS_TYPE GetItemClassColumnClass(int column, int step);
     // The Season 6 class whose models a class of a later season borrows until it has its own; the class itself for
     // the Season 6 classes.
     CLASS_TYPE GetModelStandInClass(const CLASS_TYPE byClass);

@@ -395,7 +395,8 @@ struct ItemDefinition
     // Orb of Summoning's energy, the Transformation Ring's level requirement);
     // the base value of that requirement is not used.
     RequirementsByLevel requirementsByLevel;
-    std::array<BYTE, MAX_CLASS> classRequirements{};
+    // By item class column (CCharacterManager::GetItemClassColumn).
+    std::array<BYTE, MAX_ITEM_CLASS> classRequirements{};
     std::array<BYTE, MAX_RESISTANCE + 1> resistances{};
 
     // A Dark Lord's pet's combat stats as formulas (ItemPetStats.h); none for other items. A client-only field.

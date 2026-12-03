@@ -2,10 +2,15 @@
 
 #include "Core/Platform/WinCompat.h"
 #include "Data/Translation/MultiLanguage.h"
+#include <algorithm>
 
 // Forward declarations for constants
 #ifndef MAX_CLASS
 #define MAX_CLASS 7
+#endif
+
+#ifndef MAX_ITEM_CLASS
+#define MAX_ITEM_CLASS (MAX_CLASS + 3)
 #endif
 
 #ifndef MAX_RESISTANCE
@@ -70,7 +75,10 @@ static_assert(sizeof(ITEM_ATTRIBUTE_FILE) == 104, "the .bmd item record is 104 b
 #define COPY_ITEM_ATTRIBUTE_FIELDS(dest, source) \
     do { \
         ITEM_FIELDS_SIMPLE(COPY_FIELD) \
-        memcpy((dest).RequireClass, (source).RequireClass, sizeof((source).RequireClass)); \
+        /* The .bmd files have fewer class columns than the game (MAX_CLASS, MAX_ITEM_CLASS). */ \
+        memset((dest).RequireClass, 0, sizeof((dest).RequireClass)); \
+        memcpy((dest).RequireClass, (source).RequireClass, \
+               std::min(sizeof((dest).RequireClass), sizeof((source).RequireClass))); \
         memcpy((dest).Resistance, (source).Resistance, sizeof((source).Resistance)); \
     } while(0)
 

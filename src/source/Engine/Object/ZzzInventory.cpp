@@ -517,12 +517,27 @@ void ClearTooltipRows()
     }
 }
 
+namespace
+{
+// The line of a class of a later season (item class column `column`) for the step it needs.
+void WriteLaterClassRequirement(int column, BYTE step, int color)
+{
+    const CLASS_TYPE named = gCharacterManager.GetItemClassColumnClass(column, step);
+    if (named == CLASS_UNDEFINED)
+        return;
+    mu_swprintf(TextList[TextNum], I18N::Game::CanBeEquippedByS, gCharacterManager.GetCharacterClassText(named));
+    TextListColor[TextNum] = color;
+    TextBold[TextNum] = false;
+    TextNum++;
+}
+} // namespace
+
 void RequireClass(ITEM_ATTRIBUTE* pItem)
 {
     if (pItem == NULL)
         return;
 
-    BYTE byFirstClass = gCharacterManager.GetBaseClass(Hero->Class);
+    const int heroColumn = gCharacterManager.GetItemClassColumn(Hero->Class);
     BYTE byStepClass = gCharacterManager.GetStepClass(Hero->Class);
 
     int iTextColor = 0;
@@ -541,20 +556,26 @@ void RequireClass(ITEM_ATTRIBUTE* pItem)
     if (iCount == MAX_CLASS)
         return;
 
-    for (int i = 0; i < MAX_CLASS; ++i)
+    for (int i = 0; i < MAX_ITEM_CLASS; ++i)
     {
         BYTE byRequireClass = pItem->RequireClass[i];
 
         if (byRequireClass == 0)
             continue;
 
-        if (i == byFirstClass && byRequireClass <= byStepClass)
+        if (i == heroColumn && byRequireClass <= byStepClass)
         {
             iTextColor = TEXT_COLOR_WHITE;
         }
         else
         {
             iTextColor = TEXT_COLOR_DARKRED;
+        }
+
+        if (i >= MAX_CLASS)
+        {
+            WriteLaterClassRequirement(i, byRequireClass, iTextColor);
+            continue;
         }
 
         switch (i)
@@ -1494,6 +1515,15 @@ const wchar_t* ClassLineName(int characterClass, int classLevel)
         return byLevel(I18N::Game::Summoner, I18N::Game::BloodySummoner, I18N::Game::DimensionMaster);
     case CLASS_RAGEFIGHTER:
         return byLevel(I18N::Game::RageFighter, nullptr, I18N::Game::FistMaster);
+    case MAX_CLASS:
+    case MAX_CLASS + 1:
+    case MAX_CLASS + 2:
+    {
+        // The columns of the classes of later seasons (CCharacterManager::GetItemClassColumn).
+        const auto name = [characterClass](int step)
+        { return gCharacterManager.GetCharacterClassText(gCharacterManager.GetItemClassColumnClass(characterClass, step)); };
+        return byLevel(name(1), name(2), name(3));
+    }
     default:
         return nullptr;
     }
@@ -1539,9 +1569,9 @@ void WriteItemTooltipClassRows(const Data::Items::TooltipLayoutLine& line, const
                                const ItemTooltipValues& values)
 {
     const ITEM_ATTRIBUTE& attribute = ItemAttribute[item.Type];
-    const int heroClass = Hero != nullptr ? gCharacterManager.GetBaseClass(Hero->Class) : -1;
+    const int heroClass = Hero != nullptr ? gCharacterManager.GetItemClassColumn(Hero->Class) : -1;
     const int heroClassLevel = Hero != nullptr ? gCharacterManager.GetStepClass(Hero->Class) : 0;
-    for (int characterClass = 0; characterClass < MAX_CLASS; ++characterClass)
+    for (int characterClass = 0; characterClass < MAX_ITEM_CLASS; ++characterClass)
     {
         const BYTE needed = attribute.RequireClass[characterClass];
         if (needed == 0)
