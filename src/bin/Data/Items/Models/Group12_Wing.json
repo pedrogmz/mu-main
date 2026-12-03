@@ -1546,6 +1546,57 @@
       }
     },
     {
+      "number": 173,
+      "file": "Data/Item/NewClasses/IllusionKnight/jacquard_Ironcloak.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.5, 0.5],
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
+      "linkBone": 19,
+      "glow": {
+        "level": 0,
+        "excellent": false
+      }
+    },
+    {
+      "number": 174,
+      "file": "Data/Item/NewClasses/IllusionKnight/jacquard_Blackcloak.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.5, 0.5],
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
+      "linkBone": 19,
+      "glow": {
+        "level": 0,
+        "excellent": false
+      }
+    },
+    {
+      "number": 176,
+      "file": "Data/Item/NewClasses/IllusionKnight/jacquard_Desperatecloak.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.5, 0.5],
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
+      "linkBone": 19,
+      "glow": {
+        "level": 0,
+        "excellent": false
+      }
+    },
+    {
       "number": 262,
       "file": "Data/Item/MonsterWings/cape_of_death.bmd",
       "textureFolders": ["Item/MonsterWings"],
@@ -1608,6 +1659,40 @@
         "excellent": false
       },
       "effect": "wingsOfLife"
+    },
+    {
+      "number": 269,
+      "file": "Data/Item/NewClasses/GrowLancer/wing270.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.5],
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
+      "linkBone": 19,
+      "glow": {
+        "level": 0,
+        "excellent": false
+      }
+    },
+    {
+      "number": 270,
+      "file": "Data/Item/NewClasses/GrowLancer/wing271.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.5],
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
+      "linkBone": 19,
+      "glow": {
+        "level": 0,
+        "excellent": false
+      }
     },
     {
       "number": 414,
@@ -1737,6 +1822,21 @@
         "rotation": [270, 0, 45]
       },
       "linkBone": 19,
+      "glow": {
+        "level": 0,
+        "excellent": false
+      }
+    },
+    {
+      "number": 467,
+      "file": "Data/Item/NewClasses/RuneWizard/Wing52.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
       "glow": {
         "level": 0,
         "excellent": false
