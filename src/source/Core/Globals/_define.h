@@ -100,7 +100,8 @@ enum EPathDirection
 
 #define MAX_MODEL_MONSTER	400
 
-#define MODEL_BODY_NUM               24
+// The skins of the 21 Season 6 class forms and the 9 of the classes of later seasons (CLASS_SKIN_INDEX).
+#define MODEL_BODY_NUM               30
 #define MODEL_ITEM_COMMON_NUM		2
 #define MODEL_ITEM_COMMONCNT_RAGEFIGHTER	4
 #define DARKSIDE_TARGET_MAX		5

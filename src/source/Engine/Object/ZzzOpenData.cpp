@@ -97,6 +97,7 @@ void OpenPlayers()
     {
         Engine::Object::OpenPlayerClassBodyParts(i, useS6);
     }
+    Engine::Object::OpenLaterClassBodyParts();
 
     gLoadData.AccessModel(MODEL_MASK_HELM + 0, L"Data\\Player\\", L"MaskHelmMale", 1);
     gLoadData.AccessModel(MODEL_MASK_HELM + 5, L"Data\\Player\\", L"MaskHelmMale", 6);
@@ -269,6 +270,7 @@ void OpenPlayerTextures()
                 Engine::Object::OpenPlayerBodyTextures(j, i);
         }
     }
+    Engine::Object::OpenLaterClassBodyTextures();
 
     gLoadData.OpenTexture(MODEL_MASK_HELM + 0, L"Player\\");
     gLoadData.OpenTexture(MODEL_MASK_HELM + 5, L"Player\\");

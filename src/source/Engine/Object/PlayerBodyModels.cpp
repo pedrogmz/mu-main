@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "Engine/Object/PlayerBodyModels.h"
+#include "Character/CharacterManager.h"
 #include "Data/DataHandler/LoadData.h"
 #include "Core/Utilities/Log/MuLogger.h"
 #include "Render/Textures/ZzzTexture.h"
@@ -37,6 +38,11 @@ void ReleaseRejectedBody(BMD& model, std::span<const TextureProblem> problems)
         model.IndexTexture[i] = BITMAP_UNKNOWN;
     }
     model.Release();
+}
+
+int LaterClassBodySlot(const Engine::Object::PlayerBodyPart& part, CLASS_TYPE characterClass)
+{
+    return part.firstSlot + gCharacterManager.GetSkinModelIndex(characterClass);
 }
 
 void OpenBodyTextures(int slot, const std::wstring& fileName)
@@ -110,4 +116,34 @@ void Engine::Object::OpenPlayerBodyTextures(int stage, int baseClass)
     const int classOffset = stage * MAX_CLASS + baseClass;
     for (const PlayerBodyPart& part : PlayerBodyParts)
         OpenBodyTextures(part.firstSlot + classOffset, PlayerBodyFileName(stage, part, baseClass));
+}
+
+void Engine::Object::OpenLaterClassBodyParts()
+{
+    constexpr bool fileIsOptional = true;
+    for (const LaterClassBody& body : LaterClassBodies)
+    {
+        const CLASS_TYPE standIn = gCharacterManager.GetModelStandInClass(body.characterClass);
+        for (const PlayerBodyPart& part : PlayerBodyParts)
+        {
+            const int slot = LaterClassBodySlot(part, body.characterClass);
+            const std::wstring fileName = part.filePrefix + std::wstring(body.fileNumber);
+            if (!gLoadData.AccessModel(slot, LaterClassBodyFolder, fileName.c_str(), -1, fileIsOptional))
+                gLoadData.ShareModel(slot, LaterClassBodySlot(part, standIn));
+        }
+    }
+}
+
+void Engine::Object::OpenLaterClassBodyTextures()
+{
+    for (const LaterClassBody& body : LaterClassBodies)
+    {
+        for (const PlayerBodyPart& part : PlayerBodyParts)
+        {
+            // A shared part has the textures the stand-in's part opens.
+            const int slot = LaterClassBodySlot(part, body.characterClass);
+            if (!Models[slot].SharesData())
+                gLoadData.OpenTexture(slot, LaterClassBodyTextureFolder);
+        }
+    }
 }

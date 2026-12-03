@@ -32,13 +32,30 @@ Start stats (strength / agility / vitality / energy):
 | Rune Wizard | 13 / 18 / 14 / 40 |
 | Illusion Knight | 25 / 28 / 15 / 10 |
 
+## Bodies
+
+Each form has a skin of its own (`SKIN_CLASS_GROWLANCER` = 21 to `SKIN_CLASS_ILLUSIONMASTER` = 29, after the 21
+Season 6 forms), so its unequipped body parts have their own model slots. The parts are the season 22 files
+`HelmClass`, `ArmorClass`, `PantClass`, `GloveClass` and `BootClass` with these numbers, read from
+`Data/Player/NewClasses/` with their textures:
+
+| Class | First | Second | Third |
+|---|---|---|---|
+| Grow Lancer | `08` | `08` (there is no second body) | `308` |
+| Rune Wizard | `09` | `209` | `309` |
+| Illusion Knight | `14` | `214` | `314` |
+
+Those files are not published with this repository. The web build packs them from a folder next to the
+checkout, `kryon-client-private-data/Data` (`build-wasm.ps1 -PrivateData` names another one). A part whose file
+is missing shares the model of its *stand-in*'s part, so without the folder the classes look as before: the Grow
+Lancer as the elf, the Rune Wizard as the summoner, the Illusion Knight as the dark knight (and their second and
+third classes as the stand-in's). The stand-in also still gives the size, the face in the creation window and the
+animations: the player model has no actions of the new classes yet.
+
 ## What is still missing
 
-The classes have no models, items or skills of their own yet. Until they do:
+The classes have no skills of their own yet, and:
 
-- Each class is drawn with the models of a Season 6 class, its *stand-in*: the Grow Lancer as the
-  elf, the Rune Wizard as the summoner, the Illusion Knight as the dark knight (and their second
-  and third classes as the stand-in's).
 - The item, skill and set data only has columns for the seven Season 6 classes. The new classes
   can't equip any item and get no set mastery options.
 
