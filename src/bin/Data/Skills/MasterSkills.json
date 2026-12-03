@@ -85,8 +85,26 @@
       "how": "add"
     },
     {
+      "skill": 556,
+      "raises": "baseDamageBonus",
+      "how": "add"
+    },
+    {
+      "skill": 564,
+      "extendsDuration": true
+    },
+    {
+      "skill": 565,
+      "extendsDuration": true
+    },
+    {
       "skill": 569,
       "raises": "defenseRatePvmIncrease",
+      "how": "add"
+    },
+    {
+      "skill": 570,
+      "raises": "attackSpeedAny",
       "how": "add"
     },
     {
@@ -97,6 +115,16 @@
     {
       "skill": 573,
       "raises": "totalVitality",
+      "how": "add"
+    },
+    {
+      "skill": 593,
+      "raises": "attackSpeedAny",
+      "how": "add"
+    },
+    {
+      "skill": 594,
+      "raises": "attackSpeedAny",
       "how": "add"
     }
   ]
