@@ -497,6 +497,54 @@
         "color": "ice"
       },
       "renderStyle": "phoenixSoulStar"
+    },
+    {
+      "number": 101,
+      "file": "Data/Item/NewClasses/IllusionKnight/blade01.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.8, 0.85],
+        "rotation": [180, 270, 15]
+      },
+      "ground": {
+        "rotation": [60, 0, -45]
+      }
+    },
+    {
+      "number": 102,
+      "file": "Data/Item/NewClasses/IllusionKnight/blade02.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.8, 0.85],
+        "rotation": [180, 270, 15]
+      },
+      "ground": {
+        "rotation": [60, 0, -45]
+      }
+    },
+    {
+      "number": 103,
+      "file": "Data/Item/NewClasses/IllusionKnight/blade13.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.8, 0.85],
+        "rotation": [180, 270, 15]
+      },
+      "ground": {
+        "rotation": [60, 0, -45]
+      }
+    },
+    {
+      "number": 104,
+      "file": "Data/Item/NewClasses/IllusionKnight/blade14.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.8, 0.85],
+        "rotation": [180, 270, 15]
+      },
+      "ground": {
+        "rotation": [60, 0, -45]
+      }
     }
   ]
 }

@@ -284,6 +284,54 @@
         "meshes": [0]
       },
       "renderStyle": "strikerScepter"
+    },
+    {
+      "number": 28,
+      "file": "Data/Item/NewClasses/RuneWizard/mace08.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.8, 0.7],
+        "rotation": [180, 270, 25]
+      },
+      "ground": {
+        "rotation": [0, 270, -45]
+      }
+    },
+    {
+      "number": 29,
+      "file": "Data/Item/NewClasses/RuneWizard/Elhaz_Mace.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.8, 0.7],
+        "rotation": [180, 270, 25]
+      },
+      "ground": {
+        "rotation": [0, 270, -45]
+      }
+    },
+    {
+      "number": 30,
+      "file": "Data/Item/NewClasses/RuneWizard/Mace_17.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.8, 0.7],
+        "rotation": [180, 270, 25]
+      },
+      "ground": {
+        "rotation": [0, 270, -45]
+      }
+    },
+    {
+      "number": 31,
+      "file": "Data/Item/NewClasses/RuneWizard/LightLord_Mace.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.8, 0.7],
+        "rotation": [180, 270, 25]
+      },
+      "ground": {
+        "rotation": [0, 270, -45]
+      }
     }
   ]
 }
