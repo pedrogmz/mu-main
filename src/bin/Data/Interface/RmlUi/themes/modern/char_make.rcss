@@ -102,17 +102,20 @@
 }
 /* Gold left-accent bar (inset box-shadow, not a border-left -- keeps the 1px border-frame outline
    intact all the way around) -- reference's own .class-btn.is-selected treatment. */
-/* Every job button sits in one column; the tops are the original's own, in CLASS_* order:
-   The pitch is the original's, not this theme's own 24px buttons -- retune if that is ever wanted.
-   wizard/knight/elf/summoner run at a 26px pitch, then a gap, then rage-fighter/dark/dark-lord. */
-.job-btn { left: 346px; }
-.job-btn[job="wizard"]       { top: 131px; }
-.job-btn[job="knight"]       { top: 157px; }
-.job-btn[job="elf"]          { top: 183px; }
-.job-btn[job="summoner"]     { top: 209px; }
-.job-btn[job="rage-fighter"] { top: 246px; }
-.job-btn[job="dark"]         { top: 272px; }
-.job-btn[job="dark-lord"]    { top: 298px; }
+/* Every job button sits in one column, in the order of the original's classes and then the later-season
+   ones. Ten buttons fill the column between the stats and the name row only at a 19px pitch, so they are
+   only 18px tall (the original had seven, with a gap after the summoner). */
+.job-btn { left: 346px; height: 18px; line-height: 18px; }
+.job-btn[job="wizard"]          { top: 131px; }
+.job-btn[job="knight"]          { top: 150px; }
+.job-btn[job="elf"]             { top: 169px; }
+.job-btn[job="summoner"]        { top: 188px; }
+.job-btn[job="rage-fighter"]    { top: 207px; }
+.job-btn[job="dark"]            { top: 226px; }
+.job-btn[job="dark-lord"]       { top: 245px; }
+.job-btn[job="grow-lancer"]     { top: 264px; }
+.job-btn[job="rune-wizard"]     { top: 283px; }
+.job-btn[job="illusion-knight"] { top: 302px; }
 .job-btn.checked {
 	color: token(text-warm);
 	border-color: token(accent-gold-hover);

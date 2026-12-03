@@ -191,16 +191,11 @@ typedef struct
 {
     PBMSG_HEADER Header;
     BYTE         SubCode;
-    BYTE         MaxClass;
+    BYTE         UnlockFlags; // CharacterCreationUnlockFlags
     BYTE		 MoveCount;
     BYTE         CharacterCount;
     BYTE		 IsVaultExtended;
 } PHEADER_DEFAULT_CHARACTER_LIST, * LPPHEADER_DEFAULT_CHARACTER_LIST;
-
-#define CLASS_SUMMONER_CARD		0x01
-#define CLASS_DARK_LORD_CARD	0x02
-#define CLASS_DARK_CARD			0x04
-#define CLASS_CHARACTERCARD_TOTALCNT	3
 
 typedef struct
 {
@@ -211,7 +206,8 @@ typedef struct
 
 typedef struct
 {
-    bool bCharacterEnable[CLASS_CHARACTERCARD_TOTALCNT];
+    // The account's CharacterCreationUnlockFlags; GameLogic::CharacterCreation::IsClassUnlocked reads them.
+    BYTE unlockFlags;
 }CHARACTER_ENABLE, * LPCHARACTER_ENABLE;
 
 extern CHARACTER_ENABLE g_CharCardEnable;
@@ -376,7 +372,7 @@ typedef struct
     char         ID[MAX_USERNAME_SIZE];
     BYTE         Index;
     WORD         Level;
-    BYTE         Class; // SERVER_CLASS_TYPE, shifted by 3 bits
+    SERVER_CLASS_TYPE Class;
     //BYTE         Equipment[24];
 } PRECEIVE_CREATE_CHARACTER, * LPPRECEIVE_CREATE_CHARACTER;
 #pragma pack(pop)
@@ -1328,7 +1324,7 @@ typedef struct {
     BYTE         m_byKeyH;
     BYTE         m_byKeyL;
     BYTE         m_byReparation;
-    BYTE         m_byNumber; // SERVER_CLASS_TYPE, shifted by 3
+    BYTE         m_byNumber; // the reward value; the SERVER_CLASS_TYPE for a class evolution
 } PRECEIVE_QUEST_REPARATION, * LPPRECEIVE_QUEST_REPARATION;
 
 // GC[0xF6][0x0A]

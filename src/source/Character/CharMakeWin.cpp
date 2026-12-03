@@ -22,6 +22,8 @@
 
 #include "App/Platform/Windows/Local.h"
 #include "CharacterManager.h"
+#include "CharacterCreationUnlock.h"
+#include "ClassStartStats.h"
 #include "ClassStep.h"
 
 #include <algorithm>
@@ -43,31 +45,55 @@ namespace
 {
     constexpr std::size_t kMinCharacterNameLength = 4;
 
-    // A class's name, indexed by CLASS_*.
-    const wchar_t* const* const kJobNames[] = {
-        &I18N::Game::DarkWizard, &I18N::Game::DarkKnight, &I18N::Game::Elf,        &I18N::Game::MagicGladiator,
-        &I18N::Game::DarkLord,   &I18N::Game::Summoner,   &I18N::Game::RageFighter};
+    struct CreatableClass
+    {
+        CLASS_TYPE classType;
+        // Each theme's char_make.rcss places the button matching [job=<key>].
+        const char* key;
+        const wchar_t* const* name;
+        const wchar_t* const* description;
+    };
 
-    // A class's description, indexed by CLASS_*.
-    const wchar_t* const* const kJobDescriptions[] = {
-        &I18N::Game::KingdomOfWizardsDescendantOfArka,      &I18N::Game::KingdomOfKnightsDescendantOfLorencia,
-        &I18N::Game::KingdomOfElvesDescendantsOfNoria,      &I18N::Game::ComplexCharacterThatHasACharacteristics,
-        &I18N::Game::CharismaticCharacterThatCanCommandThe, &I18N::Game::StrongMentalityAndExcellentInsightCreates,
-        &I18N::Game::LegitimateBearersOfTheKarutanRoyal};
-    static_assert(std::size(kJobNames) == MAX_CLASS, "one name per creatable class");
-    static_assert(std::size(kJobDescriptions) == MAX_CLASS, "one description per creatable class");
+    // The classes the window offers, in the order of its job buttons.
+    const CreatableClass kCreatableClasses[] = {
+        {CLASS_WIZARD, "wizard", &I18N::Game::DarkWizard, &I18N::Game::KingdomOfWizardsDescendantOfArka},
+        {CLASS_KNIGHT, "knight", &I18N::Game::DarkKnight, &I18N::Game::KingdomOfKnightsDescendantOfLorencia},
+        {CLASS_ELF, "elf", &I18N::Game::Elf, &I18N::Game::KingdomOfElvesDescendantsOfNoria},
+        {CLASS_DARK, "dark", &I18N::Game::MagicGladiator, &I18N::Game::ComplexCharacterThatHasACharacteristics},
+        {CLASS_DARK_LORD, "dark-lord", &I18N::Game::DarkLord, &I18N::Game::CharismaticCharacterThatCanCommandThe},
+        {CLASS_SUMMONER, "summoner", &I18N::Game::Summoner, &I18N::Game::StrongMentalityAndExcellentInsightCreates},
+        {CLASS_RAGEFIGHTER, "rage-fighter", &I18N::Game::RageFighter, &I18N::Game::LegitimateBearersOfTheKarutanRoyal},
+        {CLASS_GROWLANCER, "grow-lancer", &I18N::Game::GrowLancer, &I18N::Game::GrowLancerDescription},
+        {CLASS_RUNEWIZARD, "rune-wizard", &I18N::Game::RuneWizard, &I18N::Game::RuneWizardDescription},
+        {CLASS_ILLUSIONKNIGHT, "illusion-knight", &I18N::Game::IllusionKnight, &I18N::Game::IllusionKnightDescription},
+    };
+    static_assert(sizeof(kCreatableClasses) / sizeof(kCreatableClasses[0]) == CCharMakeWin::kJobCount,
+                  "one job button per creatable class");
 
-    // A class's name (its job button and, while selected, the description title) in the current
-    // language; `classType` is one of the MAX_CLASS creatable classes.
+    // The job button index of a creatable class; 0 for any other class.
+    int GetJobIndex(CLASS_TYPE classType)
+    {
+        const auto it = std::find_if(std::begin(kCreatableClasses), std::end(kCreatableClasses),
+                                     [classType](const CreatableClass& entry) { return entry.classType == classType; });
+        return (it != std::end(kCreatableClasses)) ? static_cast<int>(std::distance(std::begin(kCreatableClasses), it))
+                                                   : 0;
+    }
+
+    const CreatableClass& GetCreatableClass(CLASS_TYPE classType)
+    {
+        return kCreatableClasses[GetJobIndex(classType)];
+    }
+
+    // A class's name (its job button and, while selected, the description title) in the current language.
     const wchar_t* GetJobName(CLASS_TYPE classType)
     {
-        return *kJobNames[classType];
+        return *GetCreatableClass(classType).name;
     }
 
     // A creatable class's description in the current language.
     const wchar_t* GetJobDescription(CLASS_TYPE classType)
     {
-        return *kJobDescriptions[classType];
+        return *GetCreatableClass(classType).description;
     }
 
     constexpr int kStatLineSpacing = 17;
@@ -78,30 +104,11 @@ namespace
     constexpr int kDefaultStatHeight = 80;
     constexpr const wchar_t* kDarkLordLeadershipStatValue = L"25";
 
-    // Indexed by CLASS_*; each theme's char_make.rcss places the button matching [job=<key>].
-    constexpr const char* kJobKeys[MAX_CLASS] = {
-        "wizard", "knight", "elf", "dark", "dark-lord", "summoner", "rage-fighter"
-    };
     constexpr int kDescSpriteOffsetY = 355;
     constexpr int kStatSpriteOffsetY = 24;
     constexpr int kDescriptionTextOffsetX = 10;
     constexpr int kDescriptionTextOffsetY = 12;
     constexpr int kDescriptionLineSpacing = 19;
-
-    struct ClassStats
-    {
-        std::array<const wchar_t*, 4> values;
-    };
-
-    constexpr std::array<ClassStats, MAX_CLASS> kClassStatTable{ {
-        ClassStats{ { L"18", L"18", L"15", L"30" } }, // Knight
-        ClassStats{ { L"28", L"20", L"25", L"10" } }, // Wizard
-        ClassStats{ { L"22", L"25", L"20", L"15" } }, // Elf
-        ClassStats{ { L"26", L"26", L"26", L"26" } }, // Magic Gladiator
-        ClassStats{ { L"26", L"20", L"20", L"15" } }, // Dark Lord
-        ClassStats{ { L"21", L"21", L"18", L"23" } }, // Summoner
-        ClassStats{ { L"32", L"27", L"25", L"20" } }, // Rage Fighter
-    } };
 
     struct ClassRenderParameters
     {
@@ -178,7 +185,7 @@ void CCharMakeWin::Create()
     m_LastDescription = nullptr;
 
     m_nSelJob = CLASS_KNIGHT;
-    m_aJobState[m_nSelJob].checked = true;
+    m_aJobState[GetJobIndex(m_nSelJob)].checked = true;
 
     // Builds once; Create() re-runs on resolution change.
     m_RmlView.Ensure();
@@ -191,9 +198,9 @@ void CCharMakeWin::Create()
 
 void CCharMakeWin::BindRmlModel(Rml::DataModelConstructor& c, CharMakeRmlModel& model)
 {
-    model.jobs.resize(MAX_CLASS);
-    for (int i = 0; i < MAX_CLASS; ++i)
-        model.jobs[i].key = kJobKeys[i];
+    model.jobs.resize(kJobCount);
+    for (int i = 0; i < kJobCount; ++i)
+        model.jobs[i].key = kCreatableClasses[i].key;
 
     // RegisterStruct()/RegisterArray() run against this Create() call's own
     // Rml::DataTypeRegister (RmlModelBinder.h), not one shared across calls -- so this
@@ -339,18 +346,11 @@ void CCharMakeWin::Show(bool bShow)
 
 void CCharMakeWin::UpdateDisplay()
 {
-    for (auto& state : m_aJobState)
-        state.enabled = true;
-
-#ifdef PBG_ADD_CHARACTERCARD
-    for (int i = 0; i < CLASS_CHARACTERCARD_TOTALCNT; ++i)
+    for (int jobIndex = 0; jobIndex < kJobCount; ++jobIndex)
     {
-        if (!g_CharCardEnable.bCharacterEnable[i])
-            m_aJobState[i + CLASS_DARK].enabled = false;
+        m_aJobState[jobIndex].enabled = GameLogic::CharacterCreation::IsClassUnlocked(
+            kCreatableClasses[jobIndex].classType, g_CharCardEnable.unlockFlags);
     }
-#else //PBG_ADD_CHARACTERCARD
-    m_aJobState[CLASS_SUMMONER].enabled = true;
-#endif //PBG_ADD_CHARACTERCARD
 
     const bool isDarkLord = (m_nSelJob == CLASS_DARK_LORD);
     m_asprBack[CMW_SPR_STAT].SetSize(0, isDarkLord ? kDarkLordStatHeight : kDefaultStatHeight, Y);
@@ -360,24 +360,25 @@ void CCharMakeWin::UpdateDisplay()
     SelectCreateCharacter();
 }
 
-void CCharMakeWin::RmlClickJob(int nClassIndex)
+void CCharMakeWin::RmlClickJob(int jobIndex)
 {
-    if (nClassIndex < 0 || nClassIndex >= MAX_CLASS)
+    if (jobIndex < 0 || jobIndex >= kJobCount)
         return;
-    if (!m_aJobState[nClassIndex].enabled)
+    if (!m_aJobState[jobIndex].enabled)
         return;
-    SelectJob(nClassIndex);
+    SelectJob(jobIndex);
 }
 
-void CCharMakeWin::SelectJob(int classIndex)
+void CCharMakeWin::SelectJob(int jobIndex)
 {
     for (auto& state : m_aJobState)
         state.checked = false;
-    m_aJobState[classIndex].checked = true;
+    m_aJobState[jobIndex].checked = true;
 
-    if (m_nSelJob != classIndex)
+    const CLASS_TYPE classType = kCreatableClasses[jobIndex].classType;
+    if (m_nSelJob != classType)
     {
-        m_nSelJob = static_cast<CLASS_TYPE>(classIndex);
+        m_nSelJob = classType;
         UpdateDisplay();
     }
 }
@@ -440,7 +441,8 @@ void CCharMakeWin::RequestCreateCharacter()
         rUIMng.PopUpMsgWin(MESSAGE_SPECIAL_NAME);
     else
     {
-        const auto classByte = static_cast<CharacterClassNumber>((CharacterView.Class << 2) + CharacterView.Skin);
+        const SERVER_CLASS_TYPE serverClass = gCharacterManager.ChangeClientClassTypeToServerClassType(CharacterView.Class);
+        const auto classByte = static_cast<CharacterClassNumber>(serverClass + CharacterView.Skin);
         CurrentProtocolState = REQUEST_CREATE_CHARACTER;
         SocketClient->ToGameServer()->SendCreateCharacter(MU_C16(InputText[0]), classByte);
         //SendRequestCreateCharacter(InputText[0], CharacterView.Class, CharacterView.Skin);
@@ -492,14 +494,14 @@ void CCharMakeWin::SyncRmlModel()
     syncLabel(&CharMakeRmlModel::statLabel3, "stat_label3", I18N::Game::Energy);
     syncLabel(&CharMakeRmlModel::statLabel4, "stat_label4", I18N::Game::Command);
 
-    const auto& stats = kClassStatTable[static_cast<std::size_t>(m_nSelJob)];
-    syncLabel(&CharMakeRmlModel::statValue0, "stat_value0", stats.values[0]);
-    syncLabel(&CharMakeRmlModel::statValue1, "stat_value1", stats.values[1]);
-    syncLabel(&CharMakeRmlModel::statValue2, "stat_value2", stats.values[2]);
-    syncLabel(&CharMakeRmlModel::statValue3, "stat_value3", stats.values[3]);
-    // The Dark Lord leadership row's value is a fixed constant in the original (not part of
-    // kClassStatTable) -- reproduced as-is, gated by dark_lord_extra above rather than a live
-    // 5th table column.
+    const GameLogic::Characters::StartStats stats = GameLogic::Characters::GetStartStats(m_nSelJob);
+    syncLabel(&CharMakeRmlModel::statValue0, "stat_value0", std::to_wstring(stats.strength).c_str());
+    syncLabel(&CharMakeRmlModel::statValue1, "stat_value1", std::to_wstring(stats.agility).c_str());
+    syncLabel(&CharMakeRmlModel::statValue2, "stat_value2", std::to_wstring(stats.vitality).c_str());
+    syncLabel(&CharMakeRmlModel::statValue3, "stat_value3", std::to_wstring(stats.energy).c_str());
+    // The Dark Lord leadership row's value is a fixed constant in the original (not one of the
+    // values above) -- reproduced as-is, gated by dark_lord_extra above rather than a live
+    // 5th stats row.
 
     // Same I18N lookup table used to build jobs[i].label (see SyncJobButtons()) -- the selected
     // class's own name, for the modern theme's description-panel title (legacy hides it).
@@ -529,12 +531,12 @@ void CCharMakeWin::SyncJobButtons()
     auto& model = m_RmlView.GetModel();
     auto& jobs = model.jobs;
     bool jobsDirty = false;
-    std::array<bool, MAX_CLASS> enabled{};
-    for (int classIndex = 0; classIndex < MAX_CLASS; ++classIndex)
+    std::array<bool, kJobCount> enabled{};
+    for (int jobIndex = 0; jobIndex < kJobCount; ++jobIndex)
     {
-        JobButtonEntry& entry = jobs[classIndex];
-        const bool checked = m_aJobState[classIndex].checked;
-        const bool disabled = !m_aJobState[classIndex].enabled;
+        JobButtonEntry& entry = jobs[jobIndex];
+        const bool checked = m_aJobState[jobIndex].checked;
+        const bool disabled = !m_aJobState[jobIndex].enabled;
         if (entry.checked != checked)
         {
             entry.checked = checked;
@@ -545,9 +547,9 @@ void CCharMakeWin::SyncJobButtons()
             entry.disabled = disabled;
             jobsDirty = true;
         }
-        enabled[classIndex] = !disabled;
+        enabled[jobIndex] = !disabled;
 
-        const std::string label = StringUtils::WideToNarrow(GetJobName(static_cast<CLASS_TYPE>(classIndex)));
+        const std::string label = StringUtils::WideToNarrow(*kCreatableClasses[jobIndex].name);
         if (entry.label != label)
         {
             entry.label = label;
@@ -557,8 +559,9 @@ void CCharMakeWin::SyncJobButtons()
     if (jobsDirty)
         m_RmlView.MarkDirty("jobs");
 
-    const int jobPrevious = UI::CharacterCreation::StepToEnabledClass(enabled, m_nSelJob, -1);
-    const int jobNext = UI::CharacterCreation::StepToEnabledClass(enabled, m_nSelJob, +1);
+    const int selectedJob = GetJobIndex(m_nSelJob);
+    const int jobPrevious = UI::CharacterCreation::StepToEnabledClass(enabled, selectedJob, -1);
+    const int jobNext = UI::CharacterCreation::StepToEnabledClass(enabled, selectedJob, +1);
     if (model.jobPrevious != jobPrevious)
     {
         model.jobPrevious = jobPrevious;
@@ -574,7 +577,9 @@ void CCharMakeWin::SyncJobButtons()
 void CCharMakeWin::SelectCreateCharacter()
 {
     CharacterView.Class = m_nSelJob;
-    CreateCharacterPointer(&CharacterView, static_cast<int>(MODEL_FACE) + CharacterView.Class, 0, 0);
+    // The face models have one slot per Season 6 class; a later class shows the face of its stand-in.
+    const CLASS_TYPE faceClass = gCharacterManager.GetModelStandInClass(CharacterView.Class);
+    CreateCharacterPointer(&CharacterView, static_cast<int>(MODEL_FACE) + faceClass, 0, 0);
     CharacterView.Object.Kind = 0;
     SetAction(&CharacterView.Object, 1);
 }
@@ -585,7 +590,7 @@ void CCharMakeWin::UpdateCreateCharacter()
     if (!CharacterAnimation(&CharacterView, o))
         SetAction(o, 0);
 
-    const ClassRenderParameters params = GetRenderParameters(CharacterView.Class);
+    const ClassRenderParameters params = GetRenderParameters(gCharacterManager.GetModelStandInClass(CharacterView.Class));
     Vector(1.0f, 1.0f, 1.0f, o->Light);
     if (params.overrideAngle)
         Vector(params.angleX, params.angleY, params.angleZ, o->Angle);
@@ -625,7 +630,7 @@ void CCharMakeWin::RenderPreviewInto(std::uint32_t width, std::uint32_t height)
     vec3_t Position, Angle;
 
     // The class's offset in the frame moves the camera the other way, so the character stays where it stands.
-    const ClassRenderParameters params = GetRenderParameters(CharacterView.Class);
+    const ClassRenderParameters params = GetRenderParameters(gCharacterManager.GetModelStandInClass(CharacterView.Class));
     vec3_t framed;
     Vector(o->Position[0] - params.positionOffsetX, o->Position[1], o->Position[2] - params.positionOffsetZ, framed);
     Vector(10, -500.f, 48.f, Position);

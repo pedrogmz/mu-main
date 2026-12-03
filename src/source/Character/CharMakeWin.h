@@ -48,7 +48,13 @@ protected:
         bool checked = false;
         bool enabled = true;
     };
-    JobButtonState m_aJobState[MAX_CLASS];
+public:
+    // The number of classes the window offers a job button for.
+    static constexpr int kJobCount = 10;
+
+protected:
+    // Indexed by job button (the order of the creatable classes in CharMakeWin.cpp).
+    JobButtonState m_aJobState[kJobCount];
 
     CLASS_TYPE m_nSelJob;
     wchar_t m_aszJobDesc[CMW_DESC_LINE_MAX][CMW_DESC_ROW_MAX];
@@ -73,7 +79,7 @@ public:
     // into the action here for the same reason as CLoginMainWin's fix: this fires from
     // RmlUiRuntime::ProcessSdlEvent(), called from Winmain's SDL event pump, always before
     // CSceneUICoordinator::Update() runs the same frame.
-    void RmlClickJob(int nClassIndex);
+    void RmlClickJob(int jobIndex);
     void RmlClickOk() { SubmitCreateCharacter(); }
     void RmlClickCancel() { CloseDialog(); }
 
@@ -117,7 +123,7 @@ private:
     struct JobButtonEntry
     {
         // Which class this button is, for the stylesheets to place it by ([job=...]). The set and
-        // its order are fixed (MAX_CLASS entries, CLASS_* order), so every position is static.
+        // its order are fixed (kJobCount entries), so every position is static.
         Rml::String key;
         bool checked = false;
         bool disabled = false;
@@ -168,7 +174,7 @@ private:
     UI::RmlBridge::RenderTarget m_PreviewTarget{
         [this](std::uint32_t width, std::uint32_t height) { RenderPreviewInto(width, height); }};
 
-    void SelectJob(int classIndex);
+    void SelectJob(int jobIndex);
     void SubmitCreateCharacter();
     void CloseDialog();
 

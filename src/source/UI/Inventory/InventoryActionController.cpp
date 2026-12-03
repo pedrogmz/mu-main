@@ -25,6 +25,7 @@
 #include "I18N/All.h"
 #include "GameLogic/Items/ShopRestrictions.h"
 #include "GameLogic/Items/TradeRestrictions.h"
+#include "Character/ClassStartStats.h"
 
 namespace mu::ui::window
 {
@@ -745,14 +746,13 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
         point[3] = CharacterAttribute->Energy + CharacterAttribute->AddEnergy;
         point[4] = CharacterAttribute->Charisma + CharacterAttribute->AddCharisma;
 
-        const unsigned char nStat[MAX_CLASS][5] = {
-            18, 18, 15, 30, 0,  28, 20, 25, 10, 0,  22, 25, 20, 15, 0,  26, 26, 26,
-            26, 0,  26, 20, 20, 15, 25, 21, 21, 18, 23, 0,  32, 27, 25, 20, 0,
-        };
+        const GameLogic::Characters::StartStats startStats =
+            GameLogic::Characters::GetStartStats(gCharacterManager.GetBaseClass(Hero->Class));
+        const WORD startPoint[5] = {startStats.strength, startStats.agility, startStats.vitality, startStats.energy,
+                                    startStats.command};
 
         const int attributeType = pItem->Type - (ITEM_RESET_FRUIT_STRENGTH);
-        const int characterClass = gCharacterManager.GetBaseClass(Hero->Class);
-        point[attributeType] -= nStat[characterClass][attributeType];
+        point[attributeType] -= startPoint[attributeType];
 
         if (point[attributeType] < (pItem->Durability * 10))
         {
