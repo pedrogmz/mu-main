@@ -105,17 +105,17 @@ CCharacterManager::~CCharacterManager() // OK
 
 CLASS_TYPE CCharacterManager::ChangeServerClassTypeToClientClassType(const SERVER_CLASS_TYPE byServerClassType)
 {
-    const auto it =
-        std::find_if(std::begin(kServerClassEntries), std::end(kServerClassEntries),
-                     [byServerClassType](const ServerClassEntry& entry) { return entry.serverClass == byServerClassType; });
+    const auto it = std::find_if(std::begin(kServerClassEntries), std::end(kServerClassEntries),
+                                 [byServerClassType](const ServerClassEntry& entry)
+                                 { return entry.serverClass == byServerClassType; });
     return (it != std::end(kServerClassEntries)) ? it->clientClass : CLASS_WIZARD;
 }
 
 SERVER_CLASS_TYPE CCharacterManager::ChangeClientClassTypeToServerClassType(const CLASS_TYPE byClientClassType)
 {
-    const auto it =
-        std::find_if(std::begin(kServerClassEntries), std::end(kServerClassEntries),
-                     [byClientClassType](const ServerClassEntry& entry) { return entry.clientClass == byClientClassType; });
+    const auto it = std::find_if(std::begin(kServerClassEntries), std::end(kServerClassEntries),
+                                 [byClientClassType](const ServerClassEntry& entry)
+                                 { return entry.clientClass == byClientClassType; });
     return (it != std::end(kServerClassEntries)) ? it->serverClass : DarkWizard;
 }
 
@@ -332,17 +332,26 @@ CLASS_TYPE CCharacterManager::GetModelStandInClass(const CLASS_TYPE byClass)
     switch (byClass)
     {
     // Grow Lancer: a female fighter, like the elf.
-    case CLASS_GROWLANCER: return CLASS_ELF;
-    case CLASS_MIRAGELANCER: return CLASS_MUSEELF;
-    case CLASS_SHININGLANCER: return CLASS_HIGHELF;
+    case CLASS_GROWLANCER:
+        return CLASS_ELF;
+    case CLASS_MIRAGELANCER:
+        return CLASS_MUSEELF;
+    case CLASS_SHININGLANCER:
+        return CLASS_HIGHELF;
     // Rune Wizard: a female caster, like the summoner.
-    case CLASS_RUNEWIZARD: return CLASS_SUMMONER;
-    case CLASS_RUNESPELLMASTER: return CLASS_BLOODYSUMMONER;
-    case CLASS_GRANDRUNEMASTER: return CLASS_DIMENSIONMASTER;
+    case CLASS_RUNEWIZARD:
+        return CLASS_SUMMONER;
+    case CLASS_RUNESPELLMASTER:
+        return CLASS_BLOODYSUMMONER;
+    case CLASS_GRANDRUNEMASTER:
+        return CLASS_DIMENSIONMASTER;
     // Illusion Knight: a male swordsman, like the knight.
-    case CLASS_ILLUSIONKNIGHT: return CLASS_KNIGHT;
-    case CLASS_MIRAGEKNIGHT: return CLASS_BLADEKNIGHT;
-    case CLASS_ILLUSIONMASTER: return CLASS_BLADEMASTER;
+    case CLASS_ILLUSIONKNIGHT:
+        return CLASS_KNIGHT;
+    case CLASS_MIRAGEKNIGHT:
+        return CLASS_BLADEKNIGHT;
+    case CLASS_ILLUSIONMASTER:
+        return CLASS_BLADEMASTER;
     // Every class is listed, without a default: a new class makes the compiler ask for its stand-in. The Season 6
     // classes have their own models.
     case CLASS_WIZARD:

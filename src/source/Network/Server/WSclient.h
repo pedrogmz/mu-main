@@ -191,7 +191,7 @@ typedef struct
 {
     PBMSG_HEADER Header;
     BYTE         SubCode;
-    BYTE         UnlockFlags; // CharacterCreationUnlockFlags
+    BYTE UnlockFlags; // CharacterCreationUnlockFlags
     BYTE		 MoveCount;
     BYTE         CharacterCount;
     BYTE		 IsVaultExtended;
@@ -1324,7 +1324,7 @@ typedef struct {
     BYTE         m_byKeyH;
     BYTE         m_byKeyL;
     BYTE         m_byReparation;
-    BYTE         m_byNumber; // the reward value; the SERVER_CLASS_TYPE for a class evolution
+    BYTE m_byNumber; // the reward value; the SERVER_CLASS_TYPE for a class evolution
 } PRECEIVE_QUEST_REPARATION, * LPPRECEIVE_QUEST_REPARATION;
 
 // GC[0xF6][0x0A]

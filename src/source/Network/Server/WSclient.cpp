@@ -821,7 +821,8 @@ void ReceiveCharacterListExtended(const BYTE* ReceiveBuffer)
     int Offset = sizeof(PHEADER_DEFAULT_CHARACTER_LIST);
 
 #ifdef _DEBUG
-    g_ConsoleDebug->Write(MCD_RECEIVE, L"[ReceiveList Count %d Unlock flags %d]", Data->CharacterCount, Data->UnlockFlags);
+    g_ConsoleDebug->Write(MCD_RECEIVE, L"[ReceiveList Count %d Unlock flags %d]", Data->CharacterCount,
+                          Data->UnlockFlags);
 #else
     g_ErrorReport.Write(L"[ReceiveList Count %d Unlock flags %d]", Data->CharacterCount, Data->UnlockFlags);
 #endif
@@ -10665,8 +10666,8 @@ void ReceiveQuestPrize(const BYTE* ReceiveBuffer)
         OBJECT* o = &c->Object;
         vec3_t Position;
 
-        auto byClass = gCharacterManager.ChangeServerClassTypeToClientClassType(
-            static_cast<SERVER_CLASS_TYPE>(Data->m_byNumber));
+        auto byClass =
+            gCharacterManager.ChangeServerClassTypeToClientClassType(static_cast<SERVER_CLASS_TYPE>(Data->m_byNumber));
         if (2 != gCharacterManager.GetStepClass(byClass))
             break;
 
@@ -10747,8 +10748,8 @@ void ReceiveQuestPrize(const BYTE* ReceiveBuffer)
         // Evolution from 2nd to 3rd class
         CHARACTER* c = &CharactersClient[Index];
 
-        auto byClass = gCharacterManager.ChangeServerClassTypeToClientClassType(
-            static_cast<SERVER_CLASS_TYPE>(Data->m_byNumber));
+        auto byClass =
+            gCharacterManager.ChangeServerClassTypeToClientClassType(static_cast<SERVER_CLASS_TYPE>(Data->m_byNumber));
         if (3 != gCharacterManager.GetStepClass(byClass))
             break;
 

@@ -13,13 +13,13 @@ struct ClassUnlockEntry
 
 // The bits of OpenMU's CharacterCreationUnlockFlags.
 constexpr ClassUnlockEntry kClassUnlockEntries[] = {
-    {CLASS_SUMMONER, 0x01},
-    {CLASS_DARK_LORD, 0x02},
-    {CLASS_DARK, 0x04},
-    {CLASS_RAGEFIGHTER, 0x08},
-    {CLASS_GROWLANCER, 0x10},
-    {CLASS_RUNEWIZARD, 0x20},
-    {CLASS_ILLUSIONKNIGHT, 0x40},
+    {CLASS_SUMMONER, 0x01},       // Summoner
+    {CLASS_DARK_LORD, 0x02},      // Dark Lord
+    {CLASS_DARK, 0x04},           // Magic Gladiator
+    {CLASS_RAGEFIGHTER, 0x08},    // Rage Fighter
+    {CLASS_GROWLANCER, 0x10},     // Grow Lancer
+    {CLASS_RUNEWIZARD, 0x20},     // Rune Wizard
+    {CLASS_ILLUSIONKNIGHT, 0x40}, // Illusion Knight
 };
 } // namespace
 

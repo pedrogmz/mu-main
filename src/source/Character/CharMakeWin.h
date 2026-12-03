@@ -48,6 +48,7 @@ protected:
         bool checked = false;
         bool enabled = true;
     };
+
 public:
     // The number of classes the window offers a job button for.
     static constexpr int kJobCount = 10;

@@ -441,7 +441,8 @@ void CCharMakeWin::RequestCreateCharacter()
         rUIMng.PopUpMsgWin(MESSAGE_SPECIAL_NAME);
     else
     {
-        const SERVER_CLASS_TYPE serverClass = gCharacterManager.ChangeClientClassTypeToServerClassType(CharacterView.Class);
+        const SERVER_CLASS_TYPE serverClass =
+            gCharacterManager.ChangeClientClassTypeToServerClassType(CharacterView.Class);
         const auto classByte = static_cast<CharacterClassNumber>(serverClass + CharacterView.Skin);
         CurrentProtocolState = REQUEST_CREATE_CHARACTER;
         SocketClient->ToGameServer()->SendCreateCharacter(MU_C16(InputText[0]), classByte);
@@ -590,7 +591,8 @@ void CCharMakeWin::UpdateCreateCharacter()
     if (!CharacterAnimation(&CharacterView, o))
         SetAction(o, 0);
 
-    const ClassRenderParameters params = GetRenderParameters(gCharacterManager.GetModelStandInClass(CharacterView.Class));
+    const ClassRenderParameters params =
+        GetRenderParameters(gCharacterManager.GetModelStandInClass(CharacterView.Class));
     Vector(1.0f, 1.0f, 1.0f, o->Light);
     if (params.overrideAngle)
         Vector(params.angleX, params.angleY, params.angleZ, o->Angle);
@@ -630,7 +632,8 @@ void CCharMakeWin::RenderPreviewInto(std::uint32_t width, std::uint32_t height)
     vec3_t Position, Angle;
 
     // The class's offset in the frame moves the camera the other way, so the character stays where it stands.
-    const ClassRenderParameters params = GetRenderParameters(gCharacterManager.GetModelStandInClass(CharacterView.Class));
+    const ClassRenderParameters params =
+        GetRenderParameters(gCharacterManager.GetModelStandInClass(CharacterView.Class));
     vec3_t framed;
     Vector(o->Position[0] - params.positionOffsetX, o->Position[1], o->Position[2] - params.positionOffsetZ, framed);
     Vector(10, -500.f, 48.f, Position);
