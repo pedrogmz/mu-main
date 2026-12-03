@@ -586,6 +586,13 @@ typedef struct
     BYTE    byRequestType;
     BYTE    byRequestClass[MAX_CLASS];
     short   shQuestStartText[4];
+
+    // What the act asks of the base class (0: nothing); the quest data has a column only for the MAX_CLASS Season 6
+    // base classes, so it asks nothing of the classes of later seasons.
+    BYTE GetRequestClass(int baseClass) const
+    {
+        return (baseClass >= 0 && baseClass < MAX_CLASS) ? byRequestClass[baseClass] : 0;
+    }
 } QUEST_CLASS_ACT;
 
 typedef struct

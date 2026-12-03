@@ -8031,6 +8031,42 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="Fist Master" xml:space="preserve">
     <value>Fist Master</value>
   </data>
+  <data name="Grow Lancer" xml:space="preserve">
+    <value>Grow Lancer</value>
+  </data>
+  <data name="Mirage Lancer" xml:space="preserve">
+    <value>Mirage Lancer</value>
+  </data>
+  <data name="Shining Lancer" xml:space="preserve">
+    <value>Shining Lancer</value>
+  </data>
+  <data name="Rune Wizard" xml:space="preserve">
+    <value>Rune Wizard</value>
+  </data>
+  <data name="Rune Spell Master" xml:space="preserve">
+    <value>Rune Spell Master</value>
+  </data>
+  <data name="Grand Rune Master" xml:space="preserve">
+    <value>Grand Rune Master</value>
+  </data>
+  <data name="Illusion Knight" xml:space="preserve">
+    <value>Illusion Knight</value>
+  </data>
+  <data name="Mirage Knight" xml:space="preserve">
+    <value>Mirage Knight</value>
+  </data>
+  <data name="Illusion Master" xml:space="preserve">
+    <value>Illusion Master</value>
+  </data>
+  <data name="GrowLancerDescription" xml:space="preserve">
+    <value>A lancer who fights with spear and shield. She switches between rage and calm to strike hard or to guard herself.</value>
+  </data>
+  <data name="RuneWizardDescription" xml:space="preserve">
+    <value>A mage who binds the elements into runes. Her rune spells hit enemies from afar with fire, ice and lightning.</value>
+  </data>
+  <data name="IllusionKnightDescription" xml:space="preserve">
+    <value>A knight of illusions. He confuses his enemies with phantom images and strikes them with his blade from the shadows.</value>
+  </data>
   <data name="LegitimateBearersOfTheKarutanRoyal" xml:space="preserve">
     <value>Legitimate bearers of the Karutan Royal Knights and martial artists of great physical strength. They also help other party memgers by casting subsidiary buffs.</value>
   </data>

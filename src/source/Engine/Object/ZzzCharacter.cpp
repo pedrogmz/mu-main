@@ -10197,15 +10197,16 @@ void RenderCharacter(const CHARACTER* c, const OBJECT* o, int Select)
 
                     BMD* b = &Models[Type];
 
-                    if (CLASS_RAGEFIGHTER == gCharacterManager.GetBaseClass(c->Class))
+                    // The armor models hold two skins per Season 6 class; a later class wears its stand-in's.
+                    const CLASS_TYPE skinBaseClass =
+                        gCharacterManager.GetBaseClass(gCharacterManager.GetModelStandInClass(c->Class));
+                    if (CLASS_RAGEFIGHTER == skinBaseClass)
                     {
-                        b->Skin =
-                            gCharacterManager.GetBaseClass(c->Class) * 2 + gCharacterManager.IsThirdClass(c->Class);
+                        b->Skin = skinBaseClass * 2 + gCharacterManager.IsThirdClass(c->Class);
                     }
                     else
                     {
-                        b->Skin =
-                            gCharacterManager.GetBaseClass(c->Class) * 2 + gCharacterManager.IsSecondClass(c->Class);
+                        b->Skin = skinBaseClass * 2 + gCharacterManager.IsSecondClass(c->Class);
                     }
 
                     if (gCharacterManager.GetBaseClass(c->Class) == CLASS_DARK_LORD && i == BODYPART_HELM)
@@ -12895,7 +12896,8 @@ void SetCharacterScale(CHARACTER* c)
     {
         if (c->Skin == 0)
         {
-            switch (gCharacterManager.GetBaseClass(c->Class))
+            // A later class has the size of its stand-in, whose models it wears.
+            switch (gCharacterManager.GetBaseClass(gCharacterManager.GetModelStandInClass(c->Class)))
             {
             case CLASS_WIZARD:    c->Object.Scale = 0.9f; break;
             case CLASS_KNIGHT:    c->Object.Scale = 0.9f; break;
@@ -12916,13 +12918,23 @@ void SetCharacterScale(CHARACTER* c)
             case CLASS_LORDEMPEROR:
             case CLASS_DIMENSIONMASTER:
             case CLASS_TEMPLENIGHT:
+            case CLASS_GROWLANCER:
+            case CLASS_RUNEWIZARD:
+            case CLASS_ILLUSIONKNIGHT:
+            case CLASS_MIRAGELANCER:
+            case CLASS_RUNESPELLMASTER:
+            case CLASS_MIRAGEKNIGHT:
+            case CLASS_SHININGLANCER:
+            case CLASS_GRANDRUNEMASTER:
+            case CLASS_ILLUSIONMASTER:
             case CLASS_UNDEFINED:
                 break;
             }
         }
         else
         {
-            switch (gCharacterManager.GetBaseClass(c->Class))
+            // A later class has the size of its stand-in, whose models it wears.
+            switch (gCharacterManager.GetBaseClass(gCharacterManager.GetModelStandInClass(c->Class)))
             {
             case CLASS_WIZARD:    c->Object.Scale = 0.93f; break;
             case CLASS_KNIGHT:    c->Object.Scale = 0.93f; break;
@@ -12943,6 +12955,15 @@ void SetCharacterScale(CHARACTER* c)
             case CLASS_LORDEMPEROR:
             case CLASS_DIMENSIONMASTER:
             case CLASS_TEMPLENIGHT:
+            case CLASS_GROWLANCER:
+            case CLASS_RUNEWIZARD:
+            case CLASS_ILLUSIONKNIGHT:
+            case CLASS_MIRAGELANCER:
+            case CLASS_RUNESPELLMASTER:
+            case CLASS_MIRAGEKNIGHT:
+            case CLASS_SHININGLANCER:
+            case CLASS_GRANDRUNEMASTER:
+            case CLASS_ILLUSIONMASTER:
             case CLASS_UNDEFINED:
                 break;
             }

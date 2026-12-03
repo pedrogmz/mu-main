@@ -118,6 +118,10 @@ static_assert(MASTERY_OPTION == AT_SET_OPTION_ICE_MASTERY - AT_SET_OPTION_IMPROV
 // as it is, 2 only once it has its second class (`secondClass`).
 bool FulfillsClassRequirement(const ITEM_SET_OPTION& setOptions, int firstClass, int secondClass)
 {
+    // The set data names only the MAX_CLASS Season 6 base classes.
+    if (firstClass < 0 || firstClass >= MAX_CLASS)
+        return false;
+
     const int requirement = setOptions.byRequireClass[firstClass];
     return requirement != 0 && secondClass >= requirement - 1;
 }

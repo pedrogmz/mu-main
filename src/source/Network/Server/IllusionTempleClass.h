@@ -19,7 +19,7 @@ constexpr std::optional<SERVER_CLASS_TYPE> DecodeIllusionTempleClass(std::uint8_
         std::uint8_t wire;
         SERVER_CLASS_TYPE serverClass;
     };
-    constexpr std::array<WireClass, 18> Classes{{
+    constexpr std::array<WireClass, 27> Classes{{
         {0x00, DarkWizard},
         {0x20, SoulMaster},
         {0x30, GrandMaster},
@@ -38,6 +38,15 @@ constexpr std::optional<SERVER_CLASS_TYPE> DecodeIllusionTempleClass(std::uint8_
         {0x35, DimensionMaster},
         {0x06, RageFighter},
         {0x36, FistMaster},
+        {0x07, GrowLancer},
+        {0x27, MirageLancer},
+        {0x37, ShiningLancer},
+        {0x08, RuneWizard},
+        {0x28, RuneSpellMaster},
+        {0x38, GrandRuneMaster},
+        {0x09, IllusionKnight},
+        {0x29, MirageKnight},
+        {0x39, IllusionMaster},
     }};
     for (const auto& entry : Classes)
     {
