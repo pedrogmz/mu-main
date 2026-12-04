@@ -821,10 +821,15 @@ void ReceiveCharacterListExtended(const BYTE* ReceiveBuffer)
     int Offset = sizeof(PHEADER_DEFAULT_CHARACTER_LIST);
 
 #ifdef _DEBUG
-    g_ConsoleDebug->Write(MCD_RECEIVE, L"[ReceiveList Count %d Max class %d]", Data->CharacterCount, Data->MaxClass);
+    g_ConsoleDebug->Write(MCD_RECEIVE, L"[ReceiveList Count %d Unlock flags %d]", Data->CharacterCount,
+                          Data->UnlockFlags);
 #else
-    g_ErrorReport.Write(L"[ReceiveList Count %d Max class %d]", Data->CharacterCount, Data->MaxClass);
+    g_ErrorReport.Write(L"[ReceiveList Count %d Unlock flags %d]", Data->CharacterCount, Data->UnlockFlags);
 #endif
+
+    // The list carries the account's unlock flags as well; the server sends them again (0xDE 0x00) only when some
+    // are set, so an account without any must not keep the ones of the account before.
+    g_CharCardEnable.unlockFlags = Data->UnlockFlags;
 
     const int totalSize = ReceiveBuffer[1];
     const int entrySize = (Data->CharacterCount > 0)
@@ -926,22 +931,9 @@ CHARACTER_ENABLE g_CharCardEnable;
 void ReceiveCharacterCard_New(const BYTE* ReceiveBuffer)
 {
     auto Data = (LPPHEADER_CHARACTERCARD)ReceiveBuffer;
-    g_CharCardEnable.bCharacterEnable[0] = false;
-    g_CharCardEnable.bCharacterEnable[1] = false;
-    g_CharCardEnable.bCharacterEnable[2] = false;
+    g_CharCardEnable.unlockFlags = Data->CharacterCard;
 
-    if ((Data->CharacterCard & CLASS_DARK_CARD) == CLASS_DARK_CARD)
-        g_CharCardEnable.bCharacterEnable[0] = true;
-
-    if ((Data->CharacterCard & CLASS_DARK_LORD_CARD) == CLASS_DARK_LORD_CARD)
-        g_CharCardEnable.bCharacterEnable[1] = true;
-
-    if ((Data->CharacterCard & CLASS_SUMMONER_CARD) == CLASS_SUMMONER_CARD)
-        g_CharCardEnable.bCharacterEnable[2] = true;
-
-    g_ConsoleDebug->Write(MCD_NORMAL, L"[BOTH MESSAGE] CharacterCard Recv %d = %d %d %d", Data->CharacterCard,
-                          g_CharCardEnable.bCharacterEnable[0], g_CharCardEnable.bCharacterEnable[1],
-                          g_CharCardEnable.bCharacterEnable[2]);
+    g_ConsoleDebug->Write(MCD_NORMAL, L"[BOTH MESSAGE] CharacterCard Recv %d", Data->CharacterCard);
 }
 
 void ReceiveCreateCharacter(const BYTE* ReceiveBuffer)
@@ -988,7 +980,7 @@ void ReceiveCreateCharacter(const BYTE* ReceiveBuffer)
 
         CreateHero(Data->Index, CharacterView.Class, CharacterView.Skin, fPos[0], fPos[1], fAngle);
         CharactersClient[Data->Index].Level = Data->Level;
-        auto serverClass = (SERVER_CLASS_TYPE)(Data->Class >> 3);
+        auto serverClass = Data->Class;
         auto iClass = gCharacterManager.ChangeServerClassTypeToClientClassType(serverClass);
         mu::log::Get("network")->info("[CreateCharacter] success serverClass={} clientClass={}",
                                       static_cast<int>(serverClass), static_cast<int>(iClass));
@@ -10674,8 +10666,8 @@ void ReceiveQuestPrize(const BYTE* ReceiveBuffer)
         OBJECT* o = &c->Object;
         vec3_t Position;
 
-        auto byClass = gCharacterManager.ChangeServerClassTypeToClientClassType(
-            static_cast<SERVER_CLASS_TYPE>((Data->m_byNumber >> 3)));
+        auto byClass =
+            gCharacterManager.ChangeServerClassTypeToClientClassType(static_cast<SERVER_CLASS_TYPE>(Data->m_byNumber));
         if (2 != gCharacterManager.GetStepClass(byClass))
             break;
 
@@ -10756,8 +10748,8 @@ void ReceiveQuestPrize(const BYTE* ReceiveBuffer)
         // Evolution from 2nd to 3rd class
         CHARACTER* c = &CharactersClient[Index];
 
-        auto byClass = gCharacterManager.ChangeServerClassTypeToClientClassType(
-            static_cast<SERVER_CLASS_TYPE>((Data->m_byNumber >> 3)));
+        auto byClass =
+            gCharacterManager.ChangeServerClassTypeToClientClassType(static_cast<SERVER_CLASS_TYPE>(Data->m_byNumber));
         if (3 != gCharacterManager.GetStepClass(byClass))
             break;
 

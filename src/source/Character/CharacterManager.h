@@ -6,6 +6,7 @@ public:
     CCharacterManager();
     virtual ~CCharacterManager();
     CLASS_TYPE ChangeServerClassTypeToClientClassType(const SERVER_CLASS_TYPE byServerClassType);
+    SERVER_CLASS_TYPE ChangeClientClassTypeToServerClassType(const CLASS_TYPE byClientClassType);
     bool IsSecondClass(const CLASS_TYPE byClass);
     bool IsThirdClass(const CLASS_TYPE byClass);
     bool IsMasterLevel(const CLASS_TYPE byClass);
@@ -21,9 +22,16 @@ public:
 
     int IsFemale(CLASS_TYPE iClass)
     {
-        return (this->GetBaseClass(iClass) == CLASS_ELF || this->GetBaseClass(iClass) == CLASS_SUMMONER);
+        const CLASS_TYPE modelBaseClass = this->GetBaseClass(this->GetModelStandInClass(iClass));
+        return (modelBaseClass == CLASS_ELF || modelBaseClass == CLASS_SUMMONER);
     }
     CLASS_SKIN_INDEX GetSkinModelIndex(const CLASS_TYPE byClass);
+    // Whether the class is one of the Season 6 classes. Only those have a column in the tables that hold MAX_CLASS
+    // base classes (item and skill requirements, quests, model slots).
+    bool IsLegacyClass(const CLASS_TYPE byClass);
+    // The Season 6 class whose models a class of a later season borrows until it has its own; the class itself for
+    // the Season 6 classes.
+    CLASS_TYPE GetModelStandInClass(const CLASS_TYPE byClass);
     BYTE GetStepClass(const CLASS_TYPE byClass);
     int GetEquipedBowType(const CHARACTER* pChar);
     int GetEquipedBowType();

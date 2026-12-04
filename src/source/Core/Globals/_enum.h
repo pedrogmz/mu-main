@@ -3364,7 +3364,21 @@ enum CLASS_TYPE : BYTE
     CLASS_DIMENSIONMASTER,
     CLASS_TEMPLENIGHT,
 
-    CLASS_END = CLASS_TEMPLENIGHT
+    // Classes of later seasons come after the Season 6 classes, so the data files and model slots that hold
+    // MAX_CLASS base classes keep their layout. CCharacterManager::IsLegacyClass tells them apart.
+    CLASS_GROWLANCER,
+    CLASS_RUNEWIZARD,
+    CLASS_ILLUSIONKNIGHT,
+
+    CLASS_MIRAGELANCER,
+    CLASS_RUNESPELLMASTER,
+    CLASS_MIRAGEKNIGHT,
+
+    CLASS_SHININGLANCER,
+    CLASS_GRANDRUNEMASTER,
+    CLASS_ILLUSIONMASTER,
+
+    CLASS_END = CLASS_ILLUSIONMASTER
 };
 
 enum CLASS_SKIN_INDEX : BYTE
@@ -3409,6 +3423,15 @@ enum SERVER_CLASS_TYPE : BYTE
     DimensionMaster = 23,
     RageFighter = 24,
     FistMaster = 25,
+    GrowLancer = 28,
+    MirageLancer = 30,
+    ShiningLancer = 31,
+    RuneWizard = 32,
+    RuneSpellMaster = 34,
+    GrandRuneMaster = 35,
+    IllusionKnight = 36,
+    MirageKnight = 38,
+    IllusionMaster = 39,
 };
 
 enum MonsterSkillType

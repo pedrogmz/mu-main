@@ -188,6 +188,14 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME character_creation_unlock_tests
+    SOURCES
+        test_character_creation_unlock.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Character/CharacterCreationUnlock.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Character/ClassStartStats.cpp
+)
+
+mu_add_test(
     NAME party_list_layout_tests
     SOURCES
         test_party_list_layout.cpp

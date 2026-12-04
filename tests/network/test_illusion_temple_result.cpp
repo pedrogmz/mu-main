@@ -16,7 +16,7 @@ using Network::Packets::DecodeIllusionTempleClass;
 using Network::Packets::ParseIllusionTempleResult;
 
 // Expected values from OpenMU's ToIllusionTempleCharacterClass and CharacterClassNumber.
-constexpr std::array<std::array<std::uint8_t, 2>, 18> Classes{{
+constexpr std::array<std::array<std::uint8_t, 2>, 27> Classes{{
     {0x00, 0},
     {0x20, 2},
     {0x30, 3},
@@ -35,6 +35,15 @@ constexpr std::array<std::array<std::uint8_t, 2>, 18> Classes{{
     {0x35, 23},
     {0x06, 24},
     {0x36, 25},
+    {0x07, 28},
+    {0x27, 30},
+    {0x37, 31},
+    {0x08, 32},
+    {0x28, 34},
+    {0x38, 35},
+    {0x09, 36},
+    {0x29, 38},
+    {0x39, 39},
 }};
 
 // C1 BF04 with one 20-byte Blade Master row, including nonzero alignment bytes.
@@ -59,7 +68,7 @@ std::vector<std::uint8_t> TwoPlayers()
 }
 } // namespace
 
-TEST_CASE("Temple result decodes all 18 OpenMU packed classes [network][temple-result]")
+TEST_CASE("Temple result decodes all 27 OpenMU packed classes [network][temple-result]")
 {
     for (const auto& [wireClass, serverClass] : Classes)
     {

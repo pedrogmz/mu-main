@@ -43,6 +43,53 @@ namespace
         {CLASS_DIMENSIONMASTER, &I18N::Game::DimensionMaster},
         {CLASS_RAGEFIGHTER, &I18N::Game::RageFighter},
         {CLASS_TEMPLENIGHT, &I18N::Game::FistMaster},
+        {CLASS_GROWLANCER, &I18N::Game::GrowLancer},
+        {CLASS_MIRAGELANCER, &I18N::Game::MirageLancer},
+        {CLASS_SHININGLANCER, &I18N::Game::ShiningLancer},
+        {CLASS_RUNEWIZARD, &I18N::Game::RuneWizard},
+        {CLASS_RUNESPELLMASTER, &I18N::Game::RuneSpellMaster},
+        {CLASS_GRANDRUNEMASTER, &I18N::Game::GrandRuneMaster},
+        {CLASS_ILLUSIONKNIGHT, &I18N::Game::IllusionKnight},
+        {CLASS_MIRAGEKNIGHT, &I18N::Game::MirageKnight},
+        {CLASS_ILLUSIONMASTER, &I18N::Game::IllusionMaster},
+    };
+
+    struct ServerClassEntry
+    {
+        CLASS_TYPE clientClass;
+        SERVER_CLASS_TYPE serverClass;
+    };
+
+    // Every class with its number in the protocol. The server numbers are base * 4 + step (first class + 0, second
+    // class + 2, third class + 3).
+    constexpr ServerClassEntry kServerClassEntries[] = {
+        {CLASS_WIZARD, DarkWizard},
+        {CLASS_SOULMASTER, SoulMaster},
+        {CLASS_GRANDMASTER, GrandMaster},
+        {CLASS_KNIGHT, DarkKnight},
+        {CLASS_BLADEKNIGHT, BladeKnight},
+        {CLASS_BLADEMASTER, BladeMaster},
+        {CLASS_ELF, FairyElf},
+        {CLASS_MUSEELF, MuseElf},
+        {CLASS_HIGHELF, HighElf},
+        {CLASS_DARK, MagicGladiator},
+        {CLASS_DUELMASTER, DuelMaster},
+        {CLASS_DARK_LORD, DarkLord},
+        {CLASS_LORDEMPEROR, LordEmperor},
+        {CLASS_SUMMONER, Summoner},
+        {CLASS_BLOODYSUMMONER, BloodySummoner},
+        {CLASS_DIMENSIONMASTER, DimensionMaster},
+        {CLASS_RAGEFIGHTER, RageFighter},
+        {CLASS_TEMPLENIGHT, FistMaster},
+        {CLASS_GROWLANCER, GrowLancer},
+        {CLASS_MIRAGELANCER, MirageLancer},
+        {CLASS_SHININGLANCER, ShiningLancer},
+        {CLASS_RUNEWIZARD, RuneWizard},
+        {CLASS_RUNESPELLMASTER, RuneSpellMaster},
+        {CLASS_GRANDRUNEMASTER, GrandRuneMaster},
+        {CLASS_ILLUSIONKNIGHT, IllusionKnight},
+        {CLASS_MIRAGEKNIGHT, MirageKnight},
+        {CLASS_ILLUSIONMASTER, IllusionMaster},
     };
 }
 
@@ -58,47 +105,18 @@ CCharacterManager::~CCharacterManager() // OK
 
 CLASS_TYPE CCharacterManager::ChangeServerClassTypeToClientClassType(const SERVER_CLASS_TYPE byServerClassType)
 {
-    switch (byServerClassType)
-    {
-    case DarkWizard:
-        return CLASS_WIZARD;
-    case SoulMaster:
-        return CLASS_SOULMASTER;
-    case GrandMaster:
-        return CLASS_GRANDMASTER;
-    case DarkKnight:
-        return CLASS_KNIGHT;
-    case BladeKnight:
-        return CLASS_BLADEKNIGHT;
-    case BladeMaster:
-        return CLASS_BLADEMASTER;
-    case FairyElf:
-        return CLASS_ELF;
-    case MuseElf:
-        return CLASS_MUSEELF;
-    case HighElf:
-        return CLASS_HIGHELF;
-    case MagicGladiator:
-        return CLASS_DARK;
-    case DuelMaster:
-        return CLASS_DUELMASTER;
-    case DarkLord:
-        return CLASS_DARK_LORD;
-    case LordEmperor:
-        return CLASS_LORDEMPEROR;
-    case Summoner:
-        return CLASS_SUMMONER;
-    case BloodySummoner:
-        return CLASS_BLOODYSUMMONER;
-    case DimensionMaster:
-        return CLASS_DIMENSIONMASTER;
-    case RageFighter:
-        return CLASS_RAGEFIGHTER;
-    case FistMaster:
-        return CLASS_TEMPLENIGHT;
-    }
+    const auto it = std::find_if(std::begin(kServerClassEntries), std::end(kServerClassEntries),
+                                 [byServerClassType](const ServerClassEntry& entry)
+                                 { return entry.serverClass == byServerClassType; });
+    return (it != std::end(kServerClassEntries)) ? it->clientClass : CLASS_WIZARD;
+}
 
-    return CLASS_WIZARD;
+SERVER_CLASS_TYPE CCharacterManager::ChangeClientClassTypeToServerClassType(const CLASS_TYPE byClientClassType)
+{
+    const auto it = std::find_if(std::begin(kServerClassEntries), std::end(kServerClassEntries),
+                                 [byClientClassType](const ServerClassEntry& entry)
+                                 { return entry.clientClass == byClientClassType; });
+    return (it != std::end(kServerClassEntries)) ? it->serverClass : DarkWizard;
 }
 
 CLASS_TYPE CCharacterManager::GetBaseClass(CLASS_TYPE iClass)
@@ -123,6 +141,15 @@ CLASS_TYPE CCharacterManager::GetBaseClass(CLASS_TYPE iClass)
         return CLASS_DARK_LORD;
     case CLASS_TEMPLENIGHT:
         return CLASS_RAGEFIGHTER;
+    case CLASS_MIRAGELANCER:
+    case CLASS_SHININGLANCER:
+        return CLASS_GROWLANCER;
+    case CLASS_RUNESPELLMASTER:
+    case CLASS_GRANDRUNEMASTER:
+        return CLASS_RUNEWIZARD;
+    case CLASS_MIRAGEKNIGHT:
+    case CLASS_ILLUSIONMASTER:
+        return CLASS_ILLUSIONKNIGHT;
     // Every class is listed, without a default: a new class makes the compiler ask for its base class.
     case CLASS_WIZARD:
     case CLASS_KNIGHT:
@@ -131,6 +158,9 @@ CLASS_TYPE CCharacterManager::GetBaseClass(CLASS_TYPE iClass)
     case CLASS_DARK_LORD:
     case CLASS_SUMMONER:
     case CLASS_RAGEFIGHTER:
+    case CLASS_GROWLANCER:
+    case CLASS_RUNEWIZARD:
+    case CLASS_ILLUSIONKNIGHT:
     case CLASS_UNDEFINED:
         break;
     }
@@ -146,6 +176,9 @@ bool CCharacterManager::IsSecondClass(const CLASS_TYPE byClass)
     case CLASS_BLADEKNIGHT:
     case CLASS_MUSEELF:
     case CLASS_BLOODYSUMMONER:
+    case CLASS_MIRAGELANCER:
+    case CLASS_RUNESPELLMASTER:
+    case CLASS_MIRAGEKNIGHT:
         return true;
     // Every class is listed, without a default: a new class makes the compiler ask which step it is.
     case CLASS_WIZARD:
@@ -162,6 +195,12 @@ bool CCharacterManager::IsSecondClass(const CLASS_TYPE byClass)
     case CLASS_LORDEMPEROR:
     case CLASS_DIMENSIONMASTER:
     case CLASS_TEMPLENIGHT:
+    case CLASS_GROWLANCER:
+    case CLASS_RUNEWIZARD:
+    case CLASS_ILLUSIONKNIGHT:
+    case CLASS_SHININGLANCER:
+    case CLASS_GRANDRUNEMASTER:
+    case CLASS_ILLUSIONMASTER:
     case CLASS_UNDEFINED:
         break;
     }
@@ -180,6 +219,9 @@ bool CCharacterManager::IsThirdClass(const CLASS_TYPE byClass)
     case CLASS_DUELMASTER:
     case CLASS_LORDEMPEROR:
     case CLASS_TEMPLENIGHT:
+    case CLASS_SHININGLANCER:
+    case CLASS_GRANDRUNEMASTER:
+    case CLASS_ILLUSIONMASTER:
         return true;
     // Every class is listed, without a default: a new class makes the compiler ask which step it is.
     case CLASS_WIZARD:
@@ -193,6 +235,12 @@ bool CCharacterManager::IsThirdClass(const CLASS_TYPE byClass)
     case CLASS_BLADEKNIGHT:
     case CLASS_MUSEELF:
     case CLASS_BLOODYSUMMONER:
+    case CLASS_GROWLANCER:
+    case CLASS_RUNEWIZARD:
+    case CLASS_ILLUSIONKNIGHT:
+    case CLASS_MIRAGELANCER:
+    case CLASS_RUNESPELLMASTER:
+    case CLASS_MIRAGEKNIGHT:
     case CLASS_UNDEFINED:
         break;
     }
@@ -244,6 +292,17 @@ CLASS_SKIN_INDEX CCharacterManager::GetSkinModelIndex(const CLASS_TYPE byClass)
     case CLASS_LORDEMPEROR: return SKIN_CLASS_LORDEMPEROR;
     case CLASS_DIMENSIONMASTER: return SKIN_CLASS_DIMENSIONMASTER;
     case CLASS_TEMPLENIGHT: return SKIN_CLASS_TEMPLENIGHT;
+    // The classes of later seasons have no skins of their own yet: they wear the ones of their stand-in.
+    case CLASS_GROWLANCER:
+    case CLASS_RUNEWIZARD:
+    case CLASS_ILLUSIONKNIGHT:
+    case CLASS_MIRAGELANCER:
+    case CLASS_RUNESPELLMASTER:
+    case CLASS_MIRAGEKNIGHT:
+    case CLASS_SHININGLANCER:
+    case CLASS_GRANDRUNEMASTER:
+    case CLASS_ILLUSIONMASTER:
+        return this->GetSkinModelIndex(this->GetModelStandInClass(byClass));
     // Every class is listed, without a default: a new class makes the compiler ask for its skin. These classes
     // use the skin with their own number.
     case CLASS_WIZARD:
@@ -261,6 +320,63 @@ CLASS_SKIN_INDEX CCharacterManager::GetSkinModelIndex(const CLASS_TYPE byClass)
     }
 
     return static_cast<CLASS_SKIN_INDEX>(byClass);
+}
+
+bool CCharacterManager::IsLegacyClass(const CLASS_TYPE byClass)
+{
+    return byClass <= CLASS_TEMPLENIGHT;
+}
+
+CLASS_TYPE CCharacterManager::GetModelStandInClass(const CLASS_TYPE byClass)
+{
+    switch (byClass)
+    {
+    // Grow Lancer: a female fighter, like the elf.
+    case CLASS_GROWLANCER:
+        return CLASS_ELF;
+    case CLASS_MIRAGELANCER:
+        return CLASS_MUSEELF;
+    case CLASS_SHININGLANCER:
+        return CLASS_HIGHELF;
+    // Rune Wizard: a female caster, like the summoner.
+    case CLASS_RUNEWIZARD:
+        return CLASS_SUMMONER;
+    case CLASS_RUNESPELLMASTER:
+        return CLASS_BLOODYSUMMONER;
+    case CLASS_GRANDRUNEMASTER:
+        return CLASS_DIMENSIONMASTER;
+    // Illusion Knight: a male swordsman, like the knight.
+    case CLASS_ILLUSIONKNIGHT:
+        return CLASS_KNIGHT;
+    case CLASS_MIRAGEKNIGHT:
+        return CLASS_BLADEKNIGHT;
+    case CLASS_ILLUSIONMASTER:
+        return CLASS_BLADEMASTER;
+    // Every class is listed, without a default: a new class makes the compiler ask for its stand-in. The Season 6
+    // classes have their own models.
+    case CLASS_WIZARD:
+    case CLASS_KNIGHT:
+    case CLASS_ELF:
+    case CLASS_DARK:
+    case CLASS_DARK_LORD:
+    case CLASS_SUMMONER:
+    case CLASS_RAGEFIGHTER:
+    case CLASS_SOULMASTER:
+    case CLASS_BLADEKNIGHT:
+    case CLASS_MUSEELF:
+    case CLASS_BLOODYSUMMONER:
+    case CLASS_GRANDMASTER:
+    case CLASS_BLADEMASTER:
+    case CLASS_HIGHELF:
+    case CLASS_DUELMASTER:
+    case CLASS_LORDEMPEROR:
+    case CLASS_DIMENSIONMASTER:
+    case CLASS_TEMPLENIGHT:
+    case CLASS_UNDEFINED:
+        break;
+    }
+
+    return byClass;
 }
 
 BYTE CCharacterManager::GetStepClass(const CLASS_TYPE byClass)

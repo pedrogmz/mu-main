@@ -361,7 +361,7 @@ short   CSQuest::FindQuestContext(QUEST_ATTRIBUTE* pQuest, int index)
 {
     for (int i = 0; i < pQuest->shQuestConditionNum; ++i)
     {
-        if (pQuest->QuestAct[i].byRequestClass[m_byClass] >= 1)
+        if (pQuest->QuestAct[i].GetRequestClass(m_byClass) >= 1)
         {
             return pQuest->QuestAct[i].shQuestStartText[index];
         }
@@ -378,7 +378,7 @@ bool    CSQuest::CheckRequestCondition(QUEST_ATTRIBUTE* pQuest, bool bLastCheck)
     int iRequestType;
     for (int i = 0; i < pQuest->shQuestConditionNum; ++i)
     {
-        if (pQuest->QuestAct[i].byRequestClass[m_byClass] != 0)
+        if (pQuest->QuestAct[i].GetRequestClass(m_byClass) != 0)
         {
             iRequestType = pQuest->QuestAct[i].byRequestType;
             for (int j = 0; j < pQuest->shQuestRequestNum; ++j)
@@ -446,7 +446,7 @@ bool CSQuest::CheckActCondition(QUEST_ATTRIBUTE* pQuest)
 {
     for (int i = 0; i < pQuest->shQuestConditionNum; ++i)
     {
-        if (pQuest->QuestAct[i].byRequestClass[m_byClass] >= 1)
+        if (pQuest->QuestAct[i].GetRequestClass(m_byClass) >= 1)
         {
             switch (pQuest->QuestAct[i].byQuestType)
             {
@@ -643,7 +643,7 @@ bool CSQuest::BeQuestItem(void)
 
         for (int i = 0; i < pQuest->shQuestConditionNum; ++i)
         {
-            if (pQuest->QuestAct[i].byRequestClass[m_byClass] > 0)
+            if (pQuest->QuestAct[i].GetRequestClass(m_byClass) > 0)
             {
                 switch (pQuest->QuestAct[i].byQuestType)
                 {

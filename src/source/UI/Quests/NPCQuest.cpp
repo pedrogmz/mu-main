@@ -210,7 +210,7 @@ void CNPCQuest::RenderItem3D()
     int row = 0;
     for (int i = 0; i < pQuest->shQuestConditionNum; ++i)
     {
-        if (!pQuest->QuestAct[i].byRequestClass[nClass])
+        if (!pQuest->QuestAct[i].GetRequestClass(nClass))
             continue;
 
         if (QUEST_ITEM == pQuest->QuestAct[i].byQuestType)
@@ -262,7 +262,7 @@ bool CNPCQuest::BuildConditionRows(std::vector<NPCQuestConditionRow>& outRows)
 
     for (int i = 0; i < pQuest->shQuestConditionNum; ++i)
     {
-        if (!pQuest->QuestAct[i].byRequestClass[nClass])
+        if (!pQuest->QuestAct[i].GetRequestClass(nClass))
             continue;
 
         wchar_t szTemp[128];
