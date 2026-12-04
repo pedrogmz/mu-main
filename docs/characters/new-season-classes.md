@@ -39,5 +39,17 @@ The classes have no models, items or skills of their own yet. Until they do:
 - Each class is drawn with the models of a Season 6 class, its *stand-in*: the Grow Lancer as the
   elf, the Rune Wizard as the summoner, the Illusion Knight as the dark knight (and their second
   and third classes as the stand-in's).
-- The item, skill, set and quest data only has columns for the seven Season 6 classes. The new
-  classes can't equip any item, get no set mastery options, and quests ask nothing of them.
+- The item, skill and set data only has columns for the seven Season 6 classes. The new classes
+  can't equip any item and get no set mastery options.
+
+## Class quests
+
+The quest data has columns only for the Season 6 classes as well. The new classes read the column of
+the class whose quest items they bring, which is what OpenMU asks of them:
+
+- **Grow Lancer** and **Illusion Knight:** the dark knight's (Broken Sword).
+- **Rune Wizard:** the dark wizard's (Soul Shard of Wizard).
+
+So they get their second class from Priestess Sebina at level 150, the hero status from Marlon at
+level 220, and their third class from Apostle Devin at level 400, like the dark knight and dark wizard.
+The dark knight's combo quest (Secret of the Dark Stone) is not offered to them.

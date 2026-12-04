@@ -587,10 +587,24 @@ typedef struct
     BYTE    byRequestClass[MAX_CLASS];
     short   shQuestStartText[4];
 
-    // What the act asks of the base class (0: nothing); the quest data has a column only for the MAX_CLASS Season 6
-    // base classes, so it asks nothing of the classes of later seasons.
+    // What the act asks of the base class (0: nothing). The quest data has a column only for the MAX_CLASS Season 6
+    // base classes; a class of a later season reads the column of the class whose quest items it brings, as the
+    // server asks them: the Broken Sword of the dark knight, or the Soul Shard of Wizard of the dark wizard.
     BYTE GetRequestClass(int baseClass) const
     {
+        switch (baseClass)
+        {
+        case CLASS_GROWLANCER:
+        case CLASS_ILLUSIONKNIGHT:
+            baseClass = CLASS_KNIGHT;
+            break;
+        case CLASS_RUNEWIZARD:
+            baseClass = CLASS_WIZARD;
+            break;
+        default:
+            break;
+        }
+
         return (baseClass >= 0 && baseClass < MAX_CLASS) ? byRequestClass[baseClass] : 0;
     }
 } QUEST_CLASS_ACT;
