@@ -5711,6 +5711,132 @@
         "zh-CN": "降低防御力与防御成功率。",
         "zh-TW": "降低防禦力與防禦成功率。"
       }
+    },
+    {
+      "number": 170,
+      "name": "obsidian",
+      "kind": "buff",
+      "group": 97,
+      "displayName": {
+        "en": "Obsidian",
+        "es": "Obsidiana",
+        "pt": "Obsidiana"
+      },
+      "description": {
+        "en": "Skill damage increases by 1 per 20 strength of the caster.",
+        "es": "El daño de las habilidades aumenta 1 por cada 20 de fuerza del lanzador.",
+        "pt": "O dano das habilidades aumenta 1 a cada 20 de força do conjurador."
+      },
+      "valuesFrom": "caster",
+      "duration": {
+        "values": 240
+      }
+    },
+    {
+      "number": 171,
+      "name": "wrath",
+      "kind": "buff",
+      "group": 98,
+      "displayName": {
+        "en": "Wrath",
+        "es": "Ira",
+        "pt": "Ira"
+      },
+      "description": {
+        "en": "Attack power increases by 1 per 3 strength and agility.\nDefense decreases by 5%.",
+        "es": "El poder de ataque aumenta 1 por cada 3 de fuerza y agilidad.\nLa defensa disminuye un 5%.",
+        "pt": "O poder de ataque aumenta 1 a cada 3 de força e agilidade.\nA defesa diminui 5%."
+      },
+      "valuesFrom": "caster",
+      "duration": {
+        "values": 600
+      },
+      "powerUps": [
+        {
+          "attribute": "baseDamageBonus",
+          "add": {
+            "values": 0,
+            "per": [
+              {
+                "attribute": "totalStrengthAndAgility",
+                "divisor": 3
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "number": 172,
+      "name": "burst",
+      "kind": "buff",
+      "group": 99,
+      "displayName": {
+        "en": "Burst",
+        "es": "Estallido",
+        "pt": "Explosão"
+      },
+      "description": {
+        "en": "Skill damage increases by 1 per 30 energy of the caster.",
+        "es": "El daño de las habilidades aumenta 1 por cada 30 de energía del lanzador.",
+        "pt": "O dano das habilidades aumenta 1 a cada 30 de energia do conjurador."
+      },
+      "valuesFrom": "caster",
+      "duration": {
+        "values": 15
+      }
+    },
+    {
+      "number": 173,
+      "name": "haste",
+      "kind": "buff",
+      "group": 100,
+      "displayName": {
+        "en": "Haste",
+        "es": "Celeridad",
+        "pt": "Celeridade"
+      },
+      "valuesFrom": "caster",
+      "duration": {
+        "values": 60
+      },
+      "powerUps": [
+        {
+          "attribute": "attackSpeedAny",
+          "add": {
+            "values": 25
+          }
+        }
+      ]
+    },
+    {
+      "number": 174,
+      "name": "illusionBlade",
+      "kind": "buff",
+      "group": 101,
+      "displayName": {
+        "en": "Illusion Blade",
+        "es": "Hoja Ilusoria",
+        "pt": "Lâmina Ilusória"
+      },
+      "valuesFrom": "caster",
+      "duration": {
+        "values": 600
+      },
+      "powerUps": [
+        {
+          "attribute": "attackSpeedAny",
+          "add": {
+            "values": 0,
+            "per": [
+              {
+                "attribute": "totalAgility",
+                "divisor": 100
+              }
+            ]
+          }
+        }
+      ]
     }
   ]
 }

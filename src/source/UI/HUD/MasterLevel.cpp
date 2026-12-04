@@ -69,6 +69,14 @@ namespace
         &I18N::Game::DimensionMaster, {&I18N::Game::GuardianD, &I18N::Game::ChaosD, &I18N::Game::HonorD}};
     const MasterTreeHeaderTexts kRageFighterHeaderTexts = {
         &I18N::Game::FistMaster, {&I18N::Game::WillpowerD, &I18N::Game::DeterminationD, &I18N::Game::DestructionD}};
+    // The classes of later seasons have no column names of their own yet: they use those of the Season 6 class
+    // whose roots theirs follow (the lancer and the illusion knight the knight's, the rune wizard the wizard's).
+    const MasterTreeHeaderTexts kGrowLancerHeaderTexts = {
+        &I18N::Game::ShiningLancer, {&I18N::Game::ProtectionD, &I18N::Game::BraveryD, &I18N::Game::AngerD}};
+    const MasterTreeHeaderTexts kRuneWizardHeaderTexts = {
+        &I18N::Game::GrandRuneMaster, {&I18N::Game::PeaceD, &I18N::Game::WisdomD, &I18N::Game::OvercomeD}};
+    const MasterTreeHeaderTexts kIllusionKnightHeaderTexts = {
+        &I18N::Game::IllusionMaster, {&I18N::Game::ProtectionD, &I18N::Game::BraveryD, &I18N::Game::AngerD}};
 
     // Null for a class without a master skill tree.
     const MasterTreeHeaderTexts* GetHeaderTexts(CLASS_TYPE Class)
@@ -100,6 +108,18 @@ namespace
         case CLASS_RAGEFIGHTER:
         case CLASS_TEMPLENIGHT:
             return &kRageFighterHeaderTexts;
+        case CLASS_GROWLANCER:
+        case CLASS_MIRAGELANCER:
+        case CLASS_SHININGLANCER:
+            return &kGrowLancerHeaderTexts;
+        case CLASS_RUNEWIZARD:
+        case CLASS_RUNESPELLMASTER:
+        case CLASS_GRANDRUNEMASTER:
+            return &kRuneWizardHeaderTexts;
+        case CLASS_ILLUSIONKNIGHT:
+        case CLASS_MIRAGEKNIGHT:
+        case CLASS_ILLUSIONMASTER:
+            return &kIllusionKnightHeaderTexts;
         default:
             return nullptr;
         }
@@ -320,6 +340,15 @@ void mu::ui::window::CMasterLevel::SetMasterType(CLASS_TYPE Class)
         break;
     case CLASS_TEMPLENIGHT:
         this->classCode = MASTER_SKILL_TREE_CLASS_TEMPLEKNIGHT;
+        break;
+    case CLASS_SHININGLANCER:
+        this->classCode = MASTER_SKILL_TREE_CLASS_SHININGLANCER;
+        break;
+    case CLASS_GRANDRUNEMASTER:
+        this->classCode = MASTER_SKILL_TREE_CLASS_GRANDRUNEMASTER;
+        break;
+    case CLASS_ILLUSIONMASTER:
+        this->classCode = MASTER_SKILL_TREE_CLASS_ILLUSIONMASTER;
         break;
     default:
         break;

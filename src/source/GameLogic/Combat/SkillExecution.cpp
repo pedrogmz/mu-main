@@ -216,11 +216,62 @@ bool IsSkillActionReady(const CHARACTER* c)
     return true;
 }
 
+namespace
+{
+// The skill data marks a buff skill with TypeSkill 1 (Swell Life, Infinity Arrow, ...).
+bool IsBuffSkill(ActionSkillType skill)
+{
+    return SkillAttribute[skill].TypeSkill == 1;
+}
+
+// The cast animation that fits the mount, as the buffs of the other classes pick it. On foot it is the long
+// vitality animation; a right click during it is dropped, so a mount keeps its own shorter one.
+int BuffCastAction(const CHARACTER* c)
+{
+    if (!c->SafeZone)
+    {
+        switch (c->Helper.Type)
+        {
+        case MODEL_DARK_HORSE_ITEM:
+            return PLAYER_ATTACK_RIDE_ATTACK_MAGIC;
+        case MODEL_HORN_OF_UNIRIA:
+            return PLAYER_SKILL_RIDER;
+        case MODEL_HORN_OF_DINORANT:
+            return PLAYER_SKILL_RIDER_FLY;
+        case MODEL_HORN_OF_FENRIR:
+            return PLAYER_FENRIR_ATTACK_MAGIC;
+        default:
+            break;
+        }
+    }
+    return PLAYER_SKILL_VITALITY;
+}
+
+// The classes of later seasons have no cast code of their own yet (their animations and effects come later):
+// a buff skill is sent as a cast on the hero, which the server spreads to the party where the skill does.
+void CastLaterSeasonBuff(CHARACTER* c, ActionSkillType skill)
+{
+    c->SkillSuccess = false;
+    if (!IsBuffSkill(skill) || !gSkillManager.CheckSkillDelay(Hero->CurrentSkill))
+    {
+        return;
+    }
+
+    SendRequestMagic(skill, HeroKey);
+    SetAction(&c->Object, BuffCastAction(c));
+    c->Movement = false;
+    c->SkillSuccess = true;
+}
+} // namespace
+
 int ExecuteSkill(CHARACTER* c, ActionSkillType Skill, float Distance)
 {
     OBJECT* o = &c->Object;
 
     int ClassIndex = gCharacterManager.GetBaseClass(c->Class);
+    const bool laterSeasonClass = !gCharacterManager.IsLegacyClass(static_cast<CLASS_TYPE>(ClassIndex));
+    // Cast on the hero: it needs no aim, so the mouse tile must not send the hero walking.
+    const bool laterSeasonBuff = laterSeasonClass && IsBuffSkill(Skill);
 
     if (!CanExecuteSkill(c, Skill, Distance))
     {
@@ -288,6 +339,10 @@ int ExecuteSkill(CHARACTER* c, ActionSkillType Skill, float Distance)
         {
             Attacking = -1;
         }
+        else if (laterSeasonBuff)
+        {
+            Attacking = -1;
+        }
         else if (Skill == AT_SKILL_ALICE_THORNS
             || Skill == AT_SKILL_ALICE_BERSERKER
             || Skill == AT_SKILL_ALICE_BERSERKER_STR
@@ -320,7 +375,7 @@ int ExecuteSkill(CHARACTER* c, ActionSkillType Skill, float Distance)
         return 0;
     }
 
-    if (ClassIndex != CLASS_WIZARD)
+    if (ClassIndex != CLASS_WIZARD && !laterSeasonBuff)
     {
         CheckTarget(c, Skill, Distance);
 
@@ -425,6 +480,10 @@ int ExecuteSkill(CHARACTER* c, ActionSkillType Skill, float Distance)
     if ((Skill >= AT_SKILL_STUN && Skill <= AT_SKILL_REMOVAL_BUFF))
     {
         GameLogic::Combat::AttackCommon(c, Skill, Distance);
+    }
+    if (laterSeasonClass)
+    {
+        CastLaterSeasonBuff(c, Skill);
     }
 
     return (int) ExecuteSkillComplete(c);
