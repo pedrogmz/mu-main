@@ -389,6 +389,213 @@
         "darkKnight": 2,
         "magicGladiator": 1
       }
+    },
+    {
+      "number": 13,
+      "name": {
+        "en": "Lapid Lance"
+      },
+      "options": ["luck", "physicalDamageOption", "excellentPhysicalAttack"],
+      "width": 1,
+      "height": 4,
+      "slot": "mainHand",
+      "weaponKind": "spear",
+      "statProfile": "weapon",
+      "skill": 20,
+      "level": 15,
+      "durability": 34,
+      "damageMin": 32,
+      "damageMax": 41,
+      "attackSpeed": 40,
+      "attackType": 1,
+      "requirements": {
+        "strength": 66,
+        "dexterity": 75
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 14,
+      "name": {
+        "en": "Conmocion Lance"
+      },
+      "options": ["luck", "physicalDamageOption", "excellentPhysicalAttack"],
+      "width": 1,
+      "height": 4,
+      "slot": "mainHand",
+      "weaponKind": "spear",
+      "statProfile": "weapon",
+      "skill": 20,
+      "level": 65,
+      "durability": 58,
+      "damageMin": 65,
+      "damageMax": 72,
+      "attackSpeed": 40,
+      "attackType": 1,
+      "requirements": {
+        "strength": 242,
+        "dexterity": 286
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 15,
+      "name": {
+        "en": "Pluma Lance"
+      },
+      "options": ["luck", "physicalDamageOption", "excellentPhysicalAttack"],
+      "width": 1,
+      "height": 4,
+      "slot": "mainHand",
+      "weaponKind": "spear",
+      "statProfile": "weapon",
+      "skill": 20,
+      "level": 85,
+      "durability": 74,
+      "damageMin": 86,
+      "damageMax": 93,
+      "attackSpeed": 40,
+      "attackType": 1,
+      "requirements": {
+        "strength": 330,
+        "dexterity": 386
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 16,
+      "name": {
+        "en": "Vis Lance"
+      },
+      "options": ["luck", "physicalDamageOption", "excellentPhysicalAttack"],
+      "width": 1,
+      "height": 4,
+      "slot": "mainHand",
+      "weaponKind": "spear",
+      "statProfile": "weapon",
+      "skill": 20,
+      "level": 87,
+      "durability": 75,
+      "damageMin": 94,
+      "damageMax": 101,
+      "attackSpeed": 35,
+      "attackType": 1,
+      "requirements": {
+        "strength": 682
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 17,
+      "name": {
+        "en": "Prickle Lance"
+      },
+      "options": ["luck", "physicalDamageOption", "excellentPhysicalAttack"],
+      "width": 1,
+      "height": 4,
+      "slot": "mainHand",
+      "weaponKind": "spear",
+      "statProfile": "weapon",
+      "skill": 20,
+      "level": 22,
+      "durability": 31,
+      "damageMin": 27,
+      "damageMax": 35,
+      "attackSpeed": 35,
+      "attackType": 1,
+      "requirements": {
+        "strength": 122
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 18,
+      "name": {
+        "en": "Alacran Lance"
+      },
+      "options": ["luck", "physicalDamageOption", "excellentPhysicalAttack"],
+      "width": 1,
+      "height": 4,
+      "slot": "mainHand",
+      "weaponKind": "spear",
+      "statProfile": "weapon",
+      "skill": 20,
+      "level": 67,
+      "durability": 61,
+      "damageMin": 73,
+      "damageMax": 80,
+      "attackSpeed": 35,
+      "attackType": 1,
+      "requirements": {
+        "strength": 430
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 22,
+      "name": {
+        "en": "Rectuus Lance"
+      },
+      "options": ["luck", "physicalDamageOption", "excellentPhysicalAttack"],
+      "width": 1,
+      "height": 4,
+      "slot": "mainHand",
+      "weaponKind": "spear",
+      "statProfile": "weapon",
+      "skill": 20,
+      "level": 139,
+      "durability": 95,
+      "damageMin": 78,
+      "damageMax": 89,
+      "attackSpeed": 40,
+      "attackType": 1,
+      "requirements": {
+        "level": 380,
+        "strength": 368,
+        "dexterity": 273
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 23,
+      "name": {
+        "en": "Russell Light Lance"
+      },
+      "options": ["luck", "physicalDamageOption", "excellentPhysicalAttack"],
+      "width": 1,
+      "height": 4,
+      "slot": "mainHand",
+      "weaponKind": "spear",
+      "statProfile": "weapon",
+      "skill": 20,
+      "level": 149,
+      "durability": 95,
+      "damageMin": 99,
+      "damageMax": 110,
+      "attackSpeed": 40,
+      "attackType": 1,
+      "requirements": {
+        "level": 400,
+        "strength": 410,
+        "dexterity": 310
+      },
+      "classRequirements": {
+        "growLancer": 3
+      }
     }
   ]
 }

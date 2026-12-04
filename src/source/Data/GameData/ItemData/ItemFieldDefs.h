@@ -77,7 +77,7 @@
 // Macro to generate all non-array fields for struct definition
 #define ITEM_ATTRIBUTE_FIELDS \
     ITEM_FIELDS_SIMPLE(DECLARE_FIELD) \
-    BYTE RequireClass[MAX_CLASS]; \
+    BYTE RequireClass[MAX_ITEM_CLASS]; \
     BYTE Resistance[MAX_RESISTANCE + 1];
 
 // The same for the .bmd item file structures.

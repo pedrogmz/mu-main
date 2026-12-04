@@ -1872,6 +1872,428 @@
       "classRequirements": {
         "rageFighter": 1
       }
+    },
+    {
+      "number": 91,
+      "name": {
+        "en": "Robust Boots"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "boots",
+      "statProfile": "armor",
+      "level": 14,
+      "durability": 26,
+      "defense": 11,
+      "attackType": 4,
+      "requirements": {
+        "strength": 80,
+        "dexterity": 64
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 92,
+      "name": {
+        "en": "Gru Hill Boots"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "boots",
+      "statProfile": "armor",
+      "level": 44,
+      "durability": 42,
+      "defense": 14,
+      "attackType": 4,
+      "requirements": {
+        "strength": 330,
+        "dexterity": 258
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 93,
+      "name": {
+        "en": "Princie Boots"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "boots",
+      "statProfile": "armor",
+      "level": 64,
+      "durability": 62,
+      "defense": 18,
+      "attackType": 4,
+      "requirements": {
+        "strength": 370,
+        "dexterity": 326
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 94,
+      "name": {
+        "en": "Hirat Boots"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "boots",
+      "statProfile": "armor",
+      "level": 85,
+      "durability": 72,
+      "defense": 25,
+      "attackType": 4,
+      "requirements": {
+        "strength": 1038,
+        "dexterity": 287
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 95,
+      "name": {
+        "en": "Sate Boots"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "boots",
+      "statProfile": "armor",
+      "level": 85,
+      "durability": 72,
+      "defense": 23,
+      "attackType": 4,
+      "requirements": {
+        "strength": 287,
+        "dexterity": 1038
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 116,
+      "name": {
+        "en": "Rune Pad Boots"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "boots",
+      "statProfile": "armor",
+      "level": 3,
+      "durability": 28,
+      "defense": 3,
+      "attackType": 4,
+      "requirements": {
+        "strength": 27
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 117,
+      "name": {
+        "en": "Rune Spink Boots"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "boots",
+      "statProfile": "armor",
+      "level": 29,
+      "durability": 36,
+      "defense": 9,
+      "attackType": 4,
+      "requirements": {
+        "strength": 54
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 118,
+      "name": {
+        "en": "Rune Legendary Boots"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "boots",
+      "statProfile": "armor",
+      "level": 45,
+      "durability": 42,
+      "defense": 15,
+      "attackType": 4,
+      "requirements": {
+        "strength": 68,
+        "dexterity": 28
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 119,
+      "name": {
+        "en": "Kanaz Boots"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "boots",
+      "statProfile": "armor",
+      "level": 75,
+      "durability": 67,
+      "defense": 32,
+      "attackType": 4,
+      "requirements": {
+        "strength": 108,
+        "dexterity": 52,
+        "energy": 97
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 120,
+      "name": {
+        "en": "Rune Divine Boots"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "boots",
+      "statProfile": "armor",
+      "level": 93,
+      "durability": 86,
+      "defense": 46,
+      "requirements": {
+        "level": 380,
+        "strength": 164,
+        "dexterity": 66,
+        "energy": 567
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 121,
+      "name": {
+        "en": "Rune Light Boots"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "boots",
+      "statProfile": "armor",
+      "level": 139,
+      "durability": 90,
+      "defense": 58,
+      "excellentRaisesLevel": false,
+      "requirements": {
+        "level": 400,
+        "strength": 214,
+        "dexterity": 79,
+        "energy": 783
+      },
+      "classRequirements": {
+        "runeWizard": 3
+      }
+    },
+    {
+      "number": 148,
+      "name": {
+        "en": "Grace Boots"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "boots",
+      "statProfile": "armor",
+      "level": 111,
+      "durability": 86,
+      "defense": 35,
+      "excellentRaisesLevel": false,
+      "requirements": {
+        "level": 380,
+        "strength": 260,
+        "dexterity": 198
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 149,
+      "name": {
+        "en": "Constant Boots"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "boots",
+      "statProfile": "armor",
+      "level": 143,
+      "durability": 90,
+      "defense": 43,
+      "excellentRaisesLevel": false,
+      "requirements": {
+        "level": 400,
+        "strength": 346,
+        "dexterity": 244
+      },
+      "classRequirements": {
+        "growLancer": 3
+      }
+    },
+    {
+      "number": 300,
+      "name": {
+        "en": "Illusion Knight Scale Boots"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "boots",
+      "statProfile": "armor",
+      "level": 22,
+      "durability": 40,
+      "defense": 12,
+      "attackType": 4,
+      "requirements": {
+        "strength": 34,
+        "dexterity": 73
+      },
+      "classRequirements": {
+        "illusionKnight": 1
+      }
+    },
+    {
+      "number": 301,
+      "name": {
+        "en": "Illusion Knight Iron Plate Boots"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "boots",
+      "statProfile": "armor",
+      "level": 42,
+      "durability": 50,
+      "defense": 17,
+      "attackType": 4,
+      "requirements": {
+        "strength": 75,
+        "dexterity": 139
+      },
+      "classRequirements": {
+        "illusionKnight": 1
+      }
+    },
+    {
+      "number": 302,
+      "name": {
+        "en": "Steel Plate Boots"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "boots",
+      "statProfile": "armor",
+      "level": 68,
+      "durability": 54,
+      "defense": 37,
+      "requirements": {
+        "strength": 135,
+        "dexterity": 366
+      },
+      "classRequirements": {
+        "illusionKnight": 1
+      }
+    },
+    {
+      "number": 303,
+      "name": {
+        "en": "Black Origin Boots"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "boots",
+      "statProfile": "armor",
+      "level": 76,
+      "durability": 67,
+      "defense": 52,
+      "attackType": 4,
+      "requirements": {
+        "strength": 173,
+        "dexterity": 473
+      },
+      "classRequirements": {
+        "illusionKnight": 2
+      }
+    },
+    {
+      "number": 304,
+      "name": {
+        "en": "Primal Boots"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "boots",
+      "statProfile": "armor",
+      "level": 94,
+      "durability": 86,
+      "defense": 55,
+      "requirements": {
+        "level": 380,
+        "strength": 299,
+        "dexterity": 466
+      },
+      "classRequirements": {
+        "illusionKnight": 2
+      }
+    },
+    {
+      "number": 305,
+      "name": {
+        "en": "Apex Boots"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "boots",
+      "statProfile": "armor",
+      "level": 140,
+      "durability": 90,
+      "defense": 61,
+      "excellentRaisesLevel": false,
+      "requirements": {
+        "level": 400,
+        "strength": 420,
+        "dexterity": 771
+      },
+      "classRequirements": {
+        "illusionKnight": 3
+      }
     }
   ]
 }

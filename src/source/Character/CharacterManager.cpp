@@ -292,17 +292,17 @@ CLASS_SKIN_INDEX CCharacterManager::GetSkinModelIndex(const CLASS_TYPE byClass)
     case CLASS_LORDEMPEROR: return SKIN_CLASS_LORDEMPEROR;
     case CLASS_DIMENSIONMASTER: return SKIN_CLASS_DIMENSIONMASTER;
     case CLASS_TEMPLENIGHT: return SKIN_CLASS_TEMPLENIGHT;
-    // The classes of later seasons have no skins of their own yet: they wear the ones of their stand-in.
-    case CLASS_GROWLANCER:
-    case CLASS_RUNEWIZARD:
-    case CLASS_ILLUSIONKNIGHT:
-    case CLASS_MIRAGELANCER:
-    case CLASS_RUNESPELLMASTER:
-    case CLASS_MIRAGEKNIGHT:
-    case CLASS_SHININGLANCER:
-    case CLASS_GRANDRUNEMASTER:
-    case CLASS_ILLUSIONMASTER:
-        return this->GetSkinModelIndex(this->GetModelStandInClass(byClass));
+    // The classes of later seasons have skins of their own; without their body files they wear the body of their
+    // stand-in (Engine::Object::OpenLaterClassBodyParts).
+    case CLASS_GROWLANCER: return SKIN_CLASS_GROWLANCER;
+    case CLASS_RUNEWIZARD: return SKIN_CLASS_RUNEWIZARD;
+    case CLASS_ILLUSIONKNIGHT: return SKIN_CLASS_ILLUSIONKNIGHT;
+    case CLASS_MIRAGELANCER: return SKIN_CLASS_MIRAGELANCER;
+    case CLASS_RUNESPELLMASTER: return SKIN_CLASS_RUNESPELLMASTER;
+    case CLASS_MIRAGEKNIGHT: return SKIN_CLASS_MIRAGEKNIGHT;
+    case CLASS_SHININGLANCER: return SKIN_CLASS_SHININGLANCER;
+    case CLASS_GRANDRUNEMASTER: return SKIN_CLASS_GRANDRUNEMASTER;
+    case CLASS_ILLUSIONMASTER: return SKIN_CLASS_ILLUSIONMASTER;
     // Every class is listed, without a default: a new class makes the compiler ask for its skin. These classes
     // use the skin with their own number.
     case CLASS_WIZARD:
@@ -325,6 +325,35 @@ CLASS_SKIN_INDEX CCharacterManager::GetSkinModelIndex(const CLASS_TYPE byClass)
 bool CCharacterManager::IsLegacyClass(const CLASS_TYPE byClass)
 {
     return byClass <= CLASS_TEMPLENIGHT;
+}
+
+namespace
+{
+// The base classes of the item class requirement columns after the MAX_CLASS Season 6 ones.
+constexpr std::array<CLASS_TYPE, MAX_ITEM_CLASS - MAX_CLASS> LaterItemClassColumns = {CLASS_GROWLANCER, CLASS_RUNEWIZARD,
+                                                                                      CLASS_ILLUSIONKNIGHT};
+} // namespace
+
+int CCharacterManager::GetItemClassColumn(const CLASS_TYPE byClass)
+{
+    if (byClass == CLASS_UNDEFINED)
+        return -1;
+    const CLASS_TYPE baseClass = this->GetBaseClass(byClass);
+    if (this->IsLegacyClass(baseClass))
+        return baseClass;
+    const auto later = std::ranges::find(LaterItemClassColumns, baseClass);
+    return later == LaterItemClassColumns.end() ? -1
+                                                : MAX_CLASS + static_cast<int>(later - LaterItemClassColumns.begin());
+}
+
+CLASS_TYPE CCharacterManager::GetItemClassColumnClass(int column, int step)
+{
+    if (column < MAX_CLASS || column >= MAX_ITEM_CLASS || step < 1 || step > 3)
+        return CLASS_UNDEFINED;
+    // The forms of a class of a later season: the first class, then its second and third, MAX_ITEM_CLASS - MAX_CLASS
+    // classes apart in CLASS_TYPE.
+    constexpr int ClassesPerStep = MAX_ITEM_CLASS - MAX_CLASS;
+    return static_cast<CLASS_TYPE>(LaterItemClassColumns[column - MAX_CLASS] + (step - 1) * ClassesPerStep);
 }
 
 CLASS_TYPE CCharacterManager::GetModelStandInClass(const CLASS_TYPE byClass)

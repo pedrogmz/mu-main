@@ -25,6 +25,32 @@ inline constexpr std::array<PlayerBodyPart, 5> PlayerBodyParts{{
     {MODEL_BODY_BOOTS, L"BootClass"},
 }};
 
+// The body of a form of a class of a later season: its own files `<part>Class<fileNumber>` in
+// LaterClassBodyFolder, opened into the slots of the form's skin. The files are not published with the game;
+// without them the form wears the body of its stand-in (CCharacterManager::GetModelStandInClass).
+inline constexpr const wchar_t* LaterClassBodyFolder = L"Data\\Player\\NewClasses\\";
+inline constexpr const wchar_t* LaterClassBodyTextureFolder = L"Player\\NewClasses\\";
+
+struct LaterClassBody
+{
+    CLASS_TYPE characterClass;
+    const wchar_t* fileNumber;
+};
+
+// The numbers are the ones of the season 22 bodies. There is no second Grow Lancer body: the Mirage Lancer wears
+// the first.
+inline constexpr std::array<LaterClassBody, 9> LaterClassBodies{{
+    {CLASS_GROWLANCER, L"08"},
+    {CLASS_MIRAGELANCER, L"08"},
+    {CLASS_SHININGLANCER, L"308"},
+    {CLASS_RUNEWIZARD, L"09"},
+    {CLASS_RUNESPELLMASTER, L"209"},
+    {CLASS_GRANDRUNEMASTER, L"309"},
+    {CLASS_ILLUSIONKNIGHT, L"14"},
+    {CLASS_MIRAGEKNIGHT, L"214"},
+    {CLASS_ILLUSIONMASTER, L"314"},
+}};
+
 // The file stem, e.g. HelmClass201 for the second form of the Dark Wizard.
 std::wstring PlayerBodyFileName(int stage, const PlayerBodyPart& part, int baseClass);
 bool HasPlayerBodyForm(int stage, int baseClass);
@@ -37,4 +63,10 @@ void OpenPlayerClassBodyParts(int baseClass, bool useS6PlayerModels);
 // Uses the normal Player texture lookup; an improved part with an unresolved texture is replaced
 // by its original, without a missing-texture dialog for the optional improved part.
 void OpenPlayerBodyTextures(int stage, int baseClass);
+
+// Opens the bodies of the forms of the classes of later seasons, after the Season 6 bodies: a part without its file
+// shares the model of the stand-in's part.
+void OpenLaterClassBodyParts();
+// Opens the textures of the parts that have their own file.
+void OpenLaterClassBodyTextures();
 } // namespace Engine::Object

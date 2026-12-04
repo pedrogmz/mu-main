@@ -1099,6 +1099,310 @@
         "excellentMesh": 0
       },
       "renderStyle": "phoenixSoulHelmet"
+    },
+    {
+      "number": 91,
+      "file": "Data/Item/NewClasses/GrowLancer/HelmMale92.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -160
+      },
+      "ground": {
+        "bodyHeight": -160
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 92,
+      "file": "Data/Item/NewClasses/GrowLancer/HelmMale93.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -160
+      },
+      "ground": {
+        "bodyHeight": -160
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 93,
+      "file": "Data/Item/NewClasses/GrowLancer/HelmMale94.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -160
+      },
+      "ground": {
+        "bodyHeight": -160
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 94,
+      "file": "Data/Item/NewClasses/GrowLancer/HelmMale95.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -160
+      },
+      "ground": {
+        "bodyHeight": -160
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 95,
+      "file": "Data/Item/NewClasses/GrowLancer/HelmMale96.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -160
+      },
+      "ground": {
+        "bodyHeight": -160
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 116,
+      "file": "Data/Item/NewClasses/RuneWizard/HelmMale122.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -160
+      },
+      "ground": {
+        "bodyHeight": -160
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 117,
+      "file": "Data/Item/NewClasses/RuneWizard/HelmMale124.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -160
+      },
+      "ground": {
+        "bodyHeight": -160
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 118,
+      "file": "Data/Item/NewClasses/RuneWizard/HelmMale121.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -160
+      },
+      "ground": {
+        "bodyHeight": -160
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 119,
+      "file": "Data/Item/NewClasses/RuneWizard/HelmMale123.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -160
+      },
+      "ground": {
+        "bodyHeight": -160
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 120,
+      "file": "Data/Item/NewClasses/RuneWizard/HelmMale51_rune.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -160
+      },
+      "ground": {
+        "bodyHeight": -160
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 121,
+      "file": "Data/Item/NewClasses/RuneWizard/HelmMale57_rune.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -160
+      },
+      "ground": {
+        "bodyHeight": -160
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 148,
+      "file": "Data/Item/NewClasses/GrowLancer/HelmMale106.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -160
+      },
+      "ground": {
+        "bodyHeight": -160
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 149,
+      "file": "Data/Item/NewClasses/GrowLancer/HelmMale108.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -160
+      },
+      "ground": {
+        "bodyHeight": -160
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 300,
+      "file": "Data/Item/NewClasses/IllusionKnight/HelmMale07.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -160
+      },
+      "ground": {
+        "bodyHeight": -160
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 301,
+      "file": "Data/Item/NewClasses/IllusionKnight/HelmMale10.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -160
+      },
+      "ground": {
+        "bodyHeight": -160
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 302,
+      "file": "Data/Item/NewClasses/IllusionKnight/HelmMale153.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -160
+      },
+      "ground": {
+        "bodyHeight": -160
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 303,
+      "file": "Data/Item/NewClasses/IllusionKnight/HelmMale154.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -160
+      },
+      "ground": {
+        "bodyHeight": -160
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 304,
+      "file": "Data/Item/NewClasses/IllusionKnight/HelmMale155.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -160
+      },
+      "ground": {
+        "bodyHeight": -160
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 305,
+      "file": "Data/Item/NewClasses/IllusionKnight/HelmMale156.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -160
+      },
+      "ground": {
+        "bodyHeight": -160
+      },
+      "material": {
+        "specular": 0.6
+      }
     }
   ]
 }

@@ -185,7 +185,7 @@ variants or option words. An online keyword need not select the same items offli
 | `buyPrice` | Fixed price; when set, it replaces the calculated price |
 | `requirements` | `level`, `strength`, `dexterity`, `energy`, `vitality`, `leadership`. The stat requirements of the orbs, crystals and scrolls (groups 12 and 15, without a slot) are the values the game asks for, as OpenMU stores them: their profiles keep them as they are. The original client's bmd files hold weights for them, which Import from bmd turns into the values and Export as bmd and Export as S6E3 turn back (the smallest weight that gives each value). Which ones convert follows the item's profile: a requirement it keeps as it is while the default grows it (an orb given the default profile holds weights like any item) |
 | `requirementsByLevel` | A requirement for each item level 0 to 15 (one number for all of them, or 16), instead of the [item stat file's](#item-stats-by-level) formula; above +15 the +15 value counts. The Orb of Summoning has `{"energy": [30, 60, 90, 130, 170, 210, 300, 500, 0, ...]}` and the Transformation Ring `{"level": [20, 20, 20, 50, ...]}`. The base value of that requirement is not used. The bmd import keeps it |
-| `classRequirements` | Per class (`darkWizard`, `darkKnight`, `fairyElf`, `magicGladiator`, `darkLord`, `summoner`, `rageFighter`): 0 = cannot use, otherwise the class level needed, 1 to 3 (first to third class; above 3 is a warning, as no character reaches it) |
+| `classRequirements` | Per class (`darkWizard`, `darkKnight`, `fairyElf`, `magicGladiator`, `darkLord`, `summoner`, `rageFighter`, and the classes of later seasons `growLancer`, `runeWizard`, `illusionKnight`): 0 = cannot use, otherwise the class level needed, 1 to 3 (first to third class; above 3 is a warning, as no character reaches it) |
 | `resistances` | `ice`, `poison`, `lightning`, `fire`, `earth`, `wind`, `water` |
 | `petStats` | Only for the Dark Lord's pets (`darkLordPet` tag): the formulas of their damage, attack speed and attack success rate, which the pet window shows and the command row's hint counts; see [Pet stats](#pet-stats). A client-only field (OpenMU keeps the Dark Raven's in its `ClassDarkLord` attribute relationships and has no Dark Horse damage); the bmd import keeps it |
 | `tradable`, `droppable`, `storable`, `sellable`, `personalShopSellable`, `repairable` | What a player may do with the item; see [Rules](#rules). Only `false` is written |
@@ -306,7 +306,7 @@ A layout line has:
   - a state (below);
   - `"tag:<tag>"`, which holds when the item has that [tag](#tags);
   - `"class:<class>"`, which holds when the hero is of that class (written as in
-    `classRequirements`: `darkLord`, `summoner`, …), whatever its rank. A line
+    `classRequirements`: `darkLord`, `summoner`, …; the seven Season 6 classes only), whatever its rank. A line
     that says which class can use the item is white for it and dark red for
     the others, as the class lines the game writes.
 
@@ -351,7 +351,7 @@ The **states** a condition can name:
 | `setItem` | An ancient item of a set: its discriminator names one of the item's sets, whose name the item's name starts with (`ancient` is any discriminator) |
 | `socketItem` | An item that can have sockets |
 | `upperTierWings` | Wings or a cape of the second or third tier (`wingTier`) |
-| `allClasses` | Every class can use the item from its first class: its `classRequirements` name all seven at level 1, the original client's rule. An item that a class can use only from its second or third class shows its class lines |
+| `allClasses` | Every class can use the item from its first class: its `classRequirements` name all seven Season 6 classes at level 1, the original client's rule (the classes of later seasons don't count). An item that a class can use only from its second or third class shows its class lines |
 | `classUsable` | On a line with `forEachClass`: the hero is that class at the level the item needs or above |
 | `boots`, `gloves` | Boots (group 11) or gloves (group 10) |
 | `expired` | A timed item whose time is up |

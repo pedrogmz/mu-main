@@ -176,6 +176,110 @@
         "meshes": [0, 1]
       },
       "renderStyle": "brova"
+    },
+    {
+      "number": 13,
+      "file": "Data/Item/NewClasses/GrowLancer/RapideLance.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.6, 0.65],
+        "rotation": [180, 270, 20],
+        "scale": 0.0018
+      },
+      "ground": {
+        "rotation": [0, 270, -45]
+      }
+    },
+    {
+      "number": 14,
+      "file": "Data/Item/NewClasses/GrowLancer/ConmocionLance.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.6, 0.65],
+        "rotation": [180, 270, 20],
+        "scale": 0.0018
+      },
+      "ground": {
+        "rotation": [0, 270, -45]
+      }
+    },
+    {
+      "number": 15,
+      "file": "Data/Item/NewClasses/GrowLancer/PlumaLance.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.6, 0.65],
+        "rotation": [180, 270, 20],
+        "scale": 0.0018
+      },
+      "ground": {
+        "rotation": [0, 270, -45]
+      }
+    },
+    {
+      "number": 16,
+      "file": "Data/Item/NewClasses/GrowLancer/VisLance.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.6, 0.65],
+        "rotation": [180, 270, 20],
+        "scale": 0.0018
+      },
+      "ground": {
+        "rotation": [0, 270, -45]
+      }
+    },
+    {
+      "number": 17,
+      "file": "Data/Item/NewClasses/GrowLancer/PrickleLance.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.6, 0.65],
+        "rotation": [180, 270, 20],
+        "scale": 0.0018
+      },
+      "ground": {
+        "rotation": [0, 270, -45]
+      }
+    },
+    {
+      "number": 18,
+      "file": "Data/Item/NewClasses/GrowLancer/AlacranLance.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.6, 0.65],
+        "rotation": [180, 270, 20],
+        "scale": 0.0018
+      },
+      "ground": {
+        "rotation": [0, 270, -45]
+      }
+    },
+    {
+      "number": 22,
+      "file": "Data/Item/NewClasses/GrowLancer/GL380LanceA.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.6, 0.65],
+        "rotation": [180, 270, 20],
+        "scale": 0.0018
+      },
+      "ground": {
+        "rotation": [0, 270, -45]
+      }
+    },
+    {
+      "number": 23,
+      "file": "Data/Item/NewClasses/GrowLancer/growlance400weapon.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.6, 0.65],
+        "rotation": [180, 270, 20],
+        "scale": 0.0018
+      },
+      "ground": {
+        "rotation": [0, 270, -45]
+      }
     }
   ]
 }

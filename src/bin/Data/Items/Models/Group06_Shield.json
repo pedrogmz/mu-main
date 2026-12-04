@@ -275,6 +275,83 @@
         "meshes": [0]
       },
       "renderStyle": "crossShield"
+    },
+    {
+      "number": 29,
+      "file": "Data/Item/NewClasses/GrowLancer/RapideShield.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "rotation": [270, 270, 0]
+      },
+      "ground": {
+        "rotation": [0, 270, 225]
+      }
+    },
+    {
+      "number": 30,
+      "file": "Data/Item/NewClasses/GrowLancer/PlumaShield.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "rotation": [270, 270, 0]
+      },
+      "ground": {
+        "rotation": [0, 270, 225]
+      }
+    },
+    {
+      "number": 31,
+      "file": "Data/Item/NewClasses/GrowLancer/AlacranShield.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "rotation": [270, 270, 0]
+      },
+      "ground": {
+        "rotation": [0, 270, 225]
+      }
+    },
+    {
+      "number": 32,
+      "file": "Data/Item/NewClasses/GrowLancer/VisShield.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "rotation": [270, 270, 0]
+      },
+      "ground": {
+        "rotation": [0, 270, 225]
+      }
+    },
+    {
+      "number": 40,
+      "file": "Data/Item/NewClasses/GrowLancer/GL380shieldA.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "rotation": [270, 270, 0]
+      },
+      "ground": {
+        "rotation": [0, 270, 225]
+      }
+    },
+    {
+      "number": 41,
+      "file": "Data/Item/NewClasses/GrowLancer/growlance400shield.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "rotation": [270, 270, 0]
+      },
+      "ground": {
+        "rotation": [0, 270, 225]
+      }
+    },
+    {
+      "number": 42,
+      "file": "Data/Item/NewClasses/RuneWizard/shildrune_mixelf.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "rotation": [270, 270, 0]
+      },
+      "ground": {
+        "rotation": [0, 270, 225]
+      }
     }
   ]
 }

@@ -1247,6 +1247,329 @@
       "glow": {
         "color": "ice"
       }
+    },
+    {
+      "number": 91,
+      "file": "Data/Item/NewClasses/GrowLancer/PantMale92.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0033,
+        "bodyHeight": -50
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -50
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 92,
+      "file": "Data/Item/NewClasses/GrowLancer/PantMale93.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0033,
+        "bodyHeight": -50
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -50
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 93,
+      "file": "Data/Item/NewClasses/GrowLancer/PantMale94.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0033,
+        "bodyHeight": -50
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -50
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 94,
+      "file": "Data/Item/NewClasses/GrowLancer/PantMale95.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0033,
+        "bodyHeight": -50
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -50
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 95,
+      "file": "Data/Item/NewClasses/GrowLancer/PantMale96.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0033,
+        "bodyHeight": -50
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -50
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 116,
+      "file": "Data/Item/NewClasses/RuneWizard/PantMale122.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0033,
+        "bodyHeight": -50
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -50
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 117,
+      "file": "Data/Item/NewClasses/RuneWizard/PantMale124.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0033,
+        "bodyHeight": -50
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -50
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 118,
+      "file": "Data/Item/NewClasses/RuneWizard/PantMale121.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0033,
+        "bodyHeight": -50
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -50
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 119,
+      "file": "Data/Item/NewClasses/RuneWizard/PantMale123.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0033,
+        "bodyHeight": -50
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -50
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 120,
+      "file": "Data/Item/NewClasses/RuneWizard/PantMale51.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0033,
+        "bodyHeight": -50
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -50
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 121,
+      "file": "Data/Item/NewClasses/RuneWizard/PantMale57_rune.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0033,
+        "bodyHeight": -50
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -50
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 148,
+      "file": "Data/Item/NewClasses/GrowLancer/PantMale106.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0033,
+        "bodyHeight": -50
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -50
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 149,
+      "file": "Data/Item/NewClasses/GrowLancer/PantMale108.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0033,
+        "bodyHeight": -50
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -50
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 300,
+      "file": "Data/Item/NewClasses/IllusionKnight/PantMale07.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0033,
+        "bodyHeight": -50
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -50
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 301,
+      "file": "Data/Item/NewClasses/IllusionKnight/PantMale10.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0033,
+        "bodyHeight": -50
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -50
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 302,
+      "file": "Data/Item/NewClasses/IllusionKnight/PantMale153.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0033,
+        "bodyHeight": -50
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -50
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 303,
+      "file": "Data/Item/NewClasses/IllusionKnight/PantMale154.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0033,
+        "bodyHeight": -50
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -50
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 304,
+      "file": "Data/Item/NewClasses/IllusionKnight/PantMale155.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0033,
+        "bodyHeight": -50
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -50
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 305,
+      "file": "Data/Item/NewClasses/IllusionKnight/PantMale156.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.5, 0.9],
+        "scale": 0.0033,
+        "bodyHeight": -50
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -50
+      },
+      "material": {
+        "specular": 0.6
+      }
     }
   ]
 }

@@ -30,7 +30,9 @@
         "darkKnight": 1,
         "fairyElf": 1,
         "magicGladiator": 1,
-        "darkLord": 1
+        "darkLord": 1,
+        "growLancer": 1,
+        "runeWizard": 1
       }
     },
     {
@@ -59,7 +61,8 @@
       "classRequirements": {
         "darkKnight": 1,
         "magicGladiator": 1,
-        "darkLord": 1
+        "darkLord": 1,
+        "growLancer": 1
       }
     },
     {
@@ -88,7 +91,8 @@
       "classRequirements": {
         "darkKnight": 1,
         "magicGladiator": 1,
-        "darkLord": 1
+        "darkLord": 1,
+        "growLancer": 1
       }
     },
     {
@@ -116,7 +120,8 @@
         "dexterity": 100
       },
       "classRequirements": {
-        "fairyElf": 1
+        "fairyElf": 1,
+        "runeWizard": 1
       }
     },
     {
@@ -148,7 +153,9 @@
         "darkKnight": 1,
         "fairyElf": 1,
         "magicGladiator": 1,
-        "darkLord": 1
+        "darkLord": 1,
+        "growLancer": 1,
+        "runeWizard": 1
       }
     },
     {
@@ -179,7 +186,8 @@
       "classRequirements": {
         "darkKnight": 1,
         "magicGladiator": 1,
-        "darkLord": 1
+        "darkLord": 1,
+        "growLancer": 1
       }
     },
     {
@@ -211,7 +219,8 @@
         "darkKnight": 1,
         "fairyElf": 1,
         "magicGladiator": 1,
-        "darkLord": 1
+        "darkLord": 1,
+        "runeWizard": 1
       }
     },
     {
@@ -509,7 +518,8 @@
         "energy": 30
       },
       "classRequirements": {
-        "fairyElf": 2
+        "fairyElf": 2,
+        "runeWizard": 2
       }
     },
     {
@@ -599,7 +609,8 @@
         "energy": 26
       },
       "classRequirements": {
-        "fairyElf": 2
+        "fairyElf": 2,
+        "runeWizard": 2
       }
     },
     {
@@ -659,6 +670,182 @@
       },
       "classRequirements": {
         "darkLord": 1
+      }
+    },
+    {
+      "number": 29,
+      "name": {
+        "en": "Lapid Shield"
+      },
+      "options": ["luck", "defenseRateOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "offHand",
+      "weaponKind": "shield",
+      "statProfile": "shield",
+      "skill": 18,
+      "level": 13,
+      "durability": 31,
+      "blockRate": 33,
+      "defense": 11,
+      "attackType": 4,
+      "requirements": {
+        "strength": 66,
+        "dexterity": 72
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 30,
+      "name": {
+        "en": "Pluma Shield"
+      },
+      "options": ["luck", "defenseRateOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "offHand",
+      "weaponKind": "shield",
+      "statProfile": "shield",
+      "skill": 18,
+      "level": 70,
+      "durability": 52,
+      "blockRate": 75,
+      "defense": 25,
+      "attackType": 4,
+      "requirements": {
+        "strength": 280,
+        "dexterity": 316
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 31,
+      "name": {
+        "en": "Alacran Shield"
+      },
+      "options": ["luck", "defenseRateOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "offHand",
+      "weaponKind": "shield",
+      "statProfile": "shield",
+      "skill": 18,
+      "level": 40,
+      "durability": 31,
+      "blockRate": 83,
+      "defense": 5,
+      "attackType": 4,
+      "requirements": {
+        "strength": 196,
+        "dexterity": 167
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 32,
+      "name": {
+        "en": "Vis Shield"
+      },
+      "options": ["luck", "defenseRateOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "offHand",
+      "weaponKind": "shield",
+      "statProfile": "shield",
+      "skill": 18,
+      "level": 75,
+      "durability": 52,
+      "blockRate": 80,
+      "defense": 30,
+      "attackType": 4,
+      "requirements": {
+        "strength": 445,
+        "dexterity": 302
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 40,
+      "name": {
+        "en": "Grace Shield"
+      },
+      "options": ["luck", "defenseRateOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "offHand",
+      "weaponKind": "shield",
+      "statProfile": "shield",
+      "skill": 18,
+      "level": 70,
+      "durability": 85,
+      "blockRate": 75,
+      "defense": 14,
+      "attackType": 4,
+      "requirements": {
+        "level": 380,
+        "strength": 159,
+        "dexterity": 133
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 41,
+      "name": {
+        "en": "Constant Shield"
+      },
+      "options": ["luck", "defenseRateOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "offHand",
+      "weaponKind": "shield",
+      "statProfile": "shield",
+      "skill": 18,
+      "level": 131,
+      "durability": 90,
+      "blockRate": 78,
+      "defense": 23,
+      "attackType": 4,
+      "requirements": {
+        "level": 400,
+        "strength": 309,
+        "dexterity": 223
+      },
+      "classRequirements": {
+        "growLancer": 3
+      }
+    },
+    {
+      "number": 42,
+      "name": {
+        "en": "El Hazard Shield"
+      },
+      "options": ["luck", "defenseRateOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "offHand",
+      "weaponKind": "shield",
+      "statProfile": "shield",
+      "level": 70,
+      "durability": 65,
+      "blockRate": 62,
+      "defense": 15,
+      "attackType": 4,
+      "requirements": {
+        "strength": 91,
+        "dexterity": 43
+      },
+      "classRequirements": {
+        "runeWizard": 1
       }
     }
   ]

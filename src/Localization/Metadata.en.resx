@@ -112,6 +112,15 @@
   <data name="RF/FM" xml:space="preserve">
     <value>RF/FM</value>
   </data>
+  <data name="GL/ML/SL" xml:space="preserve">
+    <value>GL/ML/SL</value>
+  </data>
+  <data name="RW/RSM/GRM" xml:space="preserve">
+    <value>RW/RSM/GRM</value>
+  </data>
+  <data name="IK/MK/IM" xml:space="preserve">
+    <value>IK/MK/IM</value>
+  </data>
   <data name="Ice Resistance" xml:space="preserve">
     <value>Ice Resistance</value>
   </data>

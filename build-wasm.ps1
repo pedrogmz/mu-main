@@ -3,7 +3,9 @@ param (
     # Only repack the Data/ and fonts/ buckets (themes, RML/RCSS, items, maps...).
     # Skips ninja, Main.data and the Main.wasm/Main.js copy: use it when no C++,
     # shader or config.ini.template change was made.
-    [switch]$DataOnly
+    [switch]$DataOnly,
+    # A Data/ folder outside the repository, packed with src\bin\Data when it exists.
+    [string]$PrivateData = (Join-Path (Split-Path $PSScriptRoot -Parent) "kryon-client-private-data\Data")
 )
 
 $ErrorActionPreference = "Stop"
@@ -60,9 +62,15 @@ Write-Host "=== Deploying to $stackPublic ===" -ForegroundColor Cyan
 if (Test-Path $stackPublic) {
     Write-Host "=== Packaging data buckets (Data, fonts) ===" -ForegroundColor Cyan
     $bucketScript = Join-Path (Split-Path $stackPublic -Parent) "scripts\build-data-buckets.js"
-    node $bucketScript --out "$stackPublic\assets" `
-      --add "src\bin\Data@/Data" `
-      --add "src\bin\fonts@/fonts"
+    $sources = @("--add", "src\bin\Data@/Data", "--add", "src\bin\fonts@/fonts")
+    # Game files that may not be published with this repository (e.g. the models of the classes of later
+    # seasons) live in a folder of their own next to this checkout and are packed into the same Data/.
+    # Its files must not have the paths of files in src\bin\Data (the bucket script stops on a path given twice).
+    if (Test-Path $PrivateData) {
+        Write-Host "=== Adding the private data in $PrivateData ===" -ForegroundColor Cyan
+        $sources += @("--add", "$PrivateData@/Data")
+    }
+    node $bucketScript --out "$stackPublic\assets" @sources
     if ($LASTEXITCODE -ne 0) {
         Write-Error "Data bucket build failed."
         exit $LASTEXITCODE

@@ -1294,6 +1294,329 @@
         "excellentMesh": 2
       },
       "renderStyle": "phoenixSoulArmor"
+    },
+    {
+      "number": 91,
+      "file": "Data/Item/NewClasses/GrowLancer/ArmorMale92.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -100
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -100
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 92,
+      "file": "Data/Item/NewClasses/GrowLancer/ArmorMale93.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -100
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -100
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 93,
+      "file": "Data/Item/NewClasses/GrowLancer/ArmorMale94.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -100
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -100
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 94,
+      "file": "Data/Item/NewClasses/GrowLancer/ArmorMale95.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -100
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -100
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 95,
+      "file": "Data/Item/NewClasses/GrowLancer/ArmorMale96.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -100
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -100
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 116,
+      "file": "Data/Item/NewClasses/RuneWizard/ArmorMale122.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -100
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -100
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 117,
+      "file": "Data/Item/NewClasses/RuneWizard/ArmorMale124.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -100
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -100
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 118,
+      "file": "Data/Item/NewClasses/RuneWizard/ArmorMale121.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -100
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -100
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 119,
+      "file": "Data/Item/NewClasses/RuneWizard/ArmorMale123.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -100
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -100
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 120,
+      "file": "Data/Item/NewClasses/RuneWizard/ArmorMale51.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -100
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -100
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 121,
+      "file": "Data/Item/NewClasses/RuneWizard/ArmorMale57_rune.bmd",
+      "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -100
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -100
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 148,
+      "file": "Data/Item/NewClasses/GrowLancer/ArmorMale106.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -100
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -100
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 149,
+      "file": "Data/Item/NewClasses/GrowLancer/ArmorMale108.bmd",
+      "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -100
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -100
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 300,
+      "file": "Data/Item/NewClasses/IllusionKnight/ArmorMale07.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -100
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -100
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 301,
+      "file": "Data/Item/NewClasses/IllusionKnight/ArmorMale10.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -100
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -100
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 302,
+      "file": "Data/Item/NewClasses/IllusionKnight/ArmorMale153.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -100
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -100
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 303,
+      "file": "Data/Item/NewClasses/IllusionKnight/ArmorMale154.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -100
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -100
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 304,
+      "file": "Data/Item/NewClasses/IllusionKnight/ArmorMale155.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -100
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -100
+      },
+      "material": {
+        "specular": 0.6
+      }
+    },
+    {
+      "number": 305,
+      "file": "Data/Item/NewClasses/IllusionKnight/ArmorMale156.bmd",
+      "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "inventory": {
+        "anchor": [0.5, 0.8],
+        "scale": 0.0039,
+        "bodyHeight": -100
+      },
+      "ground": {
+        "rotation": [270, 0, -45],
+        "bodyHeight": -100
+      },
+      "material": {
+        "specular": 0.6
+      }
     }
   ]
 }

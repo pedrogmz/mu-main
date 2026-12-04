@@ -86,10 +86,11 @@ std::string DescribeWeights(const WeightRange& weights, int value)
 }
 
 // The class names in the order of ItemDefinition::classRequirements.
-std::array<const char*, MAX_CLASS> ClassLabels()
+std::array<const char*, MAX_ITEM_CLASS> ClassLabels()
 {
-    return {I18N::Metadata::DWSM, I18N::Metadata::DKBK,  I18N::Metadata::ELFME, I18N::Metadata::MGDM,
-            I18N::Metadata::DLLE, I18N::Metadata::SUMBS, I18N::Metadata::RFFM};
+    return {I18N::Metadata::DWSM,  I18N::Metadata::DKBK,  I18N::Metadata::ELFME,   I18N::Metadata::MGDM,
+            I18N::Metadata::DLLE,  I18N::Metadata::SUMBS, I18N::Metadata::RFFM,    I18N::Metadata::GLMLSL,
+            I18N::Metadata::RWRSMGRM, I18N::Metadata::IKMKIM};
 }
 } // namespace
 

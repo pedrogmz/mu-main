@@ -1133,14 +1133,13 @@ bool IsRequireEquipItem(const ITEM* pItem)
 
     ITEM_ATTRIBUTE* pItemAttr = &ItemAttribute[pItem->Type];
 
-    // The item data holds a requirement only for the MAX_CLASS Season 6 base classes; the classes of later seasons
-    // can't equip anything until it has theirs.
-    if (!gCharacterManager.IsLegacyClass(gCharacterManager.GetBaseClass(Hero->Class)))
+    const int column = gCharacterManager.GetItemClassColumn(Hero->Class);
+    if (column < 0)
         return false;
 
     bool bEquipable = false;
 
-    if (pItemAttr->RequireClass[gCharacterManager.GetBaseClass(Hero->Class)]) {
+    if (pItemAttr->RequireClass[column]) {
         bEquipable = true;
     }
     else if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK && pItemAttr->RequireClass[CLASS_WIZARD]
@@ -1148,9 +1147,8 @@ bool IsRequireEquipItem(const ITEM* pItem)
         bEquipable = true;
     }
 
-    BYTE byFirstClass = gCharacterManager.GetBaseClass(Hero->Class);
     BYTE byStepClass = gCharacterManager.GetStepClass(Hero->Class);
-    if (pItemAttr->RequireClass[byFirstClass] > byStepClass)
+    if (pItemAttr->RequireClass[column] > byStepClass)
     {
         return false;
     }

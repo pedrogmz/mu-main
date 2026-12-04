@@ -1855,6 +1855,427 @@
       "classRequirements": {
         "rageFighter": 1
       }
+    },
+    {
+      "number": 91,
+      "name": {
+        "en": "Robust Armor"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "armor",
+      "statProfile": "armor",
+      "level": 30,
+      "durability": 36,
+      "defense": 20,
+      "attackType": 4,
+      "requirements": {
+        "strength": 137,
+        "dexterity": 101
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 92,
+      "name": {
+        "en": "Gru Hill Armor"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "armor",
+      "statProfile": "armor",
+      "level": 60,
+      "durability": 52,
+      "defense": 24,
+      "attackType": 4,
+      "requirements": {
+        "strength": 371,
+        "dexterity": 309
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 93,
+      "name": {
+        "en": "Princie Armor"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "armor",
+      "statProfile": "armor",
+      "level": 80,
+      "durability": 72,
+      "defense": 28,
+      "attackType": 4,
+      "requirements": {
+        "strength": 420,
+        "dexterity": 367
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 94,
+      "name": {
+        "en": "Hirat Armor"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "armor",
+      "statProfile": "armor",
+      "level": 101,
+      "durability": 82,
+      "defense": 37,
+      "requirements": {
+        "strength": 1066,
+        "dexterity": 323
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 95,
+      "name": {
+        "en": "Sate Armor"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "armor",
+      "statProfile": "armor",
+      "level": 101,
+      "durability": 82,
+      "defense": 35,
+      "requirements": {
+        "strength": 323,
+        "dexterity": 1066
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 116,
+      "name": {
+        "en": "Rune Pad Armor"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "armor",
+      "statProfile": "armor",
+      "level": 9,
+      "durability": 28,
+      "defense": 7,
+      "attackType": 4,
+      "requirements": {
+        "strength": 36
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 117,
+      "name": {
+        "en": "Rune Spink Armor"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "armor",
+      "statProfile": "armor",
+      "level": 37,
+      "durability": 36,
+      "defense": 17,
+      "attackType": 4,
+      "requirements": {
+        "strength": 75
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 118,
+      "name": {
+        "en": "Rune Legendary Armor"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "armor",
+      "statProfile": "armor",
+      "level": 55,
+      "durability": 42,
+      "defense": 25,
+      "attackType": 4,
+      "requirements": {
+        "strength": 96,
+        "dexterity": 29
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 119,
+      "name": {
+        "en": "Kanaz Armor"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "armor",
+      "statProfile": "armor",
+      "level": 90,
+      "durability": 67,
+      "defense": 43,
+      "attackType": 4,
+      "requirements": {
+        "strength": 132,
+        "dexterity": 67,
+        "energy": 122
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 120,
+      "name": {
+        "en": "Rune Divine Armor"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "armor",
+      "statProfile": "armor",
+      "level": 128,
+      "durability": 86,
+      "defense": 62,
+      "requirements": {
+        "level": 380,
+        "strength": 206,
+        "dexterity": 80,
+        "energy": 764
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 121,
+      "name": {
+        "en": "Rune Light Armor"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "armor",
+      "statProfile": "armor",
+      "level": 147,
+      "durability": 90,
+      "defense": 74,
+      "excellentRaisesLevel": false,
+      "requirements": {
+        "level": 400,
+        "strength": 223,
+        "dexterity": 82,
+        "energy": 862
+      },
+      "classRequirements": {
+        "runeWizard": 3
+      }
+    },
+    {
+      "number": 148,
+      "name": {
+        "en": "Grace Armor"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "armor",
+      "statProfile": "armor",
+      "level": 111,
+      "durability": 86,
+      "defense": 43,
+      "excellentRaisesLevel": false,
+      "requirements": {
+        "level": 380,
+        "strength": 297,
+        "dexterity": 218
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 149,
+      "name": {
+        "en": "Constant Armor"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "armor",
+      "statProfile": "armor",
+      "level": 143,
+      "durability": 90,
+      "defense": 52,
+      "requirements": {
+        "level": 400,
+        "strength": 387,
+        "dexterity": 290
+      },
+      "classRequirements": {
+        "growLancer": 3
+      }
+    },
+    {
+      "number": 300,
+      "name": {
+        "en": "Illusion Knight Scale Armor"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "armor",
+      "statProfile": "armor",
+      "level": 26,
+      "durability": 32,
+      "defense": 20,
+      "attackType": 4,
+      "requirements": {
+        "strength": 47,
+        "dexterity": 98
+      },
+      "classRequirements": {
+        "illusionKnight": 1
+      }
+    },
+    {
+      "number": 301,
+      "name": {
+        "en": "Illusion Knight Iron Plate Armor"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 2,
+      "slot": "armor",
+      "statProfile": "armor",
+      "level": 41,
+      "durability": 42,
+      "defense": 27,
+      "attackType": 4,
+      "requirements": {
+        "strength": 89,
+        "dexterity": 155
+      },
+      "classRequirements": {
+        "illusionKnight": 1
+      }
+    },
+    {
+      "number": 302,
+      "name": {
+        "en": "Steel Plate Armor"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 3,
+      "slot": "armor",
+      "statProfile": "armor",
+      "level": 66,
+      "durability": 45,
+      "defense": 46,
+      "attackType": 1,
+      "requirements": {
+        "strength": 155,
+        "dexterity": 386
+      },
+      "classRequirements": {
+        "illusionKnight": 1
+      }
+    },
+    {
+      "number": 303,
+      "name": {
+        "en": "Black Origin Armor"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 3,
+      "slot": "armor",
+      "statProfile": "armor",
+      "level": 91,
+      "durability": 69,
+      "defense": 62,
+      "attackType": 4,
+      "requirements": {
+        "strength": 227,
+        "dexterity": 593
+      },
+      "classRequirements": {
+        "illusionKnight": 2
+      }
+    },
+    {
+      "number": 304,
+      "name": {
+        "en": "Primal Armor"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 3,
+      "slot": "armor",
+      "statProfile": "armor",
+      "level": 116,
+      "durability": 84,
+      "defense": 66,
+      "excellentRaisesLevel": false,
+      "requirements": {
+        "level": 380,
+        "strength": 384,
+        "dexterity": 581
+      },
+      "classRequirements": {
+        "illusionKnight": 2
+      }
+    },
+    {
+      "number": 305,
+      "name": {
+        "en": "Apex Armor"
+      },
+      "options": ["luck", "defenseOption", "excellentDefense"],
+      "width": 2,
+      "height": 3,
+      "slot": "armor",
+      "statProfile": "armor",
+      "level": 146,
+      "durability": 91,
+      "defense": 71,
+      "excellentRaisesLevel": false,
+      "requirements": {
+        "level": 400,
+        "strength": 487,
+        "dexterity": 767
+      },
+      "classRequirements": {
+        "illusionKnight": 3
+      }
     }
   ]
 }

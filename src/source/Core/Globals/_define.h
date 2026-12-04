@@ -100,7 +100,8 @@ enum EPathDirection
 
 #define MAX_MODEL_MONSTER	400
 
-#define MODEL_BODY_NUM               24
+// The skins of the 21 Season 6 class forms and the 9 of the classes of later seasons (CLASS_SKIN_INDEX).
+#define MODEL_BODY_NUM               30
 #define MODEL_ITEM_COMMON_NUM		2
 #define MODEL_ITEM_COMMONCNT_RAGEFIGHTER	4
 #define DARKSIDE_TARGET_MAX		5
@@ -390,6 +391,10 @@ constexpr int ITEM_GROUP_ETC = 15;
 #define MAX_RESISTANCE		7
 
 #define MAX_CLASS			7
+// The base classes the item data has a class requirement column for: the MAX_CLASS Season 6 classes, then the Grow
+// Lancer, the Rune Wizard and the Illusion Knight (CCharacterManager::GetItemClassColumn). The .bmd item files keep
+// MAX_CLASS columns.
+#define MAX_ITEM_CLASS		(MAX_CLASS + 3)
 #define MAX_CLASS_STAGES	3
 
 #define MAX_MONSTER			1024

@@ -57,9 +57,13 @@ constexpr const char* Resistances = "resistances";
 constexpr const char* PetStats = "petStats";
 } // namespace Keys
 
-// Same order as ITEM_ATTRIBUTE::RequireClass.
+// The Season 6 classes, in the order of their numbers.
 constexpr std::array<const char*, MAX_CLASS> ClassKeys = {"darkWizard", "darkKnight", "fairyElf",   "magicGladiator",
                                                           "darkLord",   "summoner",   "rageFighter"};
+// Same order as ITEM_ATTRIBUTE::RequireClass: the Season 6 classes, then the classes of later seasons.
+constexpr std::array<const char*, MAX_ITEM_CLASS> ItemClassKeys = {
+    "darkWizard", "darkKnight", "fairyElf",   "magicGladiator", "darkLord",
+    "summoner",   "rageFighter", "growLancer", "runeWizard",     "illusionKnight"};
 
 // Same order as ITEM_ATTRIBUTE::Resistance. The last one is unused by the
 // Season 6 data.
@@ -488,7 +492,7 @@ OrderedJson WriteItemObject(const ItemDefinition& definition)
 
     WriteRequirementsByLevel(item, definition.requirementsByLevel);
 
-    WriteByteTable(item, Keys::ClassRequirements, definition.classRequirements, ClassKeys);
+    WriteByteTable(item, Keys::ClassRequirements, definition.classRequirements, ItemClassKeys);
     WriteByteTable(item, Keys::Resistances, definition.resistances, ResistanceKeys);
     if (!definition.petStats.IsEmpty())
     {
@@ -1504,7 +1508,7 @@ bool ItemReader::Read(const OrderedJson& json, ItemDefinition& definition)
     ReadStats(json, definition);
     ReadRequirements(json, definition);
     ReadRequirementsByLevel(json, definition);
-    ReadByteTable(json, Keys::ClassRequirements, definition.classRequirements, ClassKeys);
+    ReadByteTable(json, Keys::ClassRequirements, definition.classRequirements, ItemClassKeys);
     ReadByteTable(json, Keys::Resistances, definition.resistances, ResistanceKeys);
     ReadPetStats(json, definition.petStats);
 
@@ -1549,6 +1553,11 @@ void ReadItemGroupJson(std::string_view text, const std::string& source, std::ve
 std::span<const char* const> GetClassKeys()
 {
     return ClassKeys;
+}
+
+std::span<const char* const> GetItemClassKeys()
+{
+    return ItemClassKeys;
 }
 
 std::span<const RemovedTooltipTag> GetRemovedTooltipTags()
