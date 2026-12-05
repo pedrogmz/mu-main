@@ -578,9 +578,9 @@ void CCharMakeWin::SyncJobButtons()
 void CCharMakeWin::SelectCreateCharacter()
 {
     CharacterView.Class = m_nSelJob;
-    // The face models have one slot per Season 6 class; a later class shows the face of its stand-in.
-    const CLASS_TYPE faceClass = gCharacterManager.GetModelStandInClass(CharacterView.Class);
-    CreateCharacterPointer(&CharacterView, static_cast<int>(MODEL_FACE) + faceClass, 0, 0);
+    // One face model per base class; a class of a later season without its own face file shares its stand-in's.
+    const int faceSlot = static_cast<int>(MODEL_FACE) + gCharacterManager.GetItemClassColumn(CharacterView.Class);
+    CreateCharacterPointer(&CharacterView, faceSlot, 0, 0);
     CharacterView.Object.Kind = 0;
     SetAction(&CharacterView.Object, 1);
 }

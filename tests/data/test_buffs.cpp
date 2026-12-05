@@ -78,6 +78,7 @@ BuffDefinition InfinityArrow()
     buff.description.Set("en", "Arrows are not consumed.\nIncreases your damage.");
     buff.family = "infinityArrow";
     buff.cancelSkill = 77;
+    buff.iconSkill = 77;
     return buff;
 }
 
@@ -172,6 +173,8 @@ TEST_CASE("Buffs: wrong values are fatal and name the entry and field [data][buf
                "needs a family");
     fatalAbout(R"({ "number": 1, "name": "a", "kind": "buff", "group": 1)" + tail + R"(, "cancelSkill": 650 })",
                "buffs[0].cancelSkill", "from 1 to 649");
+    fatalAbout(R"({ "number": 1, "name": "a", "kind": "buff", "group": 1)" + tail + R"(, "iconSkill": 0 })",
+               "buffs[0].iconSkill", "from 1 to 649");
     fatalAbout(R"({ "number": 1, "name": "a", "kind": "buff", "group": 1)" + tail + R"(, "hidden": 1 })",
                "buffs[0].hidden", "true or false");
     fatalAbout(R"({ "number": 1, "name": "a", "kind": "buff", "group": 1)" + tail + R"(, "family": "a b" })",

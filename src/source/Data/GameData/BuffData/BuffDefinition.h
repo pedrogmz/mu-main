@@ -107,6 +107,8 @@ struct BuffDefinition
     bool hidden = false;
     // The skill a right-click on its icon asks to cancel; 0 when it can't be cancelled.
     int cancelSkill = 0;
+    // The skill whose icon the buff strip shows for it; 0 for the buff's own cell of the status icon atlases.
+    int iconSkill = 0;
 
     bool operator==(const BuffDefinition& other) const = default;
 };

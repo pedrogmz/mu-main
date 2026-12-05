@@ -4,6 +4,7 @@
 #include "I18N/All.h"
 
 #include "Engine/Object/ZzzCharacter.h"
+#include "Engine/Object/ZzzInfomation.h"
 #include "Engine/Object/ZzzInventory.h"
 
 #include "Render/RmlUi/RmlUiRuntime.h"
@@ -11,6 +12,7 @@
 #include "UI/Placement/WindowPlacement.h"
 #include "UI/RmlBridge/RmlTheme.h"
 #include "UI/Scaling/UITransform.h"
+#include "UI/HUD/Skills/SkillIconAtlas.h"
 #include "UI/Dialogs/ConfirmRequest.h"
 #include "Network/Server/WSclient.h"
 #include "Core/Utilities/StringUtils.h"
@@ -65,6 +67,19 @@ void BuffSort(std::list<eBuffState>& buffstate)
 const int kMaxTileIndex = 89; // rows 0-8, 10 cols
 Rml::String BuildIconDecorator(eBuffState buff)
 {
+    // A buff can show the icon of a skill instead (Buffs.json iconSkill), from skill_icons.rcss.
+    const Data::Buffs::BuffDefinition* definition = g_BuffDatabase.Find(buff);
+    if (definition != nullptr && definition->iconSkill != 0 && SkillAttribute != nullptr)
+    {
+        const int skill = definition->iconSkill;
+        const std::string sprite = UI::Skills::Icon::IconSpriteName(
+            UI::Skills::Icon::ResolveSkillIcon({.skillType = skill,
+                                                .skillUseType = SkillAttribute[skill].SkillUseType,
+                                                .magicIcon = SkillAttribute[skill].Magic_Icon}));
+        if (!sprite.empty())
+            return "image(" + sprite + ")";
+    }
+
     const int buffId = static_cast<int>(buff);
     const bool isAtlas1 = (buffId < 81); // eBuff_Berserker, matches RenderBuffIcon()'s own branch
     const int rawIndex = isAtlas1 ? (buffId - 1) : (buffId - 81);

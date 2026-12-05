@@ -51,6 +51,24 @@ inline constexpr std::array<LaterClassBody, 9> LaterClassBodies{{
     {CLASS_ILLUSIONMASTER, L"314"},
 }};
 
+// The create-screen face of a class of a later season: its season 22 file NewFace<fileNumber> in
+// LaterClassFaceFolder, opened into the class's MODEL_FACE slot. The files are not published with the game; without
+// one the class shows the face of its stand-in.
+inline constexpr const wchar_t* LaterClassFaceFolder = L"Data\\Logo\\NewClasses\\";
+inline constexpr const wchar_t* LaterClassFaceTextureFolder = L"Logo\\NewClasses\\";
+
+struct LaterClassFace
+{
+    CLASS_TYPE characterClass;
+    int fileNumber;
+};
+
+inline constexpr std::array<LaterClassFace, 3> LaterClassFaces{{
+    {CLASS_GROWLANCER, 8},
+    {CLASS_RUNEWIZARD, 9},
+    {CLASS_ILLUSIONKNIGHT, 14},
+}};
+
 // The file stem, e.g. HelmClass201 for the second form of the Dark Wizard.
 std::wstring PlayerBodyFileName(int stage, const PlayerBodyPart& part, int baseClass);
 bool HasPlayerBodyForm(int stage, int baseClass);

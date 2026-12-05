@@ -3,6 +3,7 @@
 	<title>Buff Strip</title>
 	<link type="text/rcss" href="base.rcss"/>
 	<link type="text/rcss" href="buff_strip.rcss"/>
+	<link type="text/rcss" href="skill_icons.rcss"/>
 </head>
 <body class="native-text" data-model="buff_strip">
 	<!-- Buff icon strip; #panel wraps the slots into rows (buff_strip.rcss). #strip_slot is the box

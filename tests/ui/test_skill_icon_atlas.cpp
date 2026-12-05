@@ -91,7 +91,17 @@ TEST_CASE("master active skills count Magic_Icon twelve per row from row four [u
 TEST_CASE("rage fighter skills use the third atlas twelve per row [ui][skills]")
 {
     CheckCell(ResolveSkillIcon(Plain(AT_SKILL_KILLING_BLOW)), Atlas::Skill3, 0, 0);
-    CheckCell(ResolveSkillIcon(Plain(AT_SKILL_KILLING_BLOW + 13)), Atlas::Skill3, 1, 1);
+    CheckCell(ResolveSkillIcon(Plain(AT_SKILL_PHOENIX_SHOT)), Atlas::Skill3, 10, 0);
+}
+
+TEST_CASE("skills of the classes of later seasons count from Magical Shot twelve per row [ui][skills]")
+{
+    CheckCell(ResolveSkillIcon(Plain(AT_SKILL_MAGICAL_SHOT)), Atlas::LaterClasses, 0, 0);
+    // Spin Step 271 -> cell 31, Rune Phrase 296 -> cell 56.
+    CheckCell(ResolveSkillIcon(Plain(AT_SKILL_LATER_CLASS_BEGIN)), Atlas::LaterClasses, 7, 2);
+    CheckCell(ResolveSkillIcon(Plain(296)), Atlas::LaterClasses, 8, 4);
+    CHECK(IconSpriteName(ResolveSkillIcon(Plain(AT_SKILL_LATER_CLASS_BEGIN))) == "skill-icon-later-lit-7-2");
+    CHECK(IconSpriteName(ResolveSkillIcon(Grey(AT_SKILL_LATER_CLASS_END))) == "skill-icon-later-grey-11-4");
 }
 
 TEST_CASE("skills from Spiral Slash on use the second atlas eight per row [ui][skills]")

@@ -1556,7 +1556,7 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
                     }
                 }
             }
-            else if (o->Type >= MODEL_FACE && o->Type <= MODEL_FACE + 6)
+            else if (o->Type >= MODEL_FACE && o->Type < MODEL_FACE + MAX_ITEM_CLASS)
             {
                 Vector(4.8f, 4.8f, 4.8f, b->BodyLight);
                 b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
