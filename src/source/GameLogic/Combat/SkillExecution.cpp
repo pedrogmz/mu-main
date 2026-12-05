@@ -231,6 +231,131 @@ int BuffCastAction(const CHARACTER* c)
     return PLAYER_SKILL_VITALITY;
 }
 
+// The body animation of an attack skill of a class of later seasons. The client has no action set of the season 22
+// classes yet (phase 4), so it plays the closest action of the class's weapon and gender.
+int LaterSeasonAttackAction(const CHARACTER* c, ActionSkillType skill)
+{
+    if (GameLogic::Items::IsRideableMountModel(c->Helper.Type))
+    {
+        return PLAYER_RIDE_SKILL;
+    }
+
+    const Data::Skills::SkillCastType castType = g_SkillDatabase.CastType(skill);
+    const bool area = castType == Data::Skills::SkillCastType::Area ||
+                      castType == Data::Skills::SkillCastType::AreaTarget;
+    switch (gCharacterManager.GetBaseClass(c->Class))
+    {
+    case CLASS_GROWLANCER:
+        return area ? PLAYER_ATTACK_SKILL_WHEEL : PLAYER_ATTACK_SPEAR1;
+    case CLASS_ILLUSIONKNIGHT:
+        switch (skill)
+        {
+        case AT_SKILL_OVERSTING:
+            return PLAYER_ATTACK_SKILL_SWORD3;
+        case AT_SKILL_ILLUSION_AVATAR:
+            return PLAYER_ATTACK_SKILL_SWORD2;
+        default:
+            return area ? PLAYER_ATTACK_SKILL_WHEEL : PLAYER_ATTACK_TWO_HAND_SWORD1;
+        }
+    case CLASS_RUNEWIZARD:
+        switch (skill)
+        {
+        case AT_SKILL_LIGHTNING_STORM:
+            return PLAYER_SKILL_LIGHTNING_SHOCK;
+        case AT_SKILL_RUNE_PHRASE:
+            return PLAYER_SKILL_HELL;
+        case AT_SKILL_PLASMA_BALL:
+        case AT_SKILL_RUNIC_SPEAR:
+            return PLAYER_SKILL_WEAPON1;
+        default:
+            return PLAYER_SKILL_WEAPON2;
+        }
+    default:
+        return PLAYER_SKILL_VITALITY;
+    }
+}
+
+// The attack skills of the classes of later seasons, which CastLaterSeasonAttack sends; the buffs are cast by
+// CastLaterSeasonBuff, and the master skills (300 and above) by their own path.
+bool IsLaterSeasonAttackSkill(ActionSkillType skill)
+{
+    return skill == AT_SKILL_MAGICAL_SHOT || (skill >= AT_SKILL_SPIN_STEP && skill <= AT_SKILL_RUNE_PHRASE);
+}
+
+// An attack skill of a class of later seasons: the server's SkillType picks the packet (a direct hit goes to its
+// target, an area skill to its tile), and the body plays the class's action for it.
+void CastLaterSeasonAttack(CHARACTER* c, ActionSkillType skill, float distance)
+{
+    if (!IsLaterSeasonAttackSkill(skill))
+    {
+        return;
+    }
+
+    OBJECT* o = &c->Object;
+    const Data::Skills::SkillCastType castType = g_SkillDatabase.CastType(skill);
+    if (castType == Data::Skills::SkillCastType::Direct)
+    {
+        if (!CheckAttack() || SelectedCharacter < 0 || SelectedCharacter >= MAX_CHARACTERS_CLIENT ||
+            CharactersClient[SelectedCharacter].Dead != 0)
+        {
+            Attacking = -1;
+            return;
+        }
+
+        if (!CheckTile(c, o, distance))
+        {
+            const int targetX = static_cast<int>(c->TargetPosition[0] / TERRAIN_SCALE);
+            const int targetY = static_cast<int>(c->TargetPosition[1] / TERRAIN_SCALE);
+            if (PathFinding2(c->PositionX, c->PositionY, targetX, targetY, &c->Path, distance))
+            {
+                c->Movement = true;
+            }
+            else
+            {
+                Attacking = -1;
+            }
+            return;
+        }
+
+        SendRequestMagic(skill, CharactersClient[SelectedCharacter].Key);
+        SetAttackSpeed();
+        SetAction(o, LaterSeasonAttackAction(c, skill));
+        c->Movement = false;
+        c->SkillSuccess = true;
+        return;
+    }
+
+    o->Angle[2] = CreateAngle2D(o->Position, c->TargetPosition);
+    const int targetX = static_cast<int>(c->TargetPosition[0] / TERRAIN_SCALE);
+    const int targetY = static_cast<int>(c->TargetPosition[1] / TERRAIN_SCALE);
+    if (!CheckTile(c, o, distance))
+    {
+        if (PathFinding2(c->PositionX, c->PositionY, targetX, targetY, &c->Path, distance))
+        {
+            c->Movement = true;
+        }
+        else
+        {
+            Attacking = -1;
+        }
+        return;
+    }
+
+    const BYTE position = CalcTargetPos(o->Position[0], o->Position[1], c->TargetPosition[0], c->TargetPosition[1]);
+    WORD targetKey = 0xffff;
+    if (SelectedCharacter >= 0 && SelectedCharacter < MAX_CHARACTERS_CLIENT)
+    {
+        targetKey = CharactersClient[SelectedCharacter].Key;
+    }
+
+    SendRequestMagicContinue(skill, c->PositionX, c->PositionY,
+                             static_cast<BYTE>(o->Angle[2] / 360.f * 256.f), 0, position, targetKey, 0);
+    SetAttackSpeed();
+    SetAction(o, LaterSeasonAttackAction(c, skill));
+    c->Movement = false;
+    c->SkillSuccess = true;
+}
+
 // The classes of later seasons have no cast code of their own yet (their animations and effects come later):
 // a buff skill is sent as a cast on the hero, which the server spreads to the party where the skill does.
 void CastLaterSeasonBuff(CHARACTER* c, ActionSkillType skill)
@@ -465,7 +590,14 @@ int ExecuteSkill(CHARACTER* c, ActionSkillType Skill, float Distance)
     }
     if (laterSeasonClass)
     {
-        CastLaterSeasonBuff(c, Skill);
+        if (IsBuffSkill(Skill))
+        {
+            CastLaterSeasonBuff(c, Skill);
+        }
+        else if (IsLaterSeasonAttackSkill(Skill))
+        {
+            CastLaterSeasonAttack(c, Skill, Distance);
+        }
     }
 
     return (int) ExecuteSkillComplete(c);

@@ -364,6 +364,23 @@ enum ActionSkillType
     AT_SKILL_PHOENIX_SHOT = 270,     // Rage fighter
     // The skills of the classes of later seasons (Grow Lancer, Rune Wizard, Illusion Knight), up to the master skills.
     AT_SKILL_LATER_CLASS_BEGIN = 271,
+    AT_SKILL_SPIN_STEP = 271,       // Grow Lancer
+    AT_SKILL_MAGIC_PIN = 274,       // Grow Lancer
+    AT_SKILL_CLASH = 275,           // Grow Lancer
+    AT_SKILL_HARSH_STRIKE = 276,    // Grow Lancer
+    AT_SKILL_SHINING_PEAK = 277,    // Grow Lancer
+    AT_SKILL_BRECHE = 279,          // Grow Lancer
+    AT_SKILL_MAGIC_ARROW = 283,     // Rune Wizard
+    AT_SKILL_PLASMA_BALL = 284,     // Rune Wizard
+    AT_SKILL_LIGHTNING_STORM = 285, // Rune Wizard
+    AT_SKILL_CHARGE_SLASH = 288,    // Illusion Knight
+    AT_SKILL_WIND_GLAIVE = 289,     // Illusion Knight
+    AT_SKILL_BLADE_STORM = 290,     // Illusion Knight
+    AT_SKILL_ILLUSION_AVATAR = 291, // Illusion Knight
+    AT_SKILL_OVERSTING = 293,       // Grow Lancer
+    AT_SKILL_WILD_BREATH = 294,     // Grow Lancer
+    AT_SKILL_RUNIC_SPEAR = 295,     // Rune Wizard
+    AT_SKILL_RUNE_PHRASE = 296,     // Rune Wizard
     AT_SKILL_LATER_CLASS_END = 299,
 
     // Master skills:
