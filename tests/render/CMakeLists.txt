@@ -287,6 +287,7 @@ mu_add_test(
         ${CMAKE_SOURCE_DIR}/src/source/Render/Lighting/WorldDynamicLights.cpp
         ${CMAKE_SOURCE_DIR}/src/source/Render/Lighting/LightShadowCasters.cpp
         ${CMAKE_SOURCE_DIR}/src/source/Render/Terrain/TerrainLightGrid.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Render/Renderer/SceneLighting.cpp
 )
 
 mu_add_test(
@@ -347,6 +348,8 @@ mu_add_test(
         test_tuning_controls.cpp
         test_tuning_session.cpp
         test_look_layers.cpp
+        test_graphics_quality.cpp
+        test_player_style.cpp
     LINK_LIBS
         MuClient
 )

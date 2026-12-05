@@ -4,6 +4,7 @@
 #include "GameLogic/Combat/CombatTarget.h"
 #include "GameLogic/Combat/SkillCast.h" // per-class executors this dispatches to
 #include "Character/CharacterManager.h"   // gCharacterManager
+#include "Data/GameData/SkillData/SkillDatabase.h"
 
 // Includes mirror ZzzInterface.cpp, the unit this was extracted from.
 #include "Core/Platform/Imm.h"
@@ -77,37 +78,20 @@ bool CanExecuteSkill(CHARACTER* c, ActionSkillType Skill, float Distance)
     {
         if ((gMapManager.InBloodCastle() == true) || gMapManager.InChaosCastle() == true)
         {
-            if (Skill != AT_SKILL_HEALING
-                && Skill != AT_SKILL_HEALING_STR
-                && Skill != AT_SKILL_DEFENSE
-                && Skill != AT_SKILL_DEFENSE_STR
-                && Skill != AT_SKILL_DEFENSE_MASTERY
-                && Skill != AT_SKILL_ATTACK
-                && Skill != AT_SKILL_ATTACK_STR
-                && Skill != AT_SKILL_ATTACK_MASTERY
-                && Skill != AT_SKILL_SOUL_BARRIER
-                && Skill != AT_SKILL_SOUL_BARRIER_STR
-                && Skill != AT_SKILL_SOUL_BARRIER_PROFICIENCY
-                && Skill != AT_SKILL_SWELL_LIFE
-                && Skill != AT_SKILL_SWELL_LIFE_STR
-                && Skill != AT_SKILL_SWELL_LIFE_PROFICIENCY
-                && Skill != AT_SKILL_INFINITY_ARROW
-                && Skill != AT_SKILL_INFINITY_ARROW_STR
-                && Skill != AT_SKILL_EXPANSION_OF_WIZARDRY
-                && Skill != AT_SKILL_EXPANSION_OF_WIZARDRY_STR
-                && Skill != AT_SKILL_EXPANSION_OF_WIZARDRY_MASTERY
-                && Skill != AT_SKILL_RECOVER
-                && Skill != AT_SKILL_ALICE_BERSERKER
-                && Skill != AT_SKILL_ALICE_BERSERKER_STR
-                && Skill != AT_SKILL_IMPROVE_AG
-                && Skill != AT_SKILL_ADD_CRITICAL
-                && Skill != AT_SKILL_ADD_CRITICAL_STR1
-                && Skill != AT_SKILL_ADD_CRITICAL_STR2
-                && Skill != AT_SKILL_ADD_CRITICAL_STR3
-                && Skill != AT_SKILL_PARTY_TELEPORT
-                && (Skill<AT_SKILL_STUN || Skill>AT_SKILL_REMOVAL_BUFF)
-                && Skill != AT_SKILL_BRAND_OF_SKILL
-                )
+            if (Skill != AT_SKILL_HEALING && Skill != AT_SKILL_HEALING_STR && Skill != AT_SKILL_DEFENSE &&
+                Skill != AT_SKILL_DEFENSE_STR && Skill != AT_SKILL_DEFENSE_MASTERY && Skill != AT_SKILL_ATTACK &&
+                Skill != AT_SKILL_ATTACK_STR && Skill != AT_SKILL_ATTACK_MASTERY && Skill != AT_SKILL_SOUL_BARRIER &&
+                Skill != AT_SKILL_SOUL_BARRIER_STR && Skill != AT_SKILL_SOUL_BARRIER_PROFICIENCY &&
+                Skill != AT_SKILL_SWELL_LIFE && Skill != AT_SKILL_SWELL_LIFE_STR &&
+                Skill != AT_SKILL_SWELL_LIFE_PROFICIENCY && Skill != AT_SKILL_INFINITY_ARROW &&
+                Skill != AT_SKILL_INFINITY_ARROW_STR && Skill != AT_SKILL_EXPANSION_OF_WIZARDRY &&
+                Skill != AT_SKILL_EXPANSION_OF_WIZARDRY_STR && Skill != AT_SKILL_EXPANSION_OF_WIZARDRY_MASTERY &&
+                Skill != AT_SKILL_RECOVER && Skill != AT_SKILL_ALICE_BERSERKER &&
+                Skill != AT_SKILL_ALICE_BERSERKER_STR && Skill != AT_SKILL_BerserkerProficiency &&
+                Skill != AT_SKILL_IMPROVE_AG && Skill != AT_SKILL_ADD_CRITICAL && Skill != AT_SKILL_ADD_CRITICAL_STR1 &&
+                Skill != AT_SKILL_ADD_CRITICAL_STR2 && Skill != AT_SKILL_ADD_CRITICAL_STR3 &&
+                Skill != AT_SKILL_PARTY_TELEPORT && (Skill < AT_SKILL_STUN || Skill > AT_SKILL_REMOVAL_BUFF) &&
+                Skill != AT_SKILL_BRAND_OF_SKILL)
             {
                 return false;
             }
@@ -221,7 +205,7 @@ namespace
 // The skill data marks a buff skill with TypeSkill 1 (Swell Life, Infinity Arrow, ...).
 bool IsBuffSkill(ActionSkillType skill)
 {
-    return SkillAttribute[skill].TypeSkill == 1;
+    return g_SkillDatabase.Get(skill).TypeSkill == 1;
 }
 
 // The cast animation that fits the mount, as the buffs of the other classes pick it. On foot it is the long
@@ -343,12 +327,10 @@ int ExecuteSkill(CHARACTER* c, ActionSkillType Skill, float Distance)
         {
             Attacking = -1;
         }
-        else if (Skill == AT_SKILL_ALICE_THORNS
-            || Skill == AT_SKILL_ALICE_BERSERKER
-            || Skill == AT_SKILL_ALICE_BERSERKER_STR
-            || Skill == AT_SKILL_ALICE_SLEEP
-            || Skill == AT_SKILL_ALICE_SLEEP_STR
-            || Skill == AT_SKILL_ALICE_BLIND || Skill == AT_SKILL_ALICE_WEAKNESS || Skill == AT_SKILL_ALICE_ENERVATION)
+        else if (Skill == AT_SKILL_ALICE_THORNS || Skill == AT_SKILL_ALICE_BERSERKER ||
+                 Skill == AT_SKILL_ALICE_BERSERKER_STR || Skill == AT_SKILL_BerserkerProficiency ||
+                 Skill == AT_SKILL_ALICE_SLEEP || Skill == AT_SKILL_ALICE_SLEEP_STR || Skill == AT_SKILL_ALICE_BLIND ||
+                 Skill == AT_SKILL_ALICE_WEAKNESS || Skill == AT_SKILL_ALICE_ENERVATION)
         {
             Attacking = -1;
         }

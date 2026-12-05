@@ -12,7 +12,7 @@
 #include "UI/Placement/WindowPlacement.h"
 #include "UI/RmlBridge/RmlTheme.h"
 #include "UI/Scaling/UITransform.h"
-#include "UI/HUD/Skills/SkillIconAtlas.h"
+#include "UI/HUD/Skills/SkillRowIcon.h"
 #include "UI/Dialogs/ConfirmRequest.h"
 #include "Network/Server/WSclient.h"
 #include "Core/Utilities/StringUtils.h"
@@ -20,6 +20,10 @@
 #include "GameLogic/Buffs/BuffServerValues.h"
 #include "GameLogic/Buffs/BuffTooltipLines.h"
 #include "Data/GameData/BuffData/BuffLineTexts.h"
+#include "Data/GameData/SkillData/SkillDatabase.h"
+#include "Data/GameConfig/GameConfig.h"
+#include "GameLogic/Buffs/BuffStripTime.h"
+#include "GameLogic/Buffs/w_BuffTimeControl.h"
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Event.h>
 #include <algorithm>
@@ -69,13 +73,11 @@ Rml::String BuildIconDecorator(eBuffState buff)
 {
     // A buff can show the icon of a skill instead (Buffs.json iconSkill), from skill_icons.rcss.
     const Data::Buffs::BuffDefinition* definition = g_BuffDatabase.Find(buff);
-    if (definition != nullptr && definition->iconSkill != 0 && SkillAttribute != nullptr)
+    if (definition != nullptr && definition->iconSkill != 0)
     {
         const int skill = definition->iconSkill;
         const std::string sprite = UI::Skills::Icon::IconSpriteName(
-            UI::Skills::Icon::ResolveSkillIcon({.skillType = skill,
-                                                .skillUseType = SkillAttribute[skill].SkillUseType,
-                                                .magicIcon = SkillAttribute[skill].Magic_Icon}));
+            UI::Skills::Icon::ResolveRowIcon(skill, g_SkillDatabase.Get(skill)));
         if (!sprite.empty())
             return "image(" + sprite + ")";
     }
@@ -131,7 +133,10 @@ std::vector<UI::RmlBridge::Tooltip::Line> BuildTooltip(eBuffState buff,
     }
 
     std::wstring bufftime;
-    g_BuffStringTime(buff, bufftime);
+    if (GameLogic::Buffs::ShowsBuffTime(g_BuffDatabase.Find(buff)))
+    {
+        g_BuffStringTime(buff, bufftime);
+    }
     if (!bufftime.empty())
     {
         wchar_t durLine[128] = {};
@@ -182,6 +187,10 @@ void CBuffStrip::BindRmlModel(Rml::DataModelConstructor& c, BuffStripRmlModel& m
     // call, including on a theme switch -- no guard here.
     auto buff = c.RegisterStruct<BuffEntry>();
     buff.RegisterMember("decorator", &BuffEntry::decorator);
+    buff.RegisterMember("has_bar", &BuffEntry::hasBar);
+    buff.RegisterMember("bar_width", &BuffEntry::barWidth);
+    buff.RegisterMember("debuff", &BuffEntry::debuff);
+    buff.RegisterMember("countdown", &BuffEntry::countdown);
     c.RegisterArray<std::vector<BuffEntry>>();
 
     c.BindEventCallback("buff_cancel",
@@ -253,25 +262,41 @@ void CBuffStrip::SyncRmlModel()
     std::list<eBuffState> buffstate;
     BuffSort(buffstate);
 
-    // Rebuilt and marked dirty unconditionally every frame -- deliberate, since this verifies
-    // RmlModelBinder handling a bound std::vector whose size changes at runtime. Revisit if this
-    // proves too expensive in practice.
-    auto& model = m_RmlView.GetModel();
-    model.buffs.clear();
-    model.buffs.reserve(buffstate.size());
     m_ShownBuffs.assign(buffstate.begin(), buffstate.end());
 
     // Slot positions are the stylesheets' own: #panel wraps its 20x28 slots at 8 per row, which is
     // what native's own counters produced. Order here is the order they appear.
+    const int countdownLimit = GameConfig::GetInstance().GetBuffCountdownSeconds();
+    const BuffTimeControl& times = TheBuffTimeControl();
+    m_BuildingEntries.clear();
+    m_BuildingEntries.reserve(buffstate.size());
     for (eBuffState buff : buffstate)
     {
         BuffEntry entry;
-
         entry.decorator = BuildIconDecorator(buff);
-        model.buffs.push_back(entry);
+        const Data::Buffs::BuffDefinition* definition = g_BuffDatabase.Find(buff);
+        entry.debuff = definition != nullptr && definition->kind == Data::Buffs::BuffKind::Debuff;
+        const GameLogic::Buffs::BuffStripTime time = GameLogic::Buffs::ComputeShownBuffTime(
+            definition, times.GetRemainingMilliseconds(buff), times.GetFullMilliseconds(buff), countdownLimit);
+        if (time.barPercent.has_value())
+        {
+            entry.hasBar = true;
+            entry.barWidth = std::to_string(*time.barPercent) + "%";
+        }
+        if (time.countdownSeconds.has_value())
+        {
+            entry.countdown = std::to_string(*time.countdownSeconds);
+        }
+        m_BuildingEntries.push_back(std::move(entry));
     }
 
-    m_RmlView.MarkDirty("buffs");
+    // The strip changes only when a shown icon, bar percent or second does (coding rules, section 12).
+    auto& model = m_RmlView.GetModel();
+    if (m_BuildingEntries != model.buffs)
+    {
+        model.buffs.swap(m_BuildingEntries);
+        m_RmlView.MarkDirty("buffs");
+    }
     SyncTooltip();
 }
 
@@ -323,7 +348,7 @@ void CBuffStrip::OnBuffRightClick(int slot)
         return;
 
     wchar_t text[MAX_GLOBAL_TEXT_STRING];
-    mu_swprintf(text, I18N::Game::CancelSkillQuestion, SkillAttribute[skill].Name);
+    mu_swprintf(text, I18N::Game::CancelSkillQuestion, g_SkillDatabase.Get(skill).Name);
 
     UI::Dialogs::ConfirmRequest request;
     request.cancellable = true;

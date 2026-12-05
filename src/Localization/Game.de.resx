@@ -8891,6 +8891,9 @@ Vollbild stellt den Monitor auf die gewählte Auflösung um.</value>
   <data name="Socket items" xml:space="preserve">
     <value>Sockelgegenstände</value>
   </data>
+  <data name="Socket items hint" xml:space="preserve">
+    <value>Hebt Gegenstände mit mindestens so vielen Sockeln auf (1-5).</value>
+  </data>
   <data name="Item Refinement" xml:space="preserve">
     <value>Gegenstandsverfeinerung</value>
   </data>
@@ -9280,5 +9283,14 @@ Vollbild stellt den Monitor auf die gewählte Auflösung um.</value>
   </data>
   <data name="The jewel bank is not available on this server." xml:space="preserve">
     <value>Die Juwelenbank ist auf diesem Server nicht verfügbar.</value>
+  </data>
+  <data name="Buff countdown" xml:space="preserve">
+    <value>Buff-Countdown</value>
+  </data>
+  <data name="Off" xml:space="preserve">
+    <value>Aus</value>
+  </data>
+  <data name="Tuning Seconds Unit" xml:space="preserve">
+    <value>s</value>
   </data>
 </root>

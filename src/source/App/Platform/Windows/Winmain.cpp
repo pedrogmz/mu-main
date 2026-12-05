@@ -723,8 +723,6 @@ void DestroyWindow()
 
     SAFE_DELETE(GateAttribute);
 
-    SAFE_DELETE(SkillAttribute);
-
     SAFE_DELETE(CharacterMachine);
 
     DeleteWaterTerrain();
@@ -2638,7 +2636,6 @@ bool StartClient(char* szCmdLine)
 
     RendomMemoryDump = new BYTE[Random::Rand() % 100 + 1];
     GateAttribute = new GATE_ATTRIBUTE[MAX_GATES]{};
-    SkillAttribute = new SKILL_ATTRIBUTE[MAX_SKILLS]{};
     ItemAttRibuteMemoryDump = new ITEM_ATTRIBUTE[MAX_ITEM + 1024]{};
     ItemAttribute = ItemAttRibuteMemoryDump + Random::Rand() % 1024;
     CharacterMemoryDump = new CHARACTER[MAX_CHARACTERS_CLIENT + 1 + 128]{};
@@ -2647,7 +2644,6 @@ bool StartClient(char* szCmdLine)
 
     memset(GateAttribute, 0, sizeof(GATE_ATTRIBUTE) * (MAX_GATES));
     memset(ItemAttribute, 0, sizeof(ITEM_ATTRIBUTE) * (MAX_ITEM));
-    memset(SkillAttribute, 0, sizeof(SKILL_ATTRIBUTE) * (MAX_SKILLS));
     memset(CharacterMachine, 0, sizeof(CHARACTER_MACHINE));
 
     CharacterAttribute = &CharacterMachine->Character;

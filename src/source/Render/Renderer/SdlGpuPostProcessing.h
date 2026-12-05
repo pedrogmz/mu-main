@@ -2,6 +2,7 @@
 
 #include "SdlGpuPixelFormat.h"
 #include "MuRenderer.h"
+#include "Render/PostProcessing/BloomComposite.h"
 #include "Render/PostProcessing/ColorGradingTable.h"
 
 #include <SDL3/SDL_gpu.h>
@@ -9,6 +10,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 
 namespace mu
@@ -22,6 +24,8 @@ struct SdlGpuPostShaders
     SDL_GPUShader* bloomDown = nullptr;
     SDL_GPUShader* bloomUp = nullptr;
     SDL_GPUShader* composite = nullptr;
+    // The shader variant's composite, or null: drawn in its place while FrameDescription::shaderVariant.
+    SDL_GPUShader* compositeVariant = nullptr;
 };
 
 // Mirrors BloomUniforms in post_bloom_down.frag.hlsl and post_bloom_up.frag.hlsl.
@@ -51,12 +55,15 @@ struct SdlGpuCompositeUniform
     float ambientOcclusionEffects;
     // mu::ToneMapParameters from the frame extensions, for tone_map.hlsli; zeros without one.
     float toneMapParameters[4];
+    // Render::PostProcessing::StyleParameters: the player's style, applied after grading.
+    float styleParameters[4];
 };
 static_assert(offsetof(SdlGpuCompositeUniform, bloomScale) == 8);
 static_assert(offsetof(SdlGpuCompositeUniform, gradingStrength) == 12);
 static_assert(offsetof(SdlGpuCompositeUniform, toneMapKnee) == 16);
 static_assert(offsetof(SdlGpuCompositeUniform, toneMapParameters) == 32);
-static_assert(sizeof(SdlGpuCompositeUniform) == 48);
+static_assert(offsetof(SdlGpuCompositeUniform, styleParameters) == 48);
+static_assert(sizeof(SdlGpuCompositeUniform) == 64);
 
 // Where the composite draws: inside the frame's UI pass (multisampled like it, with its depth), or
 // alone into a single-sample image of the frame's format that a later pass reads (edge smoothing).
@@ -145,6 +152,11 @@ private:
 
     [[nodiscard]] bool CreateSamplers();
     [[nodiscard]] bool CreateGradingTexture();
+    // Uploads a whole grading table's `texels` into `texture`, on its own command buffer submitted at once.
+    [[nodiscard]] bool UploadGradingTable(SDL_GPUTexture* texture, const void* texels, Uint32 byteCount);
+    // The grading table a frame extension supplies for `frame`, uploaded when its revision changed; null
+    // when none supplies one or it cannot be uploaded.
+    [[nodiscard]] SDL_GPUTexture* ExtensionGradingTexture(const FrameDescription& frame);
     void ReleaseTargets();
     void RunBloomPass(SDL_GPUCommandBuffer* commandBuffer, SDL_GPUGraphicsPipeline* pipeline, const BloomLevel& target,
                       SDL_GPULoadOp loadOp, SDL_GPUTexture* source, SdlGpuTargetSize sourceSize, float levelWeight);
@@ -156,6 +168,8 @@ private:
     SDL_GPUGraphicsPipeline* m_bloomDownPipeline = nullptr;
     SDL_GPUGraphicsPipeline* m_bloomUpPipeline = nullptr;
     SDL_GPUGraphicsPipeline* m_compositePipeline = nullptr;
+    SDL_GPUGraphicsPipeline* m_compositeVariantPipeline = nullptr;
+    SDL_GPUGraphicsPipeline* m_compositeImageVariantPipeline = nullptr;
     SDL_GPUGraphicsPipeline* m_compositeImagePipeline = nullptr;
     SDL_GPUSampler* m_pointSampler = nullptr;
     SDL_GPUSampler* m_linearSampler = nullptr;
@@ -169,6 +183,10 @@ private:
 
     SDL_GPUTexture* m_gradingTexture = nullptr;
     bool m_gradingEnabled = false;
+    // A frame extension's table (mu::GradingTable), half floats: the one it holds, and the one whose upload failed.
+    SDL_GPUTexture* m_extensionGradingTexture = nullptr;
+    std::optional<Render::PostProcessing::GradingTableKey> m_extensionGradingUploaded;
+    std::optional<Render::PostProcessing::GradingTableKey> m_extensionGradingFailed;
 };
 
 } // namespace mu

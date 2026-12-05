@@ -9,6 +9,7 @@
 #include "Engine/Object/ZzzInfomation.h"
 #include "GameLogic/Items/ItemCategories.h"
 #include "Network/Server/WSclient.h"
+#include "Data/GameData/SkillData/SkillDatabase.h"
 
 #include <algorithm>
 #include <array>
@@ -495,7 +496,7 @@ void CCharacterManager::GetMagicSkillDamage(int iType, int* piMinDamage, int* pi
         return;
     }
 
-    SKILL_ATTRIBUTE* p = &SkillAttribute[iType];
+    const SKILL_ATTRIBUTE* p = &g_SkillDatabase.Get(iType);
 
     int Damage = p->Damage;
 
@@ -528,7 +529,7 @@ void CCharacterManager::GetCurseSkillDamage(int iType, int* piMinDamage, int* pi
 
     if (AT_SKILL_SUMMON_EXPLOSION <= iType && iType <= AT_SKILL_SUMMON_REQUIEM)
     {
-        SKILL_ATTRIBUTE* p = &SkillAttribute[iType];
+        const SKILL_ATTRIBUTE* p = &g_SkillDatabase.Get(iType);
         *piMinDamage = CharacterMachine->Character.CurseDamageMin + p->Damage;
         *piMaxDamage = CharacterMachine->Character.CurseDamageMax + p->Damage + p->Damage / 2;
     }
@@ -541,7 +542,7 @@ void CCharacterManager::GetCurseSkillDamage(int iType, int* piMinDamage, int* pi
 
 void CCharacterManager::GetSkillDamage(int iType, int* piMinDamage, int* piMaxDamage)
 {
-    SKILL_ATTRIBUTE* p = &SkillAttribute[iType];
+    const SKILL_ATTRIBUTE* p = &g_SkillDatabase.Get(iType);
 
     int Damage = p->Damage;
 

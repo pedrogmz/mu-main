@@ -8871,6 +8871,9 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="Socket items" xml:space="preserve">
     <value>Artículos de enchufe</value>
   </data>
+  <data name="Socket items hint" xml:space="preserve">
+    <value>Recoge los ítems con al menos esta cantidad de sockets (1-5).</value>
+  </data>
   <data name="Item Refinement" xml:space="preserve">
     <value>Refinamiento del artículo</value>
   </data>
@@ -9224,5 +9227,14 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   </data>
   <data name="The jewel bank is not available on this server." xml:space="preserve">
     <value>El banco de joyas no está disponible en este servidor.</value>
+  </data>
+  <data name="Buff countdown" xml:space="preserve">
+    <value>Cuenta atrás de buffs</value>
+  </data>
+  <data name="Off" xml:space="preserve">
+    <value>Desactivado</value>
+  </data>
+  <data name="Tuning Seconds Unit" xml:space="preserve">
+    <value>s</value>
   </data>
 </root>

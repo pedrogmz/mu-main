@@ -65,6 +65,28 @@ bool AnyNeedsHdrScene(std::span<FrameExtension* const> extensions)
     return std::ranges::any_of(extensions, [](const FrameExtension* e) { return e->NeedsHdrScene(); });
 }
 
+namespace
+{
+const FrameExtension* ShaderVariantOwner(std::span<FrameExtension* const> extensions)
+{
+    const auto owner =
+        std::ranges::find_if(extensions, [](const FrameExtension* e) { return !e->ShaderVariant().empty(); });
+    return owner != extensions.end() ? *owner : nullptr;
+}
+} // namespace
+
+std::string_view NamedShaderVariant(std::span<FrameExtension* const> extensions)
+{
+    const FrameExtension* const owner = ShaderVariantOwner(extensions);
+    return owner ? owner->ShaderVariant() : std::string_view{};
+}
+
+bool UsesNamedShaderVariant(std::span<FrameExtension* const> extensions)
+{
+    const FrameExtension* const owner = ShaderVariantOwner(extensions);
+    return owner && owner->UsesShaderVariant();
+}
+
 DrawParameters DrawParametersFor(const FrameDescription& frame, bool blendEnabled, BlendMode mode,
                                  std::span<FrameExtension* const> extensions)
 {
@@ -86,6 +108,26 @@ ToneMapParameters ToneMapParametersFor(const FrameDescription& frame, std::span<
     return parameters;
 }
 
+void AdjustUiModelLightingFor(const FrameDescription& frame, SceneLightingUniform& lighting,
+                              std::span<FrameExtension* const> extensions)
+{
+    for (const FrameExtension* extension : extensions)
+    {
+        extension->AdjustUiModelLighting(frame, lighting);
+    }
+}
+
+ToneMapParameters UiModelToneMapParametersFor(const FrameDescription& frame,
+                                              std::span<FrameExtension* const> extensions)
+{
+    ToneMapParameters parameters = ToneMapParametersFor(frame, extensions);
+    for (const FrameExtension* extension : extensions)
+    {
+        extension->AdjustUiModelToneMap(frame, parameters);
+    }
+    return parameters;
+}
+
 SurfaceMaterial SurfaceMaterialFor(const FrameDescription& frame, const SurfaceSource& source,
                                    std::span<FrameExtension* const> extensions)
 {
@@ -95,6 +137,18 @@ SurfaceMaterial SurfaceMaterialFor(const FrameDescription& frame, const SurfaceS
         extension->AdjustSurfaceMaterial(frame, source, material);
     }
     return material;
+}
+
+const GradingTable* GradingTableFor(const FrameDescription& frame, std::span<FrameExtension* const> extensions)
+{
+    for (const FrameExtension* extension : extensions)
+    {
+        if (const GradingTable* table = extension->ProvideGradingTable(frame))
+        {
+            return table;
+        }
+    }
+    return nullptr;
 }
 
 bool HandleFrameExtensionCommand(std::wstring_view command)
