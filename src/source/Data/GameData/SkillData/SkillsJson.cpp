@@ -352,7 +352,7 @@ private:
         {
             return Fail(Keys::ClassRequirements, R"(must be an object of classes: {"darkWizard": 1, ...})");
         }
-        const std::span<const char* const> classes = Items::GetClassKeys();
+        const std::span<const char* const> classes = Items::GetItemClassKeys();
         for (const auto& [name, value] : field->items())
         {
             const auto found = std::find(classes.begin(), classes.end(), name);
@@ -459,7 +459,7 @@ OrderedJson WriteEntry(const SkillDefinition& definition)
     }
     VisitFieldsBeforeClasses(skill, writeField);
     OrderedJson classes = OrderedJson::object();
-    const std::span<const char* const> classKeys = Items::GetClassKeys();
+    const std::span<const char* const> classKeys = Items::GetItemClassKeys();
     for (size_t index = 0; index < classKeys.size(); ++index)
     {
         if (skill.RequireClass[index] != 0)

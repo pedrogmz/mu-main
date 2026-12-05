@@ -15,10 +15,13 @@
 #include "Data/DataHandler/BuffData/BuffStorage.h"
 #include "Data/DataHandler/ItemData/ItemDataHandler.h"
 #include "Data/GameData/ItemData/ItemDatabase.h"
+#include "Data/GameData/ItemData/ItemJsonFormat.h"
 
 #include <algorithm>
 #include <filesystem>
+#include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace
@@ -63,7 +66,7 @@ TEST_CASE("Skills.json: the shipped file loads without problems and saves as it 
     {
         CHECK_MESSAGE(issue.severity == ItemDataIssueSeverity::Warning, issue.ToString());
     }
-    REQUIRE(loaded.skills.size() == 418);
+    REQUIRE(loaded.skills.size() == 435);
     CHECK(std::is_sorted(loaded.skills.begin(), loaded.skills.end(),
                          [](const SkillDefinition& a, const SkillDefinition& b) { return a.number < b.number; }));
 
@@ -110,16 +113,68 @@ TEST_CASE("Skills.json: every shipped master skill and the skill it builds on ar
     std::vector<ItemDataIssue> issues;
     Data::Skills::ValidateMasterSkillNumbers(
         masters.skills, [](int skill) { return g_SkillDatabase.Has(skill); }, "MasterSkills.json", issues);
-    // The later-season classes name base skills their master skills build on that the client's skill table has no
-    // entry for (the server still sends them); Nova Cast Strengthener (395) builds on 58, Nova's charge, which the
-    // skill data has no entry for either; the tree needs it learned before 395, as the original client did.
-    REQUIRE(issues.size() == 9);
+    // Nova Cast Strengthener (395) builds on 58, Nova's charge, which the skill data has no entry for; the tree needs
+    // it learned before 395, as the original client did.
+    REQUIRE(issues.size() == 1);
     CHECK(issues.front().message.rfind("58 is no skill", 0) == 0);
     const auto nova = std::find_if(masters.skills.begin(), masters.skills.end(),
                                    [](const Data::Skills::MasterSkillDefinition& skill) { return skill.skill == 395; });
     REQUIRE(nova != masters.skills.end());
     CHECK(issues.front().field ==
           Data::Skills::MasterSkillField(static_cast<size_t>(nova - masters.skills.begin()), "brand"));
+}
+
+TEST_CASE("Skills.json: the attack skills of the classes of later seasons name their class and step")
+{
+    ClientDataScope client(ClientDirectory);
+    const Data::Skills::SkillsLoadResult loaded = Data::Skills::LoadSkillsFile(Data::Skills::GetSkillsFile());
+    REQUIRE_FALSE(Data::Items::HasFatal(loaded.issues));
+
+    const std::span<const char* const> classKeys = Data::Items::GetItemClassKeys();
+    const auto classIndex = [classKeys](const char* name)
+    {
+        const auto found = std::find_if(classKeys.begin(), classKeys.end(),
+                                        [name](const char* key) { return std::string_view(key) == name; });
+        return found == classKeys.end() ? classKeys.size() : static_cast<size_t>(found - classKeys.begin());
+    };
+
+    struct Expected
+    {
+        int number;
+        const char* name;
+        const char* className;
+        BYTE step;
+    };
+    constexpr Expected expected[] = {
+        {240, "Magical Shot", "runeWizard", 1},
+        {271, "Spin Step", "growLancer", 1},
+        {274, "Magic Pin", "growLancer", 1},
+        {275, "Clash", "growLancer", 1},
+        {276, "Harsh Strike", "growLancer", 1},
+        {277, "Shining Peak", "growLancer", 1},
+        {279, "Breche", "growLancer", 1},
+        {283, "Magic Arrow", "runeWizard", 1},
+        {284, "Plasma Ball", "runeWizard", 1},
+        {285, "Lightning Storm", "runeWizard", 3},
+        {288, "Charge Slash", "illusionKnight", 1},
+        {289, "Wind Glaive", "illusionKnight", 1},
+        {290, "Blade Storm", "illusionKnight", 3},
+        {293, "Oversting", "growLancer", 3},
+        {294, "Wild Breath", "growLancer", 3},
+        {295, "Runic Spear", "runeWizard", 2},
+        {296, "Rune Phrase", "runeWizard", 3},
+    };
+    for (const Expected& entry : expected)
+    {
+        const auto found = std::find_if(loaded.skills.begin(), loaded.skills.end(),
+                                        [&entry](const SkillDefinition& skill)
+                                        { return skill.number == entry.number; });
+        REQUIRE_MESSAGE(found != loaded.skills.end(), entry.number);
+        CHECK(found->displayName.Get("en") == entry.name);
+        const size_t index = classIndex(entry.className);
+        REQUIRE(index < classKeys.size());
+        CHECK(found->attribute.RequireClass[index] == entry.step);
+    }
 }
 
 TEST_CASE("Skills.json: a number used twice or an unknown class stops the game, a long name is cut")
