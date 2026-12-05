@@ -350,6 +350,7 @@ enum ActionSkillType
     AT_SKILL_MULTI_SHOT = 235,
     AT_SKILL_CHAOTIC_DISEIER = 238,
     AT_SKILL_DOPPELGANGER_SELFDESTRUCTION = 239,
+    AT_SKILL_MAGICAL_SHOT = 240,     // Rune Wizard
     AT_SKILL_KILLING_BLOW = 260,     // Rage fighter
     AT_SKILL_BEAST_UPPERCUT = 261,   // Rage fighter
     AT_SKILL_CHAIN_DRIVE = 262,      // Rage fighter
@@ -361,6 +362,9 @@ enum ActionSkillType
     AT_SKILL_DEF_UP_OURFORCES = 268, // Rage fighter
     AT_SKILL_OCCUPY = 269,           // Rage fighter
     AT_SKILL_PHOENIX_SHOT = 270,     // Rage fighter
+    // The skills of the classes of later seasons (Grow Lancer, Rune Wizard, Illusion Knight), up to the master skills.
+    AT_SKILL_LATER_CLASS_BEGIN = 271,
+    AT_SKILL_LATER_CLASS_END = 299,
 
     // Master skills:
     AT_SKILL_MASTER_BEGIN = 300,
@@ -691,9 +695,11 @@ enum
     MODEL_MUGAME,
     MODEL_LOGOSUN,
     MODEL_CARD,
+    // The create-screen face of each base class, in the order of the item class columns
+    // (CCharacterManager::GetItemClassColumn).
     MODEL_FACE = MODEL_CARD + 4,
     // animal
-    MODEL_BIRD01 = MODEL_FACE + MAX_CLASS,
+    MODEL_BIRD01 = MODEL_FACE + MAX_ITEM_CLASS,
 
     MODEL_BUTTERFLY01,
     MODEL_BAT01,

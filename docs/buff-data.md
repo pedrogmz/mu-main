@@ -40,6 +40,7 @@ The design and the steps still to come are in
 | `family`, `tier` | Buffs of one family are tiers of the same buff: when several are on, the buff strip shows only the highest tier. `tier` is left out for 0, the lowest. |
 | `hidden` | `true`: the effect gets no icon on the buff strip. |
 | `cancelSkill` | A right-click on the icon asks to cancel the buff and sends this skill to the server. The server decides whether it may be cancelled; OpenMU allows it for Infinity Arrow and Expansion of Wizardry and their strengthened tiers (skills 77, 441, 233, 380, 383). |
+| `iconSkill` | The buff strip shows this skill's icon for the buff instead of the buff's own cell of the status icon atlases. The buffs of the classes of later seasons use it: the Season 6 atlases have no cells for them. |
 
 A number or a name used twice, one tier of a family used twice, or a family of
 buffs and debuffs stops the game. An item the item list does not have is an

@@ -6,7 +6,8 @@
 // expanded skill list, pet-command row), free of any game state so it can be unit-tested. The
 // cells are 20x28 px; the four normal atlases (newui_skill.jpg, newui_skill2.jpg,
 // newui_skill3.jpg, newui_command.jpg and their newui_non_* grey twins) are 256x256, the master
-// atlases are the tree's (MasterSkillTreeLayout.h).
+// atlases are the tree's (MasterSkillTreeLayout.h). The skills of the classes of later seasons have an atlas of their
+// own (Interface/NewClasses/later_class_skills.jpg, not published with the game: without it they show no icon).
 namespace UI::Skills::Icon
 {
 enum class Atlas
@@ -17,6 +18,7 @@ enum class Atlas
     Skill3,
     Command,
     Master,
+    LaterClasses,
 };
 
 struct SkillIcon

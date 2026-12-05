@@ -27,6 +27,8 @@ const char* AtlasSpritePrefix(Atlas atlas)
         return "skill3";
     case Atlas::Command:
         return "command";
+    case Atlas::LaterClasses:
+        return "later";
     default:
         return nullptr;
     }
@@ -85,6 +87,13 @@ SkillIcon ResolveSkillIcon(const SkillIconSource& skill)
         return Cell(Atlas::Skill2, 2, 3, usable);
     if (skillType == AT_SKILL_EXPANSION_OF_WIZARDRY)
         return Cell(Atlas::Skill2, 8, 2, usable);
+    // The skills of the classes of later seasons count from Magical Shot, twelve per row.
+    if (skillType == AT_SKILL_MAGICAL_SHOT ||
+        (skillType >= AT_SKILL_LATER_CLASS_BEGIN && skillType <= AT_SKILL_LATER_CLASS_END))
+    {
+        const int cell = skillType - AT_SKILL_MAGICAL_SHOT;
+        return Cell(Atlas::LaterClasses, cell % 12, cell / 12, usable);
+    }
     if (skill.skillUseType == SKILL_USE_TYPE_MASTERACTIVE)
         return Cell(Atlas::Skill2, magicIcon % 12, magicIcon / 12 + 4, usable);
     if (skillType >= AT_SKILL_KILLING_BLOW)

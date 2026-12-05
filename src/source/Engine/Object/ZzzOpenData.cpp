@@ -20,6 +20,7 @@
 #include "GameLogic/Skills/SkillHotkeyConfiguration.h"
 #include "Scenes/SceneCore.h"
 #include "Engine/Object/PlayerBodyModels.h"
+#include "Character/CharacterManager.h"
 #include "Data/GameConfig/GameConfig.h"
 #include "Engine/AI/ZzzAI.h"
 #include "Engine/Object/ZzzInventory.h"
@@ -1710,14 +1711,34 @@ void OpenCharacterSceneData()
     for (int i = 0; i < Class; i++)
         gLoadData.AccessModel(MODEL_FACE + i, L"Data\\Logo\\", L"NewFace", i + 1);
 
+    // A class of a later season without its face file shows the face of its stand-in.
+    constexpr bool faceIsOptional = true;
+    for (const Engine::Object::LaterClassFace& face : Engine::Object::LaterClassFaces)
+    {
+        const int slot = MODEL_FACE + gCharacterManager.GetItemClassColumn(face.characterClass);
+        if (!gLoadData.AccessModel(slot, Engine::Object::LaterClassFaceFolder, L"NewFace", face.fileNumber,
+                                   faceIsOptional))
+            gLoadData.ShareModel(slot, MODEL_FACE + gCharacterManager.GetModelStandInClass(face.characterClass));
+    }
+
     for (int i = 4; i < 5; i++)
         gLoadData.OpenTexture(MODEL_LOGO + i, L"Logo\\", GL_REPEAT, GL_LINEAR);
 
     for (int i = 0; i < Class; i++)
         gLoadData.OpenTexture(MODEL_FACE + i, L"Logo\\");
 
-    for (int i = 0; i < Class; i++)
+    for (const Engine::Object::LaterClassFace& face : Engine::Object::LaterClassFaces)
     {
+        // A shared face has the textures of the stand-in's.
+        const int slot = MODEL_FACE + gCharacterManager.GetItemClassColumn(face.characterClass);
+        if (!Models[slot].SharesData())
+            gLoadData.OpenTexture(slot, Engine::Object::LaterClassFaceTextureFolder);
+    }
+
+    for (int i = 0; i < MAX_ITEM_CLASS; i++)
+    {
+        if (Models[MODEL_FACE + i].SharesData())
+            continue;
         Models[MODEL_FACE + i].Actions[0].PlaySpeed = 0.3f;
         Models[MODEL_FACE + i].Actions[1].PlaySpeed = 0.3f;
     }
@@ -1734,7 +1755,7 @@ void ReleaseCharacterSceneData()
 
     gMapManager.DeleteObjects();
 
-    for (int i = 0; i < MAX_CLASS; i++)
+    for (int i = 0; i < MAX_ITEM_CLASS; i++)
         Models[MODEL_FACE + i].Release();
 
     ClearCharacters();

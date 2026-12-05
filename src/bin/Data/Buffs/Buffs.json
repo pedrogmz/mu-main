@@ -5730,7 +5730,8 @@
       "valuesFrom": "caster",
       "duration": {
         "values": 240
-      }
+      },
+      "iconSkill": 273
     },
     {
       "number": 171,
@@ -5764,7 +5765,8 @@
             ]
           }
         }
-      ]
+      ],
+      "iconSkill": 278
     },
     {
       "number": 172,
@@ -5784,7 +5786,8 @@
       "valuesFrom": "caster",
       "duration": {
         "values": 15
-      }
+      },
+      "iconSkill": 286
     },
     {
       "number": 173,
@@ -5807,7 +5810,8 @@
             "values": 25
           }
         }
-      ]
+      ],
+      "iconSkill": 287
     },
     {
       "number": 174,
@@ -5836,7 +5840,8 @@
             ]
           }
         }
-      ]
+      ],
+      "iconSkill": 292
     }
   ]
 }

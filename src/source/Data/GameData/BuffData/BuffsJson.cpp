@@ -49,6 +49,7 @@ constexpr const char* Family = "family";
 constexpr const char* Tier = "tier";
 constexpr const char* Hidden = "hidden";
 constexpr const char* CancelSkill = "cancelSkill";
+constexpr const char* IconSkill = "iconSkill";
 } // namespace Keys
 
 constexpr const char* BuffKindName = "buff";
@@ -60,10 +61,10 @@ constexpr int MaxDurationSeconds = 365 * 24 * 60 * 60;
 // A buff's group is a byte, as in the old BuffEffect files.
 constexpr int MaxBuffGroup = 255;
 
-const Items::Json::KeySet EntryKeys{Keys::Number,      Keys::Name,        Keys::Kind,   Keys::Group,
-                                    Keys::DisplayName, Keys::Description, Keys::Item,   Keys::ValuesFrom,
-                                    Keys::Duration,    Keys::PowerUps,    Keys::Family, Keys::Tier,
-                                    Keys::Hidden,      Keys::CancelSkill};
+const Items::Json::KeySet EntryKeys{Keys::Number,      Keys::Name,        Keys::Kind,     Keys::Group,
+                                    Keys::DisplayName, Keys::Description, Keys::Item,     Keys::ValuesFrom,
+                                    Keys::Duration,    Keys::PowerUps,    Keys::Family,   Keys::Tier,
+                                    Keys::Hidden,      Keys::CancelSkill, Keys::IconSkill};
 const Items::Json::KeySet ItemKeys{Keys::Group, Keys::Number};
 const Items::Json::KeySet PowerUpKeys{Keys::Attribute,
                                       Items::ItemOptionAddKeys[0],
@@ -108,7 +109,7 @@ public:
                ReadValuesFrom(json, buff.valuesFrom) && ReadDuration(json, buff.valuesFrom, buff.duration) &&
                ReadPowerUps(json, buff.valuesFrom, buff.powerUps) && ReadFamily(json, buff) &&
                ReadHidden(json, buff.hidden) && ReadCancelSkill(json, buff.cancelSkill) &&
-               WarnUnknown(json, EntryKeys, "");
+               ReadIconSkill(json, buff.iconSkill) && WarnUnknown(json, EntryKeys, "");
     }
 
 private:
@@ -493,6 +494,11 @@ private:
         return !json.contains(Keys::CancelSkill) || ReadWhole(json, Keys::CancelSkill, 1, MAX_SKILLS - 1, skill);
     }
 
+    bool ReadIconSkill(const OrderedJson& json, int& skill)
+    {
+        return !json.contains(Keys::IconSkill) || ReadWhole(json, Keys::IconSkill, 1, MAX_SKILLS - 1, skill);
+    }
+
     // Warns about the keys of `json`, the field `field` (a full field name), that `keys` lacks.
     void WarnUnknownAt(const OrderedJson& json, const Items::Json::KeySet& keys, const std::string& field)
     {
@@ -620,6 +626,10 @@ OrderedJson WriteEntry(const BuffDefinition& buff)
     if (buff.cancelSkill != 0)
     {
         json[Keys::CancelSkill] = buff.cancelSkill;
+    }
+    if (buff.iconSkill != 0)
+    {
+        json[Keys::IconSkill] = buff.iconSkill;
     }
     return json;
 }

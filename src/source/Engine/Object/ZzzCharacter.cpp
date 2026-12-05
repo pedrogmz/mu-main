@@ -2537,6 +2537,9 @@ bool CharacterAnimation(CHARACTER* c, OBJECT* o)
             case MODEL_FACE + 4:
             case MODEL_FACE + 5:
             case MODEL_FACE + 6:
+            case MODEL_FACE + 7:
+            case MODEL_FACE + 8:
+            case MODEL_FACE + 9:
                 PlaySpeed *= 2.0f;
                 break;
             }
@@ -3571,6 +3574,9 @@ void EtcStopAnimationSetting(CHARACTER* c, OBJECT* o)
                 case MODEL_FACE + 4:
                 case MODEL_FACE + 5:
                 case MODEL_FACE + 6:
+                case MODEL_FACE + 7:
+                case MODEL_FACE + 8:
+                case MODEL_FACE + 9:
                     break;
                 case MODEL_ELBELAND_SILVIA:
                 case MODEL_ELBELAND_RHEA:
@@ -9867,7 +9873,7 @@ void RenderCharacter(const CHARACTER* c, const OBJECT* o, int Select)
         if (o->Alpha >= 0.3f)
         {
             if (o->Type != MODEL_STATUE_OF_SAINT && o->Type != MODEL_CASTLE_GATE &&
-                !(o->Type >= MODEL_FACE && o->Type <= MODEL_FACE + 6))
+                !(o->Type >= MODEL_FACE && o->Type < MODEL_FACE + MAX_ITEM_CLASS))
             {
                 // An archangel's shadow leaves out its wings' mesh.
                 const bool archangel =
@@ -12663,7 +12669,7 @@ void CreateCharacterPointer(CHARACTER* c, int Type, unsigned char PositionX, uns
     c->HealthStatus = -1;
     c->ShieldStatus = -1;
 
-    if (Type < MODEL_FACE || Type > MODEL_FACE + 6)
+    if (Type < MODEL_FACE || Type >= MODEL_FACE + MAX_ITEM_CLASS)
     {
         c->Class = CLASS_WIZARD;
     }
