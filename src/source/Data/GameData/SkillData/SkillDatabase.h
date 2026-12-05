@@ -42,6 +42,12 @@ public:
         return row != nullptr ? *row : EmptyRow;
     }
 
+    // How the skill hits, for the packet its cast sends; a direct hit past the table.
+    SkillCastType CastType(int skill) const
+    {
+        return skill >= 0 && skill < Count() ? static_cast<SkillCastType>(m_castTypes[skill]) : SkillCastType::Direct;
+    }
+
     // Whether the number has a skill: a row with a name. A number below Count() without one reads as an empty row.
     bool Has(int skill) const
     {
@@ -75,6 +81,8 @@ private:
     void FillNames();
 
     std::vector<SKILL_ATTRIBUTE> m_rows;
+    // By skill number: the server's SkillType (SkillCastType); 0 for a number without a skill.
+    std::vector<BYTE> m_castTypes;
     // By skill number: the name in every language; empty for a number without a skill.
     std::vector<LocalizedString> m_names;
     // By skill number: the name other data uses (SkillDefinition::name); empty for none.

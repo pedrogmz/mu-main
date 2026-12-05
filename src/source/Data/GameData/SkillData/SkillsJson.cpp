@@ -32,6 +32,7 @@ constexpr const char* Requirements = "requirements";
 constexpr const char* Energy = "energy";
 constexpr const char* EnergyPerLevel = "energyPerLevel";
 constexpr const char* Level = "level";
+constexpr const char* CastType = "castType";
 constexpr const char* Icon = "icon";
 constexpr const char* Atlas = "atlas";
 constexpr const char* Column = "column";
@@ -69,6 +70,25 @@ constexpr std::array<const char*, 7> MasteryTypeNames = {"ice",   "poison", "lig
                                                          "earth", "wind",   "water"};
 // The mastery type of a skill of no element.
 constexpr int NoMasteryType = 255;
+
+// "castType": the server's SkillType, for the packet an attack skill sends; a direct hit when left out.
+struct CastTypeName
+{
+    const char* name;
+    SkillCastType type;
+};
+constexpr std::array<CastTypeName, 3> CastTypeNames{{
+    {"direct", SkillCastType::Direct},
+    {"area", SkillCastType::Area},
+    {"areaTarget", SkillCastType::AreaTarget},
+}};
+
+const char* CastTypeNameOf(SkillCastType type)
+{
+    const auto found = std::find_if(CastTypeNames.begin(), CastTypeNames.end(),
+                                    [type](const CastTypeName& each) { return each.type == type; });
+    return found != CastTypeNames.end() ? found->name : CastTypeNames.front().name;
+}
 
 // The named fields of a row, in the file's order. TAttribute is SKILL_ATTRIBUTE or const SKILL_ATTRIBUTE.
 template <typename TAttribute, typename TVisit> void VisitNamedFields(TAttribute& skill, TVisit&& visit)
@@ -110,7 +130,7 @@ Items::Json::KeySet MakeEntryKeys()
 {
     Items::Json::KeySet keys{Keys::Number,       Keys::Name,           Keys::DisplayName,
                              Keys::Requirements, Keys::EnergyPerLevel, Keys::ClassRequirements,
-                             Keys::Icon};
+                             Keys::CastType,     Keys::Icon};
     const SKILL_ATTRIBUTE skill{};
     const auto add = [&](const char* key, const auto&) { keys.insert(key); };
     VisitFieldsBeforeClasses(skill, add);
@@ -192,6 +212,10 @@ public:
         VisitFieldsAfterClasses(attribute, readField);
         VisitNamedFields(attribute,
                          [&](const NamedField& field, BYTE& value) { valid = valid && ReadNamed(json, field, value); });
+        if (valid)
+        {
+            valid = ReadCastType(json, skill.castType);
+        }
         return valid && ReadIcon(json, attribute) && WarnUnknown(json, EntryKeys(), "");
     }
 
@@ -301,6 +325,26 @@ private:
             return Fail(field.key, "must be one of " + known);
         }
         value = static_cast<BYTE>(name - field.names.begin());
+        return true;
+    }
+
+    // "castType": one of the names, or a direct hit when left out.
+    bool ReadCastType(const OrderedJson& json, SkillCastType& value)
+    {
+        const auto found = json.find(Keys::CastType);
+        if (found == json.end())
+        {
+            value = SkillCastType::Direct;
+            return true;
+        }
+        const std::string text = found->is_string() ? found->get<std::string>() : "";
+        const auto name = std::find_if(CastTypeNames.begin(), CastTypeNames.end(),
+                                       [&text](const CastTypeName& each) { return text == each.name; });
+        if (name == CastTypeNames.end())
+        {
+            return Fail(Keys::CastType, "must be one of direct, area, areaTarget");
+        }
+        value = name->type;
         return true;
     }
 
@@ -480,6 +524,10 @@ OrderedJson WriteEntry(const SkillDefinition& definition)
                              json[field.key] = field.names[value];
                          }
                      });
+    if (definition.castType != SkillCastType::Direct)
+    {
+        json[Keys::CastType] = CastTypeNameOf(definition.castType);
+    }
     if (skill.IconAtlas != SkillIconAtlas::None)
     {
         OrderedJson icon = OrderedJson::object();
@@ -579,6 +627,12 @@ void ValidateSkills(std::span<const SkillDefinition> skills, std::span<const siz
                                           std::to_string(value) + " has no name in the file");
                              }
                          });
+        if (std::none_of(CastTypeNames.begin(), CastTypeNames.end(),
+                         [&skill](const CastTypeName& named) { return named.type == skill.castType; }))
+        {
+            AddIssue(issues, ItemDataIssueSeverity::Fatal, source,
+                     SkillField(fileEntry(position), Keys::CastType), "has no name in the file");
+        }
     }
 }
 } // namespace Data::Skills

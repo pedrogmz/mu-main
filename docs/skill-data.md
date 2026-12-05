@@ -45,6 +45,7 @@ The entries are sorted by number. A field whose value is 0 is left out.
 | `killCount` | The kills a guild or Illusion Temple skill costs. |
 | `classRequirements` | The classes that learn the skill and the class stage they need, by class: `darkWizard`, `darkKnight`, `fairyElf`, `magicGladiator`, `darkLord`, `summoner`, `rageFighter`, `growLancer`, `runeWizard`, `illusionKnight`. A class that is left out can't learn it. |
 | `type` | `buff`, `debuff` or `friendly` (`eTypeSkill`); left out for an attack (`attack` reads the same). |
+| `castType` | The server's skill type, which picks the packet an attack skill sends: `area` an area skill, `areaTarget` an area skill that hits its explicit target; left out for a direct hit (`direct` reads the same). A buff ignores it. |
 | `buff` | The buff the skill casts, by buff number (`Data/Buffs/Buffs.json`); a master skill without one casts the buff of the base skill it builds on. Left out for none. |
 | `icon` | The icon the HUD draws: `{"atlas": "skill2", "column": 3, "row": 8}`, an atlas (`skill1`, `skill2`, `skill3`, `command`: 12 x 9 cells; `master`: 25 x 18) and a cell. Left out, the HUD picks the icon by its rule for the skill number. |
 

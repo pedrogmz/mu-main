@@ -1958,7 +1958,8 @@
       "distance": 2,
       "classRequirements": {
         "growLancer": 1
-      }
+      },
+      "castType": "area"
     },
     {
       "number": 273,
@@ -2032,7 +2033,8 @@
       "distance": 4,
       "classRequirements": {
         "growLancer": 1
-      }
+      },
+      "castType": "areaTarget"
     },
     {
       "number": 278,
@@ -2061,7 +2063,8 @@
       "distance": 5,
       "classRequirements": {
         "growLancer": 1
-      }
+      },
+      "castType": "area"
     },
     {
       "number": 283,
@@ -2094,7 +2097,8 @@
       "distance": 8,
       "classRequirements": {
         "runeWizard": 1
-      }
+      },
+      "castType": "area"
     },
     {
       "number": 285,
@@ -2111,7 +2115,8 @@
       "distance": 8,
       "classRequirements": {
         "runeWizard": 3
-      }
+      },
+      "castType": "area"
     },
     {
       "number": 286,
@@ -2167,7 +2172,8 @@
       "distance": 5,
       "classRequirements": {
         "illusionKnight": 1
-      }
+      },
+      "castType": "area"
     },
     {
       "number": 290,
@@ -2183,7 +2189,8 @@
       "distance": 6,
       "classRequirements": {
         "illusionKnight": 3
-      }
+      },
+      "castType": "area"
     },
     {
       "number": 291,
@@ -2223,7 +2230,8 @@
       "distance": 6,
       "classRequirements": {
         "growLancer": 3
-      }
+      },
+      "castType": "area"
     },
     {
       "number": 294,
@@ -2239,7 +2247,8 @@
       "distance": 6,
       "classRequirements": {
         "growLancer": 3
-      }
+      },
+      "castType": "area"
     },
     {
       "number": 295,
@@ -2255,7 +2264,8 @@
       "distance": 7,
       "classRequirements": {
         "runeWizard": 2
-      }
+      },
+      "castType": "area"
     },
     {
       "number": 296,
@@ -2272,7 +2282,8 @@
       "distance": 7,
       "classRequirements": {
         "runeWizard": 3
-      }
+      },
+      "castType": "area"
     },
     {
       "number": 300,

@@ -8,12 +8,23 @@
 // One skill of Data/Skills/Skills.json.
 namespace Data::Skills
 {
+// The server's SkillType, as far as the client needs it to cast an attack skill: OpenMU's DirectHit (0),
+// AreaSkillAutomaticHits (3) and AreaSkillExplicitTarget (5). A buff skill is cast by its own path.
+enum class SkillCastType : BYTE
+{
+    Direct = 0,
+    Area = 3,
+    AreaTarget = 5,
+};
+
 struct SkillDefinition
 {
     int number = 0;
     // The name other data uses for the skill: letters and digits, unique; empty for none.
     std::string name;
     LocalizedString displayName;
+    // How the skill hits: a direct hit goes to the target, an area skill to its tile.
+    SkillCastType castType = SkillCastType::Direct;
     // The skill table's row without its name: the table takes the name from displayName in the display language.
     SKILL_ATTRIBUTE attribute{};
 };
