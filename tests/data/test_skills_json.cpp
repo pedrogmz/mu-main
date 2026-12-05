@@ -144,25 +144,26 @@ TEST_CASE("Skills.json: the attack skills of the classes of later seasons name t
         const char* name;
         const char* className;
         BYTE step;
+        Data::Skills::SkillCastType castType;
     };
     constexpr Expected expected[] = {
-        {240, "Magical Shot", "runeWizard", 1},
-        {271, "Spin Step", "growLancer", 1},
-        {274, "Magic Pin", "growLancer", 1},
-        {275, "Clash", "growLancer", 1},
-        {276, "Harsh Strike", "growLancer", 1},
-        {277, "Shining Peak", "growLancer", 1},
-        {279, "Breche", "growLancer", 1},
-        {283, "Magic Arrow", "runeWizard", 1},
-        {284, "Plasma Ball", "runeWizard", 1},
-        {285, "Lightning Storm", "runeWizard", 3},
-        {288, "Charge Slash", "illusionKnight", 1},
-        {289, "Wind Glaive", "illusionKnight", 1},
-        {290, "Blade Storm", "illusionKnight", 3},
-        {293, "Oversting", "growLancer", 3},
-        {294, "Wild Breath", "growLancer", 3},
-        {295, "Runic Spear", "runeWizard", 2},
-        {296, "Rune Phrase", "runeWizard", 3},
+        {240, "Magical Shot", "runeWizard", 1, Data::Skills::SkillCastType::Direct},
+        {271, "Spin Step", "growLancer", 1, Data::Skills::SkillCastType::Area},
+        {274, "Magic Pin", "growLancer", 1, Data::Skills::SkillCastType::Direct},
+        {275, "Clash", "growLancer", 1, Data::Skills::SkillCastType::Direct},
+        {276, "Harsh Strike", "growLancer", 1, Data::Skills::SkillCastType::Direct},
+        {277, "Shining Peak", "growLancer", 1, Data::Skills::SkillCastType::AreaTarget},
+        {279, "Breche", "growLancer", 1, Data::Skills::SkillCastType::Area},
+        {283, "Magic Arrow", "runeWizard", 1, Data::Skills::SkillCastType::Direct},
+        {284, "Plasma Ball", "runeWizard", 1, Data::Skills::SkillCastType::Area},
+        {285, "Lightning Storm", "runeWizard", 3, Data::Skills::SkillCastType::Area},
+        {288, "Charge Slash", "illusionKnight", 1, Data::Skills::SkillCastType::Direct},
+        {289, "Wind Glaive", "illusionKnight", 1, Data::Skills::SkillCastType::Area},
+        {290, "Blade Storm", "illusionKnight", 3, Data::Skills::SkillCastType::Area},
+        {293, "Oversting", "growLancer", 3, Data::Skills::SkillCastType::Area},
+        {294, "Wild Breath", "growLancer", 3, Data::Skills::SkillCastType::Area},
+        {295, "Runic Spear", "runeWizard", 2, Data::Skills::SkillCastType::Area},
+        {296, "Rune Phrase", "runeWizard", 3, Data::Skills::SkillCastType::Area},
     };
     for (const Expected& entry : expected)
     {
@@ -174,6 +175,7 @@ TEST_CASE("Skills.json: the attack skills of the classes of later seasons name t
         const size_t index = classIndex(entry.className);
         REQUIRE(index < classKeys.size());
         CHECK(found->attribute.RequireClass[index] == entry.step);
+        CHECK(found->castType == entry.castType);
     }
 }
 
@@ -229,6 +231,29 @@ TEST_CASE("Skills.json: an icon names an atlas and a cell in it")
         "skills[0].icon.column");
     CHECK(FatalField(Read(R"({"number": 1, "displayName": "A", "icon": {"atlas": "items", "column": 0, "row": 0}})")) ==
           "skills[0].icon.atlas");
+}
+
+TEST_CASE("Skills.json: castType names the server's skill type and is left out for a direct hit")
+{
+    const ReadResult area = Read(R"({"number": 1, "displayName": "A", "castType": "area"})");
+    REQUIRE(area.skills.size() == 1);
+    CHECK(area.skills.front().castType == Data::Skills::SkillCastType::Area);
+    CHECK(Data::Skills::WriteSkillsJson(area.skills).find(R"("castType": "area")") != std::string::npos);
+
+    const ReadResult direct = Read(R"({"number": 1, "displayName": "A"})");
+    REQUIRE(direct.skills.size() == 1);
+    CHECK(direct.skills.front().castType == Data::Skills::SkillCastType::Direct);
+    CHECK(Data::Skills::WriteSkillsJson(direct.skills).find("castType") == std::string::npos);
+
+    CHECK(FatalField(Read(R"({"number": 1, "displayName": "A", "castType": "cone"})")) == "skills[0].castType");
+    ReadResult unnamed = Read(R"({"number": 1, "displayName": "A"})");
+    REQUIRE(unnamed.skills.size() == 1);
+    unnamed.skills.front().castType = static_cast<Data::Skills::SkillCastType>(1);
+    std::vector<ItemDataIssue> issues;
+    Data::Skills::ValidateSkills(unnamed.skills, {}, "Skills.json", issues);
+    REQUIRE(issues.size() == 1);
+    CHECK(issues.front().field == "skills[0].castType");
+    CHECK(issues.front().severity == ItemDataIssueSeverity::Fatal);
 }
 
 TEST_CASE("MasterSkills.json: the shipped file loads without problems and saves as it is")

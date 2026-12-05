@@ -46,11 +46,13 @@ void SkillDatabase::Build(std::span<const SkillDefinition> skills, std::string_v
         highest = std::max(highest, skill.number);
     }
     m_rows.assign(static_cast<size_t>(highest + 1), SKILL_ATTRIBUTE{});
+    m_castTypes.assign(static_cast<size_t>(highest + 1), 0);
     m_names.assign(static_cast<size_t>(highest + 1), LocalizedString{});
     m_ids.assign(static_cast<size_t>(highest + 1), std::string{});
     for (const SkillDefinition& skill : skills)
     {
         m_rows[skill.number] = skill.attribute;
+        m_castTypes[skill.number] = static_cast<BYTE>(skill.castType);
         m_names[skill.number] = skill.displayName;
         m_ids[skill.number] = skill.name;
     }
@@ -81,6 +83,7 @@ void SkillDatabase::Swap(int first, int second)
         return;
     }
     std::swap(m_rows[first], m_rows[second]);
+    std::swap(m_castTypes[first], m_castTypes[second]);
     std::swap(m_names[first], m_names[second]);
     std::swap(m_ids[first], m_ids[second]);
 }
@@ -99,6 +102,7 @@ std::vector<SkillDefinition> SkillDatabase::GetDefinitions() const
         skill.number = static_cast<int>(number);
         skill.name = m_ids[number];
         skill.displayName = m_names[number];
+        skill.castType = static_cast<SkillCastType>(m_castTypes[number]);
         // A name the table cut is unchanged unless the editor changed it.
         if (row.Name != RowName(skill.displayName.Get(m_locale)))
         {
@@ -114,6 +118,7 @@ std::vector<SkillDefinition> SkillDatabase::GetDefinitions() const
 std::vector<SKILL_ATTRIBUTE> SkillDatabase::Replace(std::vector<SKILL_ATTRIBUTE> rows)
 {
     std::swap(m_rows, rows);
+    m_castTypes.assign(m_rows.size(), 0);
     m_names.assign(m_rows.size(), LocalizedString{});
     m_ids.assign(m_rows.size(), std::string{});
     return rows;

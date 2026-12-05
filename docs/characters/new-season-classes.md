@@ -49,13 +49,16 @@ Those files are not published with this repository. The web build packs them fro
 checkout, `kryon-client-private-data/Data` (`build-wasm.ps1 -PrivateData` names another one). A part whose file
 is missing shares the model of its *stand-in*'s part, so without the folder the classes look as before: the Grow
 Lancer as the elf, the Rune Wizard as the summoner, the Illusion Knight as the dark knight (and their second and
-third classes as the stand-in's). The stand-in also still gives the size and the animations: the player model has no
-actions of the new classes yet.
+third classes as the stand-in's). The stand-in also still gives the size. The bodies share the Season 6 action set
+for their movement: the Season 22 player file adds the actions of the later skills, not actions of the bodies.
 
 ## Skills and items
 
 The attack skills of the classes are entries of `Data/Skills/Skills.json`, with their class
-requirements in the `growLancer`, `runeWizard` and `illusionKnight` columns. The set data only
+requirements in the `growLancer`, `runeWizard` and `illusionKnight` columns. Their `castType`
+tells the client how to send them: a direct skill goes to its target, an area skill to its tile, where
+the server spreads it. Until the Season 22 actions are wired, the body plays the closest Season 6
+action of the class (a spear swing, a staff cast or a sword swing). The set data only
 has columns for the seven Season 6 classes, so the new classes get no set mastery options. The
 item data has a column for each of them (`growLancer`, `runeWizard`, `illusionKnight` in
 `classRequirements`, `MAX_ITEM_CLASS`); the `.bmd` item files keep seven.
