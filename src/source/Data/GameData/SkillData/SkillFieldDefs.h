@@ -28,7 +28,10 @@
     X(RequireClass[3], RequireClass, 3, Byte, 60.0f, MGDM)                                                             \
     X(RequireClass[4], RequireClass, 4, Byte, 60.0f, DLLE)                                                             \
     X(RequireClass[5], RequireClass, 5, Byte, 65.0f, SUMBS)                                                            \
-    X(RequireClass[6], RequireClass, 6, Byte, 60.0f, RFFM)
+    X(RequireClass[6], RequireClass, 6, Byte, 60.0f, RFFM)                                                             \
+    X(RequireClass[7], RequireClass, 7, Byte, 60.0f, GLMLSL)                                                           \
+    X(RequireClass[8], RequireClass, 8, Byte, 60.0f, RWRSMGRM)                                                         \
+    X(RequireClass[9], RequireClass, 9, Byte, 60.0f, IKMKIM)
 
 // Helper macro to convert TypeEnum to actual C++ type (same as ItemFieldDefs.h)
 #define SKILL_FIELD_TYPE_Bool bool
@@ -49,10 +52,10 @@
     X(Effect, Word, 1, 70.0f, Effect)
 
 // Macro to generate all fields for struct definition (excludes Name)
-// IMPORTANT: Field order must match original binary format!
+// The order groups the row's fields for the editor and the CSV export; the row is built from Skills.json.
 #define SKILL_ATTRIBUTE_FIELDS                                                                                         \
     SKILL_FIELDS_SIMPLE(DECLARE_SKILL_FIELD)                                                                           \
-    BYTE RequireClass[MAX_CLASS];                                                                                      \
+    BYTE RequireClass[MAX_ITEM_CLASS];                                                                                 \
     SKILL_FIELDS_AFTER_ARRAYS(DECLARE_SKILL_FIELD)
 
 // Note: WCharArray for Name field is handled specially in SkillFieldMetadata.h

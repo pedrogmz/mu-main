@@ -7,6 +7,10 @@
 #define MAX_CLASS 7
 #endif
 
+#ifndef MAX_ITEM_CLASS
+#define MAX_ITEM_CLASS (MAX_CLASS + 3)
+#endif
+
 #ifndef MAX_SKILL_NAME
 #define MAX_SKILL_NAME 50
 #endif

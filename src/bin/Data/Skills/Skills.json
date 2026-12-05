@@ -1761,6 +1761,21 @@
       "masteryType": "fire"
     },
     {
+      "number": 240,
+      "displayName": {
+        "en": "Magical Shot"
+      },
+      "requirements": {
+        "level": 2
+      },
+      "damage": 30,
+      "mana": 1,
+      "distance": 6,
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
       "number": 260,
       "displayName": {
         "en": "Killing Blow"
@@ -1931,6 +1946,21 @@
       "masteryType": "earth"
     },
     {
+      "number": 271,
+      "displayName": {
+        "en": "Spin Step"
+      },
+      "requirements": {
+        "level": 83
+      },
+      "damage": 100,
+      "mana": 12,
+      "distance": 2,
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
       "number": 273,
       "displayName": {
         "en": "Obsidian"
@@ -1945,6 +1975,66 @@
       "type": "buff"
     },
     {
+      "number": 274,
+      "displayName": {
+        "en": "Magic Pin"
+      },
+      "requirements": {
+        "level": 30
+      },
+      "damage": 80,
+      "mana": 5,
+      "abilityGauge": 3,
+      "distance": 2,
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 275,
+      "displayName": {
+        "en": "Clash"
+      },
+      "damage": 50,
+      "mana": 50,
+      "abilityGauge": 50,
+      "distance": 6,
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 276,
+      "displayName": {
+        "en": "Harsh Strike"
+      },
+      "requirements": {
+        "level": 74
+      },
+      "damage": 100,
+      "mana": 12,
+      "distance": 3,
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 277,
+      "displayName": {
+        "en": "Shining Peak"
+      },
+      "requirements": {
+        "level": 92
+      },
+      "damage": 50,
+      "mana": 8,
+      "abilityGauge": 5,
+      "distance": 4,
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
       "number": 278,
       "displayName": {
         "en": "Wrath"
@@ -1956,6 +2046,72 @@
       "abilityGauge": 30,
       "buff": 171,
       "type": "buff"
+    },
+    {
+      "number": 279,
+      "displayName": {
+        "en": "Breche"
+      },
+      "requirements": {
+        "level": 300
+      },
+      "damage": 230,
+      "mana": 15,
+      "abilityGauge": 6,
+      "distance": 5,
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 283,
+      "displayName": {
+        "en": "Magic Arrow"
+      },
+      "requirements": {
+        "level": 50
+      },
+      "energyPerLevel": 20,
+      "damage": 10,
+      "mana": 5,
+      "distance": 8,
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 284,
+      "displayName": {
+        "en": "Plasma Ball"
+      },
+      "requirements": {
+        "level": 130
+      },
+      "energyPerLevel": 54,
+      "damage": 40,
+      "mana": 120,
+      "abilityGauge": 35,
+      "distance": 8,
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 285,
+      "displayName": {
+        "en": "Lightning Storm"
+      },
+      "requirements": {
+        "level": 160
+      },
+      "energyPerLevel": 165,
+      "damage": 300,
+      "mana": 80,
+      "abilityGauge": 7,
+      "distance": 8,
+      "classRequirements": {
+        "runeWizard": 3
+      }
     },
     {
       "number": 286,
@@ -1984,6 +2140,52 @@
       "type": "buff"
     },
     {
+      "number": 288,
+      "displayName": {
+        "en": "Charge Slash"
+      },
+      "requirements": {
+        "level": 25
+      },
+      "damage": 80,
+      "mana": 3,
+      "distance": 6,
+      "classRequirements": {
+        "illusionKnight": 1
+      }
+    },
+    {
+      "number": 289,
+      "displayName": {
+        "en": "Wind Glaive"
+      },
+      "requirements": {
+        "level": 45
+      },
+      "damage": 150,
+      "mana": 6,
+      "distance": 5,
+      "classRequirements": {
+        "illusionKnight": 1
+      }
+    },
+    {
+      "number": 290,
+      "displayName": {
+        "en": "Blade Storm"
+      },
+      "requirements": {
+        "level": 160
+      },
+      "damage": 220,
+      "mana": 10,
+      "abilityGauge": 10,
+      "distance": 6,
+      "classRequirements": {
+        "illusionKnight": 3
+      }
+    },
+    {
       "number": 291,
       "displayName": {
         "en": "Illusion Avatar"
@@ -2006,6 +2208,71 @@
       "mana": 40,
       "buff": 174,
       "type": "buff"
+    },
+    {
+      "number": 293,
+      "displayName": {
+        "en": "Oversting"
+      },
+      "requirements": {
+        "level": 300
+      },
+      "damage": 320,
+      "mana": 25,
+      "abilityGauge": 12,
+      "distance": 6,
+      "classRequirements": {
+        "growLancer": 3
+      }
+    },
+    {
+      "number": 294,
+      "displayName": {
+        "en": "Wild Breath"
+      },
+      "requirements": {
+        "level": 300
+      },
+      "damage": 320,
+      "mana": 35,
+      "abilityGauge": 18,
+      "distance": 6,
+      "classRequirements": {
+        "growLancer": 3
+      }
+    },
+    {
+      "number": 295,
+      "displayName": {
+        "en": "Runic Spear"
+      },
+      "requirements": {
+        "level": 140
+      },
+      "energyPerLevel": 103,
+      "damage": 20,
+      "mana": 15,
+      "distance": 7,
+      "classRequirements": {
+        "runeWizard": 2
+      }
+    },
+    {
+      "number": 296,
+      "displayName": {
+        "en": "Rune Phrase"
+      },
+      "requirements": {
+        "level": 160
+      },
+      "energyPerLevel": 181,
+      "damage": 160,
+      "mana": 70,
+      "abilityGauge": 5,
+      "distance": 7,
+      "classRequirements": {
+        "runeWizard": 3
+      }
     },
     {
       "number": 300,
