@@ -204,6 +204,98 @@ Developer diagnostics, read at startup:
   generated C++ accessors pipeline works, how to add a string or a locale,
   runtime locale switching, and observer hooks for cached UI strings.
 
+## Development notes (KryonMU fork)
+
+This checkout is the `pedrogmz/mu-main` fork; upstream is `Mutizens/MuMain`. The
+cross-repo status of the new-classes work lives in the workspace README
+(`C:\Users\Poisson\Documents\KryonMU\README.md`).
+
+### Issue and PR tracker
+
+`gh` defaults to `Mutizens/MuMain` in this checkout. For issues and PRs about this
+fork's work always pass `--repo pedrogmz/mu-main`. Never open them upstream: on
+2026-12-04 a new-classes issue was created upstream by mistake
+(`Mutizens/MuMain#1272`); the correct copy is `pedrogmz/mu-main#24`.
+
+### Kryon RmlUi theme
+
+- Windows without their own `.rml` under `themes/kryon/` load `themes/modern/<window>.rml`,
+  not `Data/Interface/RmlUi/<window>.rml`. Markup changes for Kryon go in the modern file.
+- Edit RCSS in `tools/kryon_theme/handmade/<window>.rcss`, then run
+  `python tools/kryon_theme/generate_theme.py` from `mu-main`; it rewrites
+  `themes/kryon/*.rcss`.
+- The generator also rewrites ~7 unrelated Kryon RCSS files with only line-ending changes
+  (`chat_room`, `diagnostics`, `friend_shell`, `generic_menu_dialog`, `letter_read`,
+  `letter_write`, `option_window`). Restore those by name with `git checkout`.
+- Deploy UI-only changes with `.\build-wasm.ps1 -DataOnly`.
+- RmlUi does not draw bare text placed directly inside a `display: flex` element; wrap it
+  in a `span`.
+
+### New classes (client side)
+
+Phases and numbers are in the workspace README. Client-side work and traps:
+
+- **Models and weapons** — `feat/new-classes-models` (PR 23, merged) added own skins
+  21–29 + bodies, `MAX_ITEM_CLASS` item class columns, and 124 items' data/models.
+  Generators: `tools/new-classes-generators/models/` (`export_private_data.py`,
+  `gen_item_data.py --items / --models=...`, `test_items.sql`).
+- **Skill icons and create-screen faces** — `feat/new-classes-icons` (PR 25, merged as
+  `46a6a6e57`). Skill icons 271+ come from the private atlas
+  `Interface/NewClasses/later_class_skills.jpg` (`LaterClasses` in `SkillIconAtlas`, all
+  3 themes). The 5 master buffs use `Buffs.json` `iconSkill` 273/278/286/287/292 so the
+  buff strip shows the skill's icon. The create screen loads `NewFace08/09/14` from
+  `kryon-client-private-data/Data/Logo/NewClasses`, with a stand-in fallback.
+- **Skill data** — `feat/new-classes-skill-data` (PR 26, merged `1c1eda3f4`) added the 17
+  attack skills of GL/RW/IK to `Data/Skills/Skills.json` (names, level, damage, mana, AG,
+  distance, energy and class requirements from the server values). Skill data now has
+  `MAX_ITEM_CLASS` class columns (`SkillStructs.h`, `SkillFieldDefs.h`; loader/writer use
+  `Items::GetItemClassKeys()`), so `growLancer`/`runeWizard`/`illusionKnight` work in
+  `classRequirements`. It also updated `tests/data/baseline/SkillRows.txt`, the skill count
+  (435), the master-brand test (only Nova 58 remains) and added a test for the 17 skills.
+- **Skill casting** — `feat/new-classes-skill-casting` (PR 27). `ExecuteSkill` used to
+  send buffs only (`CastLaterSeasonBuff`); it now sends non-buff later-class skills through
+  `CastLaterSeasonAttack`: a DirectHit as `SendRequestMagic` on its target, an
+  Area/AreaTarget as `SendRequestMagicContinue` on its tile, then `SetAttackSpeed` and a
+  class action (GL spear swing / RW staff cast / IK sword swing; Lightning Storm, Rune
+  Phrase and Oversting are special-cased; a mount uses `PLAYER_RIDE_SKILL`). Skill data
+  gained a `castType` key (`direct`/`area`/`areaTarget`, OpenMU's SkillType 0/3/5; left
+  out for direct) parsed into `SkillDefinition::castType` and kept in `SkillDatabase`. The
+  18 skills 240/271/274/275/276/277/279/283/284/285/288/289/290/291/293/294/295/296 got it
+  from the server DB (`config."Skill"."SkillType"`). They are named in `ActionSkillType`
+  (271–296). Casts verified in game by the user (Grow Lancer in Dungeon).
+- **Master trees** — PR 22 (stacked on PR 21) added `skill_eng.bmd`, `Buffs.json` 170–174,
+  `MasterSkills.json`, `MasterSkillTreeData/Tooltip` bmd, `SetMasterType`, and a minimal
+  cast path (`SkillExecution.cpp`: TypeSkill 1 skills of non-legacy classes are sent as a
+  cast on the hero with a generic animation). All 5 buffs verified in game.
+- **Generators** — `tools/new-classes-generators/master-client/gen_master_client.py` and
+  `gen_buffs.py`.
+
+Left for phase 4 and follow-ups: real cast animations/effects, Por/Spn skill files;
+sometimes the first right-click after picking a buff doesn't cast (not investigated); body
+animations use stand-in actions and the create-screen face is still the stand-in's.
+
+### Testing the web client
+
+- The in-game skill list overflows 800 px: widen the browser viewport (`resize_window`
+  1600x800) to reach the last cells.
+- `CanExecuteSkill` returns false in a safe zone, so a skill test needs a hunting map.
+- A background browser tab is disconnected by keepalive; front the tab before checking
+  what another player sees.
+- Item moves: hover the target slot before clicking, or the client's pointed slot is stale
+  and the drop silently does nothing. To confirm the client sent a move, grep
+  `docker logs open-mu-browser-proxy-stack-1` for `C->S ... hex=c3..24` (the `S->C c3..24`
+  reply is the server's answer).
+- The web client reads player looks through the *extended* appearance
+  (`AppearanceSerializerExtended`, `ReadEquipmentExtended` in `ZzzCharacter.cpp`), not the
+  S6 bit-packed one.
+- Unequippable items show a red slot / "Strength Requirement (lacking N)" and the client
+  refuses the equip without a message.
+
+### Private data
+
+`C:\Users\Poisson\Documents\KryonMU\kryon-client-private-data\Data` is packed by
+`build-wasm.ps1` into `/Data` when present. Never commit it.
+
 ## Contributing
 
 ### Coding rules
