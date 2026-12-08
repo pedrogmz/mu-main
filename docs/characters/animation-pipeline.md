@@ -181,7 +181,8 @@ is `CHARACTER::Motion`.
 
 Smooth turning itself (`StepEasedTurn`, `TurnTowardsMoveHeading`, `StartStandingTurn`, `FinishPendingTurn`) stays in
 `Engine/AI` with the paths, and the mounts' own feel (`UpdateMountFeel`) in `GOBoid.cpp`; the cursor turn of the
-standing hero stays in `ZzzInterface.cpp`.
+standing hero stays in `ZzzInterface.cpp`. A standing turn's steps play the walk, but the character stands: a skill
+clicked during them is cast at once and its action ends the turn (`IsSkillActionReady`); before, the click was lost.
 
 - **The Enhanced Movement gate** (`Engine/Object/EnhancedMovement.h`, the `[Render] EnhancedMovement` option): every
   feature asks `EnhancedMovementEnabled()` each frame. Off, characters move and are drawn as before them; whatever a
