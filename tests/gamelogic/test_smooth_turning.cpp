@@ -8,6 +8,7 @@
 #include "Engine/Object/Movement/SlopeLean.h"
 #include "Engine/Object/Movement/MovementTuning.h"
 #include "Engine/Object/ZzzCharacter.h"
+#include "GameLogic/Combat/SkillExecution.h"
 #include "GameLogic/Events/Cinematic/CDirection.h"
 #include "Render/Models/HeadTurn.h"
 #include "../data/MovementTestScopes.h"
@@ -412,6 +413,41 @@ TEST_CASE("A new standing turn while one still steps starts from standing and ar
     }
     CHECK(c.TurnArrived);
     CHECK(FarAngle(c.Object.Angle[2], 0.f) == doctest::Approx(0.f).epsilon(0.01));
+}
+
+TEST_CASE("A skill click during the steps of a standing turn is taken, and the skill's action ends the turn "
+          "[gamelogic][turning]")
+{
+    const EnhancedMovementSwitch option(true);
+    const AnimationFactor factor(1.f);
+    const TestModelSlots models;
+    // A model with the walk and an attack, so the turn's steps and the skill do change the action.
+    Models[0].NumActions = MONSTER01_ATTACK1 + 1;
+    CHARACTER& c = StandingTurner(MONSTER01_STOP1);
+    REQUIRE(GameLogic::Combat::IsSkillActionReady(&c));
+    // The turn's first step plays the walk, yet the character stands: a click casts.
+    FinishPendingTurn(&c);
+    REQUIRE(c.TurnAction != -1);
+    REQUIRE(c.Object.CurrentAction == c.TurnAction);
+    CHECK(GameLogic::Combat::IsSkillActionReady(&c));
+
+    // The skill's action replaces the steps, and the turn ends where it is.
+    SetAction(&c.Object, MONSTER01_ATTACK1);
+    FinishPendingTurn(&c);
+    CHECK_FALSE(c.TurnPending);
+    CHECK(c.TurnAction == -1);
+    CHECK(c.Object.CurrentAction == MONSTER01_ATTACK1);
+    // While the skill's action plays, another click is not taken.
+    CHECK_FALSE(GameLogic::Combat::IsSkillActionReady(&c));
+}
+
+TEST_CASE("A real walk doesn't count as standing: a skill click waits for the character to stop [gamelogic][turning]")
+{
+    static CHARACTER walker;
+    walker.Initialize();
+    walker.Object.CurrentAction = MONSTER01_WALK;
+    REQUIRE(walker.TurnAction == -1);
+    CHECK_FALSE(GameLogic::Combat::IsSkillActionReady(&walker));
 }
 
 TEST_CASE("A turn toward the cursor tells the server its facing only when it arrives [gamelogic][turning]")

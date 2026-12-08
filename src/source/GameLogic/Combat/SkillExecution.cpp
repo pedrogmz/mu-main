@@ -174,6 +174,15 @@ bool CheckMana(CHARACTER* c, int Skill)
 bool IsSkillActionReady(const CHARACTER* c)
 {
     const OBJECT* o = &c->Object;
+    // The steps of a standing turn (toward the cursor or the server's direction) are a walk animation, but the
+    // character stands: the skill's action replaces them and ends the turn where it is (FinishPendingTurn). Without
+    // this a click during the turn was dropped.
+    const bool steppingStandingTurn = c->TurnAction != -1 && o->CurrentAction == c->TurnAction;
+    if (steppingStandingTurn)
+    {
+        return true;
+    }
+
     if (o->Type == MODEL_PLAYER)
     {
         if (o->CurrentAction < PLAYER_STOP_MALE ||
