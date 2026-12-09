@@ -6,6 +6,11 @@
 namespace mu
 {
 
+bool WantsHdrScene(const FrameRequest& request)
+{
+    return request.postProcessing || request.extensionNeedsHdrScene;
+}
+
 FrameDescription ResolveFrame(const FrameRequest& request, const FrameCapabilities& capabilities)
 {
     using namespace Render::PostProcessing;
@@ -30,7 +35,7 @@ FrameDescription ResolveFrame(const FrameRequest& request, const FrameCapabiliti
     }
     frame.sceneSize = frame.finalPasses.upscale ? scaled : capabilities.window;
 
-    const bool wantsHdrScene = request.postProcessing || request.extensionNeedsHdrScene;
+    const bool wantsHdrScene = WantsHdrScene(request);
     frame.postProcessed = UsesPostProcessedFrame(wantsHdrScene, frame.finalPasses.Any()) && capabilities.postProcessing;
     frame.hdrScene = frame.postProcessed && wantsHdrScene && capabilities.hdrScenePipelines;
     frame.shaderVariant = frame.hdrScene && request.shaderVariant && capabilities.shaderVariant;

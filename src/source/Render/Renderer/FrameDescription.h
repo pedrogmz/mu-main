@@ -109,6 +109,8 @@ struct FrameDescription
     friend bool operator==(const FrameDescription&, const FrameDescription&) = default;
 };
 
+// Post-processing or a frame extension asks for the HDR scene; the frame draws it when the renderer can.
+[[nodiscard]] bool WantsHdrScene(const FrameRequest& request);
 [[nodiscard]] FrameDescription ResolveFrame(const FrameRequest& request, const FrameCapabilities& capabilities);
 // `next` with its revision: the previous one, bumped when any decision differs from `previous`.
 [[nodiscard]] FrameDescription WithRevision(FrameDescription next, const FrameDescription& previous);

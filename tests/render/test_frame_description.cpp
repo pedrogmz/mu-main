@@ -79,6 +79,28 @@ TEST_CASE("an extension's HDR scene is post-processed without the look [render][
     CHECK_FALSE(frame.compositeLook);
 }
 
+TEST_CASE("only a frame that wants the HDR scene draws it [render][frame_description]")
+{
+    // The renderer builds the HDR scene's pipelines the first time a request wants that scene.
+    CHECK_FALSE(mu::WantsHdrScene({}));
+    mu::FrameRequest postProcessing;
+    postProcessing.postProcessing = true;
+    CHECK(mu::WantsHdrScene(postProcessing));
+    mu::FrameRequest extension;
+    extension.extensionNeedsHdrScene = true;
+    CHECK(mu::WantsHdrScene(extension));
+
+    mu::FrameRequest everythingElse;
+    everythingElse.edgeSmoothing = true;
+    everythingElse.renderScalePercent = Render::PostProcessing::MaxRenderScalePercent / 2;
+    everythingElse.enhancedLighting = true;
+    everythingElse.shaderVariant = true;
+    CHECK_FALSE(mu::WantsHdrScene(everythingElse));
+    const mu::FrameDescription frame = mu::ResolveFrame(everythingElse, Everything());
+    CHECK_FALSE(frame.hdrScene);
+    CHECK_FALSE(frame.uiModelAtlas);
+}
+
 TEST_CASE("a render scale below 100 draws the scene smaller and upscales it [render][frame_description]")
 {
     mu::FrameRequest request;
