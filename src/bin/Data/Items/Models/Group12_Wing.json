@@ -1560,7 +1560,9 @@
       "glow": {
         "level": 0,
         "excellent": false
-      }
+      },
+      "renderStyle": "glowingMeshes",
+      "renderStyleValues": {"glowMeshes": [2], "otherMeshes": {"allBut": [2]}}
     },
     {
       "number": 174,
@@ -1577,7 +1579,9 @@
       "glow": {
         "level": 0,
         "excellent": false
-      }
+      },
+      "renderStyle": "glowingMeshes",
+      "renderStyleValues": {"glowMeshes": [3], "otherMeshes": {"allBut": [3]}}
     },
     {
       "number": 176,
@@ -1594,7 +1598,8 @@
       "glow": {
         "level": 0,
         "excellent": false
-      }
+      },
+      "renderStyle": "cloakOfDeath"
     },
     {
       "number": 262,
@@ -1692,7 +1697,9 @@
       "glow": {
         "level": 0,
         "excellent": false
-      }
+      },
+      "renderStyle": "glowingMeshes",
+      "renderStyleValues": {"glowMeshes": [2, 4], "otherMeshes": {"allBut": [2, 4]}}
     },
     {
       "number": 414,

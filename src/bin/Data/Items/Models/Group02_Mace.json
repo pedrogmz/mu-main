@@ -319,7 +319,9 @@
       },
       "ground": {
         "rotation": [0, 270, -45]
-      }
+      },
+      "renderStyle": "glowingMeshes",
+      "renderStyleValues": {"glowMeshes": [1], "otherMeshes": {"allBut": [1]}}
     },
     {
       "number": 31,

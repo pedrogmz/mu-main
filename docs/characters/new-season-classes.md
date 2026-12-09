@@ -63,6 +63,22 @@ has columns for the seven Season 6 classes, so the new classes get no set master
 item data has a column for each of them (`growLancer`, `runeWizard`, `illusionKnight` in
 `classRequirements`, `MAX_ITEM_CLASS`); the `.bmd` item files keep seven.
 
+### Glowing meshes of the items
+
+The Season 22 weapons, shields, cloaks and wings carry their glow as extra meshes with
+textures on black (`*_glow*`, `gra`, `flareBlue`, `lightning`, ...), and some carry a fire as a
+strip of frames (`fire_16frame`, `fire_15f_blue`, `fire_sq`, 4 by 4 frames). The model file does
+not say how a mesh is blended, so their model entries name a render style that draws those meshes
+glowing:
+
+- `glowingMeshes` draws the item's `otherMeshes` plainly and its `glowMeshes` glowing:
+  `"renderStyleValues": {"glowMeshes": [2], "otherMeshes": {"allBut": [2]}}`.
+- `bloodBlade` (sword 0/104) and `cloakOfDeath` (cloak 12/176) also step their fire meshes
+  through the frames of the texture, 20 a second (the Cloak of Death's fires use their first
+  12 frames, since the last row of `fire_sq` and `fire_15f_blue` is not full).
+
+A mesh whose texture name ends in `_R` glows without a style, through the texture's name.
+
 ## Class quests
 
 The quest data has columns only for the Season 6 classes as well. The new classes read the column of

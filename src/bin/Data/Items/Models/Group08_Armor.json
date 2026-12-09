@@ -1514,7 +1514,9 @@
       },
       "material": {
         "specular": 0.6
-      }
+      },
+      "renderStyle": "glowingMeshes",
+      "renderStyleValues": {"glowMeshes": [1], "otherMeshes": {"allBut": [1]}}
     },
     {
       "number": 300,

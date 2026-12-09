@@ -148,6 +148,14 @@
       ]
     },
     {
+      "name": "bloodBlade",
+      "layers": [
+        {"kind": "texture", "meshes": {"allBut": [2, 3]}},
+        {"kind": "texture", "meshes": [2], "glowMesh": "all", "glowStrength": 1},
+        {"kind": "texture", "meshes": [3], "glowMesh": 3, "glowStrength": 1, "scrollU": {"shape": "frames", "count": 4, "step": 0.25, "secondsEach": 0.05}, "scrollV": {"shape": "frames", "count": 4, "step": 0.25, "secondsEach": 0.2}}
+      ]
+    },
+    {
       "name": "bloodBone",
       "layers": [
         {"kind": "texture", "scrollU": 0, "scrollV": {"shape": "scroll", "perSecond": -0.5}, "light": {"tint": [0.9, 0.9, 0.9]}},
@@ -256,6 +264,15 @@
       "layers": [
         {"kind": "texture"},
         {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [1], "glowMesh": 0}
+      ]
+    },
+    {
+      "name": "cloakOfDeath",
+      "layers": [
+        {"kind": "texture", "meshes": {"allBut": [3, 4, 5, 6, 7, 8]}},
+        {"kind": "texture", "meshes": [3, 5, 6, 8], "glowMesh": "all", "glowStrength": 1},
+        {"kind": "texture", "meshes": [4], "glowMesh": 4, "glowStrength": 1, "scrollU": {"shape": "frames", "count": 4, "step": 0.25, "secondsEach": 0.05}, "scrollV": {"shape": "frames", "count": 3, "step": 0.25, "secondsEach": 0.2}},
+        {"kind": "texture", "meshes": [7], "glowMesh": 7, "glowStrength": 1, "scrollU": {"shape": "frames", "count": 4, "step": 0.25, "secondsEach": 0.05}, "scrollV": {"shape": "frames", "count": 3, "step": 0.25, "secondsEach": 0.2}}
       ]
     },
     {
@@ -686,6 +703,13 @@
         {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [0], "texture": "Effect/Chrome01.jpg"},
         {"kind": "texture", "meshes": [2], "glowMesh": 2, "glowStrength": 0.5, "scrollingMesh": 2},
         {"kind": "reflection", "motion": "slowDrift", "blend": "glow", "meshes": [2], "texture": "Effect/Chrome01.jpg", "scrollingMesh": 2}
+      ]
+    },
+    {
+      "name": "glowingMeshes",
+      "layers": [
+        {"kind": "texture", "meshes": {"eachItem": "otherMeshes"}},
+        {"kind": "texture", "meshes": {"eachItem": "glowMeshes", "default": "none"}, "glowMesh": "all", "glowStrength": 1}
       ]
     },
     {
