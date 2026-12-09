@@ -296,7 +296,9 @@
       },
       "ground": {
         "rotation": [0, 270, 225]
-      }
+      },
+      "renderStyle": "glowingMeshes",
+      "renderStyleValues": {"glowMeshes": [1], "otherMeshes": {"allBut": [1]}}
     },
     {
       "number": 31,
@@ -329,7 +331,9 @@
       },
       "ground": {
         "rotation": [0, 270, 225]
-      }
+      },
+      "renderStyle": "glowingMeshes",
+      "renderStyleValues": {"glowMeshes": [1], "otherMeshes": {"allBut": [1]}}
     },
     {
       "number": 41,
@@ -340,7 +344,9 @@
       },
       "ground": {
         "rotation": [0, 270, 225]
-      }
+      },
+      "renderStyle": "glowingMeshes",
+      "renderStyleValues": {"glowMeshes": [2], "otherMeshes": {"allBut": [2]}}
     },
     {
       "number": 42,
@@ -351,7 +357,9 @@
       },
       "ground": {
         "rotation": [0, 270, 225]
-      }
+      },
+      "renderStyle": "glowingMeshes",
+      "renderStyleValues": {"glowMeshes": [3], "otherMeshes": {"allBut": [3]}}
     }
   ]
 }

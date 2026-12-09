@@ -532,7 +532,9 @@
       },
       "ground": {
         "rotation": [60, 0, -45]
-      }
+      },
+      "renderStyle": "glowingMeshes",
+      "renderStyleValues": {"glowMeshes": [3, 4, 5], "otherMeshes": {"allBut": [3, 4, 5]}}
     },
     {
       "number": 104,
@@ -544,7 +546,8 @@
       },
       "ground": {
         "rotation": [60, 0, -45]
-      }
+      },
+      "renderStyle": "bloodBlade"
     }
   ]
 }
