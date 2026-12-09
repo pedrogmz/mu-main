@@ -1259,6 +1259,10 @@ static std::unordered_map<SDL_GPUGraphicsPipeline*, SDL_GPUGraphicsPipeline*> s_
 static std::unordered_map<SDL_GPUGraphicsPipeline*, SDL_GPUGraphicsPipeline*> s_uiModelPipelines;
 static std::unordered_map<SDL_GPUGraphicsPipeline*, SDL_GPUGraphicsPipeline*> s_uiModelVariantPipelines;
 static bool s_uiModelPass = false;
+// The sets above are still to be built for the pipelines built now. They are built when a frame first asks for the
+// HDR scene (EnsureHdrScenePipelines), not with the others: only a post-processed frame draws with them, and they
+// are most of the pipelines, so building them at start-up delays the first frame. The shaders are kept until then.
+static bool s_hdrScenePipelinesPending = false;
 // The colour format CreatePipelines builds for instead of the swapchain's (INVALID: the swapchain's).
 static SDL_GPUTextureFormat s_pipelineFormatOverride = SDL_GPU_TEXTUREFORMAT_INVALID;
 // Whether the built pipelines are multisampled; set by CreatePipelinesForSampleCount.
@@ -2235,8 +2239,7 @@ public:
             return false;
         }
 
-        // Shaders are no longer needed after pipelines are created.
-        ReleaseShaders();
+        // The shaders stay loaded for the HDR scene's pipelines (EnsureHdrScenePipelines).
 
         // Allocate per-frame vertex scratch buffers.
         if (!CreateVertexBuffers())
@@ -2749,18 +2752,11 @@ public:
     // allocated. What fails to allocate is left out, and not tried again until the request changes.
     [[nodiscard]] static mu::FrameDescription ResolveThisFrame()
     {
-        mu::FrameRequest request;
-        request.postProcessing = s_postProcessingEnabled;
-        request.extensionNeedsHdrScene = mu::AnyNeedsHdrScene(mu::FrameExtensions());
-        request.view = s_postProcessingView;
-        request.edgeSmoothing = s_edgeSmoothingEnabled;
-        request.renderScalePercent = s_renderScalePercent;
-        request.sharpnessPercent = s_sharpnessPercent;
-        request.enhancedLighting = s_enhancedLightingEnabled;
-        request.look = s_frameLook;
-        request.sunShadowResolution = s_sunShadowMap.Requested() ? s_sunShadowMap.Resolution() : 0u;
-        request.shaderVariant = mu::UsesNamedShaderVariant(mu::FrameExtensions()) &&
-                                mu::NamedShaderVariant(mu::FrameExtensions()) == s_loadedShaderVariant;
+        const mu::FrameRequest request = ThisFrameRequest();
+        if (mu::WantsHdrScene(request))
+        {
+            EnsureHdrScenePipelines();
+        }
 
         const PreparedFrame preparing{mu::ResolveFrame(request, CurrentCapabilities({})), s_sampleCount};
         if (!(preparing == s_preparedFor))
@@ -2775,6 +2771,24 @@ public:
         } while (!PrepareFrameResources(frame));
         ReleaseUnusedFrameResources(frame);
         return mu::WithRevision(frame, s_frame);
+    }
+
+    // The settings as they stand when this frame starts.
+    [[nodiscard]] static mu::FrameRequest ThisFrameRequest()
+    {
+        mu::FrameRequest request;
+        request.postProcessing = s_postProcessingEnabled;
+        request.extensionNeedsHdrScene = mu::AnyNeedsHdrScene(mu::FrameExtensions());
+        request.view = s_postProcessingView;
+        request.edgeSmoothing = s_edgeSmoothingEnabled;
+        request.renderScalePercent = s_renderScalePercent;
+        request.sharpnessPercent = s_sharpnessPercent;
+        request.enhancedLighting = s_enhancedLightingEnabled;
+        request.look = s_frameLook;
+        request.sunShadowResolution = s_sunShadowMap.Requested() ? s_sunShadowMap.Resolution() : 0u;
+        request.shaderVariant = mu::UsesNamedShaderVariant(mu::FrameExtensions()) &&
+                                mu::NamedShaderVariant(mu::FrameExtensions()) == s_loadedShaderVariant;
+        return request;
     }
 
     // What the renderer's pipelines can draw, less what `failed` marks as failed to allocate.
@@ -6842,6 +6856,8 @@ private:
 
     [[nodiscard]] static bool LoadShaders()
     {
+        // The shaders kept for HDR scene pipelines that were never built are replaced.
+        ReleaseShaders();
         const Render::ShaderFormat& shaderFormat = *s_shaderFormat;
 
         // Helper lambda: load blob + create shader.
@@ -7689,6 +7705,7 @@ private:
     static void DestroyPipelines()
     {
         DestroyHdrScenePipelines();
+        s_hdrScenePipelinesPending = false;
         DestroySingleSamplePipelines();
         s_pipelinesMultisampled = false;
         DestroyEnhancedPipelines();
@@ -7875,8 +7892,21 @@ private:
             CreatePostProcessingPipelines();
         }
         s_pipelinesMultisampled = s_sampleCount != Render::Antialiasing::OffSampleCount;
-        CreateHdrScenePipelines();
+        s_hdrScenePipelinesPending = true;
         return true;
+    }
+
+    // Builds the HDR scene's pipelines the first time a frame asks for that scene since the pipelines were built, then
+    // releases the shaders, which nothing else still needs.
+    static void EnsureHdrScenePipelines()
+    {
+        if (!s_hdrScenePipelinesPending)
+        {
+            return;
+        }
+        s_hdrScenePipelinesPending = false;
+        CreateHdrScenePipelines();
+        ReleaseShaders();
     }
 
     // The HDR scene's twins of every pipeline the scene and bloom-source passes replay, and the UI models' (an
@@ -8469,6 +8499,8 @@ private:
             ReleaseShaders();
             // The pipelines kept were built for the variant named before; LoadShaders already recorded the new name.
             s_shaderVariantReady = false;
+            // Their HDR scene's pipelines, if still to be built, have no shaders left to build from: no HDR scene.
+            s_hdrScenePipelinesPending = false;
             return;
         }
 
@@ -8478,7 +8510,11 @@ private:
         {
             mu::log::Get("render")->error("SDL_gpu -- pipeline rebuild failed for {}x anti-aliasing", s_sampleCount);
         }
-        ReleaseShaders();
+        // Otherwise the shaders stay loaded for the HDR scene's pipelines (EnsureHdrScenePipelines).
+        if (!s_hdrScenePipelinesPending)
+        {
+            ReleaseShaders();
+        }
         ReleaseMultisampleColorTexture();
     }
 
