@@ -5,6 +5,7 @@
 #include "App/Control/ControlTaps.h"
 #include "Audio/SkillCastSounds.h"
 #include "Audio/SoundPlaces.h"
+#include "Render/SkillVisuals/SkillVisuals.h"
 #include "Core/Utilities/Log/MuLogger.h"
 #include "UI/Chat/Chat.h"
 #include "UI/Chat/ChatMessages.h"
@@ -4564,6 +4565,7 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
     std::optional<Audio::ScopedSoundPlace> casterPlace;
     Audio::PlaceCharacter(casterPlace, *sc);
     Audio::SkillCastSounds::Play(MagicNumber, so);
+    Render::SkillVisuals::Play(MagicNumber, sc, tc, nullptr);
 
     if (MagicNumber != AT_SKILL_COMBO)
     {
@@ -5590,6 +5592,12 @@ BOOL ReceiveMagicContinue(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
         sc->m_iFenrirSkillTarget = FindCharacterIndex(Key);
 
     so->Angle[2] = (Data->Angle / 255.f) * 360.f;
+    {
+        // The skill's visual: the tile the skill was aimed at is its target.
+        const vec3_t aimedAt{(Data->PositionX + 0.5f) * TERRAIN_SCALE, (Data->PositionY + 0.5f) * TERRAIN_SCALE,
+                             so->Position[2]};
+        Render::SkillVisuals::Play(MagicNumber, sc, nullptr, aimedAt);
+    }
 
     if (so->Type == MODEL_PLAYER)
     {

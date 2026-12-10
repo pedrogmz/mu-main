@@ -29,6 +29,7 @@
 #include "Engine/Object/ZzzInterface.h"
 #include "Scenes/MainScene.h"
 #include "Render/Effects/PreviewSlots.h"
+#include "Render/SkillVisuals/SkillVisuals.h"
 
 PARTICLE  Particles[MAX_PARTICLES];
 #ifdef DEVIAS_XMAS_EVENT
@@ -7755,6 +7756,7 @@ void MoveEffects()
         }
     }
     g_SkillEffects.MoveEffects();
+    Render::SkillVisuals::Move();
 }
 
 // An effect drawn as its owner's weapon draws a copy that takes the weapon item's attributes.
@@ -8536,6 +8538,11 @@ void RenderEffects(bool bRenderBlendMesh)
                 }
             }
         }
+    }
+
+    if (!bRenderBlendMesh)
+    {
+        Render::SkillVisuals::Render();
     }
 }
 

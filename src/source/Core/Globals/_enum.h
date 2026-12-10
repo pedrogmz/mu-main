@@ -1349,7 +1349,10 @@ enum
     MODEL_MULTI_SHOT2,
     MODEL_MULTI_SHOT3,
     MODEL_MASK_HELM = (MODEL_MULTI_SHOT3 + MAX_QUEST_ITEM),
-    MAX_MODELS = (MODEL_MASK_HELM + MAX_ITEM_INDEX),
+    // The models of the skill visuals (Data/Skills/SkillVisuals.json), in the order of the file's "models".
+    MODEL_SKILL_VISUAL_BEGIN = (MODEL_MASK_HELM + MAX_ITEM_INDEX),
+    MODEL_SKILL_VISUAL_END = (MODEL_SKILL_VISUAL_BEGIN + 256),
+    MAX_MODELS = MODEL_SKILL_VISUAL_END,
 };
 // object end
 
