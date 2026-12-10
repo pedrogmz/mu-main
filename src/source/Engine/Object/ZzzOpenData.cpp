@@ -419,14 +419,17 @@ static void OpenCameraData()
     CameraManager::Instance().SetZoomLocked(Data::CameraData::CurrentPlayerZoom().lockedAtStart);
 }
 
-// Loads the skill table (Data/Skills/Skills.json); errors stop the game.
+// Loads the skill table (Data/Skills/Skills.json) and the sounds its skills' casts play, which load after the game's
+// other sounds (OpenSounds runs before); errors stop the game.
 static void OpenSkillData()
 {
     std::string errorMessage;
     if (!Data::Skills::LoadSkills(errorMessage))
     {
         StopOnDataError("Skill data error", errorMessage);
+        return;
     }
+    Audio::SkillCastSounds::Load();
 }
 
 // Loads the master skills' buff parts (Data/Skills/MasterSkills.json), after the
@@ -1513,8 +1516,6 @@ void OpenSounds()
     LoadGameSound(SOUND_RAGESKILL_BUFF_2);
     LoadGameSound(SOUND_RAGESKILL_PHOENIXSHOT);
     LoadGameSound(SOUND_RAGESKILL_PHOENIXSHOT_ATTACK);
-
-    Audio::SkillCastSounds::Load();
 }
 
 bool OpenFont()
