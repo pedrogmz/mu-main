@@ -3,6 +3,7 @@
 #include "Core/Utilities/Random.h"
 #include "GameLogic/Buffs/PartyBuffs.h"
 #include "App/Control/ControlTaps.h"
+#include "Audio/SkillCastSounds.h"
 #include "Audio/SoundPlaces.h"
 #include "Core/Utilities/Log/MuLogger.h"
 #include "UI/Chat/Chat.h"
@@ -4562,6 +4563,7 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
     // The skill's sounds play for the caster (Q-SM13).
     std::optional<Audio::ScopedSoundPlace> casterPlace;
     Audio::PlaceCharacter(casterPlace, *sc);
+    Audio::SkillCastSounds::Play(MagicNumber, so);
 
     if (MagicNumber != AT_SKILL_COMBO)
     {
@@ -5580,6 +5582,7 @@ BOOL ReceiveMagicContinue(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
     // The skill's sounds play for the caster (Q-SM13).
     std::optional<Audio::ScopedSoundPlace> casterPlace;
     Audio::PlaceCharacter(casterPlace, *sc);
+    Audio::SkillCastSounds::Play(MagicNumber, so);
 
     sc->Skill = MagicNumber;
 

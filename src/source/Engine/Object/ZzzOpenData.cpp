@@ -25,6 +25,7 @@
 #include "Engine/AI/ZzzAI.h"
 #include "Engine/Object/ZzzInventory.h"
 #include "Audio/DSPlaySound.h"
+#include "Audio/SkillCastSounds.h"
 
 #include "Render/Models/SMD.h"
 
@@ -1512,6 +1513,8 @@ void OpenSounds()
     LoadGameSound(SOUND_RAGESKILL_BUFF_2);
     LoadGameSound(SOUND_RAGESKILL_PHOENIXSHOT);
     LoadGameSound(SOUND_RAGESKILL_PHOENIXSHOT_ATTACK);
+
+    Audio::SkillCastSounds::Load();
 }
 
 bool OpenFont()
