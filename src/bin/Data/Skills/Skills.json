@@ -1965,7 +1965,8 @@
         "growLancer": 1
       },
       "castType": "area",
-      "castSound": "SOUND_GROWLANCER_SPIN_STEP_CAST"
+      "castSound": "SOUND_GROWLANCER_SPIN_STEP_CAST",
+      "castVisual": "glSpinStep"
     },
     {
       "number": 273,
@@ -1982,7 +1983,8 @@
       "abilityGauge": 50,
       "buff": 170,
       "type": "buff",
-      "castSound": "SOUND_GROWLANCER_OBSIDIAN"
+      "castSound": "SOUND_GROWLANCER_OBSIDIAN",
+      "castVisual": "glObsidian"
     },
     {
       "number": 274,
@@ -2001,7 +2003,8 @@
       "classRequirements": {
         "growLancer": 1
       },
-      "castSound": "SOUND_GROWLANCER_MAGIC_PIN"
+      "castSound": "SOUND_GROWLANCER_MAGIC_PIN",
+      "castVisual": "glMagicPin"
     },
     {
       "number": 275,
@@ -2017,7 +2020,8 @@
       "classRequirements": {
         "growLancer": 1
       },
-      "castSound": "SOUND_GROWLANCER_CLASH"
+      "castSound": "SOUND_GROWLANCER_CLASH",
+      "castVisual": "glClash"
     },
     {
       "number": 276,
@@ -2035,7 +2039,8 @@
       "classRequirements": {
         "growLancer": 1
       },
-      "castSound": "SOUND_GROWLANCER_HARSH_STRIKE"
+      "castSound": "SOUND_GROWLANCER_HARSH_STRIKE",
+      "castVisual": "glHarshStrike"
     },
     {
       "number": 277,
@@ -2055,7 +2060,8 @@
         "growLancer": 1
       },
       "castType": "areaTarget",
-      "castSound": "SOUND_GROWLANCER_SHINING_PEAK"
+      "castSound": "SOUND_GROWLANCER_SHINING_PEAK",
+      "castVisual": "glShiningPeak"
     },
     {
       "number": 278,
@@ -2071,7 +2077,8 @@
       "abilityGauge": 30,
       "buff": 171,
       "type": "buff",
-      "castSound": "SOUND_GROWLANCER_WRATH"
+      "castSound": "SOUND_GROWLANCER_WRATH",
+      "castVisual": "glWrath"
     },
     {
       "number": 279,
@@ -2091,7 +2098,8 @@
         "growLancer": 1
       },
       "castType": "area",
-      "castSound": "SOUND_GROWLANCER_BRECHE"
+      "castSound": "SOUND_GROWLANCER_BRECHE",
+      "castVisual": "glBreche"
     },
     {
       "number": 283,
@@ -2289,7 +2297,8 @@
         "growLancer": 3
       },
       "castType": "area",
-      "castSound": "SOUND_GROWLANCER_OVERSTING"
+      "castSound": "SOUND_GROWLANCER_OVERSTING",
+      "castVisual": "glOversting"
     },
     {
       "number": 294,
@@ -2308,7 +2317,8 @@
       "classRequirements": {
         "growLancer": 3
       },
-      "castType": "area"
+      "castType": "area",
+      "castVisual": "glWildBreath"
     },
     {
       "number": 295,

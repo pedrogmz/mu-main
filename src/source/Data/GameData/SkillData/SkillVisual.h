@@ -1,0 +1,100 @@
+#pragma once
+
+#include <array>
+#include <string>
+#include <vector>
+
+// The visuals of the skills (Data/Skills/SkillVisuals.json, docs/skill-data.md "Skill visuals"): what a cast shows,
+// as a list of parts that each draw a model, a sprite or a burst of particles for a while. A skill names its visual
+// in Skills.json (castVisual).
+namespace Data::Skills
+{
+// What a part draws.
+enum class VisualPartKind
+{
+    // A model of the file's "models", drawn every frame while the part lives.
+    Model,
+    // A texture of the file's "textures" or a sprite type of the effect catalogue, drawn every frame facing the
+    // camera.
+    Sprite,
+    // Particles of a particle type of the effect catalogue, made once when the part starts.
+    Particle,
+};
+
+// Where a part stands.
+enum class VisualAnchor
+{
+    // At the character who cast the skill.
+    Caster,
+    // At the skill's target: the character it was cast on, else the tile an area skill was aimed at, else the caster.
+    Target,
+};
+
+// A value that goes from `from` to `to` over a part's life, in a straight line; the same at both ends for a constant.
+struct VisualRange
+{
+    double from = 1.0;
+    double to = 1.0;
+
+    bool operator==(const VisualRange&) const = default;
+};
+
+// A model or texture file of the visuals, by the name the parts use.
+struct VisualAsset
+{
+    std::string name;
+    // From the game folder's Data, with forward slashes: "Effect/GrowLancer/gl_wratha01.bmd". A model's textures are
+    // looked for in its folder.
+    std::string file;
+
+    bool operator==(const VisualAsset&) const = default;
+};
+
+struct VisualPart
+{
+    VisualPartKind kind = VisualPartKind::Model;
+    // The model, texture, sprite or particle type the part draws.
+    std::string asset;
+    VisualAnchor anchor = VisualAnchor::Caster;
+    // Whether it moves with its character; else it stays where it started.
+    bool follow = false;
+    // Seconds after the cast when it starts, and how many it lives (a particle part has no life of its own).
+    double delay = 0.0;
+    double duration = 1.0;
+    // Where it stands from its anchor, turned with the caster's facing: right, forward, up.
+    std::array<double, 3> offset{};
+    // How it is turned, in degrees, on top of the caster's facing (x, y, z), and how fast it turns, in degrees per
+    // second.
+    std::array<double, 3> angle{};
+    std::array<double, 3> spin{};
+    VisualRange scale;
+    VisualRange alpha;
+    std::array<double, 3> color{1.0, 1.0, 1.0};
+    // A model drawn glowing (its colors added to what is behind it); sprites and particles glow anyway.
+    bool glow = false;
+    // A model's animation keys per game frame (25 per second); 0 shows its first key.
+    double animationSpeed = 0.0;
+    // A particle part: how many particles, and the particle type's SubType.
+    int count = 1;
+    int subType = 0;
+
+    bool operator==(const VisualPart&) const = default;
+};
+
+struct SkillVisual
+{
+    std::string name;
+    std::vector<VisualPart> parts;
+
+    bool operator==(const SkillVisual&) const = default;
+};
+
+struct SkillVisualsData
+{
+    std::vector<VisualAsset> models;
+    std::vector<VisualAsset> textures;
+    std::vector<SkillVisual> visuals;
+
+    bool operator==(const SkillVisualsData&) const = default;
+};
+} // namespace Data::Skills

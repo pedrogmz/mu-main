@@ -1,0 +1,608 @@
+#include "stdafx.h"
+
+#include "SkillVisualsJson.h"
+
+#include "Data/GameData/ItemData/ItemJsonCommon.h"
+#include "Data/GameData/ItemData/ItemModelJsonValues.h"
+
+#include <algorithm>
+#include <array>
+#include <cctype>
+#include <cmath>
+#include <optional>
+#include <set>
+
+namespace Data::Skills
+{
+namespace
+{
+using Items::ItemDataIssue;
+using Items::ItemDataIssueSeverity;
+using Items::Json::OrderedJson;
+
+namespace Keys
+{
+constexpr const char* Models = "models";
+constexpr const char* Textures = "textures";
+constexpr const char* Visuals = "visuals";
+constexpr const char* Name = "name";
+constexpr const char* File = "file";
+constexpr const char* Parts = "parts";
+constexpr const char* Model = "model";
+constexpr const char* Sprite = "sprite";
+constexpr const char* Particle = "particle";
+constexpr const char* At = "at";
+constexpr const char* Follow = "follow";
+constexpr const char* Delay = "delay";
+constexpr const char* Duration = "duration";
+constexpr const char* Offset = "offset";
+constexpr const char* Angle = "angle";
+constexpr const char* Spin = "spin";
+constexpr const char* Scale = "scale";
+constexpr const char* Alpha = "alpha";
+constexpr const char* Color = "color";
+constexpr const char* Glow = "glow";
+constexpr const char* AnimationSpeed = "animationSpeed";
+constexpr const char* Count = "count";
+constexpr const char* SubType = "subType";
+} // namespace Keys
+
+constexpr const char* CasterName = "caster";
+constexpr const char* TargetName = "target";
+constexpr const char* ModelExtension = ".bmd";
+
+// The longest delay and life of a part, in seconds, and the most particles of one part: more is a mistake.
+constexpr double MaxSeconds = 60.0;
+constexpr int MaxParticleCount = 200;
+constexpr int MaxSubType = 255;
+
+const VisualPart DefaultPart{};
+
+std::string Indexed(const std::string& field, const char* key, size_t index)
+{
+    return (field.empty() ? std::string() : field + ".") + key + "[" + std::to_string(index) + "]";
+}
+
+bool EndsWithModelExtension(const std::string& file)
+{
+    const std::string_view extension = ModelExtension;
+    if (file.size() <= extension.size())
+    {
+        return false;
+    }
+    return std::equal(extension.rbegin(), extension.rend(), file.rbegin(),
+                      [](char wanted, char letter) { return wanted == std::tolower(static_cast<unsigned char>(letter)); });
+}
+
+class Reader
+{
+public:
+    Reader(const std::string& source, std::vector<ItemDataIssue>& issues) : m_source(source), m_issues(issues) {}
+
+    void Fatal(const std::string& field, const std::string& message) const
+    {
+        Items::Json::AddFileIssue(m_issues, m_source, ItemDataIssue::NoItem, field, message);
+    }
+
+    void WarnAboutUnknownKeys(const OrderedJson& json, const std::string& field,
+                              std::initializer_list<std::string_view> keys) const
+    {
+        Items::Json::KeySet known;
+        for (const std::string_view key : keys)
+        {
+            known.emplace(key);
+        }
+        Items::Json::WarnAboutUnknownKeys(json, known, field.empty() ? "" : field + ".",
+                                          [this](const std::string& unknown, const std::string& message)
+                                          {
+                                              m_issues.push_back({ItemDataIssueSeverity::Warning, m_source,
+                                                                  ItemDataIssue::NoItem, ItemDataIssue::NoItem, unknown,
+                                                                  message});
+                                          });
+    }
+
+    // A list of {"name", "file"}; a model's file is a .bmd.
+    void ReadAssets(const OrderedJson& root, const char* key, bool models, std::vector<VisualAsset>& assets) const
+    {
+        const auto list = root.find(key);
+        if (list == root.end())
+        {
+            return;
+        }
+        if (!list->is_array())
+        {
+            Fatal(key, "must be a list of {\"name\", \"file\"}");
+            return;
+        }
+        std::set<std::string, std::less<>> names;
+        for (size_t i = 0; i < list->size(); ++i)
+        {
+            const std::string field = Indexed("", key, i);
+            VisualAsset asset;
+            if (ReadAsset((*list)[i], field, models, asset))
+            {
+                if (!names.insert(asset.name).second)
+                {
+                    Fatal(field + "." + Keys::Name, "\"" + asset.name + "\" is in the list more than once");
+                    continue;
+                }
+                assets.push_back(std::move(asset));
+            }
+        }
+    }
+
+    bool ReadVisual(const OrderedJson& json, const std::string& field, const SkillVisualsData& data,
+                    SkillVisual& visual) const
+    {
+        if (!json.is_object())
+        {
+            Fatal(field, "must be an object");
+            return false;
+        }
+        bool ok = Items::Json::ReadNameField(json, Keys::Name, field, visual.name,
+                                             [this](const std::string& at, const std::string& message)
+                                             { Fatal(at, message); });
+        const auto parts = json.find(Keys::Parts);
+        if (parts == json.end() || !parts->is_array() || parts->empty())
+        {
+            Fatal(field + "." + Keys::Parts, "missing or not a list of parts");
+            ok = false;
+        }
+        else
+        {
+            for (size_t i = 0; i < parts->size(); ++i)
+            {
+                VisualPart part;
+                if (ReadPart((*parts)[i], Indexed(field, Keys::Parts, i), data, part))
+                {
+                    visual.parts.push_back(std::move(part));
+                }
+                else
+                {
+                    ok = false;
+                }
+            }
+        }
+        WarnAboutUnknownKeys(json, field, {Keys::Name, Keys::Parts});
+        return ok;
+    }
+
+private:
+    bool ReadAsset(const OrderedJson& json, const std::string& field, bool models, VisualAsset& asset) const
+    {
+        if (!json.is_object())
+        {
+            Fatal(field, "must be an object");
+            return false;
+        }
+        bool ok = Items::Json::ReadNameField(json, Keys::Name, field, asset.name,
+                                             [this](const std::string& at, const std::string& message)
+                                             { Fatal(at, message); });
+        const auto file = json.find(Keys::File);
+        if (file == json.end() || !file->is_string() || file->get_ref<const std::string&>().empty() ||
+            file->get_ref<const std::string&>().find('\\') != std::string::npos)
+        {
+            Fatal(field + "." + Keys::File, "missing or not a file of Data, with / between folders");
+            ok = false;
+        }
+        else if (models && !EndsWithModelExtension(file->get<std::string>()))
+        {
+            Fatal(field + "." + Keys::File, "must be a .bmd model");
+            ok = false;
+        }
+        else
+        {
+            asset.file = file->get<std::string>();
+        }
+        WarnAboutUnknownKeys(json, field, {Keys::Name, Keys::File});
+        return ok;
+    }
+
+    // The one key of model, sprite and particle the part has.
+    bool ReadKind(const OrderedJson& json, const std::string& field, const SkillVisualsData& data,
+                  VisualPart& part) const
+    {
+        constexpr std::array<std::pair<const char*, VisualPartKind>, 3> kinds{{
+            {Keys::Model, VisualPartKind::Model},
+            {Keys::Sprite, VisualPartKind::Sprite},
+            {Keys::Particle, VisualPartKind::Particle},
+        }};
+        int found = 0;
+        for (const auto& [key, kind] : kinds)
+        {
+            const auto value = json.find(key);
+            if (value == json.end())
+            {
+                continue;
+            }
+            ++found;
+            if (!value->is_string() || !Items::Json::IsName(value->get_ref<const std::string&>()))
+            {
+                Fatal(field + "." + key, "must be a name of letters and digits");
+                return false;
+            }
+            part.kind = kind;
+            part.asset = value->get<std::string>();
+        }
+        if (found != 1)
+        {
+            Fatal(field, "must have one of model, sprite and particle");
+            return false;
+        }
+        if (part.kind == VisualPartKind::Model &&
+            std::ranges::find(data.models, part.asset, &VisualAsset::name) == data.models.end())
+        {
+            Fatal(field + "." + Keys::Model, "\"" + part.asset + "\" is no model of the file");
+            return false;
+        }
+        return true;
+    }
+
+    // Seconds up to MaxSeconds: 0 or more, or above 0 when `aboveZero`.
+    bool ReadSeconds(const OrderedJson& json, const char* key, const std::string& field, bool aboveZero,
+                     double& value) const
+    {
+        const auto found = json.find(key);
+        if (found == json.end())
+        {
+            return true;
+        }
+        const bool number = found->is_number() && std::isfinite(found->get<double>());
+        const double seconds = number ? found->get<double>() : -1.0;
+        const bool inRange = number && seconds <= MaxSeconds && (aboveZero ? seconds > 0.0 : seconds >= 0.0);
+        if (!inRange)
+        {
+            Fatal(field + "." + key, aboveZero ? "must be a number of seconds above 0, up to 60"
+                                               : "must be a number of seconds from 0 to 60");
+            return false;
+        }
+        value = seconds;
+        return true;
+    }
+
+    bool ReadVector(const OrderedJson& json, const char* key, const std::string& field,
+                    std::array<double, 3>& value) const
+    {
+        const auto found = json.find(key);
+        if (found == json.end())
+        {
+            return true;
+        }
+        const bool numbers = found->is_array() && found->size() == value.size() &&
+                             std::all_of(found->begin(), found->end(), [](const OrderedJson& each)
+                                         { return each.is_number() && std::isfinite(each.get<double>()); });
+        if (!numbers)
+        {
+            Fatal(field + "." + key, "must be a list of three numbers");
+            return false;
+        }
+        for (size_t i = 0; i < value.size(); ++i)
+        {
+            value[i] = (*found)[i].get<double>();
+        }
+        return true;
+    }
+
+    // A number, or [from, to]; none below 0.
+    bool ReadRange(const OrderedJson& json, const char* key, const std::string& field, VisualRange& value) const
+    {
+        const auto found = json.find(key);
+        if (found == json.end())
+        {
+            return true;
+        }
+        const auto amount = [](const OrderedJson& each)
+        { return each.is_number() && std::isfinite(each.get<double>()) && each.get<double>() >= 0.0; };
+        if (amount(*found))
+        {
+            value = {found->get<double>(), found->get<double>()};
+            return true;
+        }
+        if (found->is_array() && found->size() == 2 && amount((*found)[0]) && amount((*found)[1]))
+        {
+            value = {(*found)[0].get<double>(), (*found)[1].get<double>()};
+            return true;
+        }
+        Fatal(field + "." + key, "must be a number of 0 or more, or [from, to]");
+        return false;
+    }
+
+    bool ReadBool(const OrderedJson& json, const char* key, const std::string& field, bool& value) const
+    {
+        const auto found = json.find(key);
+        if (found == json.end())
+        {
+            return true;
+        }
+        if (!found->is_boolean())
+        {
+            Fatal(field + "." + key, "must be true or false");
+            return false;
+        }
+        value = found->get<bool>();
+        return true;
+    }
+
+    bool ReadWhole(const OrderedJson& json, const char* key, const std::string& field, int low, int high,
+                   int& value) const
+    {
+        const auto found = json.find(key);
+        if (found == json.end())
+        {
+            return true;
+        }
+        if (!found->is_number_integer() || found->get<long long>() < low || found->get<long long>() > high)
+        {
+            Fatal(field + "." + key, "must be a whole number from " + std::to_string(low) + " to " +
+                                         std::to_string(high));
+            return false;
+        }
+        value = found->get<int>();
+        return true;
+    }
+
+    bool ReadAnchor(const OrderedJson& json, const std::string& field, VisualAnchor& value) const
+    {
+        const auto found = json.find(Keys::At);
+        if (found == json.end())
+        {
+            return true;
+        }
+        if (found->is_string() && *found == CasterName)
+        {
+            value = VisualAnchor::Caster;
+            return true;
+        }
+        if (found->is_string() && *found == TargetName)
+        {
+            value = VisualAnchor::Target;
+            return true;
+        }
+        Fatal(field + "." + Keys::At, std::string("must be \"") + CasterName + "\" or \"" + TargetName + "\"");
+        return false;
+    }
+
+    bool ReadAnimationSpeed(const OrderedJson& json, const std::string& field, double& value) const
+    {
+        const auto found = json.find(Keys::AnimationSpeed);
+        if (found == json.end())
+        {
+            return true;
+        }
+        if (!found->is_number() || !std::isfinite(found->get<double>()) || found->get<double>() < 0.0)
+        {
+            Fatal(field + "." + Keys::AnimationSpeed, "must be a number of 0 or more");
+            return false;
+        }
+        value = found->get<double>();
+        return true;
+    }
+
+    bool ReadPart(const OrderedJson& json, const std::string& field, const SkillVisualsData& data,
+                  VisualPart& part) const
+    {
+        if (!json.is_object())
+        {
+            Fatal(field, "must be an object");
+            return false;
+        }
+        bool ok = ReadKind(json, field, data, part);
+        ok = ReadAnchor(json, field, part.anchor) && ok;
+        ok = ReadBool(json, Keys::Follow, field, part.follow) && ok;
+        ok = ReadSeconds(json, Keys::Delay, field, false, part.delay) && ok;
+        ok = ReadSeconds(json, Keys::Duration, field, true, part.duration) && ok;
+        ok = ReadVector(json, Keys::Offset, field, part.offset) && ok;
+        ok = ReadVector(json, Keys::Angle, field, part.angle) && ok;
+        ok = ReadVector(json, Keys::Spin, field, part.spin) && ok;
+        ok = ReadRange(json, Keys::Scale, field, part.scale) && ok;
+        ok = ReadRange(json, Keys::Alpha, field, part.alpha) && ok;
+        ok = ReadVector(json, Keys::Color, field, part.color) && ok;
+        ok = ReadBool(json, Keys::Glow, field, part.glow) && ok;
+        ok = ReadAnimationSpeed(json, field, part.animationSpeed) && ok;
+        ok = ReadWhole(json, Keys::Count, field, 1, MaxParticleCount, part.count) && ok;
+        ok = ReadWhole(json, Keys::SubType, field, 0, MaxSubType, part.subType) && ok;
+        WarnAboutUnknownKeys(json, field,
+                             {Keys::Model, Keys::Sprite, Keys::Particle, Keys::At, Keys::Follow, Keys::Delay,
+                              Keys::Duration, Keys::Offset, Keys::Angle, Keys::Spin, Keys::Scale, Keys::Alpha,
+                              Keys::Color, Keys::Glow, Keys::AnimationSpeed, Keys::Count, Keys::SubType});
+        return ok;
+    }
+
+    const std::string& m_source;
+    std::vector<ItemDataIssue>& m_issues;
+};
+
+const char* KindKey(VisualPartKind kind)
+{
+    switch (kind)
+    {
+    case VisualPartKind::Sprite:
+        return Keys::Sprite;
+    case VisualPartKind::Particle:
+        return Keys::Particle;
+    case VisualPartKind::Model:
+    default:
+        return Keys::Model;
+    }
+}
+
+OrderedJson WriteRange(const VisualRange& range)
+{
+    if (range.from == range.to)
+    {
+        return Items::ModelJson::WriteNumber(range.from);
+    }
+    const std::array<double, 2> ends{range.from, range.to};
+    return Items::ModelJson::WriteNumbers(ends);
+}
+
+OrderedJson WritePart(const VisualPart& part)
+{
+    OrderedJson json = OrderedJson::object();
+    json[KindKey(part.kind)] = part.asset;
+    if (part.anchor == VisualAnchor::Target)
+    {
+        json[Keys::At] = TargetName;
+    }
+    if (part.follow)
+    {
+        json[Keys::Follow] = true;
+    }
+    const auto writeNumber = [&json](const char* key, double value, double unset)
+    {
+        if (value != unset)
+        {
+            json[key] = Items::ModelJson::WriteNumber(value);
+        }
+    };
+    const auto writeVector = [&json](const char* key, const std::array<double, 3>& value,
+                                     const std::array<double, 3>& unset)
+    {
+        if (value != unset)
+        {
+            json[key] = Items::ModelJson::WriteNumbers(value);
+        }
+    };
+    writeNumber(Keys::Delay, part.delay, DefaultPart.delay);
+    writeNumber(Keys::Duration, part.duration, DefaultPart.duration);
+    writeVector(Keys::Offset, part.offset, DefaultPart.offset);
+    writeVector(Keys::Angle, part.angle, DefaultPart.angle);
+    writeVector(Keys::Spin, part.spin, DefaultPart.spin);
+    if (part.scale != DefaultPart.scale)
+    {
+        json[Keys::Scale] = WriteRange(part.scale);
+    }
+    if (part.alpha != DefaultPart.alpha)
+    {
+        json[Keys::Alpha] = WriteRange(part.alpha);
+    }
+    writeVector(Keys::Color, part.color, DefaultPart.color);
+    if (part.glow)
+    {
+        json[Keys::Glow] = true;
+    }
+    writeNumber(Keys::AnimationSpeed, part.animationSpeed, DefaultPart.animationSpeed);
+    if (part.count != DefaultPart.count)
+    {
+        json[Keys::Count] = part.count;
+    }
+    if (part.subType != DefaultPart.subType)
+    {
+        json[Keys::SubType] = part.subType;
+    }
+    return json;
+}
+
+OrderedJson WriteAssets(const std::vector<VisualAsset>& assets)
+{
+    OrderedJson list = OrderedJson::array();
+    for (const VisualAsset& asset : assets)
+    {
+        OrderedJson json = OrderedJson::object();
+        json[Keys::Name] = asset.name;
+        json[Keys::File] = asset.file;
+        list.push_back(std::move(json));
+    }
+    return list;
+}
+} // namespace
+
+void ReadSkillVisualsJson(std::string_view text, const std::string& source, SkillVisualsData& data,
+                          std::vector<ItemDataIssue>& issues)
+{
+    OrderedJson root;
+    if (!Items::Json::ReadFileVersion(text, source, SkillVisualsFormatVersion, root, issues))
+    {
+        return;
+    }
+    const Reader reader(source, issues);
+    reader.ReadAssets(root, Keys::Models, true, data.models);
+    reader.ReadAssets(root, Keys::Textures, false, data.textures);
+    const auto visuals = root.find(Keys::Visuals);
+    if (visuals == root.end() || !visuals->is_array())
+    {
+        reader.Fatal(Keys::Visuals, "missing or not a list of visuals");
+    }
+    else
+    {
+        std::set<std::string, std::less<>> names;
+        for (size_t i = 0; i < visuals->size(); ++i)
+        {
+            const std::string field = Indexed("", Keys::Visuals, i);
+            SkillVisual visual;
+            if (!reader.ReadVisual((*visuals)[i], field, data, visual))
+            {
+                continue;
+            }
+            if (!names.insert(visual.name).second)
+            {
+                reader.Fatal(field + "." + Keys::Name, "\"" + visual.name + "\" is in the list more than once");
+                continue;
+            }
+            data.visuals.push_back(std::move(visual));
+        }
+    }
+    reader.WarnAboutUnknownKeys(root, "",
+                                {Items::Json::Keys::FormatVersion, Keys::Models, Keys::Textures, Keys::Visuals});
+}
+
+std::string WriteSkillVisualsJson(const SkillVisualsData& data)
+{
+    OrderedJson visuals = OrderedJson::array();
+    for (const SkillVisual& visual : data.visuals)
+    {
+        OrderedJson json = OrderedJson::object();
+        json[Keys::Name] = visual.name;
+        OrderedJson parts = OrderedJson::array();
+        for (const VisualPart& part : visual.parts)
+        {
+            parts.push_back(WritePart(part));
+        }
+        json[Keys::Parts] = std::move(parts);
+        visuals.push_back(std::move(json));
+    }
+    OrderedJson root;
+    root[Items::Json::Keys::FormatVersion] = SkillVisualsFormatVersion;
+    root[Keys::Models] = WriteAssets(data.models);
+    root[Keys::Textures] = WriteAssets(data.textures);
+    root[Keys::Visuals] = std::move(visuals);
+    std::string text = root.dump(Items::Json::Indent, ' ', false, OrderedJson::error_handler_t::replace);
+    for (const char* key : {Keys::Models, Keys::Textures, Keys::Parts})
+    {
+        text = Items::Json::PutListEntriesOnOneLine(text, key);
+    }
+    return text + "\n";
+}
+
+void ValidateSkillVisualEffectTypes(const SkillVisualsData& data, const EffectTypeExists& isSprite,
+                                    const EffectTypeExists& isParticle, const std::string& source,
+                                    std::vector<ItemDataIssue>& issues)
+{
+    for (size_t v = 0; v < data.visuals.size(); ++v)
+    {
+        const SkillVisual& visual = data.visuals[v];
+        for (size_t p = 0; p < visual.parts.size(); ++p)
+        {
+            const VisualPart& part = visual.parts[p];
+            const std::string field = Indexed(Indexed("", Keys::Visuals, v), Keys::Parts, p);
+            const bool texture = std::ranges::find(data.textures, part.asset, &VisualAsset::name) != data.textures.end();
+            if (part.kind == VisualPartKind::Sprite && !texture && !isSprite(part.asset))
+            {
+                Items::Json::AddFileIssue(issues, source, ItemDataIssue::NoItem, field + "." + Keys::Sprite,
+                                          "\"" + part.asset + "\" is no texture of the file and no sprite type");
+            }
+            else if (part.kind == VisualPartKind::Particle && !isParticle(part.asset))
+            {
+                Items::Json::AddFileIssue(issues, source, ItemDataIssue::NoItem, field + "." + Keys::Particle,
+                                          "\"" + part.asset + "\" is no particle type");
+            }
+        }
+    }
+}
+
+const SkillVisual* FindSkillVisual(const SkillVisualsData& data, std::string_view name)
+{
+    const auto found = std::ranges::find(data.visuals, name, &SkillVisual::name);
+    return found != data.visuals.end() ? &*found : nullptr;
+}
+} // namespace Data::Skills

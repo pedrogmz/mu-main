@@ -1,0 +1,121 @@
+{
+  "formatVersion": 1,
+  "models": [
+    {"name": "glSpin04Cylinder", "file": "Effect/GrowLancer/gl_G_spin04_cylinder.bmd"},
+    {"name": "glWindSpin02", "file": "Effect/GrowLancer/gl_wind_spin02.bmd"},
+    {"name": "glObsidian", "file": "Effect/GrowLancer/gl_obsidian.bmd"},
+    {"name": "glObsidiana", "file": "Effect/GrowLancer/gl_obsidiana.bmd"},
+    {"name": "glMagicpin03New", "file": "Effect/GrowLancer/gl_magicpin03_new.bmd"},
+    {"name": "glMagicpina01New", "file": "Effect/GrowLancer/gl_magicpina01_new.bmd"},
+    {"name": "glLightPin02", "file": "Effect/GrowLancer/gl_light_pin02.bmd"},
+    {"name": "glCrasha01", "file": "Effect/GrowLancer/gl_crasha01.bmd"},
+    {"name": "glCrasha02", "file": "Effect/GrowLancer/gl_crasha02.bmd"},
+    {"name": "glHStrikeWind01", "file": "Effect/GrowLancer/gl_h_strike_wind01.bmd"},
+    {"name": "glHStrikeWind02", "file": "Effect/GrowLancer/gl_h_strike_wind02.bmd"},
+    {"name": "glShiningpeakbody", "file": "Effect/GrowLancer/gl_shiningpeakbody.bmd"},
+    {"name": "glShiningpeakpin", "file": "Effect/GrowLancer/gl_shiningpeakpin.bmd"},
+    {"name": "glShiningpeakspinmagic", "file": "Effect/GrowLancer/gl_shiningpeakspinmagic.bmd"},
+    {"name": "glWratha01", "file": "Effect/GrowLancer/gl_wratha01.bmd"},
+    {"name": "glWratha02", "file": "Effect/GrowLancer/gl_wratha02.bmd"},
+    {"name": "glBursta02", "file": "Effect/GrowLancer/gl_bursta02.bmd"},
+    {"name": "glBursta03", "file": "Effect/GrowLancer/gl_bursta03.bmd"},
+    {"name": "glBursta06", "file": "Effect/GrowLancer/gl_bursta06.bmd"},
+    {"name": "glShork1", "file": "Effect/GrowLancer/grow_shork01.bmd"},
+    {"name": "glShork3", "file": "Effect/GrowLancer/grow_shork03.bmd"},
+    {"name": "glShork4", "file": "Effect/GrowLancer/grow_shork04.bmd"}
+  ],
+  "textures": [
+    {"name": "glBrecheRing", "file": "Effect/GrowLancer/gl_breche_ring.jpg"},
+    {"name": "glBrecheFireRing", "file": "Effect/GrowLancer/gl_breche_fire_ring.jpg"},
+    {"name": "glBrecheLight", "file": "Effect/GrowLancer/gl_breche_light.jpg"},
+    {"name": "glBrecheMark", "file": "Effect/GrowLancer/gl_breche_mark.jpg"}
+  ],
+  "visuals": [
+    {
+      "name": "glSpinStep",
+      "parts": [
+        {"model": "glWindSpin02", "follow": true, "duration": 0.8, "offset": [0, 0, 40], "scale": 0.5, "alpha": [1, 0], "glow": true, "animationSpeed": 1},
+        {"model": "glSpin04Cylinder", "follow": true, "duration": 0.6, "offset": [0, 0, 100], "spin": [0, 0, 720], "scale": [0.25, 0.4], "alpha": [1, 0], "glow": true},
+        {"particle": "spark", "count": 10}
+      ]
+    },
+    {
+      "name": "glObsidian",
+      "parts": [
+        {"model": "glObsidiana", "follow": true, "duration": 1.5, "offset": [0, 0, 100], "spin": [0, 0, 90], "scale": [0.4, 0.6], "alpha": [1, 0], "glow": true},
+        {"model": "glObsidian", "follow": true, "offset": [0, 0, 60], "scale": [0.2, 0.5], "alpha": [0.8, 0], "glow": true},
+        {"particle": "smoke", "count": 6}
+      ]
+    },
+    {
+      "name": "glMagicPin",
+      "parts": [
+        {"model": "glMagicpin03New", "at": "target", "duration": 0.6, "offset": [0, 0, 100], "scale": [0.5, 0.6], "alpha": [1, 0], "glow": true},
+        {"model": "glMagicpina01New", "at": "target", "duration": 0.8, "scale": [0.6, 1], "alpha": [1, 0], "glow": true},
+        {"model": "glLightPin02", "at": "target", "delay": 0.15, "duration": 0.5, "offset": [0, 0, 80], "scale": [0.3, 0.8], "alpha": [1, 0], "glow": true},
+        {"particle": "spark", "at": "target", "delay": 0.15, "offset": [0, 0, 80], "count": 15}
+      ]
+    },
+    {
+      "name": "glClash",
+      "parts": [
+        {"model": "glCrasha02", "follow": true, "duration": 0.4, "offset": [0, 80, 0], "scale": 0.7, "alpha": [1, 0], "glow": true},
+        {"model": "glCrasha01", "at": "target", "duration": 0.5, "scale": [0.3, 0.6], "alpha": [1, 0], "glow": true},
+        {"particle": "spark", "at": "target", "offset": [0, 0, 80], "count": 20}
+      ]
+    },
+    {
+      "name": "glHarshStrike",
+      "parts": [
+        {"model": "glHStrikeWind01", "at": "target", "duration": 0.5, "offset": [0, 0, 100], "spin": [0, 0, 360], "scale": [0.6, 1], "alpha": [1, 0], "glow": true},
+        {"model": "glHStrikeWind02", "at": "target", "duration": 0.5, "scale": [2, 5], "alpha": [1, 0], "glow": true},
+        {"particle": "spark", "at": "target", "offset": [0, 0, 80], "count": 12}
+      ]
+    },
+    {
+      "name": "glShiningPeak",
+      "parts": [
+        {"model": "glShiningpeakspinmagic", "follow": true, "duration": 1.2, "spin": [0, 0, 180], "scale": [0.8, 1.4], "alpha": [1, 0], "glow": true},
+        {"model": "glShiningpeakbody", "follow": true, "duration": 0.8, "offset": [0, 0, 100], "scale": [0.5, 0.8], "alpha": [0.8, 0], "glow": true},
+        {"model": "glShiningpeakpin", "at": "target", "delay": 0.3, "duration": 0.6, "scale": [0.8, 1.2], "alpha": [1, 0], "glow": true},
+        {"sprite": "flare", "at": "target", "delay": 0.3, "duration": 0.5, "offset": [0, 0, 80], "scale": [1, 3], "alpha": [1, 0], "color": [1, 0.9, 0.6]}
+      ]
+    },
+    {
+      "name": "glWrath",
+      "parts": [
+        {"model": "glWratha01", "follow": true, "offset": [0, 0, 5], "spin": [0, 0, 120], "scale": [0.1, 0.4], "alpha": [1, 0], "color": [1, 0.4, 0.2], "glow": true},
+        {"model": "glWratha02", "follow": true, "duration": 0.8, "offset": [0, 0, 100], "scale": [0.5, 0.8], "alpha": [1, 0], "color": [1, 0.5, 0.3], "glow": true},
+        {"particle": "spark", "offset": [0, 0, 100], "color": [1, 0.4, 0.2], "count": 10}
+      ]
+    },
+    {
+      "name": "glBreche",
+      "parts": [
+        {"sprite": "glBrecheRing", "at": "target", "duration": 0.6, "offset": [0, 0, 80], "spin": [0, 0, 360], "scale": [0.5, 3], "alpha": [1, 0]},
+        {"sprite": "glBrecheFireRing", "at": "target", "delay": 0.1, "duration": 0.6, "offset": [0, 0, 80], "scale": [1, 2.5], "alpha": [1, 0]},
+        {"sprite": "glBrecheLight", "at": "target", "duration": 0.3, "offset": [0, 0, 80], "scale": [2, 4], "alpha": [1, 0]},
+        {"sprite": "glBrecheMark", "at": "target", "duration": 0.8, "offset": [0, 0, 80], "scale": 1.5, "alpha": [1, 0]},
+        {"particle": "spark", "at": "target", "offset": [0, 0, 80], "count": 15}
+      ]
+    },
+    {
+      "name": "glOversting",
+      "parts": [
+        {"model": "glShork3", "follow": true, "duration": 0.6, "offset": [0, 150, 100], "scale": [0.3, 0.5], "alpha": [1, 0], "glow": true},
+        {"model": "glShork1", "follow": true, "delay": 0.1, "duration": 0.5, "offset": [0, 150, 100], "scale": [0.2, 0.4], "alpha": [1, 0], "glow": true},
+        {"model": "glBursta03", "at": "target", "delay": 0.2, "duration": 0.5, "scale": [1, 3], "alpha": [1, 0], "glow": true},
+        {"particle": "spark", "at": "target", "delay": 0.2, "offset": [0, 0, 60], "count": 15}
+      ]
+    },
+    {
+      "name": "glWildBreath",
+      "parts": [
+        {"model": "glShork4", "follow": true, "duration": 0.8, "offset": [0, 100, 100], "scale": [0.2, 0.4], "alpha": [1, 0], "glow": true},
+        {"model": "glBursta06", "duration": 0.7, "offset": [0, 0, 5], "scale": [0.05, 0.4], "alpha": [1, 0], "glow": true},
+        {"model": "glBursta02", "at": "target", "delay": 0.2, "duration": 0.5, "scale": [1, 4], "alpha": [1, 0], "glow": true},
+        {"particle": "smoke", "at": "target", "delay": 0.2, "count": 8}
+      ]
+    }
+  ]
+}

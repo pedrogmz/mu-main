@@ -1,0 +1,434 @@
+#include "stdafx.h"
+
+#include "SkillVisuals.h"
+
+#include "Core/Utilities/Log/MuLogger.h"
+#include "Data/DataHandler/LoadData.h"
+#include "Data/GameData/Common/DataPaths.h"
+#include "Data/GameData/EffectData/EffectTypeCatalogue.h"
+#include "Data/GameData/SkillData/SkillDatabase.h"
+#include "Data/GameData/SkillData/SkillVisualDatabase.h"
+#include "Engine/Object/ZzzObject.h"
+#include "Render/Effects/ZzzEffect.h"
+#include "Render/Sprites/GlobalBitmap.h"
+#include "Render/Terrain/ZzzLodTerrain.h"
+#include "Render/Textures/ZzzOpenglUtil.h"
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <optional>
+#include <string>
+#include <vector>
+
+namespace Render::SkillVisuals
+{
+namespace
+{
+using Data::Skills::SkillVisual;
+using Data::Skills::VisualAnchor;
+using Data::Skills::VisualAsset;
+using Data::Skills::VisualPart;
+using Data::Skills::VisualPartKind;
+
+// How many parts can show at once; a cast that finds no free place shows the parts that fit.
+constexpr size_t MaxInstances = 192;
+constexpr double MillisecondsPerSecond = 1000.0;
+// The game frames per second the models' animation speeds count in.
+constexpr double AnimationFramesPerSecond = 25.0;
+// The radius the frustum test gives a part, as the effects have.
+constexpr float VisibleRange = 400.f;
+constexpr float TileCenter = 0.5f;
+// What the loader names a missing texture.
+constexpr GLuint NoTexture = BITMAP_UNKNOWN;
+
+// A part with what it draws found: a model slot, a texture or sprite type, or a particle type.
+struct ResolvedPart
+{
+    const VisualPart* part = nullptr;
+    int type = -1;
+};
+
+// A part that is showing, or waiting for its delay.
+struct Instance
+{
+    bool live = false;
+    const ResolvedPart* resolved = nullptr;
+    CHARACTER* anchor = nullptr;
+    int anchorKey = 0;
+    vec3_t base{};
+    float facing = 0.f;
+    double start = 0.0;
+    double end = 0.0;
+    // The values Move gives a sprite for Render, once it has moved.
+    bool spriteReady = false;
+    vec3_t position{};
+    vec3_t light{};
+    float scale = 1.f;
+    float rotation = 0.f;
+    OBJECT object;
+};
+
+// By visual, in the file's order: its resolved parts.
+std::vector<std::vector<ResolvedPart>> s_visuals;
+// By skill number: the visual its cast shows, or -1.
+std::vector<int> s_skillVisuals;
+std::array<Instance, MaxInstances> s_instances;
+
+// "Effect/GrowLancer/gl_wratha01.bmd" -> the loader's folder "Data\Effect\GrowLancer\", the texture folder
+// "Effect\GrowLancer\" and the name "gl_wratha01".
+struct ModelFile
+{
+    std::wstring folder;
+    std::wstring textureFolder;
+    std::wstring name;
+};
+
+ModelFile SplitModelFile(const std::string& file)
+{
+    const std::wstring path = Data::Paths::ToLoaderPath(file);
+    const size_t slash = path.find_last_of(L'\\');
+    const std::wstring folder = slash == std::wstring::npos ? std::wstring() : path.substr(0, slash + 1);
+    std::wstring name = slash == std::wstring::npos ? path : path.substr(slash + 1);
+    name = name.substr(0, name.find_last_of(L'.'));
+    return {L"Data\\" + folder, folder, name};
+}
+
+std::vector<int> LoadModels(const std::vector<VisualAsset>& models)
+{
+    constexpr int capacity = MODEL_SKILL_VISUAL_END - MODEL_SKILL_VISUAL_BEGIN;
+    std::vector<int> slots;
+    for (size_t i = 0; i < models.size(); ++i)
+    {
+        if (static_cast<int>(i) >= capacity)
+        {
+            MU_LOG_ERROR(mu::log::Get("data"), "Skill visuals: more than {} models; {} and the ones after it are not loaded",
+                         capacity, models[i].name);
+            slots.push_back(-1);
+            continue;
+        }
+        const int slot = MODEL_SKILL_VISUAL_BEGIN + static_cast<int>(i);
+        const ModelFile file = SplitModelFile(models[i].file);
+        const bool loaded = gLoadData.AccessModel(slot, file.folder.c_str(), file.name.c_str(), -1, true);
+        if (!loaded)
+        {
+            MU_LOG_WARN(mu::log::Get("data"), "Skill visuals: model {} ({}) is not in the game folder; its parts draw nothing",
+                        models[i].name, models[i].file);
+            slots.push_back(-1);
+            continue;
+        }
+        gLoadData.OpenTexture(slot, file.textureFolder.c_str());
+        slots.push_back(slot);
+    }
+    return slots;
+}
+
+std::vector<int> LoadTextures(const std::vector<VisualAsset>& textures)
+{
+    std::vector<int> indices;
+    for (const VisualAsset& texture : textures)
+    {
+        const GLuint index = Bitmaps.LoadImage(Data::Paths::ToLoaderPath("Data/" + texture.file), GL_LINEAR,
+                                               GL_CLAMP_TO_EDGE);
+        if (index == NoTexture)
+        {
+            MU_LOG_WARN(mu::log::Get("data"), "Skill visuals: texture {} ({}) is not in the game folder; its parts draw nothing",
+                        texture.name, texture.file);
+        }
+        indices.push_back(index == NoTexture ? -1 : static_cast<int>(index));
+    }
+    return indices;
+}
+
+// The number a part draws: its model slot, texture or sprite type, or particle type; -1 when it has none.
+int ResolveType(const VisualPart& part, const Data::Skills::SkillVisualsData& data, const std::vector<int>& modelSlots,
+                const std::vector<int>& textureIndices)
+{
+    const auto indexOf = [&part](const std::vector<VisualAsset>& assets) -> std::optional<size_t>
+    {
+        const auto found = std::ranges::find(assets, part.asset, &VisualAsset::name);
+        return found == assets.end() ? std::nullopt : std::optional<size_t>(found - assets.begin());
+    };
+    switch (part.kind)
+    {
+    case VisualPartKind::Model:
+    {
+        const std::optional<size_t> model = indexOf(data.models);
+        return model ? modelSlots[*model] : -1;
+    }
+    case VisualPartKind::Sprite:
+    {
+        if (const std::optional<size_t> texture = indexOf(data.textures))
+        {
+            return textureIndices[*texture];
+        }
+        return g_EffectTypeCatalogue.FindType(Data::Effects::EffectKind::Sprite, part.asset).value_or(-1);
+    }
+    case VisualPartKind::Particle:
+    default:
+        return g_EffectTypeCatalogue.FindType(Data::Effects::EffectKind::Particle, part.asset).value_or(-1);
+    }
+}
+
+void ResolveSkills(const Data::Skills::SkillVisualsData& data)
+{
+    s_skillVisuals.assign(static_cast<size_t>(std::max(g_SkillDatabase.Count(), 0)), -1);
+    for (int skill = 0; skill < g_SkillDatabase.Count(); ++skill)
+    {
+        const std::string& name = g_SkillDatabase.CastVisual(skill);
+        if (name.empty())
+        {
+            continue;
+        }
+        const auto found = std::ranges::find(data.visuals, name, &SkillVisual::name);
+        if (found != data.visuals.end())
+        {
+            s_skillVisuals[skill] = static_cast<int>(found - data.visuals.begin());
+        }
+    }
+}
+
+double Lerp(const Data::Skills::VisualRange& range, double t)
+{
+    return range.from + (range.to - range.from) * t;
+}
+
+// The anchor's position now: the character's while it is the one the part started on, else where it was.
+void AnchorPosition(Instance& instance)
+{
+    const CHARACTER* anchor = instance.anchor;
+    if (anchor == nullptr || !instance.resolved->part->follow)
+    {
+        return;
+    }
+    if (!anchor->Object.Live || anchor->Key != instance.anchorKey)
+    {
+        instance.anchor = nullptr;
+        return;
+    }
+    VectorCopy(anchor->Object.Position, instance.base);
+}
+
+// The part's offset (right, forward, up) turned with the caster's facing; the characters face -y.
+void PartPosition(const Instance& instance, vec3_t position)
+{
+    const VisualPart& part = *instance.resolved->part;
+    const vec3_t local{-static_cast<float>(part.offset[0]), -static_cast<float>(part.offset[1]),
+                       static_cast<float>(part.offset[2])};
+    const vec3_t facing{0.f, 0.f, instance.facing};
+    float matrix[3][4];
+    AngleMatrix(facing, matrix);
+    vec3_t turned;
+    VectorRotate(local, matrix, turned);
+    VectorAdd(instance.base, turned, position);
+}
+
+void FireParticles(const Instance& instance)
+{
+    const VisualPart& part = *instance.resolved->part;
+    vec3_t position;
+    PartPosition(instance, position);
+    vec3_t angle{static_cast<float>(part.angle[0]), static_cast<float>(part.angle[1]),
+                 static_cast<float>(part.angle[2]) + instance.facing};
+    vec3_t light{static_cast<float>(part.color[0]), static_cast<float>(part.color[1]),
+                 static_cast<float>(part.color[2])};
+    for (int i = 0; i < part.count; ++i)
+    {
+        CreateParticle(instance.resolved->type, position, angle, light, part.subType, static_cast<float>(part.scale.from));
+    }
+}
+
+void MoveModel(Instance& instance, double age, double t, const vec3_t position)
+{
+    const VisualPart& part = *instance.resolved->part;
+    OBJECT& o = instance.object;
+    const float alpha = static_cast<float>(Lerp(part.alpha, t));
+    o.Live = true;
+    o.Type = instance.resolved->type;
+    o.LightEnable = !part.glow;
+    o.HiddenMesh = -1;
+    o.BlendMesh = part.glow ? -2 : -1;
+    o.BlendMeshLight = part.glow ? alpha : 1.f;
+    o.Alpha = part.glow ? 1.f : alpha;
+    o.AlphaEnable = !part.glow && alpha < 1.f;
+    o.Scale = static_cast<float>(Lerp(part.scale, t));
+    VectorCopy(position, o.Position);
+    for (int axis = 0; axis < 3; ++axis)
+    {
+        o.Angle[axis] = static_cast<float>(part.angle[axis] + part.spin[axis] * age);
+        o.Light[axis] = static_cast<float>(part.color[axis]);
+    }
+    o.Angle[2] += instance.facing;
+    const BMD& model = Models[o.Type];
+    const int keys = model.NumActions > 0 && model.Actions != nullptr ? model.Actions[0].NumAnimationKeys : 0;
+    const double frame = keys > 1 ? std::fmod(age * AnimationFramesPerSecond * part.animationSpeed, keys - 1) : 0.0;
+    o.CurrentAction = 0;
+    o.AnimationFrame = static_cast<float>(frame);
+    o.PriorAnimationFrame = o.AnimationFrame;
+    o.Visible = TestFrustrum(o.Position, VisibleRange);
+}
+
+void MoveSprite(Instance& instance, double age, double t, const vec3_t position)
+{
+    const VisualPart& part = *instance.resolved->part;
+    const float alpha = static_cast<float>(Lerp(part.alpha, t));
+    VectorCopy(position, instance.position);
+    for (int axis = 0; axis < 3; ++axis)
+    {
+        instance.light[axis] = static_cast<float>(part.color[axis]) * alpha;
+    }
+    instance.scale = static_cast<float>(Lerp(part.scale, t));
+    instance.rotation = static_cast<float>(part.angle[2] + part.spin[2] * age);
+    instance.spriteReady = true;
+}
+
+// Moves one part; false once it has ended.
+bool MoveInstance(Instance& instance, double now)
+{
+    if (now < instance.start)
+    {
+        instance.object.Live = false;
+        return true;
+    }
+    const VisualPart& part = *instance.resolved->part;
+    AnchorPosition(instance);
+    if (part.kind == VisualPartKind::Particle)
+    {
+        FireParticles(instance);
+        return false;
+    }
+    if (now >= instance.end)
+    {
+        return false;
+    }
+    const double age = (now - instance.start) / MillisecondsPerSecond;
+    const double t = std::clamp((now - instance.start) / (instance.end - instance.start), 0.0, 1.0);
+    vec3_t position;
+    PartPosition(instance, position);
+    if (part.kind == VisualPartKind::Model)
+    {
+        MoveModel(instance, age, t, position);
+    }
+    else
+    {
+        MoveSprite(instance, age, t, position);
+    }
+    return true;
+}
+
+Instance* FreeInstance()
+{
+    const auto free = std::ranges::find(s_instances, false, &Instance::live);
+    return free != s_instances.end() ? &*free : nullptr;
+}
+
+// The character and point a part stands at.
+void PickAnchor(const VisualPart& part, CHARACTER* caster, CHARACTER* target, const float* targetPoint,
+                Instance& instance)
+{
+    CHARACTER* anchor = caster;
+    if (part.anchor == VisualAnchor::Target && target != nullptr)
+    {
+        anchor = target;
+    }
+    instance.anchor = anchor;
+    instance.anchorKey = anchor->Key;
+    VectorCopy(anchor->Object.Position, instance.base);
+    if (part.anchor == VisualAnchor::Target && target == nullptr && targetPoint != nullptr)
+    {
+        instance.anchor = nullptr;
+        VectorCopy(targetPoint, instance.base);
+    }
+}
+} // namespace
+
+void LoadAssets()
+{
+    const Data::Skills::SkillVisualsData& data = g_SkillVisualDatabase.Get();
+    const std::vector<int> modelSlots = LoadModels(data.models);
+    const std::vector<int> textureIndices = LoadTextures(data.textures);
+    s_visuals.clear();
+    for (const SkillVisual& visual : data.visuals)
+    {
+        std::vector<ResolvedPart>& parts = s_visuals.emplace_back();
+        for (const VisualPart& part : visual.parts)
+        {
+            parts.push_back({&part, ResolveType(part, data, modelSlots, textureIndices)});
+        }
+    }
+    ResolveSkills(data);
+}
+
+void Play(int skill, CHARACTER* caster, CHARACTER* target, const float* targetPoint)
+{
+    if (caster == nullptr || skill < 0 || skill >= static_cast<int>(s_skillVisuals.size()) ||
+        s_skillVisuals[skill] < 0)
+    {
+        return;
+    }
+    const double now = WorldTime;
+    for (const ResolvedPart& resolved : s_visuals[static_cast<size_t>(s_skillVisuals[skill])])
+    {
+        Instance* instance = resolved.type >= 0 ? FreeInstance() : nullptr;
+        if (instance == nullptr)
+        {
+            continue;
+        }
+        const VisualPart& part = *resolved.part;
+        instance->live = true;
+        instance->resolved = &resolved;
+        instance->facing = caster->Object.Angle[2];
+        instance->start = now + part.delay * MillisecondsPerSecond;
+        instance->end = instance->start + part.duration * MillisecondsPerSecond;
+        instance->object.Live = false;
+        instance->spriteReady = false;
+        PickAnchor(part, caster, target, targetPoint, *instance);
+    }
+}
+
+void Move()
+{
+    const double now = WorldTime;
+    for (Instance& instance : s_instances)
+    {
+        if (instance.live && !MoveInstance(instance, now))
+        {
+            instance.live = false;
+            instance.object.Live = false;
+        }
+    }
+}
+
+void Render()
+{
+    for (const Instance& instance : s_instances)
+    {
+        if (!instance.live || WorldTime < instance.start)
+        {
+            continue;
+        }
+        const VisualPartKind kind = instance.resolved->part->kind;
+        if (kind == VisualPartKind::Model && instance.object.Live && instance.object.Visible)
+        {
+            RenderObject(&instance.object);
+        }
+        else if (kind == VisualPartKind::Sprite && instance.spriteReady)
+        {
+            vec3_t position;
+            vec3_t light;
+            VectorCopy(instance.position, position);
+            VectorCopy(instance.light, light);
+            CreateSprite(instance.resolved->type, position, instance.scale, light, nullptr, instance.rotation);
+        }
+    }
+}
+
+void Clear()
+{
+    for (Instance& instance : s_instances)
+    {
+        instance.live = false;
+        instance.object.Live = false;
+    }
+}
+} // namespace Render::SkillVisuals

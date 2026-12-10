@@ -59,6 +59,13 @@ public:
     // The sounds the skills' casts play, each once, for loading them with the game's sounds.
     std::vector<ESound> CastSounds() const;
 
+    // The name of the visual a cast of the skill shows (Skills.json's castVisual); empty past the table or for none.
+    const std::string& CastVisual(int skill) const
+    {
+        static const std::string None;
+        return skill >= 0 && skill < Count() ? m_castVisuals[skill] : None;
+    }
+
     // Whether the number has a skill: a row with a name. A number below Count() without one reads as an empty row.
     bool Has(int skill) const
     {
@@ -97,6 +104,8 @@ private:
     // By skill number: the castSound's SOUND_ name, as the file has it, and its id; empty and none for no sound.
     std::vector<std::string> m_castSoundNames;
     std::vector<std::optional<ESound>> m_castSounds;
+    // By skill number: the castVisual's name; empty for none.
+    std::vector<std::string> m_castVisuals;
     // By skill number: the name in every language; empty for a number without a skill.
     std::vector<LocalizedString> m_names;
     // By skill number: the name other data uses (SkillDefinition::name); empty for none.

@@ -47,6 +47,7 @@ The entries are sorted by number. A field whose value is 0 is left out.
 | `type` | `buff`, `debuff` or `friendly` (`eTypeSkill`); left out for an attack (`attack` reads the same). |
 | `castType` | The server's skill type, which picks the packet an attack skill sends: `area` an area skill, `areaTarget` an area skill that hits its explicit target; left out for a direct hit (`direct` reads the same). A buff ignores it. |
 | `castSound` | The sound every player near the caster hears when the server says the skill was cast (packets 0x19 and 0x1E), by its `SOUND_` name in `Data/Audio/SoundFiles.json`: `"castSound": "SOUND_GROWLANCER_WRATH"`. The game loads these sounds right after the skill table. A name that is no `SOUND_` id stops the game. Left out for none: the skills of the original classes play their sounds from their own code. |
+| `castVisual` | What players see when the server says the skill was cast (packets 0x19 and 0x1E): the name of a visual of `Data/Skills/SkillVisuals.json` ([Skill visuals](#skill-visuals)), `"castVisual": "glWrath"`. A name that is no visual of that file stops the game. Left out for none. |
 | `buff` | The buff the skill casts, by buff number (`Data/Buffs/Buffs.json`); a master skill without one casts the buff of the base skill it builds on. Left out for none. |
 | `icon` | The icon the HUD draws: `{"atlas": "skill2", "column": 3, "row": 8}`, an atlas (`skill1`, `skill2`, `skill3`, `command`: 12 x 9 cells; `master`: 25 x 18) and a cell. Left out, the HUD picks the icon by its rule for the skill number. |
 
@@ -58,6 +59,82 @@ field of the wrong form stops the game. A field the game doesn't know, a text in
 a language the game has no texts in and a name longer than 49 letters (it is
 cut) are warnings. All of them go to the log and show in the editor's Data Checks
 (area **Skills**, [dev-editor.md](dev-editor.md#data-checks)).
+## Skill visuals
+
+`Data/Skills/SkillVisuals.json` holds what a skill's cast shows. A skill picks one with `castVisual`. Every player
+near the caster sees it, whoever casts the skill. The file has three lists:
+
+```json
+{
+  "formatVersion": 1,
+  "models": [
+    {"name": "glWrathRing", "file": "Effect/GrowLancer/gl_wratha01.bmd"}
+  ],
+  "textures": [
+    {"name": "glBrecheRing", "file": "Effect/GrowLancer/gl_breche_ring.jpg"}
+  ],
+  "visuals": [
+    {
+      "name": "glWrath",
+      "parts": [
+        {"model": "glWrathRing", "follow": true, "offset": [0, 0, 5], "spin": [0, 0, 120], "scale": [0.1, 0.4], "alpha": [1, 0], "glow": true},
+        {"sprite": "glBrecheRing", "at": "target", "duration": 0.6, "scale": [0.5, 3]},
+        {"particle": "spark", "count": 10}
+      ]
+    }
+  ]
+}
+```
+
+`models` and `textures` name the files the visuals draw: a `.bmd` model, or an image, under `Data`, with `/` between
+folders. The game loads them at start. A file that is missing is logged, and the parts that use it draw nothing; the
+other parts still show. The game has room for 256 models.
+
+A visual is a list of parts. All parts start together when the cast arrives, unless a part has a `delay`. Each part
+has one of these three keys:
+
+- `model`: a model of the list. It shows for `duration` seconds.
+- `sprite`: a texture of the list, or a sprite type of the effect catalogue (`Data/Effects/SpriteTypes.json`). It shows
+  for `duration` seconds and always faces the camera.
+- `particle`: a particle type of the effect catalogue (`Data/Effects/ParticleTypes.json`). The particles are made once,
+  and then move on their own.
+
+The other fields of a part are all optional:
+
+| Field | Default | Meaning |
+|---|---|---|
+| `at` | `"caster"` | Where the part stands: `"caster"`, or `"target"`. The target is the character the skill was cast on (0x19), or the tile it was aimed at (0x1E). With no target, the part stands at the caster. |
+| `follow` | `false` | Whether the part moves with its character. Without it, the part stays where the character was when the cast arrived. |
+| `delay` | `0` | Seconds before the part starts, from 0 to 60. |
+| `duration` | `1` | Seconds a model or sprite shows, above 0, up to 60. |
+| `offset` | `[0, 0, 0]` | Right, forward and up from where the part stands. Right and forward turn with the way the caster faces. |
+| `angle` | `[0, 0, 0]` | The turn of a model, in degrees around x, y and z. The z turn adds to the caster's facing. A sprite turns by z only. |
+| `spin` | `[0, 0, 0]` | Degrees per second the part keeps turning, around x, y and z. |
+| `scale` | `1` | The size: a number, or `[from, to]` over the part's duration. For a particle, the first value is used. |
+| `alpha` | `1` | How opaque the part is, as a number or `[from, to]`. For a part with `glow`, this is its brightness. |
+| `color` | `[1, 1, 1]` | Red, green and blue, from 0 to 1 each. |
+| `glow` | `false` | Whether a model is drawn added to the scene, so it glows, rather than lit by the scene. |
+| `animationSpeed` | `0` | Animation keys of the model's first action per game frame (25 per second). 0 keeps the first key. |
+| `count` | `1` | How many particles to make, from 1 to 200. |
+| `subType` | `0` | The particle's SubType, from 0 to 255. Each particle type reads its SubType in its own way. |
+
+Each file entry and each part goes on a line of its own. A written file has the fields in the order above and leaves
+out a field with its default value.
+
+These problems stop the game:
+
+- A name used twice in one list, or a name that isn't letters and digits.
+- A model that is not in `models`.
+- A sprite that is neither a texture of the list nor a sprite type.
+- A particle that is not a particle type.
+- A value out of its field's range.
+- A skill whose `castVisual` names no visual of the file.
+
+A field the game doesn't know is a warning. All these problems go to the log and show in the editor's Data Checks
+(area **Skills**).
+
+At most 192 parts show at once. A part that finds no free place doesn't show. All parts end when the map changes.
+
 ## Master skills
 
 `Data/Skills/MasterSkills.json` holds what belongs to a master skill only, as

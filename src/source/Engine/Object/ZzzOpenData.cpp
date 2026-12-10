@@ -46,6 +46,8 @@
 #include "Network/Server/ServerListManager.h"
 #include "GameLogic/Social/MonkSystem.h"
 #include "Data/DataHandler/SkillData/SkillStorage.h"
+#include "Data/DataHandler/SkillData/SkillVisualStorage.h"
+#include "Render/SkillVisuals/SkillVisuals.h"
 
 #include "Data/DataHandler/EffectData/EffectDataHandler.h"
 #include "Data/DataHandler/ModelData/ModelFileDataHandler.h"
@@ -419,8 +421,9 @@ static void OpenCameraData()
     CameraManager::Instance().SetZoomLocked(Data::CameraData::CurrentPlayerZoom().lockedAtStart);
 }
 
-// Loads the skill table (Data/Skills/Skills.json) and the sounds its skills' casts play, which load after the game's
-// other sounds (OpenSounds runs before); errors stop the game.
+// Loads the skill table (Data/Skills/Skills.json), the sounds its skills' casts play, which load after the game's
+// other sounds (OpenSounds runs before), and the visuals the casts show (Data/Skills/SkillVisuals.json), after the
+// effect catalogue; errors stop the game.
 static void OpenSkillData()
 {
     std::string errorMessage;
@@ -430,6 +433,12 @@ static void OpenSkillData()
         return;
     }
     Audio::SkillCastSounds::Load();
+    if (!Data::Skills::LoadSkillVisuals(errorMessage))
+    {
+        StopOnDataError("Skill visual data error", errorMessage);
+        return;
+    }
+    Render::SkillVisuals::LoadAssets();
 }
 
 // Loads the master skills' buff parts (Data/Skills/MasterSkills.json), after the

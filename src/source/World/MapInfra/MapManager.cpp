@@ -24,6 +24,7 @@
 #include "Network/Server/WSclient.h"
 #include "I18N/All.h"
 #include "Core/Utilities/Log/MuLogger.h"
+#include "Render/SkillVisuals/SkillVisuals.h"
 #ifdef _EDITOR
 #include "Core/Utilities/WorldClearing.h"
 #endif
@@ -1408,6 +1409,7 @@ void CMapManager::DeleteObjects()
         Operates[i].Live = false;
     for (int i = 0; i < MAX_EFFECTS; i++)
         Effects[i].Live = false;
+    Render::SkillVisuals::Clear();
 }
 
 bool CMapManager::InChaosCastle(int iMap)

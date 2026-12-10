@@ -72,9 +72,15 @@ Each skill of these classes names the sound its cast plays in `castSound` (see
 sound of their own in the client data, so they play none. The sound files (`Data/Sound/GrowLancer`,
 `Data/Sound/RuneMage`, `Data/Sound/IllusionKnight`) and the effect models and textures of the skills
 (`Data/Effect/GrowLancer`, `Data/Effect/RuneMage`, `Data/Effect/IllusionKnight`) are not in this
-repository: they come with the game data of these classes. Without them the skills are silent. The
-hit sounds (`*_HIT`, `SOUND_GROWLANCER_MAGIC_PIN_EXPLODE`) are for the skills' effects, which come
-later.
+repository: they come with the game data of these classes. Without them the skills are silent and
+show no effect. The hit sounds (`*_HIT`, `SOUND_GROWLANCER_MAGIC_PIN_EXPLODE`) are not used yet.
+
+The skills' effects are data: each skill names a visual in `castVisual`, and the visuals in
+`Data/Skills/SkillVisuals.json` say which models, sprites and particles show
+([skill-data.md](../skill-data.md#skill-visuals)). The Grow Lancer's ten skills have visuals: Spin Step,
+Obsidian, Magic Pin, Clash, Harsh Strike, Shining Peak, Wrath, Breche, Oversting and Wild Breath. They are
+built by hand from the class's effect files: the original client draws them in its own code, which is not
+data. So they look like the originals, not the same. The caster still plays a stand-in body animation.
 
 ### Glowing meshes of the items
 
