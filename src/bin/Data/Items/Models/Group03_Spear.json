@@ -207,6 +207,7 @@
       "number": 15,
       "file": "Data/Item/NewClasses/GrowLancer/PlumaLance.bmd",
       "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "noneBlendMeshes": [1, 2],
       "inventory": {
         "anchor": [0.6, 0.65],
         "rotation": [180, 270, 20],
@@ -222,6 +223,7 @@
       "number": 16,
       "file": "Data/Item/NewClasses/GrowLancer/VisLance.bmd",
       "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "noneBlendMeshes": [1],
       "inventory": {
         "anchor": [0.6, 0.65],
         "rotation": [180, 270, 20],
@@ -263,6 +265,7 @@
       "number": 22,
       "file": "Data/Item/NewClasses/GrowLancer/GL380LanceA.bmd",
       "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "noneBlendMeshes": [2],
       "inventory": {
         "anchor": [0.6, 0.65],
         "rotation": [180, 270, 20],

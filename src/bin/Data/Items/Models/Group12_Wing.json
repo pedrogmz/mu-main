@@ -1549,6 +1549,7 @@
       "number": 173,
       "file": "Data/Item/NewClasses/IllusionKnight/jacquard_Ironcloak.bmd",
       "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "noneBlendMeshes": [2],
       "inventory": {
         "anchor": [0.5, 0.5],
         "scale": 0.002
@@ -1568,6 +1569,7 @@
       "number": 174,
       "file": "Data/Item/NewClasses/IllusionKnight/jacquard_Blackcloak.bmd",
       "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "noneBlendMeshes": [3],
       "inventory": {
         "anchor": [0.5, 0.5],
         "scale": 0.002
@@ -1587,6 +1589,7 @@
       "number": 176,
       "file": "Data/Item/NewClasses/IllusionKnight/jacquard_Desperatecloak.bmd",
       "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "noneBlendMeshes": [3, 4, 5, 6, 7, 8],
       "inventory": {
         "anchor": [0.5, 0.5],
         "scale": 0.002
@@ -1686,6 +1689,7 @@
       "number": 270,
       "file": "Data/Item/NewClasses/GrowLancer/wing271.bmd",
       "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "noneBlendMeshes": [2, 4],
       "inventory": {
         "anchor": [0.5, 0.5],
         "scale": 0.002

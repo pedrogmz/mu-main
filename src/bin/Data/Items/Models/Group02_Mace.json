@@ -313,6 +313,7 @@
       "number": 30,
       "file": "Data/Item/NewClasses/RuneWizard/Mace_17.bmd",
       "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "noneBlendMeshes": [1],
       "inventory": {
         "anchor": [0.8, 0.7],
         "rotation": [180, 270, 25]

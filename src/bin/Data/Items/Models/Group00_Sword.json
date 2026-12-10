@@ -526,6 +526,7 @@
       "number": 103,
       "file": "Data/Item/NewClasses/IllusionKnight/blade13.bmd",
       "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "noneBlendMeshes": [3, 4, 5],
       "inventory": {
         "anchor": [0.8, 0.85],
         "rotation": [180, 270, 15]
@@ -540,6 +541,7 @@
       "number": 104,
       "file": "Data/Item/NewClasses/IllusionKnight/blade14.bmd",
       "textureFolders": ["Item/NewClasses/IllusionKnight"],
+      "noneBlendMeshes": [2, 3],
       "inventory": {
         "anchor": [0.8, 0.85],
         "rotation": [180, 270, 15]
