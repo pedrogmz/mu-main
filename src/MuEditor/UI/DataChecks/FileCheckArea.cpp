@@ -14,6 +14,7 @@
 #include "Data/DataHandler/ModelData/ModelFileDataHandler.h"
 #include "Data/DataHandler/SkillData/MasterSkillStorage.h"
 #include "Data/DataHandler/SkillData/SkillStorage.h"
+#include "Data/DataHandler/SkillData/SkillVisualStorage.h"
 #include "Data/GameData/ItemData/ItemDatabase.h"
 #include "Data/GameData/ItemData/ItemOptionValidation.h"
 #include "Data/GameData/MapData/LightMood.h"
@@ -153,6 +154,12 @@ std::unique_ptr<DataCheckArea> CreateSkillCheckArea()
             Data::Skills::ValidateItemSkills(g_ItemDatabase.GetAllSlots(), isSkill, loaded.issues);
             Data::Skills::ValidateBuffCancelSkills(g_BuffDatabase.GetAll(), isSkill,
                                                    Data::Buffs::GetBuffsFile().generic_string(), loaded.issues);
+            // The skill visuals as the game reads them, and the skills' castVisual checked against them.
+            Data::Skills::SkillVisualsLoadResult visuals =
+                Data::Skills::LoadSkillVisualsFile(Data::Skills::GetSkillVisualsFile());
+            Data::Skills::ValidateSkillCastVisuals(loaded.skills, visuals.data,
+                                                   Data::Skills::GetSkillsFile().generic_string(), loaded.issues);
+            loaded.issues.insert(loaded.issues.end(), visuals.issues.begin(), visuals.issues.end());
             return loaded.issues;
         },
         &ToolWindows::skillEditor, WindowIds::SkillEditor);

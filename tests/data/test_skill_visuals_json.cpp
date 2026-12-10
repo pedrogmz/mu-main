@@ -1,0 +1,182 @@
+#include "stdafx.h"
+
+#include "doctest.h"
+
+#include "Data/DataHandler/SkillData/SkillVisualStorage.h"
+#include "Data/GameData/SkillData/SkillDefinition.h"
+#include "Data/GameData/SkillData/SkillVisualsJson.h"
+#include "Data/GameData/SkillData/SkillsJson.h"
+
+#include <algorithm>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace
+{
+using Data::Items::ItemDataIssue;
+using Data::Items::ItemDataIssueSeverity;
+using Data::Skills::SkillVisualsData;
+using Data::Skills::VisualAnchor;
+using Data::Skills::VisualPart;
+using Data::Skills::VisualPartKind;
+
+struct ReadResult
+{
+    SkillVisualsData data;
+    std::vector<ItemDataIssue> issues;
+};
+
+ReadResult Read(std::string_view text)
+{
+    ReadResult result;
+    Data::Skills::ReadSkillVisualsJson(text, "SkillVisuals.json", result.data, result.issues);
+    return result;
+}
+
+// A file with one model "ring" and one visual "v" of the given parts.
+ReadResult ReadParts(const std::string& parts)
+{
+    return Read(R"({"formatVersion": 1, "models": [{"name": "ring", "file": "Effect/Ring.bmd"}],
+                    "visuals": [{"name": "v", "parts": [)" +
+                parts + "]}]}");
+}
+
+std::string FatalField(const std::vector<ItemDataIssue>& issues)
+{
+    const auto fatal = std::ranges::find(issues, ItemDataIssueSeverity::Fatal, &ItemDataIssue::severity);
+    return fatal != issues.end() ? fatal->field : "";
+}
+
+bool HasWarning(const std::vector<ItemDataIssue>& issues)
+{
+    return std::ranges::find(issues, ItemDataIssueSeverity::Warning, &ItemDataIssue::severity) != issues.end();
+}
+
+bool IsSpriteType(std::string_view name)
+{
+    return name == "flare";
+}
+
+bool IsParticleType(std::string_view name)
+{
+    return name == "spark";
+}
+} // namespace
+
+TEST_CASE("SkillVisuals.json: a part reads with its values and the defaults for the rest [data][skills]")
+{
+    const ReadResult result = ReadParts(
+        R"({"model": "ring", "at": "target", "follow": true, "delay": 0.2, "duration": 1.5, "offset": [1, 2, 3],
+            "angle": [0, 90, 0], "spin": [0, 0, 360], "scale": [0.5, 2], "alpha": 0.5, "color": [1, 0.5, 0],
+            "glow": true, "animationSpeed": 0.5},
+           {"particle": "spark", "count": 12, "subType": 3})");
+    REQUIRE(result.issues.empty());
+    REQUIRE(result.data.visuals.size() == 1);
+    const std::vector<VisualPart>& parts = result.data.visuals.front().parts;
+    REQUIRE(parts.size() == 2);
+    const VisualPart& model = parts[0];
+    CHECK(model.kind == VisualPartKind::Model);
+    CHECK(model.asset == "ring");
+    CHECK(model.anchor == VisualAnchor::Target);
+    CHECK(model.follow);
+    CHECK(model.delay == doctest::Approx(0.2));
+    CHECK(model.duration == doctest::Approx(1.5));
+    CHECK(model.offset == std::array<double, 3>{1, 2, 3});
+    CHECK(model.spin == std::array<double, 3>{0, 0, 360});
+    CHECK(model.scale.from == doctest::Approx(0.5));
+    CHECK(model.scale.to == doctest::Approx(2));
+    CHECK(model.alpha.from == doctest::Approx(0.5));
+    CHECK(model.alpha.to == doctest::Approx(0.5));
+    CHECK(model.glow);
+    CHECK(model.animationSpeed == doctest::Approx(0.5));
+    const VisualPart& particle = parts[1];
+    CHECK(particle.kind == VisualPartKind::Particle);
+    CHECK(particle.anchor == VisualAnchor::Caster);
+    CHECK_FALSE(particle.follow);
+    CHECK(particle.duration == doctest::Approx(1));
+    CHECK(particle.count == 12);
+    CHECK(particle.subType == 3);
+}
+
+TEST_CASE("SkillVisuals.json: what it writes reads back the same, with the defaults left out [data][skills]")
+{
+    const ReadResult result = ReadParts(
+        R"({"model": "ring", "follow": true, "scale": [0.5, 2], "alpha": [1, 0], "glow": true},
+           {"sprite": "flare", "at": "target", "delay": 0.3},
+           {"particle": "spark"})");
+    REQUIRE(result.issues.empty());
+    const std::string text = Data::Skills::WriteSkillVisualsJson(result.data);
+    CHECK(text.find(R"({"sprite": "flare", "at": "target", "delay": 0.3})") != std::string::npos);
+    CHECK(text.find(R"({"particle": "spark"})") != std::string::npos);
+    CHECK(text.find(R"({"name": "ring", "file": "Effect/Ring.bmd"})") != std::string::npos);
+    const ReadResult again = Read(text);
+    CHECK(again.issues.empty());
+    CHECK(again.data == result.data);
+    CHECK(Data::Skills::WriteSkillVisualsJson(again.data) == text);
+}
+
+TEST_CASE("SkillVisuals.json: a wrong value is a fatal problem that leaves the visual out [data][skills]")
+{
+    CHECK(FatalField(ReadParts(R"({"model": "none"})").issues) == "visuals[0].parts[0].model");
+    CHECK(FatalField(ReadParts(R"({"model": "ring", "particle": "spark"})").issues) == "visuals[0].parts[0]");
+    CHECK(FatalField(ReadParts(R"({"at": "caster"})").issues) == "visuals[0].parts[0]");
+    CHECK(FatalField(ReadParts(R"({"model": "ring", "at": "ground"})").issues) == "visuals[0].parts[0].at");
+    CHECK(FatalField(ReadParts(R"({"model": "ring", "duration": 0})").issues) == "visuals[0].parts[0].duration");
+    CHECK(FatalField(ReadParts(R"({"model": "ring", "delay": -1})").issues) == "visuals[0].parts[0].delay");
+    CHECK(FatalField(ReadParts(R"({"model": "ring", "delay": 61})").issues) == "visuals[0].parts[0].delay");
+    CHECK(FatalField(ReadParts(R"({"model": "ring", "offset": [1, 2]})").issues) == "visuals[0].parts[0].offset");
+    CHECK(FatalField(ReadParts(R"({"model": "ring", "scale": [-1, 1]})").issues) == "visuals[0].parts[0].scale");
+    CHECK(FatalField(ReadParts(R"({"model": "ring", "alpha": [1, 0, 1]})").issues) == "visuals[0].parts[0].alpha");
+    CHECK(FatalField(ReadParts(R"({"model": "ring", "glow": 1})").issues) == "visuals[0].parts[0].glow");
+    CHECK(FatalField(ReadParts(R"({"particle": "spark", "count": 0})").issues) == "visuals[0].parts[0].count");
+    CHECK(FatalField(ReadParts(R"({"particle": "spark", "subType": 1.5})").issues) == "visuals[0].parts[0].subType");
+    CHECK(ReadParts(R"({"model": "none"})").data.visuals.empty());
+    CHECK(FatalField(Read(R"({"formatVersion": 1, "visuals": [{"name": "v", "parts": []}]})").issues) ==
+          "visuals[0].parts");
+}
+
+TEST_CASE("SkillVisuals.json: names are unique, models are .bmd files and paths use / [data][skills]")
+{
+    CHECK(FatalField(Read(R"({"formatVersion": 1, "models": [{"name": "a", "file": "Effect/A.bmd"},
+                                                            {"name": "a", "file": "Effect/B.bmd"}], "visuals": []})")
+                         .issues) == "models[1].name");
+    CHECK(FatalField(Read(R"({"formatVersion": 1, "models": [{"name": "a", "file": "Effect/A.jpg"}], "visuals": []})")
+                         .issues) == "models[0].file");
+    CHECK(FatalField(Read(R"({"formatVersion": 1, "textures": [{"name": "a", "file": "Effect\\A.jpg"}], "visuals": []})")
+                         .issues) == "textures[0].file");
+    CHECK(FatalField(Read(R"({"formatVersion": 1, "visuals": [{"name": "v", "parts": [{"particle": "spark"}]},
+                                                             {"name": "v", "parts": [{"particle": "spark"}]}]})")
+                         .issues) == "visuals[1].name");
+    CHECK(FatalField(Read(R"({"formatVersion": 1})").issues) == "visuals");
+    CHECK(HasWarning(ReadParts(R"({"model": "ring", "size": 2})").issues));
+}
+
+TEST_CASE("SkillVisuals.json: sprites and particles name types of the effect catalogue [data][skills]")
+{
+    const ReadResult result = Read(R"({"formatVersion": 1, "textures": [{"name": "ring", "file": "Effect/Ring.jpg"}],
+        "visuals": [{"name": "v", "parts": [{"sprite": "ring"}, {"sprite": "flare"}, {"particle": "spark"},
+                                            {"sprite": "nothing"}, {"particle": "flare"}]}]})");
+    REQUIRE(result.issues.empty());
+    std::vector<ItemDataIssue> issues;
+    Data::Skills::ValidateSkillVisualEffectTypes(result.data, IsSpriteType, IsParticleType, "SkillVisuals.json",
+                                                 issues);
+    REQUIRE(issues.size() == 2);
+    CHECK(issues[0].field == "visuals[0].parts[3].sprite");
+    CHECK(issues[1].field == "visuals[0].parts[4].particle");
+}
+
+TEST_CASE("SkillVisuals.json: a skill's castVisual names a visual of the file [data][skills]")
+{
+    const ReadResult result = ReadParts(R"({"particle": "spark"})");
+    std::vector<Data::Skills::SkillDefinition> skills(2);
+    skills[0].castVisual = "v";
+    skills[1].castVisual = "missing";
+    std::vector<ItemDataIssue> issues;
+    Data::Skills::ValidateSkillCastVisuals(skills, result.data, "Skills.json", issues);
+    REQUIRE(issues.size() == 1);
+    CHECK(issues.front().severity == ItemDataIssueSeverity::Fatal);
+    CHECK(issues.front().field == "skills[1].castVisual");
+    CHECK(Data::Skills::FindSkillVisual(result.data, "v") != nullptr);
+    CHECK(Data::Skills::FindSkillVisual(result.data, "missing") == nullptr);
+}

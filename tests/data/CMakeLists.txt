@@ -277,7 +277,7 @@ target_compile_definitions(test_item_database_files PRIVATE
 
 # The skill table (Data/Skills/Skills.json) and the master skill tree (Data/Skills/MasterSkillTree.json,
 # MasterSkillTooltips.json): their readers and writers, and the table as the game loads it against a baseline of
-# every row.
+# every row; and the skill visuals (Data/Skills/SkillVisuals.json).
 # The loader pulls in client globals defined in Winmain.cpp.
 mu_add_test(
     NAME skill_data_tests
@@ -286,6 +286,7 @@ mu_add_test(
         test_skill_buffs.cpp
         test_skill_database.cpp
         test_skill_rows.cpp
+        test_skill_visuals_json.cpp
         test_skills_json.cpp
         ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
     LINK_LIBS
