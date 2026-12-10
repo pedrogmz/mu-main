@@ -2,12 +2,15 @@
 
 #include "doctest.h"
 
+#include "Data/DataHandler/EffectData/EffectTypeStorage.h"
 #include "Data/DataHandler/SkillData/SkillVisualStorage.h"
+#include "Data/DataHandler/TextFile.h"
 #include "Data/GameData/SkillData/SkillDefinition.h"
 #include "Data/GameData/SkillData/SkillVisualsJson.h"
 #include "Data/GameData/SkillData/SkillsJson.h"
 
 #include <algorithm>
+#include <filesystem>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -179,4 +182,36 @@ TEST_CASE("SkillVisuals.json: a skill's castVisual names a visual of the file [d
     CHECK(issues.front().field == "skills[1].castVisual");
     CHECK(Data::Skills::FindSkillVisual(result.data, "v") != nullptr);
     CHECK(Data::Skills::FindSkillVisual(result.data, "missing") == nullptr);
+}
+
+TEST_CASE("SkillVisuals.json: the shipped file reads without problems and saves as it is [data][skills]")
+{
+    const std::filesystem::path data(MU_TEST_DATA_DIR);
+    const std::optional<std::string> text = Data::ReadTextFile(data / "Skills" / "SkillVisuals.json");
+    REQUIRE(text.has_value());
+    const ReadResult result = Read(*text);
+    for (const ItemDataIssue& issue : result.issues)
+    {
+        CHECK_MESSAGE(false, issue.ToString());
+    }
+    CHECK_FALSE(result.data.visuals.empty());
+    CHECK(Data::Skills::WriteSkillVisualsJson(result.data) == *text);
+
+    const Data::Effects::EffectTypesLoadResult types = Data::Effects::LoadEffectTypeFiles(data / "Effects");
+    const auto named = [&types](Data::Effects::EffectKind kind)
+    {
+        return [&types, kind](std::string_view name)
+        {
+            const auto& entries = types.types[Data::Effects::ToIndex(kind)];
+            return std::ranges::find(entries, name, &Data::Effects::EffectTypeEntry::name) != entries.end();
+        };
+    };
+    std::vector<ItemDataIssue> issues;
+    Data::Skills::ValidateSkillVisualEffectTypes(result.data, named(Data::Effects::EffectKind::Sprite),
+                                                 named(Data::Effects::EffectKind::Particle), "SkillVisuals.json",
+                                                 issues);
+    for (const ItemDataIssue& issue : issues)
+    {
+        CHECK_MESSAGE(false, issue.ToString());
+    }
 }
