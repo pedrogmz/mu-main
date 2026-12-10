@@ -1763,7 +1763,9 @@
     {
       "number": 240,
       "displayName": {
-        "en": "Magical Shot"
+        "en": "Magical Shot",
+        "es": "Disparo Mágico",
+        "pt": "Tiro Mágico"
       },
       "requirements": {
         "level": 2
@@ -1773,7 +1775,8 @@
       "distance": 6,
       "classRequirements": {
         "runeWizard": 1
-      }
+      },
+      "castSound": "SOUND_RUNEWIZARD_MAGICAL_SHOT"
     },
     {
       "number": 260,
@@ -1948,7 +1951,9 @@
     {
       "number": 271,
       "displayName": {
-        "en": "Spin Step"
+        "en": "Spin Step",
+        "es": "Paso Giratorio",
+        "pt": "Passo Giratório"
       },
       "requirements": {
         "level": 83
@@ -1959,12 +1964,15 @@
       "classRequirements": {
         "growLancer": 1
       },
-      "castType": "area"
+      "castType": "area",
+      "castSound": "SOUND_GROWLANCER_SPIN_STEP_CAST"
     },
     {
       "number": 273,
       "displayName": {
-        "en": "Obsidian"
+        "en": "Obsidian",
+        "es": "Obsidiana",
+        "pt": "Obsidiana"
       },
       "requirements": {
         "level": 74
@@ -1973,12 +1981,15 @@
       "mana": 50,
       "abilityGauge": 50,
       "buff": 170,
-      "type": "buff"
+      "type": "buff",
+      "castSound": "SOUND_GROWLANCER_OBSIDIAN"
     },
     {
       "number": 274,
       "displayName": {
-        "en": "Magic Pin"
+        "en": "Magic Pin",
+        "es": "Púa Mágica",
+        "pt": "Pino Mágico"
       },
       "requirements": {
         "level": 30
@@ -1989,12 +2000,15 @@
       "distance": 2,
       "classRequirements": {
         "growLancer": 1
-      }
+      },
+      "castSound": "SOUND_GROWLANCER_MAGIC_PIN"
     },
     {
       "number": 275,
       "displayName": {
-        "en": "Clash"
+        "en": "Clash",
+        "es": "Choque",
+        "pt": "Choque"
       },
       "damage": 50,
       "mana": 50,
@@ -2002,12 +2016,15 @@
       "distance": 6,
       "classRequirements": {
         "growLancer": 1
-      }
+      },
+      "castSound": "SOUND_GROWLANCER_CLASH"
     },
     {
       "number": 276,
       "displayName": {
-        "en": "Harsh Strike"
+        "en": "Harsh Strike",
+        "es": "Golpe Feroz",
+        "pt": "Golpe Feroz"
       },
       "requirements": {
         "level": 74
@@ -2017,12 +2034,15 @@
       "distance": 3,
       "classRequirements": {
         "growLancer": 1
-      }
+      },
+      "castSound": "SOUND_GROWLANCER_HARSH_STRIKE"
     },
     {
       "number": 277,
       "displayName": {
-        "en": "Shining Peak"
+        "en": "Shining Peak",
+        "es": "Pico Brillante",
+        "pt": "Pico Brilhante"
       },
       "requirements": {
         "level": 92
@@ -2034,12 +2054,15 @@
       "classRequirements": {
         "growLancer": 1
       },
-      "castType": "areaTarget"
+      "castType": "areaTarget",
+      "castSound": "SOUND_GROWLANCER_SHINING_PEAK"
     },
     {
       "number": 278,
       "displayName": {
-        "en": "Wrath"
+        "en": "Wrath",
+        "es": "Ira",
+        "pt": "Ira"
       },
       "requirements": {
         "level": 66
@@ -2047,12 +2070,15 @@
       "mana": 40,
       "abilityGauge": 30,
       "buff": 171,
-      "type": "buff"
+      "type": "buff",
+      "castSound": "SOUND_GROWLANCER_WRATH"
     },
     {
       "number": 279,
       "displayName": {
-        "en": "Breche"
+        "en": "Breche",
+        "es": "Brecha",
+        "pt": "Brecha"
       },
       "requirements": {
         "level": 300
@@ -2064,12 +2090,15 @@
       "classRequirements": {
         "growLancer": 1
       },
-      "castType": "area"
+      "castType": "area",
+      "castSound": "SOUND_GROWLANCER_BRECHE"
     },
     {
       "number": 283,
       "displayName": {
-        "en": "Magic Arrow"
+        "en": "Magic Arrow",
+        "es": "Flecha Mágica",
+        "pt": "Flecha Mágica"
       },
       "requirements": {
         "level": 50
@@ -2080,12 +2109,15 @@
       "distance": 8,
       "classRequirements": {
         "runeWizard": 1
-      }
+      },
+      "castSound": "SOUND_RUNEWIZARD_MAGIC_ARROW_CAST"
     },
     {
       "number": 284,
       "displayName": {
-        "en": "Plasma Ball"
+        "en": "Plasma Ball",
+        "es": "Bola de Plasma",
+        "pt": "Bola de Plasma"
       },
       "requirements": {
         "level": 130
@@ -2098,12 +2130,15 @@
       "classRequirements": {
         "runeWizard": 1
       },
-      "castType": "area"
+      "castType": "area",
+      "castSound": "SOUND_RUNEWIZARD_PLASMA_BALL_CAST"
     },
     {
       "number": 285,
       "displayName": {
-        "en": "Lightning Storm"
+        "en": "Lightning Storm",
+        "es": "Tormenta de Rayos",
+        "pt": "Tempestade de Raios"
       },
       "requirements": {
         "level": 160
@@ -2116,12 +2151,15 @@
       "classRequirements": {
         "runeWizard": 3
       },
-      "castType": "area"
+      "castType": "area",
+      "castSound": "SOUND_RUNEWIZARD_LIGHTNING_STORM_CAST"
     },
     {
       "number": 286,
       "displayName": {
-        "en": "Burst"
+        "en": "Burst",
+        "es": "Ráfaga",
+        "pt": "Rajada"
       },
       "requirements": {
         "level": 200
@@ -2134,7 +2172,9 @@
     {
       "number": 287,
       "displayName": {
-        "en": "Haste"
+        "en": "Haste",
+        "es": "Celeridad",
+        "pt": "Celeridade"
       },
       "requirements": {
         "level": 400
@@ -2147,7 +2187,9 @@
     {
       "number": 288,
       "displayName": {
-        "en": "Charge Slash"
+        "en": "Charge Slash",
+        "es": "Tajo Cargado",
+        "pt": "Corte Carregado"
       },
       "requirements": {
         "level": 25
@@ -2157,12 +2199,15 @@
       "distance": 6,
       "classRequirements": {
         "illusionKnight": 1
-      }
+      },
+      "castSound": "SOUND_ILLUSIONKNIGHT_CHARGE_SLASH"
     },
     {
       "number": 289,
       "displayName": {
-        "en": "Wind Glaive"
+        "en": "Wind Glaive",
+        "es": "Guja de Viento",
+        "pt": "Glaive de Vento"
       },
       "requirements": {
         "level": 45
@@ -2173,12 +2218,15 @@
       "classRequirements": {
         "illusionKnight": 1
       },
-      "castType": "area"
+      "castType": "area",
+      "castSound": "SOUND_ILLUSIONKNIGHT_WIND_GLAIVE"
     },
     {
       "number": 290,
       "displayName": {
-        "en": "Blade Storm"
+        "en": "Blade Storm",
+        "es": "Tormenta de Cuchillas",
+        "pt": "Tempestade de Lâminas"
       },
       "requirements": {
         "level": 160
@@ -2190,36 +2238,45 @@
       "classRequirements": {
         "illusionKnight": 3
       },
-      "castType": "area"
+      "castType": "area",
+      "castSound": "SOUND_ILLUSIONKNIGHT_BLADE_STORM"
     },
     {
       "number": 291,
       "displayName": {
-        "en": "Illusion Avatar"
+        "en": "Illusion Avatar",
+        "es": "Avatar Ilusorio",
+        "pt": "Avatar Ilusório"
       },
       "requirements": {
         "level": 100
       },
       "damage": 200,
       "mana": 40,
-      "distance": 6
+      "distance": 6,
+      "castSound": "SOUND_ILLUSIONKNIGHT_ILLUSION_AVATAR"
     },
     {
       "number": 292,
       "displayName": {
-        "en": "Illusion Blade"
+        "en": "Illusion Blade",
+        "es": "Hoja Ilusoria",
+        "pt": "Lâmina Ilusória"
       },
       "requirements": {
         "level": 25
       },
       "mana": 40,
       "buff": 174,
-      "type": "buff"
+      "type": "buff",
+      "castSound": "SOUND_ILLUSIONKNIGHT_ILLUSION_BLADE"
     },
     {
       "number": 293,
       "displayName": {
-        "en": "Oversting"
+        "en": "Oversting",
+        "es": "Aguijón Supremo",
+        "pt": "Ferrão Supremo"
       },
       "requirements": {
         "level": 300
@@ -2231,12 +2288,15 @@
       "classRequirements": {
         "growLancer": 3
       },
-      "castType": "area"
+      "castType": "area",
+      "castSound": "SOUND_GROWLANCER_OVERSTING"
     },
     {
       "number": 294,
       "displayName": {
-        "en": "Wild Breath"
+        "en": "Wild Breath",
+        "es": "Aliento Salvaje",
+        "pt": "Sopro Selvagem"
       },
       "requirements": {
         "level": 300
@@ -2253,7 +2313,9 @@
     {
       "number": 295,
       "displayName": {
-        "en": "Runic Spear"
+        "en": "Runic Spear",
+        "es": "Lanza Rúnica",
+        "pt": "Lança Rúnica"
       },
       "requirements": {
         "level": 140
@@ -2270,7 +2332,9 @@
     {
       "number": 296,
       "displayName": {
-        "en": "Rune Phrase"
+        "en": "Rune Phrase",
+        "es": "Frase Rúnica",
+        "pt": "Frase Rúnica"
       },
       "requirements": {
         "level": 160
@@ -2283,7 +2347,8 @@
       "classRequirements": {
         "runeWizard": 3
       },
-      "castType": "area"
+      "castType": "area",
+      "castSound": "SOUND_RUNEWIZARD_RUNIC_PHRASES"
     },
     {
       "number": 300,

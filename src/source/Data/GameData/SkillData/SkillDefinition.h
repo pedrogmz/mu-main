@@ -25,6 +25,8 @@ struct SkillDefinition
     LocalizedString displayName;
     // How the skill hits: a direct hit goes to the target, an area skill to its tile.
     SkillCastType castType = SkillCastType::Direct;
+    // The sound every caster plays when the server says the skill was cast, by its SOUND_ name; empty for none.
+    std::string castSound;
     // The skill table's row without its name: the table takes the name from displayName in the display language.
     SKILL_ATTRIBUTE attribute{};
 };

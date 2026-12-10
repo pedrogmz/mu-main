@@ -998,6 +998,35 @@ enum ESound : int
     SOUND_KARUTAN_KARDAMAHAL_ENV, // Kardamahal_entrance_env.wav
 #endif                            // ASG_ADD_MAP_KARUTAN
 
+    // The skills of the classes of later seasons (Grow Lancer, Rune Wizard, Illusion Knight).
+    SOUND_GROWLANCER_ARMOR_BREAK, // GrowLancer/ArmorBreak.wav
+    SOUND_GROWLANCER_BRECHE, // GrowLancer/Breche.wav
+    SOUND_GROWLANCER_CIRCLE_SHIELD, // GrowLancer/CircleShield.wav
+    SOUND_GROWLANCER_CLASH, // GrowLancer/Crash.wav
+    SOUND_GROWLANCER_HARSH_STRIKE, // GrowLancer/HashStrike.wav
+    SOUND_GROWLANCER_MAGIC_PIN, // GrowLancer/MagicPin.wav
+    SOUND_GROWLANCER_MAGIC_PIN_EXPLODE, // GrowLancer/MagicPinExplode.wav
+    SOUND_GROWLANCER_OBSIDIAN, // GrowLancer/Obsidian.wav
+    SOUND_GROWLANCER_OVERSTING, // GrowLancer/Oversting.wav
+    SOUND_GROWLANCER_SHINING_PEAK, // GrowLancer/ShiningPeak.wav
+    SOUND_GROWLANCER_SPIN_STEP_CAST, // GrowLancer/SpinStep_Cast.wav
+    SOUND_GROWLANCER_SPIN_STEP_HIT, // GrowLancer/SpinStep_Hit.wav
+    SOUND_GROWLANCER_WRATH, // GrowLancer/Wrath.wav
+    SOUND_RUNEWIZARD_MAGICAL_SHOT, // RuneMage/Kundun_MagicalShot.wav
+    SOUND_RUNEWIZARD_LIGHTNING_STORM_CAST, // RuneMage/LightningStorm_Cast_01.wav
+    SOUND_RUNEWIZARD_LIGHTNING_STORM_HIT, // RuneMage/LightningStorm_Hit_01.wav
+    SOUND_RUNEWIZARD_MAGIC_ARROW_CAST, // RuneMage/Magic_Arrow_Cast_01.wav
+    SOUND_RUNEWIZARD_MAGIC_ARROW_HIT, // RuneMage/Magic_Arrow_Hit_01.wav
+    SOUND_RUNEWIZARD_PLASMA_BALL_CAST, // RuneMage/Plasma_Ball_Cast_01.wav
+    SOUND_RUNEWIZARD_PLASMA_BALL_HIT, // RuneMage/Plasma_Ball_Hit_01.wav
+    SOUND_RUNEWIZARD_RUNIC_PHRASES, // RuneMage/RunicPhrases.wav
+    SOUND_RUNEWIZARD_RUNIC_SPHERE, // RuneMage/RunicSphere.wav
+    SOUND_ILLUSIONKNIGHT_BLADE_STORM, // IllusionKnight/BladeStorm.wav
+    SOUND_ILLUSIONKNIGHT_CHARGE_SLASH, // IllusionKnight/ChargeSlash.wav
+    SOUND_ILLUSIONKNIGHT_ILLUSION_AVATAR, // IllusionKnight/IllusionAvatar.wav
+    SOUND_ILLUSIONKNIGHT_ILLUSION_BLADE, // IllusionKnight/IllusionBlade.wav
+    SOUND_ILLUSIONKNIGHT_WIND_GLAIVE, // IllusionKnight/WindGlaive.wav
+
     MAX_BUFFER
 };
 

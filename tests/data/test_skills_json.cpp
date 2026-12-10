@@ -256,6 +256,51 @@ TEST_CASE("Skills.json: castType names the server's skill type and is left out f
     CHECK(issues.front().severity == ItemDataIssueSeverity::Fatal);
 }
 
+TEST_CASE("Skills.json: castSound names a sound by its SOUND_ id and is left out for none")
+{
+    const ReadResult sound = Read(R"({"number": 1, "displayName": "A", "castSound": "SOUND_GROWLANCER_WRATH"})");
+    REQUIRE(sound.skills.size() == 1);
+    CHECK(sound.skills.front().castSound == "SOUND_GROWLANCER_WRATH");
+    CHECK(Data::Skills::WriteSkillsJson(sound.skills).find(R"("castSound": "SOUND_GROWLANCER_WRATH")") !=
+          std::string::npos);
+
+    const ReadResult silent = Read(R"({"number": 1, "displayName": "A"})");
+    REQUIRE(silent.skills.size() == 1);
+    CHECK(silent.skills.front().castSound.empty());
+    CHECK(Data::Skills::WriteSkillsJson(silent.skills).find("castSound") == std::string::npos);
+
+    CHECK(FatalField(Read(R"({"number": 1, "displayName": "A", "castSound": "SOUND_NONE_AT_ALL"})")) ==
+          "skills[0].castSound");
+    CHECK(FatalField(Read(R"({"number": 1, "displayName": "A", "castSound": 3})")) == "skills[0].castSound");
+    ReadResult unknown = Read(R"({"number": 1, "displayName": "A"})");
+    REQUIRE(unknown.skills.size() == 1);
+    unknown.skills.front().castSound = "SOUND_NONE_AT_ALL";
+    std::vector<ItemDataIssue> issues;
+    Data::Skills::ValidateSkills(unknown.skills, {}, "Skills.json", issues);
+    REQUIRE(issues.size() == 1);
+    CHECK(issues.front().field == "skills[0].castSound");
+    CHECK(issues.front().severity == ItemDataIssueSeverity::Fatal);
+}
+
+TEST_CASE("Skills.json: the skill table finds the cast sound of a skill and lists each sound once")
+{
+    const ReadResult read = Read(R"({"number": 1, "displayName": "A", "castSound": "SOUND_GROWLANCER_WRATH"},
+                                    {"number": 2, "displayName": "B", "castSound": "SOUND_GROWLANCER_WRATH"},
+                                    {"number": 3, "displayName": "C"})");
+    REQUIRE(read.skills.size() == 3);
+    SkillTableScope table(0);
+    g_SkillDatabase.Build(read.skills, "en");
+    CHECK(g_SkillDatabase.CastSound(1) == SOUND_GROWLANCER_WRATH);
+    CHECK(g_SkillDatabase.CastSound(2) == SOUND_GROWLANCER_WRATH);
+    CHECK_FALSE(g_SkillDatabase.CastSound(3).has_value());
+    CHECK_FALSE(g_SkillDatabase.CastSound(4).has_value());
+    CHECK(g_SkillDatabase.CastSounds() == std::vector<ESound>{SOUND_GROWLANCER_WRATH});
+    const std::vector<SkillDefinition> saved = g_SkillDatabase.GetDefinitions();
+    REQUIRE(saved.size() == 3);
+    CHECK(saved[0].castSound == "SOUND_GROWLANCER_WRATH");
+    CHECK(saved[2].castSound.empty());
+}
+
 TEST_CASE("MasterSkills.json: the shipped file loads without problems and saves as it is")
 {
     ClientDataScope client(ClientDirectory);

@@ -270,12 +270,23 @@ Phases and numbers are in the workspace README. Client-side work and traps:
 - **Generators** — `tools/new-classes-generators/master-client/gen_master_client.py` and
   `gen_buffs.py`.
 
-Left for phase 4 and follow-ups: real cast animations/effects, Por/Spn skill files;
+- **Skill sounds (phase 4, step 1)** — `feat/new-classes-skill-effects-base`: 27 `SOUND_GROWLANCER_*` /
+  `SOUND_RUNEWIZARD_*` / `SOUND_ILLUSIONKNIGHT_*` ids, a `castSound` field in `Skills.json` (played from
+  `ReceiveMagic`/`ReceiveMagicContinue` through `Audio::SkillCastSounds`), and es/pt names for the 23
+  skills. The MOMU effect models/textures and sounds are in `kryon-client-private-data/Data/Effect/<Class>`
+  and `Data/Sound/<Class>` (class subfolders, so no base file is overridden). The skill editor does not
+  show `castSound` (nor `castType`) yet.
+
+Left for phase 4 and follow-ups: real cast animations/effects (models not registered yet: each gets its
+`MODEL_*` when its effect code lands);
 sometimes the first right-click after picking a buff doesn't cast (not investigated); body
 animations use stand-in actions and the create-screen face is still the stand-in's.
 
 ### Testing the web client
 
+- **The web client plays only the new classes' sounds.** The base game sounds (`Data/Sound`) are not in
+  `src/bin/Data`, so they are not packed (391 "not in the client folder" warnings). The new classes' skill
+  sounds come with the private data and play.
 - The in-game skill list overflows 800 px: widen the browser viewport (`resize_window`
   1600x800) to reach the last cells.
 - `CanExecuteSkill` returns false in a safe zone, so a skill test needs a hunting map.

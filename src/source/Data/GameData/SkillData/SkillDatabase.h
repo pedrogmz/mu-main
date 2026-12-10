@@ -1,10 +1,12 @@
 #pragma once
 
+#include "Audio/DSPlaySound.h"
 #include "Data/GameData/Common/LocalizedString.h"
 #include "Data/GameData/SkillData/SkillDefinition.h"
 #include "Data/GameData/SkillData/SkillNumber.h"
 #include "Data/GameData/SkillData/SkillStructs.h"
 
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -48,6 +50,15 @@ public:
         return skill >= 0 && skill < Count() ? static_cast<SkillCastType>(m_castTypes[skill]) : SkillCastType::Direct;
     }
 
+    // The sound a cast of the skill plays (Skills.json's castSound); none past the table or for a skill without one.
+    std::optional<ESound> CastSound(int skill) const
+    {
+        return skill >= 0 && skill < Count() ? m_castSounds[skill] : std::nullopt;
+    }
+
+    // The sounds the skills' casts play, each once, for loading them with the game's sounds.
+    std::vector<ESound> CastSounds() const;
+
     // Whether the number has a skill: a row with a name. A number below Count() without one reads as an empty row.
     bool Has(int skill) const
     {
@@ -83,6 +94,9 @@ private:
     std::vector<SKILL_ATTRIBUTE> m_rows;
     // By skill number: the server's SkillType (SkillCastType); 0 for a number without a skill.
     std::vector<BYTE> m_castTypes;
+    // By skill number: the castSound's SOUND_ name, as the file has it, and its id; empty and none for no sound.
+    std::vector<std::string> m_castSoundNames;
+    std::vector<std::optional<ESound>> m_castSounds;
     // By skill number: the name in every language; empty for a number without a skill.
     std::vector<LocalizedString> m_names;
     // By skill number: the name other data uses (SkillDefinition::name); empty for none.

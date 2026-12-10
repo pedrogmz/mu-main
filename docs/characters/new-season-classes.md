@@ -63,6 +63,19 @@ has columns for the seven Season 6 classes, so the new classes get no set master
 item data has a column for each of them (`growLancer`, `runeWizard`, `illusionKnight` in
 `classRequirements`, `MAX_ITEM_CLASS`); the `.bmd` item files keep seven.
 
+### Skill sounds and effect files
+
+Each skill of these classes names the sound its cast plays in `castSound` (see
+[skill-data.md](../skill-data.md)); the sounds are `SOUND_GROWLANCER_*`, `SOUND_RUNEWIZARD_*` and
+`SOUND_ILLUSIONKNIGHT_*` in `Data/Audio/SoundFiles.json`, in the Sound Editor under
+**Skills > Grow Lancer / Rune Wizard / Illusion Knight**. Wild Breath, Runic Spear, Burst and Haste have no
+sound of their own in the client data, so they play none. The sound files (`Data/Sound/GrowLancer`,
+`Data/Sound/RuneMage`, `Data/Sound/IllusionKnight`) and the effect models and textures of the skills
+(`Data/Effect/GrowLancer`, `Data/Effect/RuneMage`, `Data/Effect/IllusionKnight`) are not in this
+repository: they come with the game data of these classes. Without them the skills are silent. The
+hit sounds (`*_HIT`, `SOUND_GROWLANCER_MAGIC_PIN_EXPLODE`) are for the skills' effects, which come
+later.
+
 ### Glowing meshes of the items
 
 The Season 22 weapons, shields, cloaks and wings carry their glow as extra meshes with
