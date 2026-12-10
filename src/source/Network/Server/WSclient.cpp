@@ -5593,9 +5593,10 @@ BOOL ReceiveMagicContinue(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
 
     so->Angle[2] = (Data->Angle / 255.f) * 360.f;
     {
-        // The skill's visual: the tile the skill was aimed at is its target.
-        const vec3_t aimedAt{(Data->PositionX + 0.5f) * TERRAIN_SCALE, (Data->PositionY + 0.5f) * TERRAIN_SCALE,
-                             so->Position[2]};
+        // The skill's visual: the tile the skill was aimed at, on the ground, is its target.
+        const float aimedX = (Data->PositionX + 0.5f) * TERRAIN_SCALE;
+        const float aimedY = (Data->PositionY + 0.5f) * TERRAIN_SCALE;
+        const vec3_t aimedAt{aimedX, aimedY, RequestTerrainHeight(aimedX, aimedY)};
         Render::SkillVisuals::Play(MagicNumber, sc, nullptr, aimedAt);
     }
 
