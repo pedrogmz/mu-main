@@ -1776,7 +1776,8 @@
       "classRequirements": {
         "runeWizard": 1
       },
-      "castSound": "SOUND_RUNEWIZARD_MAGICAL_SHOT"
+      "castSound": "SOUND_RUNEWIZARD_MAGICAL_SHOT",
+      "castVisual": "rwMagicalShot"
     },
     {
       "number": 260,
@@ -2118,7 +2119,8 @@
       "classRequirements": {
         "runeWizard": 1
       },
-      "castSound": "SOUND_RUNEWIZARD_MAGIC_ARROW_CAST"
+      "castSound": "SOUND_RUNEWIZARD_MAGIC_ARROW_CAST",
+      "castVisual": "rwMagicArrow"
     },
     {
       "number": 284,
@@ -2139,7 +2141,8 @@
         "runeWizard": 1
       },
       "castType": "area",
-      "castSound": "SOUND_RUNEWIZARD_PLASMA_BALL_CAST"
+      "castSound": "SOUND_RUNEWIZARD_PLASMA_BALL_CAST",
+      "castVisual": "rwPlasmaBall"
     },
     {
       "number": 285,
@@ -2160,7 +2163,8 @@
         "runeWizard": 3
       },
       "castType": "area",
-      "castSound": "SOUND_RUNEWIZARD_LIGHTNING_STORM_CAST"
+      "castSound": "SOUND_RUNEWIZARD_LIGHTNING_STORM_CAST",
+      "castVisual": "rwLightningStorm"
     },
     {
       "number": 286,
@@ -2337,7 +2341,8 @@
       "classRequirements": {
         "runeWizard": 2
       },
-      "castType": "area"
+      "castType": "area",
+      "castVisual": "rwRunicSpear"
     },
     {
       "number": 296,
@@ -2358,7 +2363,8 @@
         "runeWizard": 3
       },
       "castType": "area",
-      "castSound": "SOUND_RUNEWIZARD_RUNIC_PHRASES"
+      "castSound": "SOUND_RUNEWIZARD_RUNIC_PHRASES",
+      "castVisual": "rwRunePhrase"
     },
     {
       "number": 300,

@@ -78,7 +78,9 @@ show no effect. The hit sounds (`*_HIT`, `SOUND_GROWLANCER_MAGIC_PIN_EXPLODE`) a
 The skills' effects are data: each skill names a visual in `castVisual`, and the visuals in
 `Data/Skills/SkillVisuals.json` say which models, sprites and particles show
 ([skill-data.md](../skill-data.md#skill-visuals)). The Grow Lancer's ten skills have visuals: Spin Step,
-Obsidian, Magic Pin, Clash, Harsh Strike, Shining Peak, Wrath, Breche, Oversting and Wild Breath. They are
+Obsidian, Magic Pin, Clash, Harsh Strike, Shining Peak, Wrath, Breche, Oversting and Wild Breath. So do the
+Rune Wizard's six: Magical Shot, Magic Arrow, Plasma Ball, Lightning Storm, Runic Spear and Rune Phrase. In
+Magical Shot, Magic Arrow, Plasma Ball and Runic Spear, a projectile flies to the target (`travel`). They are
 built by hand from the class's effect files: the original client draws them in its own code, which is not
 data. So they look like the originals, not the same. The caster still plays a stand-in body animation.
 
