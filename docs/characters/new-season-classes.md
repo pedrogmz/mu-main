@@ -80,7 +80,9 @@ The skills' effects are data: each skill names a visual in `castVisual`, and the
 ([skill-data.md](../skill-data.md#skill-visuals)). The Grow Lancer's ten skills have visuals: Spin Step,
 Obsidian, Magic Pin, Clash, Harsh Strike, Shining Peak, Wrath, Breche, Oversting and Wild Breath. So do the
 Rune Wizard's six: Magical Shot, Magic Arrow, Plasma Ball, Lightning Storm, Runic Spear and Rune Phrase. In
-Magical Shot, Magic Arrow, Plasma Ball and Runic Spear, a projectile flies to the target (`travel`). They are
+Magical Shot, Magic Arrow, Plasma Ball and Runic Spear, a projectile flies to the target (`travel`). The
+Illusion Knight's five have visuals too: Charge Slash, Wind Glaive, Blade Storm, Illusion Avatar and Illusion
+Blade. Illusion Avatar shows the class's phantom (`Monster411.bmd`) behind the caster. They are
 built by hand from the class's effect files: the original client draws them in its own code, which is not
 data. So they look like the originals, not the same. The caster still plays a stand-in body animation.
 

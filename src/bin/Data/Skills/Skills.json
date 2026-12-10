@@ -2212,7 +2212,8 @@
       "classRequirements": {
         "illusionKnight": 1
       },
-      "castSound": "SOUND_ILLUSIONKNIGHT_CHARGE_SLASH"
+      "castSound": "SOUND_ILLUSIONKNIGHT_CHARGE_SLASH",
+      "castVisual": "ikChargeSlash"
     },
     {
       "number": 289,
@@ -2231,7 +2232,8 @@
         "illusionKnight": 1
       },
       "castType": "area",
-      "castSound": "SOUND_ILLUSIONKNIGHT_WIND_GLAIVE"
+      "castSound": "SOUND_ILLUSIONKNIGHT_WIND_GLAIVE",
+      "castVisual": "ikWindGlaive"
     },
     {
       "number": 290,
@@ -2251,7 +2253,8 @@
         "illusionKnight": 3
       },
       "castType": "area",
-      "castSound": "SOUND_ILLUSIONKNIGHT_BLADE_STORM"
+      "castSound": "SOUND_ILLUSIONKNIGHT_BLADE_STORM",
+      "castVisual": "ikBladeStorm"
     },
     {
       "number": 291,
@@ -2266,7 +2269,8 @@
       "damage": 200,
       "mana": 40,
       "distance": 6,
-      "castSound": "SOUND_ILLUSIONKNIGHT_ILLUSION_AVATAR"
+      "castSound": "SOUND_ILLUSIONKNIGHT_ILLUSION_AVATAR",
+      "castVisual": "ikIllusionAvatar"
     },
     {
       "number": 292,
@@ -2281,7 +2285,8 @@
       "mana": 40,
       "buff": 174,
       "type": "buff",
-      "castSound": "SOUND_ILLUSIONKNIGHT_ILLUSION_BLADE"
+      "castSound": "SOUND_ILLUSIONKNIGHT_ILLUSION_BLADE",
+      "castVisual": "ikIllusionBlade"
     },
     {
       "number": 293,
