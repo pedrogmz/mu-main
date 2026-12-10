@@ -27,6 +27,8 @@ struct SkillDefinition
     SkillCastType castType = SkillCastType::Direct;
     // The sound every caster plays when the server says the skill was cast, by its SOUND_ name; empty for none.
     std::string castSound;
+    // The visual a cast shows (Data/Skills/SkillVisuals.json), by its name; empty for none.
+    std::string castVisual;
     // The skill table's row without its name: the table takes the name from displayName in the display language.
     SKILL_ATTRIBUTE attribute{};
 };

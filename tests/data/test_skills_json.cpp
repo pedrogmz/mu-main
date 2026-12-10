@@ -256,6 +256,22 @@ TEST_CASE("Skills.json: castType names the server's skill type and is left out f
     CHECK(issues.front().severity == ItemDataIssueSeverity::Fatal);
 }
 
+TEST_CASE("Skills.json: castVisual names a visual by its name and is left out for none")
+{
+    const ReadResult shown = Read(R"({"number": 1, "displayName": "A", "castVisual": "glWrath"})");
+    REQUIRE(shown.skills.size() == 1);
+    CHECK(shown.skills.front().castVisual == "glWrath");
+    CHECK(Data::Skills::WriteSkillsJson(shown.skills).find(R"("castVisual": "glWrath")") != std::string::npos);
+
+    const ReadResult none = Read(R"({"number": 1, "displayName": "A"})");
+    REQUIRE(none.skills.size() == 1);
+    CHECK(none.skills.front().castVisual.empty());
+    CHECK(Data::Skills::WriteSkillsJson(none.skills).find("castVisual") == std::string::npos);
+
+    CHECK(FatalField(Read(R"({"number": 1, "displayName": "A", "castVisual": 3})")) == "skills[0].castVisual");
+    CHECK(FatalField(Read(R"({"number": 1, "displayName": "A", "castVisual": "a b"})")) == "skills[0].castVisual");
+}
+
 TEST_CASE("Skills.json: castSound names a sound by its SOUND_ id and is left out for none")
 {
     const ReadResult sound = Read(R"({"number": 1, "displayName": "A", "castSound": "SOUND_GROWLANCER_WRATH"})");

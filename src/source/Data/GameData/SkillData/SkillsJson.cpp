@@ -35,6 +35,7 @@ constexpr const char* EnergyPerLevel = "energyPerLevel";
 constexpr const char* Level = "level";
 constexpr const char* CastType = "castType";
 constexpr const char* CastSound = "castSound";
+constexpr const char* CastVisual = "castVisual";
 constexpr const char* Icon = "icon";
 constexpr const char* Atlas = "atlas";
 constexpr const char* Column = "column";
@@ -132,7 +133,8 @@ Items::Json::KeySet MakeEntryKeys()
 {
     Items::Json::KeySet keys{Keys::Number,       Keys::Name,           Keys::DisplayName,
                              Keys::Requirements, Keys::EnergyPerLevel, Keys::ClassRequirements,
-                             Keys::CastType,     Keys::CastSound,      Keys::Icon};
+                             Keys::CastType,     Keys::CastSound,      Keys::CastVisual,
+                             Keys::Icon};
     const SKILL_ATTRIBUTE skill{};
     const auto add = [&](const char* key, const auto&) { keys.insert(key); };
     VisitFieldsBeforeClasses(skill, add);
@@ -216,7 +218,8 @@ public:
                          [&](const NamedField& field, BYTE& value) { valid = valid && ReadNamed(json, field, value); });
         if (valid)
         {
-            valid = ReadCastType(json, skill.castType) && ReadCastSound(json, skill.castSound);
+            valid = ReadCastType(json, skill.castType) && ReadCastSound(json, skill.castSound) &&
+                    ReadCastVisual(json, skill.castVisual);
         }
         return valid && ReadIcon(json, attribute) && WarnUnknown(json, EntryKeys(), "");
     }
@@ -362,6 +365,24 @@ private:
         if (!found->is_string() || !Audio::SoundIds::Find(found->get<std::string>()))
         {
             return Fail(Keys::CastSound, "must be the name of a sound, a SOUND_ id");
+        }
+        value = found->get<std::string>();
+        return true;
+    }
+
+    // "castVisual": the name of a visual of SkillVisuals.json, or none when left out. Whether the visual is there is
+    // checked against that file when both are loaded.
+    bool ReadCastVisual(const OrderedJson& json, std::string& value)
+    {
+        const auto found = json.find(Keys::CastVisual);
+        if (found == json.end())
+        {
+            value.clear();
+            return true;
+        }
+        if (!found->is_string() || !Items::Json::IsName(found->get_ref<const std::string&>()))
+        {
+            return Fail(Keys::CastVisual, "must be the name of a visual, letters and digits");
         }
         value = found->get<std::string>();
         return true;
@@ -550,6 +571,10 @@ OrderedJson WriteEntry(const SkillDefinition& definition)
     if (!definition.castSound.empty())
     {
         json[Keys::CastSound] = definition.castSound;
+    }
+    if (!definition.castVisual.empty())
+    {
+        json[Keys::CastVisual] = definition.castVisual;
     }
     if (skill.IconAtlas != SkillIconAtlas::None)
     {
