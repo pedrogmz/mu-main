@@ -8,6 +8,7 @@
 #include "Data/GameData/EffectData/EffectTypeCatalogue.h"
 #include "Data/GameData/SkillData/SkillDatabase.h"
 #include "Data/GameData/SkillData/SkillVisualDatabase.h"
+#include "Engine/AI/ZzzAI.h"
 #include "Engine/Object/ZzzObject.h"
 #include "Render/Effects/ZzzEffect.h"
 #include "Render/Sprites/GlobalBitmap.h"
@@ -57,6 +58,10 @@ struct Instance
     CHARACTER* anchor = nullptr;
     int anchorKey = 0;
     vec3_t base{};
+    // Where a part that travels goes: the target character while it is the same one, else the point it was at.
+    CHARACTER* goal = nullptr;
+    int goalKey = 0;
+    vec3_t goalBase{};
     float facing = 0.f;
     double start = 0.0;
     double end = 0.0;
@@ -193,24 +198,51 @@ double Lerp(const Data::Skills::VisualRange& range, double t)
     return range.from + (range.to - range.from) * t;
 }
 
-// The anchor's position now: the character's while it is the one the part started on, else where it was.
-void AnchorPosition(Instance& instance)
+// Takes the character's position into `position` while it is the one with `key`; else forgets the character.
+void TrackCharacter(CHARACTER*& character, int key, vec3_t position)
 {
-    const CHARACTER* anchor = instance.anchor;
-    if (anchor == nullptr || !instance.resolved->part->follow)
+    if (character == nullptr)
     {
         return;
     }
-    if (!anchor->Object.Live || anchor->Key != instance.anchorKey)
+    if (!character->Object.Live || character->Key != key)
     {
-        instance.anchor = nullptr;
+        character = nullptr;
         return;
     }
-    VectorCopy(anchor->Object.Position, instance.base);
+    VectorCopy(character->Object.Position, position);
 }
 
-// The part's offset (right, forward, up) turned with the caster's facing; the characters face -y.
-void PartPosition(const Instance& instance, vec3_t position)
+// The way from `from` to `to`, as a character's facing; `fallback` when they are on the same spot.
+float FacingTowards(const vec3_t from, const vec3_t to, float fallback)
+{
+    constexpr float SameSpot = 1.f;
+    if (std::abs(to[0] - from[0]) < SameSpot && std::abs(to[1] - from[1]) < SameSpot)
+    {
+        return fallback;
+    }
+    const vec2_t goal{to[0], to[1]};
+    return CreateAngle2D(from, goal);
+}
+
+// The anchor's position now, while the part follows it, and the goal's, which a part that travels always follows.
+void AnchorPosition(Instance& instance)
+{
+    const VisualPart& part = *instance.resolved->part;
+    if (part.follow)
+    {
+        TrackCharacter(instance.anchor, instance.anchorKey, instance.base);
+    }
+    if (part.travel)
+    {
+        TrackCharacter(instance.goal, instance.goalKey, instance.goalBase);
+        instance.facing = FacingTowards(instance.base, instance.goalBase, instance.facing);
+    }
+}
+
+// The part's offset (right, forward, up) turned with the facing; the characters face -y. A part that travels is `t` of
+// the way to the goal, at the same height above it.
+void PartPosition(const Instance& instance, double t, vec3_t position)
 {
     const VisualPart& part = *instance.resolved->part;
     const vec3_t local{-static_cast<float>(part.offset[0]), -static_cast<float>(part.offset[1]),
@@ -221,13 +253,23 @@ void PartPosition(const Instance& instance, vec3_t position)
     vec3_t turned;
     VectorRotate(local, matrix, turned);
     VectorAdd(instance.base, turned, position);
+    if (!part.travel)
+    {
+        return;
+    }
+    const float way = static_cast<float>(t);
+    for (int axis = 0; axis < 3; ++axis)
+    {
+        const float end = instance.goalBase[axis] + (axis == 2 ? local[2] : 0.f);
+        position[axis] += (end - position[axis]) * way;
+    }
 }
 
 void FireParticles(const Instance& instance)
 {
     const VisualPart& part = *instance.resolved->part;
     vec3_t position;
-    PartPosition(instance, position);
+    PartPosition(instance, 0.0, position);
     vec3_t angle{static_cast<float>(part.angle[0]), static_cast<float>(part.angle[1]),
                  static_cast<float>(part.angle[2]) + instance.facing};
     vec3_t light{static_cast<float>(part.color[0]), static_cast<float>(part.color[1]),
@@ -304,7 +346,7 @@ bool MoveInstance(Instance& instance, double now)
     const double age = (now - instance.start) / MillisecondsPerSecond;
     const double t = std::clamp((now - instance.start) / (instance.end - instance.start), 0.0, 1.0);
     vec3_t position;
-    PartPosition(instance, position);
+    PartPosition(instance, t, position);
     if (part.kind == VisualPartKind::Model)
     {
         MoveModel(instance, age, t, position);
@@ -322,10 +364,26 @@ Instance* FreeInstance()
     return free != s_instances.end() ? &*free : nullptr;
 }
 
-// The character and point a part stands at.
+// The character and point a part stands at, and the ones it travels to: the target, else the point aimed at, else the
+// caster.
 void PickAnchor(const VisualPart& part, CHARACTER* caster, CHARACTER* target, const float* targetPoint,
                 Instance& instance)
 {
+    instance.goal = target;
+    instance.goalKey = target != nullptr ? target->Key : 0;
+    if (target != nullptr)
+    {
+        VectorCopy(target->Object.Position, instance.goalBase);
+    }
+    else if (targetPoint != nullptr)
+    {
+        VectorCopy(targetPoint, instance.goalBase);
+    }
+    else
+    {
+        VectorCopy(caster->Object.Position, instance.goalBase);
+    }
+
     CHARACTER* anchor = caster;
     if (part.anchor == VisualAnchor::Target && target != nullptr)
     {
@@ -367,6 +425,16 @@ void Play(int skill, CHARACTER* caster, CHARACTER* target, const float* targetPo
         return;
     }
     const double now = WorldTime;
+    // The parts face the target, or the point aimed at, when there is one; else the way the caster faces.
+    float facing = caster->Object.Angle[2];
+    if (target != nullptr && target != caster)
+    {
+        facing = FacingTowards(caster->Object.Position, target->Object.Position, facing);
+    }
+    else if (targetPoint != nullptr)
+    {
+        facing = FacingTowards(caster->Object.Position, targetPoint, facing);
+    }
     for (const ResolvedPart& resolved : s_visuals[static_cast<size_t>(s_skillVisuals[skill])])
     {
         Instance* instance = resolved.type >= 0 ? FreeInstance() : nullptr;
@@ -377,7 +445,7 @@ void Play(int skill, CHARACTER* caster, CHARACTER* target, const float* targetPo
         const VisualPart& part = *resolved.part;
         instance->live = true;
         instance->resolved = &resolved;
-        instance->facing = caster->Object.Angle[2];
+        instance->facing = facing;
         instance->start = now + part.delay * MillisecondsPerSecond;
         instance->end = instance->start + part.duration * MillisecondsPerSecond;
         instance->object.Live = false;

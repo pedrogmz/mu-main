@@ -33,6 +33,7 @@ constexpr const char* Sprite = "sprite";
 constexpr const char* Particle = "particle";
 constexpr const char* At = "at";
 constexpr const char* Follow = "follow";
+constexpr const char* Travel = "travel";
 constexpr const char* Delay = "delay";
 constexpr const char* Duration = "duration";
 constexpr const char* Offset = "offset";
@@ -389,6 +390,12 @@ private:
         bool ok = ReadKind(json, field, data, part);
         ok = ReadAnchor(json, field, part.anchor) && ok;
         ok = ReadBool(json, Keys::Follow, field, part.follow) && ok;
+        ok = ReadBool(json, Keys::Travel, field, part.travel) && ok;
+        if (part.travel && part.anchor == VisualAnchor::Target)
+        {
+            Fatal(field + "." + Keys::Travel, "a part that travels starts at the caster: leave out \"at\"");
+            ok = false;
+        }
         ok = ReadSeconds(json, Keys::Delay, field, false, part.delay) && ok;
         ok = ReadSeconds(json, Keys::Duration, field, true, part.duration) && ok;
         ok = ReadVector(json, Keys::Offset, field, part.offset) && ok;
@@ -402,7 +409,8 @@ private:
         ok = ReadWhole(json, Keys::Count, field, 1, MaxParticleCount, part.count) && ok;
         ok = ReadWhole(json, Keys::SubType, field, 0, MaxSubType, part.subType) && ok;
         WarnAboutUnknownKeys(json, field,
-                             {Keys::Model, Keys::Sprite, Keys::Particle, Keys::At, Keys::Follow, Keys::Delay,
+                             {Keys::Model, Keys::Sprite, Keys::Particle, Keys::At, Keys::Follow, Keys::Travel,
+                              Keys::Delay,
                               Keys::Duration, Keys::Offset, Keys::Angle, Keys::Spin, Keys::Scale, Keys::Alpha,
                               Keys::Color, Keys::Glow, Keys::AnimationSpeed, Keys::Count, Keys::SubType});
         return ok;
@@ -447,6 +455,10 @@ OrderedJson WritePart(const VisualPart& part)
     if (part.follow)
     {
         json[Keys::Follow] = true;
+    }
+    if (part.travel)
+    {
+        json[Keys::Travel] = true;
     }
     const auto writeNumber = [&json](const char* key, double value, double unset)
     {

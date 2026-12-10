@@ -105,11 +105,13 @@ TEST_CASE("SkillVisuals.json: a part reads with its values and the defaults for 
 TEST_CASE("SkillVisuals.json: what it writes reads back the same, with the defaults left out [data][skills]")
 {
     const ReadResult result = ReadParts(
-        R"({"model": "ring", "follow": true, "scale": [0.5, 2], "alpha": [1, 0], "glow": true},
+        R"({"model": "ring", "follow": true, "travel": true, "scale": [0.5, 2], "alpha": [1, 0], "glow": true},
            {"sprite": "flare", "at": "target", "delay": 0.3},
            {"particle": "spark"})");
     REQUIRE(result.issues.empty());
     const std::string text = Data::Skills::WriteSkillVisualsJson(result.data);
+    CHECK(result.data.visuals.front().parts.front().travel);
+    CHECK(text.find(R"("follow": true, "travel": true)") != std::string::npos);
     CHECK(text.find(R"({"sprite": "flare", "at": "target", "delay": 0.3})") != std::string::npos);
     CHECK(text.find(R"({"particle": "spark"})") != std::string::npos);
     CHECK(text.find(R"({"name": "ring", "file": "Effect/Ring.bmd"})") != std::string::npos);
@@ -132,6 +134,9 @@ TEST_CASE("SkillVisuals.json: a wrong value is a fatal problem that leaves the v
     CHECK(FatalField(ReadParts(R"({"model": "ring", "scale": [-1, 1]})").issues) == "visuals[0].parts[0].scale");
     CHECK(FatalField(ReadParts(R"({"model": "ring", "alpha": [1, 0, 1]})").issues) == "visuals[0].parts[0].alpha");
     CHECK(FatalField(ReadParts(R"({"model": "ring", "glow": 1})").issues) == "visuals[0].parts[0].glow");
+    CHECK(FatalField(ReadParts(R"({"model": "ring", "travel": "yes"})").issues) == "visuals[0].parts[0].travel");
+    CHECK(FatalField(ReadParts(R"({"model": "ring", "at": "target", "travel": true})").issues) ==
+          "visuals[0].parts[0].travel");
     CHECK(FatalField(ReadParts(R"({"particle": "spark", "count": 0})").issues) == "visuals[0].parts[0].count");
     CHECK(FatalField(ReadParts(R"({"particle": "spark", "subType": 1.5})").issues) == "visuals[0].parts[0].subType");
     CHECK(ReadParts(R"({"model": "none"})").data.visuals.empty());
