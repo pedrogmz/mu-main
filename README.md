@@ -284,11 +284,9 @@ animations use stand-in actions and the create-screen face is still the stand-in
 
 ### Testing the web client
 
-- **The web client plays no sound (noted 2026-12-10).** The base game sounds (`Data/Sound`) are not in
-  `src/bin/Data`, so they are not packed (391 "not in the client folder" warnings and
-  `ma_sound_init_from_file ... (-7)`). The later-class sounds in the private data do load, but the user heard
-  nothing either; no code that resumes the browser's audio context after a user gesture was found. Check skill
-  sounds on the native Windows client until this is fixed.
+- **The web client plays only the new classes' sounds.** The base game sounds (`Data/Sound`) are not in
+  `src/bin/Data`, so they are not packed (391 "not in the client folder" warnings). The new classes' skill
+  sounds come with the private data and play.
 - The in-game skill list overflows 800 px: widen the browser viewport (`resize_window`
   1600x800) to reach the last cells.
 - `CanExecuteSkill` returns false in a safe zone, so a skill test needs a hunting map.
