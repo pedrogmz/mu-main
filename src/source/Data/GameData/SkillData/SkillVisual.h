@@ -58,6 +58,9 @@ struct VisualPart
     VisualAnchor anchor = VisualAnchor::Caster;
     // Whether it moves with its character; else it stays where it started.
     bool follow = false;
+    // Whether it goes from the caster to the target over its duration, following the target (a projectile); only for
+    // a part at the caster.
+    bool travel = false;
     // Seconds after the cast when it starts, and how many it lives (a particle part has no life of its own).
     double delay = 0.0;
     double duration = 1.0;

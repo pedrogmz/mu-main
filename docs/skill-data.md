@@ -105,10 +105,11 @@ The other fields of a part are all optional:
 |---|---|---|
 | `at` | `"caster"` | Where the part stands: `"caster"`, or `"target"`. The target is the character the skill was cast on (0x19), or the tile it was aimed at (0x1E). With no target, the part stands at the caster. |
 | `follow` | `false` | Whether the part moves with its character. Without it, the part stays where the character was when the cast arrived. |
+| `travel` | `false` | Whether the part goes from the caster to the target over its `duration`, like a projectile: it follows the target if it moves, keeps the height of its `offset`, and faces the way it goes. Only for a part at the caster. |
 | `delay` | `0` | Seconds before the part starts, from 0 to 60. |
 | `duration` | `1` | Seconds a model or sprite shows, above 0, up to 60. |
-| `offset` | `[0, 0, 0]` | Right, forward and up from where the part stands. Right and forward turn with the way the caster faces. |
-| `angle` | `[0, 0, 0]` | The turn of a model, in degrees around x, y and z. The z turn adds to the caster's facing. A sprite turns by z only. |
+| `offset` | `[0, 0, 0]` | Right, forward and up from where the part stands. Right and forward turn with the way the parts face: towards the target, or the tile aimed at, when there is one; else the way the caster faces. |
+| `angle` | `[0, 0, 0]` | The turn of a model, in degrees around x, y and z. The z turn adds to the way the parts face. A sprite turns by z only. |
 | `spin` | `[0, 0, 0]` | Degrees per second the part keeps turning, around x, y and z. |
 | `scale` | `1` | The size: a number, or `[from, to]` over the part's duration. For a particle, the first value is used. |
 | `alpha` | `1` | How opaque the part is, as a number or `[from, to]`. For a part with `glow`, this is its brightness. |
@@ -128,6 +129,7 @@ These problems stop the game:
 - A sprite that is neither a texture of the list nor a sprite type.
 - A particle that is not a particle type.
 - A value out of its field's range.
+- A part with `travel` that stands at the target.
 - A skill whose `castVisual` names no visual of the file.
 
 A field the game doesn't know is a warning. All these problems go to the log and show in the editor's Data Checks

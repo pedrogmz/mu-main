@@ -22,13 +22,33 @@
     {"name": "glBursta06", "file": "Effect/GrowLancer/gl_bursta06.bmd"},
     {"name": "glShork1", "file": "Effect/GrowLancer/grow_shork01.bmd"},
     {"name": "glShork3", "file": "Effect/GrowLancer/grow_shork03.bmd"},
-    {"name": "glShork4", "file": "Effect/GrowLancer/grow_shork04.bmd"}
+    {"name": "glShork4", "file": "Effect/GrowLancer/grow_shork04.bmd"},
+    {"name": "rwRuneSkillball", "file": "Effect/RuneMage/rune_skillball.bmd"},
+    {"name": "rwShockwave02", "file": "Effect/RuneMage/shockwave02.bmd"},
+    {"name": "rwKunduneArrow", "file": "Effect/RuneMage/Kundune_Arrow.bmd"},
+    {"name": "rwMobiusStrip", "file": "Effect/RuneMage/MobiusStrip.bmd"},
+    {"name": "rwHandBallRe", "file": "Effect/RuneMage/Hand_ball_re.bmd"},
+    {"name": "rwMagicGround13", "file": "Effect/RuneMage/magic_ground1_3.bmd"},
+    {"name": "rwRuneSkill501Sphere", "file": "Effect/RuneMage/rune_skill5_01_sphere.bmd"},
+    {"name": "rwRuneSkill502Plane", "file": "Effect/RuneMage/rune_skill5_02_plane.bmd"},
+    {"name": "rwMixelfSkillob01", "file": "Effect/RuneMage/mixelf_skillob01.bmd"},
+    {"name": "rwMixelfSkillob02", "file": "Effect/RuneMage/mixelf_skillob02.bmd"},
+    {"name": "rwHalfSphere", "file": "Effect/RuneMage/halfSphere.bmd"},
+    {"name": "rwRunicSphereCasterExternalString", "file": "Effect/RuneMage/RunicSphereCasterExternalString.bmd"},
+    {"name": "rwRunicSphereInnerSphere", "file": "Effect/RuneMage/RunicSphereInnerSphere.bmd"},
+    {"name": "rwRunicSphereOutSideSphere", "file": "Effect/RuneMage/RunicSphereOutSideSphere.bmd"}
   ],
   "textures": [
     {"name": "glBrecheRing", "file": "Effect/GrowLancer/gl_breche_ring.jpg"},
     {"name": "glBrecheFireRing", "file": "Effect/GrowLancer/gl_breche_fire_ring.jpg"},
     {"name": "glBrecheLight", "file": "Effect/GrowLancer/gl_breche_light.jpg"},
-    {"name": "glBrecheMark", "file": "Effect/GrowLancer/gl_breche_mark.jpg"}
+    {"name": "glBrecheMark", "file": "Effect/GrowLancer/gl_breche_mark.jpg"},
+    {"name": "rwThunder01", "file": "Effect/RuneMage/Thunder01.jpg"},
+    {"name": "rwRuneHMark", "file": "Effect/RuneMage/runeH_mark.jpg"},
+    {"name": "rwRuneMMark", "file": "Effect/RuneMage/runeM_mark.jpg"},
+    {"name": "rwRuneRMark", "file": "Effect/RuneMage/runeR_mark.jpg"},
+    {"name": "rwRuneTMark", "file": "Effect/RuneMage/runeT_mark.jpg"},
+    {"name": "rwRuneYMark", "file": "Effect/RuneMage/runeY_mark.jpg"}
   ],
   "visuals": [
     {
@@ -115,6 +135,65 @@
         {"model": "glBursta06", "duration": 0.7, "offset": [0, 0, 5], "scale": [0.05, 0.4], "alpha": [1, 0], "glow": true},
         {"model": "glBursta02", "at": "target", "delay": 0.2, "duration": 0.5, "scale": [1, 4], "alpha": [1, 0], "glow": true},
         {"particle": "smoke", "at": "target", "delay": 0.2, "count": 8}
+      ]
+    },
+    {
+      "name": "rwMagicalShot",
+      "parts": [
+        {"model": "rwRuneSkillball", "travel": true, "duration": 0.35, "offset": [0, 40, 120], "scale": 0.8, "color": [0.6, 0.8, 1], "glow": true, "animationSpeed": 1},
+        {"model": "rwShockwave02", "at": "target", "delay": 0.35, "duration": 0.4, "offset": [0, 0, 80], "scale": [0.5, 1.2], "alpha": [1, 0], "color": [0.6, 0.8, 1], "glow": true},
+        {"particle": "spark", "at": "target", "delay": 0.35, "offset": [0, 0, 80], "count": 10}
+      ]
+    },
+    {
+      "name": "rwMagicArrow",
+      "parts": [
+        {"model": "rwMobiusStrip", "follow": true, "duration": 0.4, "offset": [0, 60, 110], "scale": [0.6, 1], "alpha": [1, 0], "glow": true, "animationSpeed": 1},
+        {"model": "rwKunduneArrow", "travel": true, "duration": 0.3, "offset": [0, 60, 110], "glow": true},
+        {"sprite": "flareBlue", "at": "target", "delay": 0.3, "duration": 0.3, "offset": [0, 0, 100], "scale": [1, 2.5], "alpha": [1, 0]},
+        {"particle": "spark", "at": "target", "delay": 0.3, "offset": [0, 0, 100], "count": 8}
+      ]
+    },
+    {
+      "name": "rwPlasmaBall",
+      "parts": [
+        {"model": "rwMagicGround13", "follow": true, "duration": 0.8, "offset": [0, 0, 3], "spin": [0, 0, 90], "scale": [2, 5], "alpha": [1, 0], "color": [0.6, 0.8, 1], "glow": true},
+        {"model": "rwHandBallRe", "travel": true, "duration": 0.6, "offset": [0, 50, 120], "spin": [0, 0, 180], "scale": 2, "glow": true, "animationSpeed": 1},
+        {"model": "rwShockwave02", "at": "target", "delay": 0.6, "duration": 0.5, "offset": [0, 0, 60], "scale": [0.8, 2], "alpha": [1, 0], "color": [0.6, 0.8, 1], "glow": true},
+        {"sprite": "flareBlue", "at": "target", "delay": 0.6, "duration": 0.4, "offset": [0, 0, 80], "scale": [2, 5], "alpha": [1, 0]},
+        {"particle": "spark", "at": "target", "delay": 0.6, "offset": [0, 0, 60], "count": 15}
+      ]
+    },
+    {
+      "name": "rwLightningStorm",
+      "parts": [
+        {"model": "rwRuneSkill502Plane", "at": "target", "duration": 1.2, "offset": [0, 0, 5], "spin": [0, 0, 60], "scale": [0.3, 1], "alpha": [1, 0], "glow": true},
+        {"model": "rwRuneSkill501Sphere", "at": "target", "delay": 0.1, "offset": [0, 0, 80], "scale": [0.3, 0.8], "alpha": [0.8, 0], "glow": true},
+        {"sprite": "rwThunder01", "at": "target", "delay": 0.1, "duration": 0.4, "offset": [0, 0, 150], "scale": [2, 4], "alpha": [1, 0]},
+        {"sprite": "rwThunder01", "at": "target", "delay": 0.5, "duration": 0.4, "offset": [0, 0, 150], "angle": [0, 0, 90], "scale": [2, 4], "alpha": [1, 0]},
+        {"particle": "spark", "at": "target", "delay": 0.1, "offset": [0, 0, 40], "count": 20}
+      ]
+    },
+    {
+      "name": "rwRunicSpear",
+      "parts": [
+        {"model": "rwMixelfSkillob01", "travel": true, "duration": 0.4, "offset": [0, 40, 100], "scale": 0.6, "glow": true, "animationSpeed": 1},
+        {"model": "rwMixelfSkillob02", "at": "target", "delay": 0.4, "duration": 0.4, "offset": [0, 0, 40], "alpha": [1, 0], "glow": true},
+        {"model": "rwHalfSphere", "at": "target", "delay": 0.4, "duration": 0.5, "scale": [2, 5], "alpha": [1, 0], "glow": true},
+        {"particle": "spark", "at": "target", "delay": 0.4, "offset": [0, 0, 40], "count": 12}
+      ]
+    },
+    {
+      "name": "rwRunePhrase",
+      "parts": [
+        {"model": "rwRunicSphereCasterExternalString", "follow": true, "duration": 1.2, "offset": [0, 0, 5], "spin": [0, 0, 120], "scale": [0.5, 1.2], "alpha": [1, 0], "glow": true},
+        {"model": "rwRunicSphereInnerSphere", "follow": true, "offset": [0, 0, 120], "alpha": [1, 0], "glow": true, "animationSpeed": 1},
+        {"sprite": "rwRuneHMark", "follow": true, "duration": 0.8, "offset": [0, 80, 140], "scale": 1.5, "alpha": [1, 0]},
+        {"sprite": "rwRuneMMark", "follow": true, "delay": 0.1, "duration": 0.8, "offset": [76, 25, 140], "scale": 1.5, "alpha": [1, 0]},
+        {"sprite": "rwRuneRMark", "follow": true, "delay": 0.2, "duration": 0.8, "offset": [47, -65, 140], "scale": 1.5, "alpha": [1, 0]},
+        {"sprite": "rwRuneTMark", "follow": true, "delay": 0.3, "duration": 0.8, "offset": [-47, -65, 140], "scale": 1.5, "alpha": [1, 0]},
+        {"sprite": "rwRuneYMark", "follow": true, "delay": 0.4, "duration": 0.8, "offset": [-76, 25, 140], "scale": 1.5, "alpha": [1, 0]},
+        {"model": "rwRunicSphereOutSideSphere", "at": "target", "delay": 0.3, "duration": 0.8, "offset": [0, 0, 80], "scale": [0.1, 0.4], "alpha": [0.8, 0], "glow": true}
       ]
     }
   ]

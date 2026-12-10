@@ -271,8 +271,8 @@ int LaterSeasonAttackAction(const CHARACTER* c, ActionSkillType skill)
         {
         case AT_SKILL_LIGHTNING_STORM:
             return PLAYER_SKILL_LIGHTNING_SHOCK;
+        // Not Hellfire's action: the game draws Hellfire's column of fire with it, over the skill's own visual.
         case AT_SKILL_RUNE_PHRASE:
-            return PLAYER_SKILL_HELL;
         case AT_SKILL_PLASMA_BALL:
         case AT_SKILL_RUNIC_SPEAR:
             return PLAYER_SKILL_WEAPON1;
