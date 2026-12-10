@@ -270,7 +270,15 @@ Phases and numbers are in the workspace README. Client-side work and traps:
 - **Generators** — `tools/new-classes-generators/master-client/gen_master_client.py` and
   `gen_buffs.py`.
 
-Left for phase 4 and follow-ups: real cast animations/effects, Por/Spn skill files;
+- **Skill sounds (phase 4, step 1)** — `feat/new-classes-skill-effects-base`: 27 `SOUND_GROWLANCER_*` /
+  `SOUND_RUNEWIZARD_*` / `SOUND_ILLUSIONKNIGHT_*` ids, a `castSound` field in `Skills.json` (played from
+  `ReceiveMagic`/`ReceiveMagicContinue` through `Audio::SkillCastSounds`), and es/pt names for the 23
+  skills. The MOMU effect models/textures and sounds are in `kryon-client-private-data/Data/Effect/<Class>`
+  and `Data/Sound/<Class>` (class subfolders, so no base file is overridden). The skill editor does not
+  show `castSound` (nor `castType`) yet.
+
+Left for phase 4 and follow-ups: real cast animations/effects (models not registered yet: each gets its
+`MODEL_*` when its effect code lands);
 sometimes the first right-click after picking a buff doesn't cast (not investigated); body
 animations use stand-in actions and the create-screen face is still the stand-in's.
 
