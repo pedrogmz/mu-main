@@ -1775,7 +1775,8 @@
       "distance": 6,
       "classRequirements": {
         "runeWizard": 1
-      }
+      },
+      "castSound": "SOUND_RUNEWIZARD_MAGICAL_SHOT"
     },
     {
       "number": 260,
@@ -1963,7 +1964,8 @@
       "classRequirements": {
         "growLancer": 1
       },
-      "castType": "area"
+      "castType": "area",
+      "castSound": "SOUND_GROWLANCER_SPIN_STEP_CAST"
     },
     {
       "number": 273,
@@ -1979,7 +1981,8 @@
       "mana": 50,
       "abilityGauge": 50,
       "buff": 170,
-      "type": "buff"
+      "type": "buff",
+      "castSound": "SOUND_GROWLANCER_OBSIDIAN"
     },
     {
       "number": 274,
@@ -1997,7 +2000,8 @@
       "distance": 2,
       "classRequirements": {
         "growLancer": 1
-      }
+      },
+      "castSound": "SOUND_GROWLANCER_MAGIC_PIN"
     },
     {
       "number": 275,
@@ -2012,7 +2016,8 @@
       "distance": 6,
       "classRequirements": {
         "growLancer": 1
-      }
+      },
+      "castSound": "SOUND_GROWLANCER_CLASH"
     },
     {
       "number": 276,
@@ -2029,7 +2034,8 @@
       "distance": 3,
       "classRequirements": {
         "growLancer": 1
-      }
+      },
+      "castSound": "SOUND_GROWLANCER_HARSH_STRIKE"
     },
     {
       "number": 277,
@@ -2048,7 +2054,8 @@
       "classRequirements": {
         "growLancer": 1
       },
-      "castType": "areaTarget"
+      "castType": "areaTarget",
+      "castSound": "SOUND_GROWLANCER_SHINING_PEAK"
     },
     {
       "number": 278,
@@ -2063,7 +2070,8 @@
       "mana": 40,
       "abilityGauge": 30,
       "buff": 171,
-      "type": "buff"
+      "type": "buff",
+      "castSound": "SOUND_GROWLANCER_WRATH"
     },
     {
       "number": 279,
@@ -2082,7 +2090,8 @@
       "classRequirements": {
         "growLancer": 1
       },
-      "castType": "area"
+      "castType": "area",
+      "castSound": "SOUND_GROWLANCER_BRECHE"
     },
     {
       "number": 283,
@@ -2100,7 +2109,8 @@
       "distance": 8,
       "classRequirements": {
         "runeWizard": 1
-      }
+      },
+      "castSound": "SOUND_RUNEWIZARD_MAGIC_ARROW_CAST"
     },
     {
       "number": 284,
@@ -2120,7 +2130,8 @@
       "classRequirements": {
         "runeWizard": 1
       },
-      "castType": "area"
+      "castType": "area",
+      "castSound": "SOUND_RUNEWIZARD_PLASMA_BALL_CAST"
     },
     {
       "number": 285,
@@ -2140,7 +2151,8 @@
       "classRequirements": {
         "runeWizard": 3
       },
-      "castType": "area"
+      "castType": "area",
+      "castSound": "SOUND_RUNEWIZARD_LIGHTNING_STORM_CAST"
     },
     {
       "number": 286,
@@ -2187,7 +2199,8 @@
       "distance": 6,
       "classRequirements": {
         "illusionKnight": 1
-      }
+      },
+      "castSound": "SOUND_ILLUSIONKNIGHT_CHARGE_SLASH"
     },
     {
       "number": 289,
@@ -2205,7 +2218,8 @@
       "classRequirements": {
         "illusionKnight": 1
       },
-      "castType": "area"
+      "castType": "area",
+      "castSound": "SOUND_ILLUSIONKNIGHT_WIND_GLAIVE"
     },
     {
       "number": 290,
@@ -2224,7 +2238,8 @@
       "classRequirements": {
         "illusionKnight": 3
       },
-      "castType": "area"
+      "castType": "area",
+      "castSound": "SOUND_ILLUSIONKNIGHT_BLADE_STORM"
     },
     {
       "number": 291,
@@ -2238,7 +2253,8 @@
       },
       "damage": 200,
       "mana": 40,
-      "distance": 6
+      "distance": 6,
+      "castSound": "SOUND_ILLUSIONKNIGHT_ILLUSION_AVATAR"
     },
     {
       "number": 292,
@@ -2252,7 +2268,8 @@
       },
       "mana": 40,
       "buff": 174,
-      "type": "buff"
+      "type": "buff",
+      "castSound": "SOUND_ILLUSIONKNIGHT_ILLUSION_BLADE"
     },
     {
       "number": 293,
@@ -2271,7 +2288,8 @@
       "classRequirements": {
         "growLancer": 3
       },
-      "castType": "area"
+      "castType": "area",
+      "castSound": "SOUND_GROWLANCER_OVERSTING"
     },
     {
       "number": 294,
@@ -2329,7 +2347,8 @@
       "classRequirements": {
         "runeWizard": 3
       },
-      "castType": "area"
+      "castType": "area",
+      "castSound": "SOUND_RUNEWIZARD_RUNIC_PHRASES"
     },
     {
       "number": 300,
