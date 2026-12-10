@@ -401,6 +401,152 @@
           ]
         },
         {
+          "name": "Grow Lancer",
+          "folders": [
+            {
+              "name": "Breche",
+              "sounds": [
+                "SOUND_GROWLANCER_BRECHE"
+              ]
+            },
+            {
+              "name": "Circle Shield",
+              "sounds": [
+                "SOUND_GROWLANCER_CIRCLE_SHIELD"
+              ]
+            },
+            {
+              "name": "Clash",
+              "sounds": [
+                "SOUND_GROWLANCER_CLASH"
+              ]
+            },
+            {
+              "name": "Harsh Strike",
+              "sounds": [
+                "SOUND_GROWLANCER_HARSH_STRIKE"
+              ]
+            },
+            {
+              "name": "Magic Pin",
+              "sounds": [
+                "SOUND_GROWLANCER_MAGIC_PIN",
+                "SOUND_GROWLANCER_MAGIC_PIN_EXPLODE"
+              ]
+            },
+            {
+              "name": "Obsidian",
+              "sounds": [
+                "SOUND_GROWLANCER_OBSIDIAN"
+              ]
+            },
+            {
+              "name": "Oversting",
+              "sounds": [
+                "SOUND_GROWLANCER_OVERSTING"
+              ]
+            },
+            {
+              "name": "Shining Peak",
+              "sounds": [
+                "SOUND_GROWLANCER_SHINING_PEAK"
+              ]
+            },
+            {
+              "name": "Spin Step",
+              "sounds": [
+                "SOUND_GROWLANCER_SPIN_STEP_CAST",
+                "SOUND_GROWLANCER_SPIN_STEP_HIT"
+              ]
+            },
+            {
+              "name": "Wrath",
+              "sounds": [
+                "SOUND_GROWLANCER_WRATH"
+              ]
+            }
+          ],
+          "sounds": [
+            "SOUND_GROWLANCER_ARMOR_BREAK"
+          ]
+        },
+        {
+          "name": "Rune Wizard",
+          "folders": [
+            {
+              "name": "Lightning Storm",
+              "sounds": [
+                "SOUND_RUNEWIZARD_LIGHTNING_STORM_CAST",
+                "SOUND_RUNEWIZARD_LIGHTNING_STORM_HIT"
+              ]
+            },
+            {
+              "name": "Magic Arrow",
+              "sounds": [
+                "SOUND_RUNEWIZARD_MAGIC_ARROW_CAST",
+                "SOUND_RUNEWIZARD_MAGIC_ARROW_HIT"
+              ]
+            },
+            {
+              "name": "Magical Shot",
+              "sounds": [
+                "SOUND_RUNEWIZARD_MAGICAL_SHOT"
+              ]
+            },
+            {
+              "name": "Plasma Ball",
+              "sounds": [
+                "SOUND_RUNEWIZARD_PLASMA_BALL_CAST",
+                "SOUND_RUNEWIZARD_PLASMA_BALL_HIT"
+              ]
+            },
+            {
+              "name": "Rune Phrase",
+              "sounds": [
+                "SOUND_RUNEWIZARD_RUNIC_PHRASES"
+              ]
+            }
+          ],
+          "sounds": [
+            "SOUND_RUNEWIZARD_RUNIC_SPHERE"
+          ]
+        },
+        {
+          "name": "Illusion Knight",
+          "folders": [
+            {
+              "name": "Blade Storm",
+              "sounds": [
+                "SOUND_ILLUSIONKNIGHT_BLADE_STORM"
+              ]
+            },
+            {
+              "name": "Charge Slash",
+              "sounds": [
+                "SOUND_ILLUSIONKNIGHT_CHARGE_SLASH"
+              ]
+            },
+            {
+              "name": "Illusion Avatar",
+              "sounds": [
+                "SOUND_ILLUSIONKNIGHT_ILLUSION_AVATAR"
+              ]
+            },
+            {
+              "name": "Illusion Blade",
+              "sounds": [
+                "SOUND_ILLUSIONKNIGHT_ILLUSION_BLADE"
+              ]
+            },
+            {
+              "name": "Wind Glaive",
+              "sounds": [
+                "SOUND_ILLUSIONKNIGHT_WIND_GLAIVE"
+              ]
+            }
+          ]
+        },
+        {
           "name": "Shared",
           "folders": [
             {
