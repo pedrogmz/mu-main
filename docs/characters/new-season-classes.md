@@ -77,6 +77,11 @@ glowing:
   through the frames of the texture, 20 a second (the Cloak of Death's fires use their first
   12 frames, since the last row of `fire_sq` and `fire_15f_blue` is not full).
 
+The same meshes are listed in the entry's `noneBlendMeshes` too. Otherwise the level glow (the
+chrome and metal passes from +7 on, and the excellent glow) paints over them, and a glow mesh
+shows as a solid, opaque blade or a flat fire strip. A cloak has no level glow, but its entry lists
+the meshes too, so all these entries follow the same rule.
+
 A mesh whose texture name ends in `_R` glows without a style, through the texture's name.
 
 ## Class quests

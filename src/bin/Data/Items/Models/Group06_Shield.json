@@ -291,6 +291,7 @@
       "number": 30,
       "file": "Data/Item/NewClasses/GrowLancer/PlumaShield.bmd",
       "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "noneBlendMeshes": [1],
       "inventory": {
         "rotation": [270, 270, 0]
       },
@@ -326,6 +327,7 @@
       "number": 40,
       "file": "Data/Item/NewClasses/GrowLancer/GL380shieldA.bmd",
       "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "noneBlendMeshes": [1],
       "inventory": {
         "rotation": [270, 270, 0]
       },
@@ -339,6 +341,7 @@
       "number": 41,
       "file": "Data/Item/NewClasses/GrowLancer/growlance400shield.bmd",
       "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "noneBlendMeshes": [2],
       "inventory": {
         "rotation": [270, 270, 0]
       },
@@ -352,6 +355,7 @@
       "number": 42,
       "file": "Data/Item/NewClasses/RuneWizard/shildrune_mixelf.bmd",
       "textureFolders": ["Item/NewClasses/RuneWizard"],
+      "noneBlendMeshes": [3],
       "inventory": {
         "rotation": [270, 270, 0]
       },
