@@ -41,6 +41,8 @@ set(MU_SDL_SHARED OFF)
 set(MU_APP_LIBRARY OFF)
 set(MU_APP_OUTPUT_NAME "")
 set(MU_TARGET_SYSTEM_LIBRARIES "")
+set(MU_TARGET_LINK_OPTIONS "")
+set(MU_TARGET_LINK_FILES "")
 set(MU_DOTNET_USES_LIBRARY_PATH FALSE)
 set(MU_DOTNET_PKG_MODULES "")
 # Where the network library's exports come from: "library" (the NativeAOT library, through
@@ -607,6 +609,11 @@ if (EMSCRIPTEN)
     "-sFORCE_FILESYSTEM=1"
     "-sEXPORTED_RUNTIME_METHODS=ccall,cwrap,stringToUTF8,getExceptionMessage"
   )
+endif()
+# The target file's own link options for the executable, and the files they read, which relink it when they change.
+target_link_options(Main PRIVATE ${MU_TARGET_LINK_OPTIONS})
+if(MU_TARGET_LINK_FILES)
+  set_property(TARGET Main APPEND PROPERTY LINK_DEPENDS ${MU_TARGET_LINK_FILES})
 endif()
 
 if (NOT MSVC AND NOT EMSCRIPTEN)

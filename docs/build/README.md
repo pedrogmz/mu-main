@@ -184,9 +184,10 @@ A target file sets:
 | Variable | Meaning |
 |----------|---------|
 | `MU_PLATFORM_SOURCES` | Which of `Core/Platform/win32` or `posix` the game library compiles. |
-| `MU_TARGET_ADAPTERS` | The platform service adapters, from the `Adapters/` folders under `src/source`: saved logins, shop downloads, CPU usage. Each service has an "unavailable" adapter for a target without it. Also the GPU device adapter, which adds the target's own device creation properties and says whether its frames may wait on the GPU (not where the host calls each frame, as a browser does): `GpuDevicePreferVulkan.cpp` (Windows) or `GpuDeviceSdlChoice.cpp` (none); the user folder adapter, `UserFolderSdl.cpp` (SDL's per-user folder); the adapter that stores the user folder after the game writes into it, `UserFilesOnDisk.cpp` (nothing to do: the folder is on disk; a browser or console keeps it elsewhere and stores it here); and the log sinks adapter, which adds where the target's log is read besides `MuError.log` (a browser's console, logcat): `LogSinksNone.cpp` (none). |
+| `MU_TARGET_ADAPTERS` | The platform service adapters, from the `Adapters/` folders under `src/source`: saved logins, shop downloads, CPU usage. Each service has an "unavailable" adapter for a target without it. Also the GPU device adapter, which adds the target's own device creation properties and says whether its frames may wait on the GPU (not where the host calls each frame, as a browser does): `GpuDevicePreferVulkan.cpp` (Windows) or `GpuDeviceSdlChoice.cpp` (none); the user folder adapter, `UserFolderSdl.cpp` (SDL's per-user folder); the adapter that stores the user folder after the game writes into it, `UserFilesOnDisk.cpp` (nothing to do: the folder is on disk) or `UserFilesIndexedDb.cpp` (the browser: the folder is in the page's memory, kept in IndexedDB between visits); and the log sinks adapter, which adds where the target's log is read besides `MuError.log` (a browser's console, logcat): `LogSinksNone.cpp` (none). |
 | `MU_TARGET_DEPENDENCIES` | The libraries the target links, by provider name: `OpenSSL`, `CURL`, `Cryptopp`, `TurboJPEG`. |
 | `MU_TARGET_SYSTEM_LIBRARIES` | System libraries and frameworks. |
+| `MU_TARGET_LINK_OPTIONS`, `MU_TARGET_LINK_FILES` | Optional: the executable's own link options, and the files they read (the executable relinks when one changes). The browser links Emscripten's IndexedDB file system and `UserFilesIndexedDb.js` with them. |
 | `MU_MANAGED_LIBRARY_FILE`, `MU_MANAGED_LIBRARY_BY_NAME`, `MU_DOTNET_RID`, `MU_DOTNET_PLATFORM`, `MU_DOTNET_EXTRA_ARGS` | The network library: its file name, how it's found, and how .NET builds it. Needed only while the exports come from the NativeAOT library. |
 | `MU_MANAGED_SYMBOL_SOURCE`, `MU_TARGET_SYMBOL_ADAPTER` | Optional: where the network library's exports come from. `library` (the default) is the NativeAOT library; any other name needs the target's own adapter source in `MU_TARGET_SYMBOL_ADAPTER`, and skips building the NativeAOT library. |
 | `MU_SDL_SHARED`, `MU_APP_LIBRARY`, `MU_APP_OUTPUT_NAME` | Optional, `OFF` by default: SDL as a shared library, and the game as a shared library with this name (Android's `SDLActivity` loads `libSDL3.so` and `libmain.so`). |
@@ -271,6 +272,7 @@ app bundle). `config.ini`, `MuError.log` (and its rotations), the chat macros (`
 | Windows | `%APPDATA%\MuMain\<name>\` |
 | Linux | `~/.local/share/MuMain/<name>/` (`$XDG_DATA_HOME` when set) |
 | macOS | `~/Library/Application Support/MuMain/<name>/` |
+| Browser | `/libsdl/MuMain/<name>/` in the page's memory, kept in the site's IndexedDB between visits |
 
 - `<name>` is the install's own: its folder's name and a hash of its path, such as
   `RelWithDebInfo-3f9a2c1b`. Every install, and so every server's client a player has, keeps its own
@@ -286,6 +288,11 @@ app bundle). `config.ini`, `MuError.log` (and its rotations), the chat macros (`
 - One profile serves every game account of the OS user: settings that belong to a character (skill
   and potion hotkeys, auto-attack, the chat box, MuHelper) are kept by the server. The remembered
   login is the last account that ticked "Remember me".
+- In the browser the folder is loaded from IndexedDB before the client starts and stored back after
+  every change and when the tab is hidden or closed. Clearing the site's data resets the settings; in a
+  private window, or where the browser blocks storage, the client starts with the defaults and the
+  changes last only that visit. The browser never remembers a login ("Remember me" and "Save
+  password" store nothing there).
 - A target picks another folder through its adapter (`Core/Platform/UserFolder.h`, in
   `MU_TARGET_ADAPTERS`).
 
