@@ -9,7 +9,11 @@
 // draw with a normal map (textureCoordinateParameters.w = the map's scale, 0: none) passes its
 // tangent skinned like its normal, in draw and world space, for skinned_lit.frag; every other
 // vertex passes zero tangents and scale 0.
-#ifdef MU_D3D12_RAW_STORAGE_BUFFER
+#include "web_tier.hlsli"
+#if defined(MU_WEB_GPU_TIER)
+Texture2D<uint4> boneTexels : register(t0, space0);
+SamplerState boneTexelSampler : register(s0, space0); // unused: SDL binds a sampler with every sampled texture
+#elif defined(MU_D3D12_RAW_STORAGE_BUFFER)
 ByteAddressBuffer boneRows : register(t0, space0);
 static const uint BoneRowSizeBytes = 16;
 #else
@@ -74,10 +78,15 @@ struct VSOutput
     float4 tangent : TEXCOORD9;                       // w: handedness, 0 without a normal map
     float4 worldTangentAndNormalMapScale : TEXCOORD10; // w: the map's scale, 0 without one
     nointerpolation float4 surfaceMaterial : TEXCOORD11;
-    float clipDist : SV_ClipDistance0;
+    MU_CLIP_DISTANCE_OUTPUT
 };
 
-#ifdef MU_D3D12_RAW_STORAGE_BUFFER
+#if defined(MU_WEB_GPU_TIER)
+float4 loadBoneRow(uint row)
+{
+    return asfloat(boneTexels.Load(WebTierTexel(row, BoneTexelsWidth)));
+}
+#elif defined(MU_D3D12_RAW_STORAGE_BUFFER)
 float4 loadBoneRow(uint row)
 {
     return asfloat(boneRows.Load4(row * BoneRowSizeBytes));
@@ -87,7 +96,7 @@ float4 loadBoneRow(uint row)
 void loadBone(uint boneIndex, out float4 row0, out float4 row1, out float4 row2)
 {
     const uint row = palette.x + boneIndex * 3;
-#ifdef MU_D3D12_RAW_STORAGE_BUFFER
+#if defined(MU_WEB_GPU_TIER) || defined(MU_D3D12_RAW_STORAGE_BUFFER)
     row0 = loadBoneRow(row);
     row1 = loadBoneRow(row + 1);
     row2 = loadBoneRow(row + 2);
@@ -280,7 +289,7 @@ VSOutput main(VSInput input)
             output.color.rgb = RollOffHighlight(input.color.rgb * luminosity, lightDirection.w);
     }
 
-    output.clipDist = output.pos.w - 1.0;
+    MU_SET_CLIP_DISTANCE(output);
     const float range = fogParameters.y - fogParameters.x;
     output.fogFactor = range > 0.001
         ? saturate((fogParameters.y - abs(output.pos.w)) / range)

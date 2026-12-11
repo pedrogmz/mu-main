@@ -39,6 +39,7 @@ bool SdlGpuReplayState::SelectPipeline(SDL_GPUGraphicsPipeline* pipeline)
     m_vertexUniformsValid.fill(false);
     m_fragmentUniformsValid = false;
     m_vertexStorageBufferValid = false;
+    m_vertexSamplersValid = false;
     return true;
 }
 
@@ -91,6 +92,20 @@ bool SdlGpuReplayState::SelectVertexStorageBuffers(std::span<SDL_GPUBuffer* cons
     m_vertexStorageBufferValid = buffers.size() <= m_vertexStorageBuffers.size();
     m_vertexStorageBufferCount = m_vertexStorageBufferValid ? buffers.size() : 0;
     std::copy_n(buffers.begin(), m_vertexStorageBufferCount, m_vertexStorageBuffers.begin());
+    return true;
+}
+
+bool SdlGpuReplayState::SelectVertexSamplers(std::span<SDL_GPUTexture* const> textures)
+{
+    if (m_vertexSamplersValid && m_vertexSamplerTextureCount == textures.size() &&
+        std::equal(textures.begin(), textures.end(), m_vertexSamplerTextures.begin()))
+    {
+        return false;
+    }
+
+    m_vertexSamplersValid = textures.size() <= m_vertexSamplerTextures.size();
+    m_vertexSamplerTextureCount = m_vertexSamplersValid ? textures.size() : 0;
+    std::copy_n(textures.begin(), m_vertexSamplerTextureCount, m_vertexSamplerTextures.begin());
     return true;
 }
 
@@ -169,6 +184,7 @@ void SdlGpuReplayState::Invalidate()
     m_vertexUniformsValid.fill(false);
     m_fragmentUniformsValid = false;
     m_vertexStorageBufferValid = false;
+    m_vertexSamplersValid = false;
     m_vertexBufferValid = false;
     m_instanceBufferValid = false;
     m_indexBufferValid = false;

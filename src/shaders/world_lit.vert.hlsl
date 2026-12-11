@@ -1,6 +1,7 @@
 // world_lit.vert.hlsl — basic_textured.vert for the ground lit per pixel (world_lit.frag.hlsl).
 // The ground is submitted in world space, so its vertex position is also the fragment's world
 // position for the point lights.
+#include "web_tier.hlsli"
 cbuffer Transform : register(b0, space1) { float4x4 mvp; float fogStart; float fogEnd; float2 fogPad; };
 // The normal carries, as an offset from straight up, the darkening the vertex colour cannot hold.
 struct VSInput { float3 pos : TEXCOORD0; float2 uv : TEXCOORD1; float4 color : TEXCOORD2; float3 normal : TEXCOORD3; };
@@ -13,7 +14,7 @@ struct VSOutput
     float eyeDepth : TEXCOORD3;
     float3 worldPosition : TEXCOORD4;
     float3 darkening : TEXCOORD5;
-    float clipDist : SV_ClipDistance0;
+    MU_CLIP_DISTANCE_OUTPUT
 };
 VSOutput main(VSInput input)
 {
@@ -22,7 +23,7 @@ VSOutput main(VSInput input)
     o.uv = input.uv;
     o.color = input.color;
     // Near-plane user clip, as in basic_textured.vert.
-    o.clipDist = o.pos.w - 1.0;
+    MU_SET_CLIP_DISTANCE(o);
     const float dist = abs(o.pos.w);
     const float range = fogEnd - fogStart;
     o.fogFactor = (range > 0.001) ? saturate((fogEnd - dist) / range) : 1.0;

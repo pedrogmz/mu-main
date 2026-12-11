@@ -1,7 +1,13 @@
 // The body shadow shared by skinned_shadow.vert (BMD vertices) and skinned_weighted_shadow.vert (glTF
 // vertices): skins rest-pose geometry, projects it onto the terrain as CalcShadowPosition() does. The
 // including file declares VSInput first, and defines MU_WEIGHTED_SKINNING for the weighted one.
-#ifdef MU_D3D12_RAW_STORAGE_BUFFER
+#include "web_tier.hlsli"
+#if defined(MU_WEB_GPU_TIER)
+Texture2D<uint4> boneTexels : register(t0, space0);
+SamplerState boneTexelSampler : register(s0, space0);       // unused: SDL binds a sampler with every sampled texture
+Texture2D<uint> terrainTexels : register(t1, space0);
+SamplerState terrainTexelSampler : register(s1, space0);    // unused
+#elif defined(MU_D3D12_RAW_STORAGE_BUFFER)
 ByteAddressBuffer boneRows : register(t0, space0);
 ByteAddressBuffer terrainWords : register(t1, space0);
 static const uint BoneRowSizeBytes = 16;
@@ -36,7 +42,7 @@ struct VSOutput
     float2 uv : TEXCOORD0;
     float4 color : TEXCOORD1;
     float fogFactor : TEXCOORD2;
-    float clipDist : SV_ClipDistance0;
+    MU_CLIP_DISTANCE_OUTPUT
 };
 
 // Render::TerrainHeightGrid: 256 * 256 heights, then one TW_HEIGHT bit per cell.
@@ -60,7 +66,17 @@ float3 shearShadow(float3 position)
     return relative + shadowOrigin.xyz;
 }
 
-#ifdef MU_D3D12_RAW_STORAGE_BUFFER
+#if defined(MU_WEB_GPU_TIER)
+float4 loadBoneRow(uint row)
+{
+    return asfloat(boneTexels.Load(WebTierTexel(row, BoneTexelsWidth)));
+}
+
+uint loadTerrainWord(uint word)
+{
+    return terrainTexels.Load(WebTierTexel(word, TerrainTexelsWidth));
+}
+#elif defined(MU_D3D12_RAW_STORAGE_BUFFER)
 float4 loadBoneRow(uint row)
 {
     return asfloat(boneRows.Load4(row * BoneRowSizeBytes));
@@ -198,7 +214,7 @@ VSOutput main(VSInput input)
     output.pos = clipPosition(position);
     output.uv = float2(0.0, 0.0);
     output.color = input.color;
-    output.clipDist = output.pos.w - 1.0;
+    MU_SET_CLIP_DISTANCE(output);
     const float range = fogParameters.y - fogParameters.x;
     output.fogFactor = range > 0.001
         ? saturate((fogParameters.y - abs(output.pos.w)) / range)

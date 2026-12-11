@@ -5,6 +5,7 @@
 //   2D pipeline sends float2 pos — GPU fills z=0 automatically.
 //   3D pipeline sends float3 pos — full world-space position.
 // MVP matrix + fog params pushed per-draw: ortho for 2D, perspective*view for 3D.
+#include "web_tier.hlsli"
 cbuffer Transform : register(b0, space1) { float4x4 mvp; float fogStart; float fogEnd; float2 fogPad; };
 struct VSInput { float3 pos : TEXCOORD0; float2 uv : TEXCOORD1; float4 color : TEXCOORD2; };
 struct VSOutput
@@ -15,7 +16,7 @@ struct VSOutput
     float fogFactor : TEXCOORD2;
     // Eye-space depth for per-pixel (Enhanced) fog; basic_textured.frag ignores it.
     float eyeDepth : TEXCOORD3;
-    float clipDist : SV_ClipDistance0;
+    MU_CLIP_DISTANCE_OUTPUT
 };
 VSOutput main(VSInput input)
 {
@@ -28,7 +29,7 @@ VSOutput main(VSInput input)
     // For perspective, clip-space w = -eye_z. Positive w = in front of camera.
     // Clip at w = near threshold to discard geometry behind or too close to camera.
     // This replaces OpenGL's automatic guard-band near-plane clipping.
-    o.clipDist = o.pos.w - 1.0;
+    MU_SET_CLIP_DISTANCE(o);
 
     // Story 7.9.7 (AC-7): Linear fog using eye-space distance.
     float dist = abs(o.pos.w);

@@ -1,3 +1,5 @@
+diagnostic(off, derivative_uniformity);
+
 struct FSInput {
     pos: vec4<f32>,
     uv: vec2<f32>,
@@ -11,6 +13,8 @@ struct CompositeUniforms {
     ditherAmount: f32,
     ambientOcclusionStrength: f32,
     ambientOcclusionEffects: f32,
+    toneMapParameters: vec4<f32>,
+    styleParameters: vec4<f32>,
 }
 
 @group(3) @binding(0) 
@@ -26,10 +30,6 @@ var bloomSampler: sampler;
 var<private> input_u002e_pos_1: vec4<f32>;
 var<private> input_u002e_uv_1: vec2<f32>;
 var<private> u0040_entryPointOutput: vec4<f32>;
-@group(2) @binding(4) 
-var grading: texture_2d<f32>;
-@group(2) @binding(5) 
-var gradingSampler: sampler;
 @group(2) @binding(6) 
 var ambientOcclusion: texture_2d<f32>;
 @group(2) @binding(7) 
@@ -38,10 +38,32 @@ var ambientOcclusionSampler: sampler;
 var bloomSource: texture_2d<f32>;
 @group(2) @binding(9) 
 var bloomSourceSampler: sampler;
+@group(2) @binding(4) 
+var grading: texture_2d<f32>;
+@group(2) @binding(5) 
+var gradingSampler: sampler;
 
 fn DitherNoise_u0028_vf2_u003b(pixel: ptr<function, vec2<f32>>) -> f32 {
-    let _e42 = (*pixel);
-    return fract((52.982918f * fract(dot(_e42, vec2<f32>(0.06711056f, 0.00583715f)))));
+    let _e44 = (*pixel);
+    return fract((52.982918f * fract(dot(_e44, vec2<f32>(0.06711056f, 0.00583715f)))));
+}
+
+fn PlayerStyle_u0028_vf3_u003b(display: ptr<function, vec3<f32>>) -> vec3<f32> {
+    var balance: vec3<f32>;
+
+    let _e47 = unnamed.styleParameters[1u];
+    let _e51 = unnamed.styleParameters[1u];
+    balance = vec3<f32>((1f + _e47), 1f, (1f - _e51));
+    let _e54 = balance;
+    let _e55 = balance;
+    let _e59 = (*display);
+    (*display) = (_e59 * (_e54 / vec3(dot(_e55, vec3<f32>(0.2126f, 0.7152f, 0.0722f)))));
+    let _e61 = (*display);
+    let _e66 = unnamed.styleParameters[2u];
+    (*display) = clamp((((_e61 - vec3(0.5f)) * _e66) + vec3(0.5f)), vec3(0f), vec3(1f));
+    let _e73 = (*display);
+    let _e76 = unnamed.styleParameters[0u];
+    return pow(_e73, vec3(_e76));
 }
 
 fn Grade_u0028_vf3_u003b(color: ptr<function, vec3<f32>>) -> vec3<f32> {
@@ -54,174 +76,207 @@ fn Grade_u0028_vf3_u003b(color: ptr<function, vec3<f32>>) -> vec3<f32> {
     var lower: vec3<f32>;
     var upper: vec3<f32>;
 
-    let _e51 = (*color)[2u];
-    blue = (_e51 * 31f);
-    let _e53 = blue;
-    lowerSlice = floor(_e53);
-    let _e55 = lowerSlice;
-    upperSlice = min((_e55 + 1f), 31f);
-    let _e58 = blue;
-    let _e59 = lowerSlice;
-    sliceBlend = (_e58 - _e59);
-    let _e62 = (*color)[0u];
-    x = (((_e62 * 31f) + 0.5f) / 1024f);
-    let _e67 = (*color)[1u];
-    y = (((_e67 * 31f) + 0.5f) / 32f);
-    let _e71 = x;
-    let _e72 = lowerSlice;
-    let _e75 = y;
-    let _e77 = textureSample(grading, gradingSampler, vec2<f32>((_e71 + (_e72 * 0.03125f)), _e75));
-    lower = _e77.xyz;
-    let _e79 = x;
-    let _e80 = upperSlice;
-    let _e83 = y;
-    let _e85 = textureSample(grading, gradingSampler, vec2<f32>((_e79 + (_e80 * 0.03125f)), _e83));
-    upper = _e85.xyz;
-    let _e87 = lower;
-    let _e88 = upper;
-    let _e89 = sliceBlend;
-    return mix(_e87, _e88, vec3(_e89));
+    let _e53 = (*color)[2u];
+    blue = (_e53 * 31f);
+    let _e55 = blue;
+    lowerSlice = floor(_e55);
+    let _e57 = lowerSlice;
+    upperSlice = min((_e57 + 1f), 31f);
+    let _e60 = blue;
+    let _e61 = lowerSlice;
+    sliceBlend = (_e60 - _e61);
+    let _e64 = (*color)[0u];
+    x = (((_e64 * 31f) + 0.5f) / 1024f);
+    let _e69 = (*color)[1u];
+    y = (((_e69 * 31f) + 0.5f) / 32f);
+    let _e73 = x;
+    let _e74 = lowerSlice;
+    let _e77 = y;
+    let _e79 = textureSample(grading, gradingSampler, vec2<f32>((_e73 + (_e74 * 0.03125f)), _e77));
+    lower = _e79.xyz;
+    let _e81 = x;
+    let _e82 = upperSlice;
+    let _e85 = y;
+    let _e87 = textureSample(grading, gradingSampler, vec2<f32>((_e81 + (_e82 * 0.03125f)), _e85));
+    upper = _e87.xyz;
+    let _e89 = lower;
+    let _e90 = upper;
+    let _e91 = sliceBlend;
+    return mix(_e89, _e90, vec3(_e91));
 }
 
 fn ToneMapChannel_u0028_f1_u003b(value: ptr<function, f32>) -> f32 {
     var range: f32;
 
-    let _e44 = unnamed.toneMapKnee;
-    range = (1f - _e44);
-    let _e46 = (*value);
-    let _e48 = unnamed.toneMapKnee;
-    let _e51 = unnamed.toneMapKnee;
-    let _e52 = range;
-    let _e53 = (*value);
-    let _e55 = unnamed.toneMapKnee;
-    let _e58 = range;
-    let _e64 = (*value);
-    return select(_e64, (_e51 + (_e52 * (1f - exp((-((_e53 - _e55)) / _e58))))), (_e46 > _e48));
+    let _e46 = unnamed.toneMapKnee;
+    range = (1f - _e46);
+    let _e48 = (*value);
+    let _e50 = unnamed.toneMapKnee;
+    let _e53 = unnamed.toneMapKnee;
+    let _e54 = range;
+    let _e55 = (*value);
+    let _e57 = unnamed.toneMapKnee;
+    let _e60 = range;
+    let _e66 = (*value);
+    return select(_e66, (_e53 + (_e54 * (1f - exp((-((_e55 - _e57)) / _e60))))), (_e48 > _e50));
+}
+
+fn SceneToDisplay_u0028_vf3_u003b_vf3_u003b(color_1: ptr<function, vec3<f32>>, glow: ptr<function, vec3<f32>>) -> vec3<f32> {
+    var param: f32;
+    var param_1: f32;
+    var param_2: f32;
+
+    let _e49 = unnamed.toneMapKnee;
+    if (_e49 < 1f) {
+        let _e51 = (*color_1);
+        (*color_1) = max(_e51, vec3<f32>(0f, 0f, 0f));
+        let _e54 = (*color_1)[0u];
+        param = _e54;
+        let _e55 = ToneMapChannel_u0028_f1_u003b((&param));
+        let _e57 = (*color_1)[1u];
+        param_1 = _e57;
+        let _e58 = ToneMapChannel_u0028_f1_u003b((&param_1));
+        let _e60 = (*color_1)[2u];
+        param_2 = _e60;
+        let _e61 = ToneMapChannel_u0028_f1_u003b((&param_2));
+        (*color_1) = vec3<f32>(_e55, _e58, _e61);
+    }
+    let _e63 = (*glow);
+    if any((_e63 > vec3<f32>(0f, 0f, 0f))) {
+        let _e66 = (*color_1);
+        let _e69 = (*glow);
+        (*color_1) = (vec3(1f) - ((vec3(1f) - _e66) * (vec3(1f) - clamp(_e69, vec3(0f), vec3(1f)))));
+    }
+    let _e78 = (*color_1);
+    return _e78;
+}
+
+fn SceneToGradedDisplay_u0028_vf3_u003b_vf3_u003b(color_2: ptr<function, vec3<f32>>, glow_1: ptr<function, vec3<f32>>) -> vec3<f32> {
+    var display_1: vec3<f32>;
+    var param_3: vec3<f32>;
+    var param_4: vec3<f32>;
+    var param_5: vec3<f32>;
+
+    let _e49 = (*color_2);
+    param_3 = _e49;
+    let _e50 = (*glow_1);
+    param_4 = _e50;
+    let _e51 = SceneToDisplay_u0028_vf3_u003b_vf3_u003b((&param_3), (&param_4));
+    display_1 = _e51;
+    let _e53 = unnamed.gradingStrength;
+    if (_e53 > 0f) {
+        let _e55 = display_1;
+        let _e56 = display_1;
+        param_5 = _e56;
+        let _e57 = Grade_u0028_vf3_u003b((&param_5));
+        let _e59 = unnamed.gradingStrength;
+        display_1 = mix(_e55, _e57, vec3(_e59));
+    }
+    let _e62 = display_1;
+    return _e62;
 }
 
 fn AmbientOcclusion_u0028_vf2_u003b(uv: ptr<function, vec2<f32>>) -> f32 {
     var visibility: f32;
     var effectLight: f32;
 
-    let _e44 = (*uv);
-    let _e45 = textureSample(ambientOcclusion, ambientOcclusionSampler, _e44);
-    visibility = _e45.x;
-    let _e48 = unnamed.ambientOcclusionEffects;
-    if (_e48 > 0f) {
-        let _e50 = (*uv);
-        let _e51 = textureSample(bloomSource, bloomSourceSampler, _e50);
-        effectLight = dot(_e51.xyz, vec3<f32>(0.2126f, 0.7152f, 0.0722f));
-        let _e54 = visibility;
-        let _e55 = effectLight;
-        visibility = mix(_e54, 1f, clamp((_e55 * 4f), 0f, 1f));
+    let _e46 = (*uv);
+    let _e47 = textureSample(ambientOcclusion, ambientOcclusionSampler, _e46);
+    visibility = _e47.x;
+    let _e50 = unnamed.ambientOcclusionEffects;
+    if (_e50 > 0f) {
+        let _e52 = (*uv);
+        let _e53 = textureSample(bloomSource, bloomSourceSampler, _e52);
+        effectLight = dot(_e53.xyz, vec3<f32>(0.2126f, 0.7152f, 0.0722f));
+        let _e56 = visibility;
+        let _e57 = effectLight;
+        visibility = mix(_e56, 1f, clamp((_e57 * 4f), 0f, 1f));
     }
-    let _e59 = visibility;
-    let _e62 = unnamed.ambientOcclusionStrength;
-    return max((1f - ((1f - _e59) * _e62)), 0f);
+    let _e61 = visibility;
+    let _e64 = unnamed.ambientOcclusionStrength;
+    return max((1f - ((1f - _e61) * _e64)), 0f);
 }
 
 fn u0040_main_u0028_struct_u002d_FSInput_u002d_vf4_u002d_vf21_u003b(input: ptr<function, FSInput>) -> vec4<f32> {
     var uv_1: vec2<f32>;
-    var color_1: vec4<f32>;
-    var param: vec2<f32>;
-    var param_1: f32;
-    var param_2: f32;
-    var param_3: f32;
-    var glow: vec3<f32>;
-    var param_4: vec3<f32>;
-    var param_5: vec2<f32>;
+    var color_3: vec4<f32>;
+    var param_6: vec2<f32>;
+    var glow_2: vec3<f32>;
+    var param_7: vec3<f32>;
+    var param_8: vec3<f32>;
+    var param_9: vec3<f32>;
+    var param_10: vec2<f32>;
 
-    let _e52 = (*input).pos;
-    let _e55 = unnamed.inverseTargetSize;
-    uv_1 = (_e52.xy * _e55);
-    let _e57 = uv_1;
-    let _e58 = textureSample(scene, sceneSampler, _e57);
-    color_1 = _e58;
-    let _e60 = unnamed.ambientOcclusionStrength;
-    if (_e60 > 0f) {
-        let _e62 = uv_1;
-        param = _e62;
-        let _e63 = AmbientOcclusion_u0028_vf2_u003b((&param));
-        let _e64 = color_1;
-        let _e66 = (_e64.xyz * _e63);
-        color_1[0u] = _e66.x;
-        color_1[1u] = _e66.y;
-        color_1[2u] = _e66.z;
+    let _e53 = (*input).pos;
+    let _e56 = unnamed.inverseTargetSize;
+    uv_1 = (_e53.xy * _e56);
+    let _e58 = uv_1;
+    let _e59 = textureSample(scene, sceneSampler, _e58);
+    color_3 = _e59;
+    let _e61 = unnamed.ambientOcclusionStrength;
+    if (_e61 > 0f) {
+        let _e63 = uv_1;
+        param_6 = _e63;
+        let _e64 = AmbientOcclusion_u0028_vf2_u003b((&param_6));
+        let _e65 = color_3;
+        let _e67 = (_e65.xyz * _e64);
+        color_3[0u] = _e67.x;
+        color_3[1u] = _e67.y;
+        color_3[2u] = _e67.z;
     }
-    let _e74 = unnamed.toneMapKnee;
-    if (_e74 < 1f) {
-        let _e76 = color_1;
-        let _e78 = max(_e76.xyz, vec3<f32>(0f, 0f, 0f));
-        color_1[0u] = _e78.x;
-        color_1[1u] = _e78.y;
-        color_1[2u] = _e78.z;
-        let _e86 = color_1[0u];
-        param_1 = _e86;
-        let _e87 = ToneMapChannel_u0028_f1_u003b((&param_1));
-        let _e89 = color_1[1u];
-        param_2 = _e89;
-        let _e90 = ToneMapChannel_u0028_f1_u003b((&param_2));
-        let _e92 = color_1[2u];
-        param_3 = _e92;
-        let _e93 = ToneMapChannel_u0028_f1_u003b((&param_3));
-        let _e94 = vec3<f32>(_e87, _e90, _e93);
-        color_1[0u] = _e94.x;
-        color_1[1u] = _e94.y;
-        color_1[2u] = _e94.z;
+    glow_2 = vec3<f32>(0f, 0f, 0f);
+    let _e75 = unnamed.bloomScale;
+    if (_e75 > 0f) {
+        let _e77 = uv_1;
+        let _e78 = textureSample(bloom, bloomSampler, _e77);
+        let _e81 = unnamed.bloomScale;
+        glow_2 = (_e78.xyz * _e81);
     }
-    let _e102 = unnamed.bloomScale;
-    if (_e102 > 0f) {
-        let _e104 = uv_1;
-        let _e105 = textureSample(bloom, bloomSampler, _e104);
-        let _e108 = unnamed.bloomScale;
-        glow = clamp((_e105.xyz * _e108), vec3(0f), vec3(1f));
-        let _e113 = color_1;
-        let _e117 = glow;
-        let _e122 = (vec3(1f) - ((vec3(1f) - _e113.xyz) * (vec3(1f) - _e117)));
-        color_1[0u] = _e122.x;
-        color_1[1u] = _e122.y;
-        color_1[2u] = _e122.z;
+    let _e83 = color_3;
+    param_7 = _e83.xyz;
+    let _e85 = glow_2;
+    param_8 = _e85;
+    let _e86 = SceneToGradedDisplay_u0028_vf3_u003b_vf3_u003b((&param_7), (&param_8));
+    color_3[0u] = _e86.x;
+    color_3[1u] = _e86.y;
+    color_3[2u] = _e86.z;
+    let _e95 = unnamed.styleParameters[3u];
+    if (_e95 > 0f) {
+        let _e97 = color_3;
+        param_9 = _e97.xyz;
+        let _e99 = PlayerStyle_u0028_vf3_u003b((&param_9));
+        color_3[0u] = _e99.x;
+        color_3[1u] = _e99.y;
+        color_3[2u] = _e99.z;
     }
-    let _e130 = unnamed.gradingStrength;
-    if (_e130 > 0f) {
-        let _e132 = color_1;
-        let _e134 = color_1;
-        param_4 = _e134.xyz;
-        let _e136 = Grade_u0028_vf3_u003b((&param_4));
-        let _e138 = unnamed.gradingStrength;
-        let _e140 = mix(_e132.xyz, _e136, vec3(_e138));
-        color_1[0u] = _e140.x;
-        color_1[1u] = _e140.y;
-        color_1[2u] = _e140.z;
+    let _e107 = unnamed.ditherAmount;
+    if (_e107 > 0f) {
+        let _e110 = (*input).pos;
+        param_10 = _e110.xy;
+        let _e112 = DitherNoise_u0028_vf2_u003b((&param_10));
+        let _e115 = unnamed.ditherAmount;
+        let _e117 = color_3;
+        let _e120 = (_e117.xyz + vec3(((_e112 - 0.5f) * _e115)));
+        color_3[0u] = _e120.x;
+        color_3[1u] = _e120.y;
+        color_3[2u] = _e120.z;
     }
-    let _e148 = unnamed.ditherAmount;
-    if (_e148 > 0f) {
-        let _e151 = (*input).pos;
-        param_5 = _e151.xy;
-        let _e153 = DitherNoise_u0028_vf2_u003b((&param_5));
-        let _e156 = unnamed.ditherAmount;
-        let _e158 = color_1;
-        let _e161 = (_e158.xyz + vec3(((_e153 - 0.5f) * _e156)));
-        color_1[0u] = _e161.x;
-        color_1[1u] = _e161.y;
-        color_1[2u] = _e161.z;
-    }
-    let _e168 = color_1;
-    return _e168;
+    let _e127 = color_3;
+    return _e127;
 }
 
 fn main_1() {
     var input_1: FSInput;
-    var param_6: FSInput;
+    var param_11: FSInput;
 
-    let _e43 = input_u002e_pos_1;
-    input_1.pos = _e43;
-    let _e45 = input_u002e_uv_1;
-    input_1.uv = _e45;
-    let _e47 = input_1;
-    param_6 = _e47;
-    let _e48 = u0040_main_u0028_struct_u002d_FSInput_u002d_vf4_u002d_vf21_u003b((&param_6));
-    u0040_entryPointOutput = _e48;
+    let _e45 = input_u002e_pos_1;
+    input_1.pos = _e45;
+    let _e47 = input_u002e_uv_1;
+    input_1.uv = _e47;
+    let _e49 = input_1;
+    param_11 = _e49;
+    let _e50 = u0040_main_u0028_struct_u002d_FSInput_u002d_vf4_u002d_vf21_u003b((&param_11));
+    u0040_entryPointOutput = _e50;
     return;
 }
 

@@ -820,6 +820,10 @@ typedef struct WebGPURenderer
     // Pre-made bind groups for the uniforms.
     // 0: Vertex, 1: Fragment, 2: Compute
     WGPUBindGroup uniformBufferBindGroups[3];
+    // How much of a uniform buffer one draw sees: SDL's UNIFORM_BUFFER_SIZE, or less on a device whose
+    // maxUniformBufferBindingSize is smaller (compatibility mode guarantees only 16 KiB). A push larger than
+    // this is refused.
+    Uint32 uniformBindingSize;
 
     WebGPUCommandBuffer **submittedCommandBuffers;
     Uint32 submittedCommandBufferCapacity;
@@ -1833,18 +1837,14 @@ static void WEBGPU_INTERNAL_RequestDevice(WebGPURenderer *renderer, bool *succes
             if (adapterCompatLimits.maxStorageBuffersInFragmentStage != WGPU_LIMIT_U32_UNDEFINED) {
                 requiredCompatLimits.maxStorageBuffersInFragmentStage = adapterCompatLimits.maxStorageBuffersInFragmentStage;
             }
-            if (adapterLimits.maxUniformBufferBindingSize != WGPU_LIMIT_U64_UNDEFINED) {
-                requiredLimits.maxUniformBufferBindingSize = adapterLimits.maxUniformBufferBindingSize;
-            }
             if (adapterLimits.maxStorageBufferBindingSize != WGPU_LIMIT_U64_UNDEFINED) {
                 requiredLimits.maxStorageBufferBindingSize = adapterLimits.maxStorageBufferBindingSize;
             }
             requiredLimits.nextInChain = &requiredCompatLimits.chain;
             deviceDesc.requiredLimits = &requiredLimits;
-            SDL_Log("WebGPU compat: vertex storage buffers = %u, fragment storage buffers = %u, uniform buffer binding = %llu",
+            SDL_Log("WebGPU compat: vertex storage buffers = %u, fragment storage buffers = %u",
                     (unsigned)requiredCompatLimits.maxStorageBuffersInVertexStage,
-                    (unsigned)requiredCompatLimits.maxStorageBuffersInFragmentStage,
-                    (unsigned long long)requiredLimits.maxUniformBufferBindingSize);
+                    (unsigned)requiredCompatLimits.maxStorageBuffersInFragmentStage);
         }
     }
 
@@ -5186,6 +5186,17 @@ static void WEBGPU_SetViewport(SDL_GPUCommandBuffer *renderPass, const SDL_GPUVi
     wgpuRenderPassEncoderSetViewport(cmdBuf->renderPassEncoder, x, y, w, h, minDepth, maxDepth);
 }
 
+// A push must fit the window a draw binds (uniformBindingSize).
+static bool WEBGPU_INTERNAL_UniformPushFits(WebGPUCommandBuffer *cmdBuf, Uint32 length)
+{
+    if (length > cmdBuf->renderer->uniformBindingSize) {
+        SDL_SetError("Uniform push of %u bytes exceeds the %u-byte uniform binding of this device",
+                     (unsigned)length, (unsigned)cmdBuf->renderer->uniformBindingSize);
+        return false;
+    }
+    return true;
+}
+
 // Copies the data into the staging area, which is reused after submit, and queues its upload to uniform buffer slot at offset.
 static void WEBGPU_INTERNAL_QueueUniformUpload(WebGPUCommandBuffer *cmdBuf, Uint32 slot, Uint32 offset, const void *data, Uint32 length)
 {
@@ -5211,6 +5222,10 @@ static void WEBGPU_PushVertexUniformData(SDL_GPUCommandBuffer *commandBuffer, Ui
 {
     WebGPUCommandBuffer *cmdBuf = (WebGPUCommandBuffer *)commandBuffer;
 
+    if (!WEBGPU_INTERNAL_UniformPushFits(cmdBuf, length)) {
+        return;
+    }
+
     WEBGPU_INTERNAL_QueueUniformUpload(cmdBuf, slotIndex, cmdBuf->vertexStageBinds.currentUniformWriteOffsets[slotIndex], data, length);
 
     // jank and gross but it works
@@ -5223,6 +5238,10 @@ static void WEBGPU_PushFragmentUniformData(SDL_GPUCommandBuffer *commandBuffer, 
 {
     WebGPUCommandBuffer *cmdBuf = (WebGPUCommandBuffer *)commandBuffer;
 
+    if (!WEBGPU_INTERNAL_UniformPushFits(cmdBuf, length)) {
+        return;
+    }
+
     WEBGPU_INTERNAL_QueueUniformUpload(cmdBuf, 4 + slotIndex, cmdBuf->fragmentStageBinds.currentUniformWriteOffsets[slotIndex], data, length);
 
     cmdBuf->fragmentStageBinds.currentUniformReadOffsets[slotIndex] = cmdBuf->fragmentStageBinds.currentUniformWriteOffsets[slotIndex];
@@ -5233,6 +5252,10 @@ static void WEBGPU_PushFragmentUniformData(SDL_GPUCommandBuffer *commandBuffer, 
 static void WEBGPU_PushComputeUniformData(SDL_GPUCommandBuffer *commandBuffer, Uint32 slotIndex, const void *data, uint32_t length)
 {
     WebGPUCommandBuffer *cmdBuf = (WebGPUCommandBuffer *)commandBuffer;
+
+    if (!WEBGPU_INTERNAL_UniformPushFits(cmdBuf, length)) {
+        return;
+    }
 
     WEBGPU_INTERNAL_QueueUniformUpload(cmdBuf, 8 + slotIndex, cmdBuf->computeStageBinds.currentUniformWriteOffsets[slotIndex], data, length);
 
@@ -6336,6 +6359,14 @@ static bool WEBGPU_SetAllowedFramesInFlight(SDL_GPURenderer *driverData, Uint32 
 
 static void WEBGPU_INTERNAL_InitUniformBuffers(WebGPURenderer *renderer)
 {
+    WGPULimits deviceLimits = WGPU_LIMITS_INIT;
+    renderer->uniformBindingSize = UNIFORM_BUFFER_SIZE;
+    if (wgpuDeviceGetLimits(renderer->device, &deviceLimits) == WGPUStatus_Success &&
+        deviceLimits.maxUniformBufferBindingSize != WGPU_LIMIT_U64_UNDEFINED &&
+        deviceLimits.maxUniformBufferBindingSize < UNIFORM_BUFFER_SIZE) {
+        renderer->uniformBindingSize = (Uint32)deviceLimits.maxUniformBufferBindingSize;
+    }
+
     for (int i = 0; i < 12; i++) {
         // 1048576 == 1MiB == 2²⁰
         renderer->uniformBuffers[i] = WEBGPU_INTERNAL_CreateBufferContainer(renderer, 1048576, 0, WEBGPU_BUFFER_TYPE_UNIFORM, false, NULL);
@@ -6374,7 +6405,7 @@ static void WEBGPU_INTERNAL_InitUniformBuffers(WebGPURenderer *renderer)
 
             entries[j] = (WGPUBindGroupEntry){
                 .buffer = renderer->uniformBuffers[j + (i * 4)]->activeBuffer->buffer,
-                .size = UNIFORM_BUFFER_SIZE,
+                .size = renderer->uniformBindingSize,
                 .nextInChain = NULL,
                 .binding = j,
                 .offset = 0,

@@ -360,6 +360,28 @@ script separates them before converting, as a WebGPU backend will have to. It
 does not run a browser's uniformity analysis, and it does not cover the RmlUi
 renderer's shaders yet.
 
+### Browser shaders
+
+The browser build does not use those SPIR-V blobs. It loads the checked-in
+`src/shaders/compiled/*.wgsl`, compiled from the shaders' browser tier
+(`MU_WEB_GPU_TIER`, see `src/shaders/web_tier.hlsli`). In that tier, skinned draws
+read their bones and the terrain heights from textures, and there is no clip
+distance. WebGL2 and WebGPU compatibility mode have neither vertex storage
+buffers nor clip distances.
+
+After changing a shader, regenerate them and commit the result:
+
+```sh
+cmake --build <build folder> --target WebShaders
+```
+
+The target needs `glslangValidator`, naga 30.0.2 and Python 3. It is listed as
+unavailable when configuring without them; pass `-DGLSLANG_EXE=...` or
+`-DNAGA_EXE=...` if they are not on the PATH. When `spirv-cross` is found too, it
+also converts each shader to GLSL ES 3.00 in `<build folder>/web-shaders`, the
+language of the future WebGL client. `post_fsr_easu.frag` is left out because
+it needs texture gathers, which GLSL ES 3.00 lacks.
+
 ### No warnings
 
 The three player builds (Windows, Linux and macOS, editor and control socket OFF)

@@ -147,6 +147,13 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME vertex_data_texels_tests
+    SOURCES
+        test_vertex_data_texels.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Render/Renderer/VertexDataTexels.cpp
+)
+
+mu_add_test(
     NAME terrain_height_grid_tests
     SOURCES
         test_terrain_height_grid.cpp

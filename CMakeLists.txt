@@ -259,6 +259,9 @@ if(MU_ENABLE_SHADER_COMPILATION)
     )
 endif()
 
+# Target WebShaders: regenerates the browser's WGSL (and checks GLSL ES 3.00) from the HLSL's browser tier.
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/WebShaders.cmake")
+
 # glm is header-only. Its own CMakeLists.txt asks for CMake 3.6, which CMake 4 warns is deprecated, and only builds
 # an empty library around the headers, so the game takes the headers alone.
 FetchContent_Declare(glm
