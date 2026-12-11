@@ -2,15 +2,22 @@
 # What a target file sets is described in docs/build/README.md (Targets).
 
 set(MU_PLATFORM_SOURCES "posix")
-# No saved logins, shop downloads or CPU usage in the browser; the log also goes to the devtools console.
+# No saved logins, shop downloads or CPU usage in the browser; the log also goes to the devtools console. The user
+# folder lives in the page's memory and is kept in IndexedDB between visits (UserFilesIndexedDb.cpp and .js).
 set(MU_TARGET_ADAPTERS
   "Core/Platform/Adapters/UserFolderSdl.cpp"
-  "Core/Platform/Adapters/UserFilesOnDisk.cpp"
+  "Core/Platform/Adapters/UserFilesIndexedDb.cpp"
   "Core/Platform/Adapters/CredentialsUnavailable.cpp"
   "GameShop/FileDownloader/Adapters/ShopDownloadUnavailable.cpp"
   "Core/Utilities/Adapters/CpuUsageUnavailable.cpp"
   "Render/Renderer/Adapters/GpuDeviceSdlChoice.cpp"
   "Core/Utilities/Log/Adapters/LogSinksConsole.cpp")
+# Emscripten's IndexedDB file system, and the script that mounts the user folder on it before main.
+set(MU_TARGET_LINK_FILES
+  "${CMAKE_CURRENT_LIST_DIR}/../../src/source/Core/Platform/Adapters/UserFilesIndexedDb.js")
+set(MU_TARGET_LINK_OPTIONS
+  "-lidbfs.js"
+  "SHELL:--pre-js \"${MU_TARGET_LINK_FILES}\"")
 # JPEG textures decode through stb_image (Core/Platform/TurboJpegShim.cpp).
 set(MU_TARGET_DEPENDENCIES Cryptopp)
 
