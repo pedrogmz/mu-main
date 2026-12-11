@@ -91,7 +91,9 @@ TEST_CASE("MasterSkillTree.json: nodes have the values of MasterSkillTreeData.bm
 
     const MasterTreeNode* first = FindNode(loaded.nodes, MASTER_SKILL_TREE_CLASS_BLADEMASTER, 1);
     REQUIRE(first != nullptr);
-    CHECK(first->classes == MASTER_SKILL_TREE_CLASS_BLADEMASTER);
+    // The fork's tree gives the Dark Knight's nodes to the Grow Lancer and the Illusion Knight, too.
+    CHECK(first->classes == (MASTER_SKILL_TREE_CLASS_BLADEMASTER | MASTER_SKILL_TREE_CLASS_SHININGLANCER |
+                             MASTER_SKILL_TREE_CLASS_ILLUSIONMASTER));
     CHECK(first->column == 0);
     CHECK(first->skill == 300);
     CHECK(first->requiredPoints == 1);
@@ -131,9 +133,12 @@ TEST_CASE("MasterSkillTooltips.json: tooltips have the texts of MasterSkillToolt
 
     const MasterSkillTooltip* first = FindTooltip(loaded.tooltips, 300);
     REQUIRE(first != nullptr);
+    // The later-season classes share the tooltip, as they do the nodes of the fork's tree.
     CHECK(first->classes == (MASTER_SKILL_TREE_CLASS_BLADEMASTER | MASTER_SKILL_TREE_CLASS_GRANDMASTER |
                              MASTER_SKILL_TREE_CLASS_HIGHELF | MASTER_SKILL_TREE_CLASS_DIMENSIONMASTER |
-                             MASTER_SKILL_TREE_CLASS_DUELMASTER | MASTER_SKILL_TREE_CLASS_LORDEMPEROR));
+                             MASTER_SKILL_TREE_CLASS_DUELMASTER | MASTER_SKILL_TREE_CLASS_LORDEMPEROR |
+                             MASTER_SKILL_TREE_CLASS_SHININGLANCER | MASTER_SKILL_TREE_CLASS_GRANDRUNEMASTER |
+                             MASTER_SKILL_TREE_CLASS_ILLUSIONMASTER));
     CHECK(first->Text(MasterTooltipText::LevelLine).Get("en") == "Rank %d, Skill Level: %d/20");
     CHECK(first->Text(MasterTooltipText::PointsLine).Get("en") == "Required Point: %d point");
     CHECK(first->Text(MasterTooltipText::RankRequirement).IsEmpty());
