@@ -7004,6 +7004,12 @@ private:
         auto createShader = [&](const char* name, const char* stage, SDL_GPUShaderStage shaderStage, Uint32 numSamplers,
                                 Uint32 numStorageBuffers, Uint32 numUniformBuffers, bool fatal) -> SDL_GPUShader*
         {
+            if (!Render::ShipsShader(shaderFormat, std::string(name) + "." + stage))
+            {
+                mu::log::Get("render")->info("SDL_gpu -- {}.{} has no {} version; what it draws is unavailable", name,
+                                             stage, shaderFormat.extension);
+                return nullptr;
+            }
             const std::vector<Uint8> blob = LoadShaderBlob(name, stage, shaderFormat.extension);
             if (blob.empty())
             {

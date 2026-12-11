@@ -43,7 +43,24 @@ TEST_CASE("A device that accepts no shipped format gets none [render][shader_for
     CHECK(Render::PickShaderFormat(SDL_GPU_SHADERFORMAT_DXBC) == nullptr);
     CHECK(Render::PickShaderFormat(SDL_GPU_SHADERFORMAT_METALLIB) == nullptr);
     CHECK(Render::PickShaderFormat(SDL_GPU_SHADERFORMAT_INVALID) == nullptr);
+#ifdef __EMSCRIPTEN__
+    CHECK(Render::ShaderFormatNames() == "wgsl, gles, spv, dxil, msl");
+#else
     CHECK(Render::ShaderFormatNames() == "spv, dxil, msl");
+#endif
+}
+
+TEST_CASE("A format ships every shader but the ones it lists as missing [render][shader_formats]")
+{
+    const Render::ShaderFormat* vulkan = Render::PickShaderFormat(SDL_GPU_SHADERFORMAT_SPIRV);
+    REQUIRE(vulkan != nullptr);
+    CHECK(Render::ShipsShader(*vulkan, "post_fsr_easu.frag"));
+
+    const Render::ShaderFormat glslEs{SDL_GPU_SHADERFORMAT_INVALID, "", "gles", "main",
+                                      Render::kGlslEsMissingShaders};
+    CHECK_FALSE(Render::ShipsShader(glslEs, "post_fsr_easu.frag"));
+    CHECK(Render::ShipsShader(glslEs, "post_fsr_rcas.frag"));
+    CHECK(Render::ShipsShader(glslEs, "post_fsr_easu.vert"));
 }
 
 TEST_CASE("Each shipped format appears once [render][shader_formats]")

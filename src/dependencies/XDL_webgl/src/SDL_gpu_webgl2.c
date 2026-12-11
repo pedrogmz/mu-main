@@ -316,6 +316,19 @@ static bool WEBGL_INTERNAL_IsColorRenderable(WebGLRenderer *renderer, const WebG
     return format->renderable || (format->floatRenderable && renderer->colorBufferFloat);
 }
 
+// The most samples a renderbuffer of `format` takes, as GL reports it: 0 when it cannot be multisampled (integer
+// formats, or float formats without EXT_color_buffer_float).
+static GLint WEBGL_INTERNAL_MaxSamples(WebGLRenderer *renderer, const WebGLFormat *format)
+{
+    if (!format->depth && !WEBGL_INTERNAL_IsColorRenderable(renderer, format)) {
+        return 0;
+    }
+    // The counts come largest first.
+    GLint maxSamples = 0;
+    glGetInternalformativ(GL_RENDERBUFFER, format->internalFormat, GL_SAMPLES, 1, &maxSamples);
+    return maxSamples;
+}
+
 // RGBA <-> BGRA in place, for B8G8R8A8 textures, which WebGL stores as RGBA.
 static void WEBGL_INTERNAL_SwapRedBlue(Uint8 *pixels, size_t count)
 {
@@ -480,10 +493,7 @@ static SDL_GPUTexture *WEBGL_CreateTexture(SDL_GPURenderer *driverData, const SD
     texture->target = WEBGL_INTERNAL_TextureTarget(createinfo->type);
 
     if (createinfo->sample_count > SDL_GPU_SAMPLECOUNT_1) {
-        GLsizei samples = 1 << createinfo->sample_count;
-        if (samples > renderer->maxSamples) {
-            samples = renderer->maxSamples;
-        }
+        const GLsizei samples = SDL_min(1 << createinfo->sample_count, WEBGL_INTERNAL_MaxSamples(renderer, &format));
         glGenRenderbuffers(1, &texture->renderbuffer);
         glBindRenderbuffer(GL_RENDERBUFFER, texture->renderbuffer);
         glRenderbufferStorageMultisample(GL_RENDERBUFFER, samples, format.internalFormat, createinfo->width,
@@ -2080,10 +2090,7 @@ static bool WEBGL_SupportsSampleCount(SDL_GPURenderer *driverData, SDL_GPUTextur
         return true;
     }
     const WebGLFormat glFormat = WEBGL_INTERNAL_Format(format);
-    // Multisampled float targets need more than WebGL2 promises.
-    const bool fixedPoint = glFormat.renderable && glFormat.format != GL_RED_INTEGER &&
-                            glFormat.format != GL_RG_INTEGER && glFormat.format != GL_RGBA_INTEGER;
-    return (fixedPoint || glFormat.depth) && (1 << desiredSampleCount) <= renderer->maxSamples;
+    return glFormat.internalFormat != 0 && (1 << desiredSampleCount) <= WEBGL_INTERNAL_MaxSamples(renderer, &glFormat);
 }
 
 static SDL_PropertiesID WEBGL_GetDeviceProperties(SDL_GPUDevice *device)

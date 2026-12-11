@@ -231,6 +231,12 @@ mu_add_test(
     LINK_LIBS
         SDL3::SDL3
 )
+if(EMSCRIPTEN)
+    # The browser's formats (WGSL, GLSL ES) come from the XDL headers.
+    target_include_directories(gpu_shader_formats_tests PRIVATE
+        ${CMAKE_SOURCE_DIR}/src/dependencies/XDL_wgpu/include
+        ${CMAKE_SOURCE_DIR}/src/dependencies/XDL_webgl/include)
+endif()
 
 mu_add_test(
     NAME gpu_skinning_path_tests
