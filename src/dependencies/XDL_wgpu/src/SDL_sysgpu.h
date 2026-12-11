@@ -1204,6 +1204,7 @@ extern SDL_GPUBootstrap D3D12Driver;
 extern SDL_GPUBootstrap MetalDriver;
 extern SDL_GPUBootstrap PrivateGPUDriver;
 extern SDL_GPUBootstrap WebGPUDriver;
+extern SDL_GPUBootstrap WebGL2Driver; // XDL_webgl
 
 #ifdef __cplusplus
 }

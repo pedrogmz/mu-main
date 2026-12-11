@@ -24,7 +24,7 @@ If a future SDL release adds `SDL_GPU*` functions, the link fails with `duplicat
 
 The library is built against SDL `release-3.4.16` (git submodule `external/SDL`) and links against any 3.4.x `libSDL3.a`: the public GPU function set and the internal helpers the backend uses (`SDL_CreateHashTable` family, `SDL_GetVideoDevice`, `SDL_DebugLogBackend`) are unchanged from 3.4.0 to 3.4.16. SDL 3.2.x is not supported.
 
-`src/SDL_gpu.c` and `src/SDL_sysgpu.h` are copies from the pinned SDL and are owned by this repository. `SDL_gpu.c` has three changes: it includes `XDL_wgpu.h`, its backend table is `{ &WebGPUDriver, NULL }`, and it maps `SDL_GPU_SHADERFORMAT_WGSL` to `SDL_PROP_GPU_DEVICE_CREATE_SHADERS_WGSL_BOOLEAN`. `SDL_sysgpu.h` has one: it declares `WebGPUDriver`.
+`src/SDL_gpu.c` and `src/SDL_sysgpu.h` are copies from the pinned SDL and are owned by this repository. `SDL_gpu.c` has these changes: it includes `XDL_wgpu.h` and `XDL_webgl.h`; its backend table is `{ &WebGPUDriver, &WebGL2Driver, NULL }`; it maps `SDL_GPU_SHADERFORMAT_WGSL` and `SDL_GPU_SHADERFORMAT_GLSL_ES` to their create properties; and when no driver is named, a backend whose `CreateDevice` fails hands over to the next one that accepts the request. `SDL_sysgpu.h` declares `WebGPUDriver` and `WebGL2Driver`. In mu-main, `WebGL2Driver` is the WebGL2 backend in `../XDL_webgl`; this library on its own does not ship it.
 
 ## Shader format: WGSL
 
@@ -171,7 +171,7 @@ Relative to the backend as copied into this repository:
 1. Includes the Emscripten port's `<webgpu/webgpu.h>` and this repository's `XDL_wgpu.h` instead of the fork's bundled `webgpu.h` and SDL header additions.
 2. Surface creation calls `XDL_WGPU_CreateSurface()` (in `src/XDL_wgpu_surface.c`) instead of the `SDL_WGPU_CreateSurface()` video-backend hook, which does not exist outside the fork, and sets `selector.length`, which the original leaves unset.
 3. The four OpenXR vtable functions are removed, because SDL 3.4.16's `SDL_sysgpu.h` has no XR slots, and the `WGPUFeatureName_SubgroupSizeControl` case is dropped, because the pinned port header does not declare it.
-4. `WEBGPU_PrepareDriver()` requires `SDL_PROP_GPU_DEVICE_CREATE_SHADERS_WGSL_BOOLEAN`, like the other SDL backends require their own shader format.
+4. `WEBGPU_PrepareDriver()` requires `SDL_PROP_GPU_DEVICE_CREATE_SHADERS_WGSL_BOOLEAN`, like the other SDL backends require their own shader format, and declines when the browser has no `navigator.gpu`, so the next backend gets the request.
 5. `WEBGPU_DownloadFromTexture()` was rewritten: it passed `source->layer` as `depthOrArrayLayers` (0 for 2D, copying nothing), ignored `mip_level` and `layer`, ignored `pixels_per_row` / `rows_per_layer` and wrote 256-byte-padded rows into the app's buffer, and did not reference-count the resources it used. Downloads now copy into a staging buffer and are repacked into the app's layout when the transfer buffer is mapped; `WEBGPU_DownloadFromBuffer()` goes through the same path so downloads replay in submission order.
 
 ## License

@@ -131,6 +131,8 @@ if (EMSCRIPTEN)
     "${CMAKE_CURRENT_SOURCE_DIR}/dependencies/XDL_wgpu/src/SDL_gpu.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/dependencies/XDL_wgpu/src/SDL_gpu_webgpu.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/dependencies/XDL_wgpu/src/XDL_wgpu_surface.c"
+    # WebGL2, for browsers whose WebGPU gives no device; SDL_gpu.c falls back to it.
+    "${CMAKE_CURRENT_SOURCE_DIR}/dependencies/XDL_webgl/src/SDL_gpu_webgl2.c"
   )
   get_target_property(sdl_include_dirs SDL3-static INCLUDE_DIRECTORIES)
   get_target_property(sdl_compile_defs SDL3-static COMPILE_DEFINITIONS)
@@ -138,6 +140,7 @@ if (EMSCRIPTEN)
 
   target_include_directories(XDL_wgpu PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/dependencies/XDL_wgpu/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/dependencies/XDL_webgl/include"
     PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/dependencies/XDL_wgpu/src"
     ${sdl_include_dirs}
@@ -152,7 +155,7 @@ if (EMSCRIPTEN)
   endif()
   target_compile_options(XDL_wgpu PRIVATE --use-port=emdawnwebgpu)
   target_link_libraries(XDL_wgpu PUBLIC SDL3::Headers)
-  target_link_options(XDL_wgpu INTERFACE --use-port=emdawnwebgpu)
+  target_link_options(XDL_wgpu INTERFACE --use-port=emdawnwebgpu -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2)
 endif()
 set(_saved_BUILD_SHARED_LIBS "${BUILD_SHARED_LIBS}")
 set(BUILD_SHARED_LIBS OFF)
