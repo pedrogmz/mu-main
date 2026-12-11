@@ -1832,8 +1832,8 @@ TEST_CASE("The tooltip's class lines and the boots' and gloves' lines come from 
 
     // A level the class skips names its next class, the first that can use the item (a Magic Gladiator's second is
     // the Dual Master); a level above the third names no class, so the row is left out.
-    BYTE(&required)[MAX_CLASS] = ItemAttribute[Data::Items::MakeItemType(7, 1)].RequireClass;
-    std::array<BYTE, MAX_CLASS> savedClasses{};
+    BYTE(&required)[MAX_ITEM_CLASS] = ItemAttribute[Data::Items::MakeItemType(7, 1)].RequireClass;
+    std::array<BYTE, MAX_ITEM_CLASS> savedClasses{};
     std::copy(std::begin(required), std::end(required), savedClasses.begin());
     required[CLASS_DARK] = 2;
     required[CLASS_DARK_LORD] = 4;
