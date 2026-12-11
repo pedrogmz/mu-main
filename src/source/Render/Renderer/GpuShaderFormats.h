@@ -2,6 +2,7 @@
 
 #include <SDL3/SDL_gpu.h>
 #ifdef __EMSCRIPTEN__
+#include <XDL_webgl.h>
 #include <XDL_wgpu.h>
 #endif
 
@@ -25,6 +26,8 @@ inline constexpr std::array kShaderFormats{
 #ifdef __EMSCRIPTEN__
     // The browser's WebGPU backend (XDL_wgpu) takes WGSL source.
     ShaderFormat{SDL_GPU_SHADERFORMAT_WGSL, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_WGSL_BOOLEAN, "wgsl", "main"},
+    // Its WebGL2 fallback (XDL_webgl) takes GLSL ES 3.00 source.
+    ShaderFormat{SDL_GPU_SHADERFORMAT_GLSL_ES, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_GLSL_ES_BOOLEAN, "gles", "main"},
 #endif
     ShaderFormat{SDL_GPU_SHADERFORMAT_SPIRV, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_SPIRV_BOOLEAN, "spv", "main"},
     ShaderFormat{SDL_GPU_SHADERFORMAT_DXIL, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_DXIL_BOOLEAN, "dxil", "main"},
