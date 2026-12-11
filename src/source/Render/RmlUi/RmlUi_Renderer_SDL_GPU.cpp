@@ -1,5 +1,6 @@
 #include "RmlUi_Renderer_SDL_GPU.h"
 #include "RmlUi_SDL_GPU/compiled/ShadersCompiled.h"
+#include "RmlUi_Shaders_GLES.h"
 #include "RmlUi_Shaders_WGSL.h"
 #include <RmlUi/Core/Core.h>
 #include <RmlUi/Core/DecorationTypes.h>
@@ -9,6 +10,9 @@
 #include <RmlUi/Core/SystemInterface.h>
 #include <RmlUi/Core/Types.h>
 #include <SDL3_image/SDL_image.h>
+#ifdef __EMSCRIPTEN__
+	#include <XDL_webgl.h>
+#endif
 #include <algorithm>
 #include <cstring>
 
@@ -60,19 +64,33 @@ static SDL_GPUShader* CreateShaderFromMemory(SDL_GPUDevice* device, const Shader
 	SDL_GPUShaderFormat sdl_shader_format = SDL_GetGPUShaderFormats(device);
 	ShaderFormat format = ShaderFormatCount;
 	const char* entrypoint = nullptr;
-	const char* wgsl_code = nullptr;
+	// WGSL and GLSL ES ship as source text rather than as blobs.
+	const char* source_code = nullptr;
 
 	if (sdl_shader_format & SDL_GPU_SHADERFORMAT_WGSL)
 	{
 		sdl_shader_format = SDL_GPU_SHADERFORMAT_WGSL;
 		entrypoint = "main";
-		wgsl_code = RmlUi_WGSL::GetShaderSource(shader.id);
-		if (!wgsl_code)
+		source_code = RmlUi_WGSL::GetShaderSource(shader.id);
+		if (!source_code)
 		{
 			Log::Message(Log::LT_ERROR, "WGSL shader not implemented for id %d", shader.id);
 			return nullptr;
 		}
 	}
+#ifdef __EMSCRIPTEN__
+	else if (sdl_shader_format & SDL_GPU_SHADERFORMAT_GLSL_ES)
+	{
+		sdl_shader_format = SDL_GPU_SHADERFORMAT_GLSL_ES;
+		entrypoint = "main";
+		source_code = RmlUi_GLES::GetShaderSource(shader.id);
+		if (!source_code)
+		{
+			Log::Message(Log::LT_ERROR, "GLSL ES shader not implemented for id %d", shader.id);
+			return nullptr;
+		}
+	}
+#endif
 	else if (sdl_shader_format & SDL_GPU_SHADERFORMAT_SPIRV)
 	{
 		sdl_shader_format = SDL_GPU_SHADERFORMAT_SPIRV;
@@ -97,10 +115,10 @@ static SDL_GPUShader* CreateShaderFromMemory(SDL_GPUDevice* device, const Shader
 		return nullptr;
 	}
 	SDL_GPUShaderCreateInfo info{};
-	if (wgsl_code != nullptr)
+	if (source_code != nullptr)
 	{
-		info.code = reinterpret_cast<const Uint8*>(wgsl_code);
-		info.code_size = strlen(wgsl_code);
+		info.code = reinterpret_cast<const Uint8*>(source_code);
+		info.code_size = strlen(source_code);
 	}
 	else
 	{

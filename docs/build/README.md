@@ -363,7 +363,8 @@ renderer's shaders yet.
 ### Browser shaders
 
 The browser build does not use those SPIR-V blobs. It loads the checked-in
-`src/shaders/compiled/*.wgsl`, compiled from the shaders' browser tier
+`src/shaders/compiled/*.wgsl` on WebGPU and `src/shaders/compiled/*.gles`
+(GLSL ES 3.00) on WebGL2, both compiled from the shaders' browser tier
 (`MU_WEB_GPU_TIER`, see `src/shaders/web_tier.hlsli`). In that tier, skinned draws
 read their bones and the terrain heights from textures, and there is no clip
 distance. WebGL2 and WebGPU compatibility mode have neither vertex storage
@@ -375,12 +376,17 @@ After changing a shader, regenerate them and commit the result:
 cmake --build <build folder> --target WebShaders
 ```
 
-The target needs `glslangValidator`, naga 30.0.2 and Python 3. It is listed as
-unavailable when configuring without them; pass `-DGLSLANG_EXE=...` or
-`-DNAGA_EXE=...` if they are not on the PATH. When `spirv-cross` is found too, it
-also converts each shader to GLSL ES 3.00 in `<build folder>/web-shaders`, the
-language of the future WebGL client. `post_fsr_easu.frag` is left out because
-it needs texture gathers, which GLSL ES 3.00 lacks.
+The target needs `glslangValidator`, naga 30.0.2, `spirv-cross` and Python 3. It
+is listed as unavailable when configuring without them; pass `-DGLSLANG_EXE=...`,
+`-DNAGA_EXE=...` or `-DSPIRV_CROSS_EXE=...` if they are not on the PATH. It also
+regenerates `src/source/Render/RmlUi/RmlUi_Shaders_GLES.h`, RmlUi's shaders in
+GLSL ES. `post_fsr_easu.frag` has no GLSL ES version because it needs texture
+gathers, which GLSL ES 3.00 lacks, so WebGL2 has no FSR upscaling.
+
+The browser picks WebGPU and falls back to WebGL2 when WebGPU is missing or gives
+no device (`src/dependencies/XDL_webgl`). Setting the `SDL_GPU_DRIVER`
+environment variable to `webgl` or `webgpu` (in a `Module.preRun` function, via
+`ENV`) forces one.
 
 ### No warnings
 

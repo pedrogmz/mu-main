@@ -1,0 +1,61 @@
+#version 300 es
+precision mediump float;
+precision highp int;
+
+struct FSInput
+{
+    highp vec4 pos;
+    highp vec2 uv;
+    highp vec4 color;
+};
+
+layout(std140) uniform mu_fs_ub0
+{
+    uint coverageMode;
+    uint alphaDiscardEnabled;
+    highp float alphaThreshold;
+    uint alphaToCoverage;
+    highp float fogStart;
+    highp float fogEnd;
+    highp vec4 fogColor;
+} _55;
+
+uniform highp sampler2D mu_fs_t0;
+
+in highp vec2 mu_v0;
+in highp vec4 mu_v1;
+
+highp float Dither(highp vec2 position)
+{
+    return fract(52.98291778564453125 * fract(dot(position, vec2(0.067110560834407806396484375, 0.005837149918079376220703125))));
+}
+
+void _main(FSInput _input)
+{
+    highp vec4 texel = texture(mu_fs_t0, _input.uv) * _input.color;
+    if (_55.coverageMode == 0u)
+    {
+        if (((_55.alphaDiscardEnabled != 0u) || (_55.alphaToCoverage != 0u)) && (texel.w <= _55.alphaThreshold))
+        {
+            discard;
+        }
+        return;
+    }
+    highp float coverage = (_55.coverageMode == 1u) ? texel.w : (max(texel.x, max(texel.y, texel.z)) * texel.w);
+    highp vec2 param = _input.pos.xy;
+    if (coverage <= Dither(param))
+    {
+        discard;
+    }
+}
+
+void main()
+{
+    FSInput _input;
+    _input.pos = gl_FragCoord;
+    _input.uv = mu_v0;
+    _input.color = mu_v1;
+    FSInput param = _input;
+    _main(param);
+}
+

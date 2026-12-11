@@ -1,0 +1,72 @@
+#version 300 es
+precision mediump float;
+precision highp int;
+
+struct FSInput
+{
+    highp vec4 pos;
+    highp vec2 uv;
+    highp vec4 color;
+    highp float fogFactor;
+};
+
+layout(std140) uniform mu_fs_ub0
+{
+    uint fogEnabled;
+    uint alphaDiscardEnabled;
+    highp float alphaThreshold;
+    uint alphaToCoverage;
+    highp float fogStart;
+    highp float fogEnd;
+    highp vec4 fogColor;
+} _40;
+
+uniform highp sampler2D mu_fs_t0;
+
+in highp vec2 mu_v0;
+in highp vec4 mu_v1;
+in highp float mu_v2;
+layout(location = 0) out highp vec4 _entryPointOutput;
+
+highp vec4 _main(FSInput _input)
+{
+    highp vec4 color = texture(mu_fs_t0, _input.uv) * _input.color;
+    if (_40.alphaToCoverage != 0u)
+    {
+        highp float edge = clamp(((color.w - _40.alphaThreshold) / max(fwidth(color.w), 9.9999997473787516355514526367188e-05)) + 0.5, 0.0, 1.0);
+        color.w *= edge;
+        if (color.w <= 0.0)
+        {
+            discard;
+        }
+    }
+    else
+    {
+        if ((_40.alphaDiscardEnabled != 0u) && (color.w <= _40.alphaThreshold))
+        {
+            discard;
+        }
+    }
+    if (_40.fogEnabled != 0u)
+    {
+        highp vec4 _106 = color;
+        highp vec3 _111 = mix(_40.fogColor.xyz, _106.xyz, vec3(_input.fogFactor));
+        color.x = _111.x;
+        color.y = _111.y;
+        color.z = _111.z;
+    }
+    return color;
+}
+
+void main()
+{
+    FSInput _input;
+    _input.pos = gl_FragCoord;
+    _input.uv = mu_v0;
+    _input.color = mu_v1;
+    _input.fogFactor = mu_v2;
+    FSInput param = _input;
+    highp vec4 _143 = _main(param);
+    _entryPointOutput = _143;
+}
+

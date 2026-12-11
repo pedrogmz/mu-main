@@ -1,0 +1,241 @@
+#version 300 es
+
+struct VSInput
+{
+    vec3 pos;
+    vec4 color;
+    int positionBoneIndex;
+    uvec4 joints;
+    vec4 weights;
+};
+
+struct VSOutput
+{
+    vec4 pos;
+    vec2 uv;
+    vec4 color;
+    float fogFactor;
+};
+
+layout(std140) uniform mu_vs_ub0
+{
+    layout(row_major) mat4 mvp;
+    vec4 bodyOriginAndScale;
+    vec4 boneScaleAndRestPoseScale;
+    uvec4 palette;
+    vec4 lightDirection;
+    vec4 fogParameters;
+    uvec4 textureCoordinateMode;
+    vec4 chromeParameters;
+    vec4 textureCoordinateParameters;
+} _94;
+
+layout(std140) uniform mu_vs_ub1
+{
+    vec4 shadowOrigin;
+    vec4 shadowProjection;
+} _105;
+
+uniform highp usampler2D mu_vs_t0;
+uniform highp usampler2D mu_vs_t1;
+
+layout(location = 0) in vec3 input_pos;
+layout(location = 3) in vec4 input_color;
+layout(location = 4) in int input_positionBoneIndex;
+layout(location = 6) in uvec4 input_joints;
+layout(location = 7) in vec4 input_weights;
+out vec2 mu_v0;
+out vec4 mu_v1;
+out float mu_v2;
+
+highp mat4 spvWorkaroundRowMajor(highp mat4 wrap) { return wrap; }
+mediump mat4 spvWorkaroundRowMajorMP(mediump mat4 wrap) { return wrap; }
+
+ivec3 WebTierTexel(uint index, uint width)
+{
+    return ivec3(int(index % width), int(index / width), 0);
+}
+
+vec4 loadBoneRow(uint row)
+{
+    uint param = row;
+    uint param_1 = 1024u;
+    uint param_2 = row;
+    uint param_3 = 1024u;
+    return uintBitsToFloat(texelFetch(mu_vs_t0, WebTierTexel(param, param_1).xy, WebTierTexel(param_2, param_3).z));
+}
+
+vec3 skinWeightedPosition(vec3 position, uvec4 joints, vec4 weights)
+{
+    vec4 bindPosition = vec4(position, 1.0);
+    vec3 transformed = vec3(0.0);
+    for (uint k = 0u; k < 4u; k++)
+    {
+        if ((weights[k] > 0.0) && (joints[k] < _94.palette.y))
+        {
+            uint row = _94.palette.x + (joints[k] * 3u);
+            uint param = row;
+            uint param_1 = row + 1u;
+            uint param_2 = row + 2u;
+            transformed += (vec3(dot(loadBoneRow(param), bindPosition), dot(loadBoneRow(param_1), bindPosition), dot(loadBoneRow(param_2), bindPosition)) * weights[k]);
+        }
+    }
+    if (_94.palette.z != 0u)
+    {
+        transformed = _94.bodyOriginAndScale.xyz + (transformed * _94.bodyOriginAndScale.w);
+    }
+    return transformed;
+}
+
+vec3 transformPosition(vec3 position, int boneIndex)
+{
+    if ((boneIndex < 0) || (boneIndex >= int(_94.palette.y)))
+    {
+        return position;
+    }
+    uint row = _94.palette.x + (uint(boneIndex) * 3u);
+    uint param = row;
+    vec4 row0 = loadBoneRow(param);
+    uint param_1 = row + 1u;
+    vec4 row1 = loadBoneRow(param_1);
+    uint param_2 = row + 2u;
+    vec4 row2 = loadBoneRow(param_2);
+    vec3 transformed;
+    if (_94.boneScaleAndRestPoseScale.x == 1.0)
+    {
+        float restScale = (_94.boneScaleAndRestPoseScale.y != 0.0) ? _94.boneScaleAndRestPoseScale.y : 1.0;
+        vec4 restPosition = vec4(position * restScale, 1.0);
+        transformed = vec3(dot(row0, restPosition), dot(row1, restPosition), dot(row2, restPosition));
+    }
+    else
+    {
+        transformed = vec3(dot(row0.xyz, position), dot(row1.xyz, position), dot(row2.xyz, position));
+        transformed = (transformed * _94.boneScaleAndRestPoseScale.x) + vec3(row0.w, row1.w, row2.w);
+    }
+    if (_94.palette.z != 0u)
+    {
+        transformed = _94.bodyOriginAndScale.xyz + (transformed * _94.bodyOriginAndScale.w);
+    }
+    return transformed;
+}
+
+vec3 skinnedPosition(VSInput _input)
+{
+    if (_input.weights.x > 0.0)
+    {
+        vec3 param = _input.pos;
+        uvec4 param_1 = _input.joints;
+        vec4 param_2 = _input.weights;
+        return skinWeightedPosition(param, param_1, param_2);
+    }
+    vec3 param_3 = _input.pos;
+    int param_4 = _input.positionBoneIndex;
+    return transformPosition(param_3, param_4);
+}
+
+vec3 shearShadow(vec3 position)
+{
+    vec3 relative = position - _105.shadowOrigin.xyz;
+    vec2 axis = vec2(cos(_105.shadowProjection.w), sin(_105.shadowProjection.w));
+    float along = dot(relative.xy, axis);
+    float _131 = relative.z;
+    float _139 = relative.z;
+    vec3 _146 = relative;
+    vec2 _148 = _146.xy + (axis * ((_131 * (along + _105.shadowProjection.x)) / (_139 - _105.shadowProjection.y)));
+    relative.x = _148.x;
+    relative.y = _148.y;
+    return relative + _105.shadowOrigin.xyz;
+}
+
+uint loadTerrainWord(uint word)
+{
+    uint param = word;
+    uint param_1 = 256u;
+    uint param_2 = word;
+    uint param_3 = 256u;
+    return texelFetch(mu_vs_t1, WebTierTexel(param, param_1).xy, WebTierTexel(param_2, param_3).z).x;
+}
+
+float terrainCornerHeight(int x, int y)
+{
+    uint param = (uint(y & 255) * 256u) + uint(x & 255);
+    return uintBitsToFloat(loadTerrainWord(param));
+}
+
+float terrainHeight(inout float x, inout float y)
+{
+    if (((_105.shadowProjection.z == 0.0) || (x < 0.0)) || (y < 0.0))
+    {
+        return 0.0;
+    }
+    x /= 100.0;
+    y /= 100.0;
+    int xi = int(x);
+    int yi = int(y);
+    uint index = uint((yi * 256) + xi);
+    uint param = 65536u + (index >> uint(5));
+    if ((index >= 65536u) || (((loadTerrainWord(param) >> (index & 31u)) & 1u) != 0u))
+    {
+        return _105.shadowOrigin.w;
+    }
+    float xd = x - float(xi);
+    float yd = y - float(yi);
+    int param_1 = xi;
+    int param_2 = yi;
+    float h1 = terrainCornerHeight(param_1, param_2);
+    int param_3 = xi;
+    int param_4 = yi + 1;
+    float h2 = terrainCornerHeight(param_3, param_4);
+    int param_5 = xi + 1;
+    int param_6 = yi;
+    float h3 = terrainCornerHeight(param_5, param_6);
+    int param_7 = xi + 1;
+    int param_8 = yi + 1;
+    float h4 = terrainCornerHeight(param_7, param_8);
+    float left = h1 + ((h2 - h1) * yd);
+    float right = h3 + ((h4 - h3) * yd);
+    return left + ((right - left) * xd);
+}
+
+vec4 clipPosition(vec3 position)
+{
+    return vec4(position, 1.0) * spvWorkaroundRowMajor(_94.mvp);
+}
+
+VSOutput _main(VSInput _input)
+{
+    VSInput param = _input;
+    vec3 param_1 = skinnedPosition(param);
+    vec3 position = shearShadow(param_1);
+    float param_2 = position.x;
+    float param_3 = position.y;
+    float _554 = terrainHeight(param_2, param_3);
+    position.z = _554 + 5.0;
+    vec3 param_4 = position;
+    VSOutput _output;
+    _output.pos = clipPosition(param_4);
+    _output.uv = vec2(0.0);
+    _output.color = _input.color;
+    float range = _94.fogParameters.y - _94.fogParameters.x;
+    _output.fogFactor = (range > 0.001000000047497451305389404296875) ? clamp((_94.fogParameters.y - abs(_output.pos.w)) / range, 0.0, 1.0) : 1.0;
+    return _output;
+}
+
+void main()
+{
+    VSInput _input;
+    _input.pos = input_pos;
+    _input.color = input_color;
+    _input.positionBoneIndex = input_positionBoneIndex;
+    _input.joints = input_joints;
+    _input.weights = input_weights;
+    VSInput param = _input;
+    VSOutput flattenTemp = _main(param);
+    gl_Position = flattenTemp.pos;
+    mu_v0 = flattenTemp.uv;
+    mu_v1 = flattenTemp.color;
+    mu_v2 = flattenTemp.fogFactor;
+    gl_Position.z = 2.0 * gl_Position.z - gl_Position.w;
+    gl_Position.y = -gl_Position.y;
+}
+

@@ -1,0 +1,36 @@
+#version 300 es
+
+struct VSInput
+{
+    uint vertexId;
+};
+
+struct VSOutput
+{
+    vec4 pos;
+    vec2 uv;
+};
+
+out vec2 mu_v0;
+
+VSOutput _main(VSInput _input)
+{
+    vec2 uv = vec2(float((_input.vertexId << uint(1)) & 2u), float(_input.vertexId & 2u));
+    VSOutput o;
+    o.pos = vec4((uv.x * 2.0) - 1.0, 1.0 - (uv.y * 2.0), 0.0, 1.0);
+    o.uv = uv;
+    return o;
+}
+
+void main()
+{
+    VSInput _input;
+    _input.vertexId = uint(gl_VertexID);
+    VSInput param = _input;
+    VSOutput flattenTemp = _main(param);
+    gl_Position = flattenTemp.pos;
+    mu_v0 = flattenTemp.uv;
+    gl_Position.z = 2.0 * gl_Position.z - gl_Position.w;
+    gl_Position.y = -gl_Position.y;
+}
+

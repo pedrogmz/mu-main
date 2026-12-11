@@ -21,6 +21,7 @@
 #include "SDL_internal.h"
 #include "SDL_sysgpu.h"
 #include "XDL_wgpu.h"
+#include "XDL_webgl.h"
 
 // FIXME: This could probably use SDL_ObjectValid
 #define CHECK_DEVICE_MAGIC(device, retval)  \
@@ -314,6 +315,7 @@ static bool TextureFormatIsComputeWritable[] = {
 #ifndef SDL_GPU_DISABLED
 static const SDL_GPUBootstrap *backends[] = {
     &WebGPUDriver,
+    &WebGL2Driver,
     NULL
 };
 #endif // !SDL_GPU_DISABLED
@@ -586,7 +588,8 @@ static void SDL_GPU_CheckComputeBindings(SDL_GPUComputePass *compute_pass)
 // Driver Functions
 
 #ifndef SDL_GPU_DISABLED
-static const SDL_GPUBootstrap * SDL_GPUSelectBackend(SDL_PropertiesID props)
+// XDL: the first backend from `first` on that can take the request; SDL_GPUSelectBackend starts at the first one.
+static const SDL_GPUBootstrap * SDL_GPUSelectBackendFrom(SDL_PropertiesID props, Uint32 first)
 {
     Uint32 i;
     const char *gpudriver;
@@ -616,7 +619,7 @@ static const SDL_GPUBootstrap * SDL_GPUSelectBackend(SDL_PropertiesID props)
         return NULL;
     }
 
-    for (i = 0; backends[i]; i += 1) {
+    for (i = first; backends[i]; i += 1) {
         if (backends[i]->PrepareDriver(_this, props)) {
             return backends[i];
         }
@@ -624,6 +627,26 @@ static const SDL_GPUBootstrap * SDL_GPUSelectBackend(SDL_PropertiesID props)
 
     SDL_SetError("No supported SDL_GPU backend found!");
     return NULL;
+}
+
+static const SDL_GPUBootstrap * SDL_GPUSelectBackend(SDL_PropertiesID props)
+{
+    return SDL_GPUSelectBackendFrom(props, 0);
+}
+
+// XDL: whether a driver was named, which then has no fallback.
+static bool SDL_GPUDriverNamed(SDL_PropertiesID props)
+{
+    return SDL_GetHint(SDL_HINT_GPU_DRIVER) != NULL ||
+           SDL_GetStringProperty(props, SDL_PROP_GPU_DEVICE_CREATE_NAME_STRING, NULL) != NULL;
+}
+
+static Uint32 SDL_GPUBackendIndex(const SDL_GPUBootstrap *backend)
+{
+    Uint32 i;
+    for (i = 0; backends[i] && backends[i] != backend; i += 1) {
+    }
+    return i;
 }
 
 static void SDL_GPU_FillProperties(
@@ -652,6 +675,9 @@ static void SDL_GPU_FillProperties(
     }
     if (format_flags & SDL_GPU_SHADERFORMAT_WGSL) {
         SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_WGSL_BOOLEAN, true);
+    }
+    if (format_flags & SDL_GPU_SHADERFORMAT_GLSL_ES) {
+        SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_GLSL_ES_BOOLEAN, true);
     }
     SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_DEBUGMODE_BOOLEAN, debug_mode);
     SDL_SetStringProperty(props, SDL_PROP_GPU_DEVICE_CREATE_NAME_STRING, name);
@@ -718,6 +744,16 @@ SDL_GPUDevice *SDL_CreateGPUDeviceWithProperties(SDL_PropertiesID props)
         preferLowPower = SDL_GetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_PREFERLOWPOWER_BOOLEAN, false);
 
         result = selectedBackend->CreateDevice(debug_mode, preferLowPower, props);
+        // XDL: a backend that gets no device (WebGPU in a browser without an adapter) hands over to the next one,
+        // unless the caller named it.
+        while (result == NULL && !SDL_GPUDriverNamed(props)) {
+            selectedBackend = SDL_GPUSelectBackendFrom(props, SDL_GPUBackendIndex(selectedBackend) + 1);
+            if (selectedBackend == NULL) {
+                break;
+            }
+            SDL_DebugLogBackend("gpu", selectedBackend->name);
+            result = selectedBackend->CreateDevice(debug_mode, preferLowPower, props);
+        }
         if (result != NULL) {
             result->backend = selectedBackend->name;
             result->debug_mode = debug_mode;

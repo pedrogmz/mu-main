@@ -1,0 +1,127 @@
+#version 300 es
+precision mediump float;
+precision highp int;
+
+struct FSInput
+{
+    highp vec4 pos;
+    highp vec2 uv;
+    highp vec4 color;
+    highp float fogFactor;
+    highp float eyeDepth;
+};
+
+layout(std140) uniform mu_fs_ub1
+{
+    highp vec4 sceneLightDirection;
+    highp vec4 sceneLightColor;
+    highp vec4 diffuseCurve;
+    highp vec4 rimParameters;
+    highp vec4 specularParameters;
+    highp vec4 sceneFogColor;
+    highp vec4 sceneFogParameters;
+    highp vec4 cameraPosition;
+    layout(row_major) highp mat4 sunViewProjection;
+    highp vec4 sunShadowParameters;
+    highp vec4 lightingParameters;
+    highp vec4 cloudParameters;
+    highp vec4 cloudOffset;
+    highp vec4 skyFill;
+    highp vec4 sunTowards;
+    highp vec4 sunColor;
+} _40;
+
+layout(std140) uniform mu_fs_ub0
+{
+    uint fogEnabled;
+    uint alphaDiscardEnabled;
+    highp float alphaThreshold;
+    uint alphaToCoverage;
+    highp float fogStart;
+    highp float fogEnd;
+    highp vec2 fogPadding;
+    highp vec4 fogColor;
+} _124;
+
+uniform highp sampler2D mu_fs_t0;
+
+in highp vec2 mu_v0;
+in highp vec4 mu_v1;
+in highp float mu_v2;
+in highp float mu_v3;
+layout(location = 0) out highp vec4 _entryPointOutput;
+
+highp vec3 TexelColor(highp vec3 texel)
+{
+    return texel;
+}
+
+highp vec3 PaintedColor(highp vec3 color)
+{
+    return color;
+}
+
+highp vec3 DrawColor(highp vec3 color)
+{
+    return color;
+}
+
+highp vec3 DrawFogColor()
+{
+    return _40.sceneFogColor.xyz;
+}
+
+highp float EnhancedFogAmount(highp float eyeDepth)
+{
+    highp float scaledDistance = max(eyeDepth - _40.sceneFogParameters.x, 0.0) * _40.sceneFogParameters.z;
+    return clamp(1.0 - exp((-scaledDistance) * scaledDistance), 0.0, 1.0);
+}
+
+highp vec4 _main(FSInput _input)
+{
+    highp vec4 texel = texture(mu_fs_t0, _input.uv);
+    highp vec3 param = texel.xyz;
+    highp vec3 param_1 = _input.color.xyz;
+    highp vec3 param_2 = TexelColor(param) * PaintedColor(param_1);
+    highp vec4 color = vec4(DrawColor(param_2), texel.w * _input.color.w);
+    if (_124.alphaToCoverage != 0u)
+    {
+        highp float edge = clamp(((color.w - _124.alphaThreshold) / max(fwidth(color.w), 9.9999997473787516355514526367188e-05)) + 0.5, 0.0, 1.0);
+        color.w *= edge;
+        if (color.w <= 0.0)
+        {
+            discard;
+        }
+    }
+    else
+    {
+        if ((_124.alphaDiscardEnabled != 0u) && (color.w <= _124.alphaThreshold))
+        {
+            discard;
+        }
+    }
+    if ((_124.fogEnabled != 0u) && (_40.sceneFogColor.w > 0.0))
+    {
+        highp vec4 _182 = color;
+        highp float param_3 = _input.eyeDepth;
+        highp vec3 _191 = mix(_182.xyz, DrawFogColor(), vec3(EnhancedFogAmount(param_3)));
+        color.x = _191.x;
+        color.y = _191.y;
+        color.z = _191.z;
+    }
+    return color;
+}
+
+void main()
+{
+    FSInput _input;
+    _input.pos = gl_FragCoord;
+    _input.uv = mu_v0;
+    _input.color = mu_v1;
+    _input.fogFactor = mu_v2;
+    _input.eyeDepth = mu_v3;
+    FSInput param = _input;
+    highp vec4 _225 = _main(param);
+    _entryPointOutput = _225;
+}
+

@@ -6625,8 +6625,9 @@ static bool WEBGPU_PrepareDriver(SDL_VideoDevice *this, SDL_PropertiesID props)
         return false;
     }
 
-    // TODO: There used to be device probing here, but it hadn't been updated in a while.
-    return true;
+    // XDL: a browser without WebGPU leaves the request to the next backend (WebGL2) instead of failing in
+    // CreateDevice. One with WebGPU but no adapter fails there, and SDL_gpu.c falls back the same way.
+    return EM_ASM_INT({ return (typeof navigator !== 'undefined' && navigator.gpu) ? 1 : 0; }) != 0;
 }
 
 static SDL_GPUDevice *WEBGPU_CreateDevice(bool debugMode, bool preferLowPower, SDL_PropertiesID props)

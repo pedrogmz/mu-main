@@ -1,0 +1,95 @@
+#version 300 es
+precision mediump float;
+precision highp int;
+
+struct FSInput
+{
+    highp vec4 pos;
+    highp vec2 uv;
+};
+
+layout(std140) uniform mu_fs_ub0
+{
+    layout(row_major) highp mat4 projection;
+    layout(row_major) highp mat4 inverseProjection;
+    highp vec2 depthTexelSize;
+    highp float radius;
+    highp float padding;
+} _31;
+
+uniform highp sampler2D mu_fs_t0;
+uniform highp sampler2D mu_fs_t1;
+
+in highp vec2 mu_v0;
+layout(location = 0) out highp vec4 _entryPointOutput;
+
+highp mat4 spvWorkaroundRowMajor(highp mat4 wrap) { return wrap; }
+mediump mat4 spvWorkaroundRowMajorMP(mediump mat4 wrap) { return wrap; }
+
+highp vec3 ViewPosition(inout highp vec2 uv)
+{
+    uv = (floor((uv / _31.depthTexelSize) + vec2(0.25)) + vec2(0.5)) * _31.depthTexelSize;
+    highp float depth = textureLod(mu_fs_t0, uv, 0.0).x;
+    highp vec4 view = vec4((uv.x * 2.0) - 1.0, 1.0 - (uv.y * 2.0), depth, 1.0) * spvWorkaroundRowMajor(_31.inverseProjection);
+    return view.xyz / vec3(view.w);
+}
+
+highp vec3 SurfaceNormal(highp vec2 uv, highp vec3 position)
+{
+    highp vec2 param = uv + vec2(_31.depthTexelSize.x, 0.0);
+    highp vec3 _103 = ViewPosition(param);
+    highp vec3 right = _103 - position;
+    highp vec2 param_1 = uv - vec2(_31.depthTexelSize.x, 0.0);
+    highp vec3 _114 = ViewPosition(param_1);
+    highp vec3 left = position - _114;
+    highp vec2 param_2 = uv + vec2(0.0, _31.depthTexelSize.y);
+    highp vec3 _123 = ViewPosition(param_2);
+    highp vec3 down = _123 - position;
+    highp vec2 param_3 = uv - vec2(0.0, _31.depthTexelSize.y);
+    highp vec3 _134 = ViewPosition(param_3);
+    highp vec3 up = position - _134;
+    bvec3 _149 = bvec3(abs(right.z) < abs(left.z));
+    highp vec3 alongX = vec3(_149.x ? right.x : left.x, _149.y ? right.y : left.y, _149.z ? right.z : left.z);
+    bvec3 _161 = bvec3(abs(down.z) < abs(up.z));
+    highp vec3 alongY = vec3(_161.x ? down.x : up.x, _161.y ? down.y : up.y, _161.z ? down.z : up.z);
+    return normalize(cross(alongX, alongY));
+}
+
+highp vec4 _main(FSInput _input)
+{
+    highp vec2 param = _input.uv;
+    highp vec3 _173 = ViewPosition(param);
+    highp vec3 centre = _173;
+    highp vec2 param_1 = _input.uv;
+    highp vec3 param_2 = centre;
+    highp vec3 normal = SurfaceNormal(param_1, param_2);
+    highp vec2 occlusionTexelSize = _31.depthTexelSize * 2.0;
+    highp float planeTolerance = _31.radius * 0.25;
+    highp float sum = 0.0;
+    highp float weightSum = 0.0;
+    for (int y = -2; y < 2; y++)
+    {
+        for (int x = -2; x < 2; x++)
+        {
+            highp vec2 uv = _input.uv + (vec2(float(x), float(y)) * occlusionTexelSize);
+            highp vec2 param_3 = uv;
+            highp vec3 _224 = ViewPosition(param_3);
+            highp float offPlane = abs(dot(_224 - centre, normal));
+            highp float weight = clamp(1.0 - (offPlane / planeTolerance), 0.0, 1.0) + 0.001000000047497451305389404296875;
+            sum += (textureLod(mu_fs_t1, uv, 0.0).x * weight);
+            weightSum += weight;
+        }
+    }
+    highp float visibility = sum / weightSum;
+    return vec4(visibility);
+}
+
+void main()
+{
+    FSInput _input;
+    _input.pos = gl_FragCoord;
+    _input.uv = mu_v0;
+    FSInput param = _input;
+    _entryPointOutput = _main(param);
+}
+

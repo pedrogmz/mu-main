@@ -1,0 +1,45 @@
+#version 300 es
+
+struct VSInput
+{
+    vec2 pos;
+    vec4 color;
+};
+
+struct VSOutput
+{
+    vec4 pos;
+    vec4 color;
+};
+
+layout(std140) uniform mu_vs_ub0
+{
+    vec2 screenSize;
+    vec2 pad;
+} _25;
+
+layout(location = 0) in vec2 input_pos;
+layout(location = 1) in vec4 input_color;
+out vec4 mu_v0;
+
+VSOutput _main(VSInput _input)
+{
+    VSOutput o;
+    o.pos = vec4(((_input.pos / _25.screenSize) * vec2(2.0, -2.0)) + vec2(-1.0, 1.0), 0.0, 1.0);
+    o.color = _input.color;
+    return o;
+}
+
+void main()
+{
+    VSInput _input;
+    _input.pos = input_pos;
+    _input.color = input_color;
+    VSInput param = _input;
+    VSOutput flattenTemp = _main(param);
+    gl_Position = flattenTemp.pos;
+    mu_v0 = flattenTemp.color;
+    gl_Position.z = 2.0 * gl_Position.z - gl_Position.w;
+    gl_Position.y = -gl_Position.y;
+}
+

@@ -1,0 +1,27 @@
+#version 300 es
+precision mediump float;
+precision highp int;
+
+struct FSInput
+{
+    highp vec4 pos;
+    highp vec4 color;
+};
+
+in highp vec4 mu_v0;
+layout(location = 0) out highp vec4 _entryPointOutput;
+
+highp vec4 _main(FSInput _input)
+{
+    return _input.color;
+}
+
+void main()
+{
+    FSInput _input;
+    _input.pos = gl_FragCoord;
+    _input.color = mu_v0;
+    FSInput param = _input;
+    _entryPointOutput = _main(param);
+}
+

@@ -220,13 +220,13 @@ else()
         list(APPEND MU_SHADER_BLOBS "${staged_blob}")
     endforeach()
 
-    # The browser build loads WGSL from the VFS. Native builds keep using the
-    # .spv/.msl/.dxil blobs, so only stage the WGSL sources for Emscripten.
+    # The browser build loads WGSL (WebGPU) or GLSL ES (WebGL2) from the VFS. Native builds keep using the
+    # .spv/.msl/.dxil blobs, so only stage those sources for Emscripten.
     if(EMSCRIPTEN)
-        foreach(wgsl_name IN LISTS MU_SHADER_WGSL_NAMES)
+        foreach(browser_shader_name IN LISTS MU_SHADER_WGSL_NAMES MU_SHADER_GLES_NAMES)
             configure_file(
-                "${MU_SHADER_COMPILED_DIR}/${wgsl_name}"
-                "${MU_SHADER_OUTPUT_DIR}/${wgsl_name}"
+                "${MU_SHADER_COMPILED_DIR}/${browser_shader_name}"
+                "${MU_SHADER_OUTPUT_DIR}/${browser_shader_name}"
                 COPYONLY)
         endforeach()
     endif()

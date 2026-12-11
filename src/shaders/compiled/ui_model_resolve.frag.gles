@@ -1,0 +1,65 @@
+#version 300 es
+precision mediump float;
+precision highp int;
+
+struct FSInput
+{
+    highp vec4 pos;
+    highp vec2 uv;
+};
+
+layout(std140) uniform mu_fs_ub0
+{
+    highp float toneMapKnee;
+    highp float padding0;
+    highp float padding1;
+    highp float padding2;
+    highp vec4 toneMapParameters;
+} _82;
+
+uniform highp sampler2D mu_fs_t0;
+
+in highp vec2 mu_v0;
+layout(location = 0) out highp vec4 _entryPointOutput;
+
+highp float ToneMapChannel(highp float value)
+{
+    highp float range = 1.0 - _82.toneMapKnee;
+    return (value > _82.toneMapKnee) ? (_82.toneMapKnee + (range * (1.0 - exp((-(value - _82.toneMapKnee)) / range)))) : value;
+}
+
+highp vec3 SceneToDisplay(inout highp vec3 color, highp vec3 glow)
+{
+    if (_82.toneMapKnee < 1.0)
+    {
+        color = max(color, vec3(0.0));
+        highp float param = color.x;
+        highp float param_1 = color.y;
+        highp float param_2 = color.z;
+        color = vec3(ToneMapChannel(param), ToneMapChannel(param_1), ToneMapChannel(param_2));
+    }
+    if (any(greaterThan(glow, vec3(0.0))))
+    {
+        color = vec3(1.0) - ((vec3(1.0) - color) * (vec3(1.0) - clamp(glow, vec3(0.0), vec3(1.0))));
+    }
+    return color;
+}
+
+highp vec4 _main(FSInput _input)
+{
+    highp vec4 color = texture(mu_fs_t0, _input.uv);
+    highp vec3 param = color.xyz;
+    highp vec3 param_1 = vec3(0.0);
+    highp vec3 _51 = SceneToDisplay(param, param_1);
+    return vec4(_51, clamp(color.w, 0.0, 1.0));
+}
+
+void main()
+{
+    FSInput _input;
+    _input.pos = gl_FragCoord;
+    _input.uv = mu_v0;
+    FSInput param = _input;
+    _entryPointOutput = _main(param);
+}
+
