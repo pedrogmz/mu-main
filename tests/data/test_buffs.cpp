@@ -392,7 +392,7 @@ TEST_CASE("Buffs: the shipped file loads without problems and is written as the 
 
     INFO(Messages(loaded.issues));
     CHECK(loaded.issues.empty());
-    CHECK(loaded.buffs.size() == 163);
+    CHECK(loaded.buffs.size() == 164);
     std::string text = TestFiles::ReadWholeFile(file);
     std::erase(text, '\r');
     CHECK(text == Data::Buffs::WriteBuffsJson(loaded.buffs));

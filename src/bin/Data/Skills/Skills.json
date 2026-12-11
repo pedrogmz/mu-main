@@ -1970,6 +1970,23 @@
       "castVisual": "glSpinStep"
     },
     {
+      "number": 272,
+      "displayName": {
+        "en": "Circle Shield",
+        "es": "Escudo Circular",
+        "pt": "Escudo Circular"
+      },
+      "requirements": {
+        "level": 220
+      },
+      "mana": 100,
+      "abilityGauge": 50,
+      "buff": 175,
+      "type": "buff",
+      "castSound": "SOUND_GROWLANCER_CIRCLE_SHIELD",
+      "castVisual": "glCircleShield"
+    },
+    {
       "number": 273,
       "displayName": {
         "en": "Obsidian",

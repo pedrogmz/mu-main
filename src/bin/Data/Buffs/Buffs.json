@@ -5946,6 +5946,27 @@
       ],
       "showTime": false,
       "iconSkill": 292
+    },
+    {
+      "number": 175,
+      "name": "circleShield",
+      "kind": "buff",
+      "group": 102,
+      "displayName": {
+        "en": "Circle Shield",
+        "es": "Escudo Circular",
+        "pt": "Escudo Circular"
+      },
+      "description": {
+        "en": "A player who hits you may lose 10 AG (40% chance).",
+        "es": "Un jugador que te golpee puede perder 10 de AG (40% de probabilidad).",
+        "pt": "Um jogador que te atingir pode perder 10 de AG (40% de chance)."
+      },
+      "duration": {
+        "values": 30
+      },
+      "showTime": false,
+      "iconSkill": 272
     }
   ]
 }

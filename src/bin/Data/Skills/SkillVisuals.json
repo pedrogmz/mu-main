@@ -5,6 +5,7 @@
     {"name": "glWindSpin02", "file": "Effect/GrowLancer/gl_wind_spin02.bmd"},
     {"name": "glObsidian", "file": "Effect/GrowLancer/gl_obsidian.bmd"},
     {"name": "glObsidiana", "file": "Effect/GrowLancer/gl_obsidiana.bmd"},
+    {"name": "glCircleShields", "file": "Effect/GrowLancer/gl_circle_shields.bmd"},
     {"name": "glMagicpin03New", "file": "Effect/GrowLancer/gl_magicpin03_new.bmd"},
     {"name": "glMagicpina01New", "file": "Effect/GrowLancer/gl_magicpina01_new.bmd"},
     {"name": "glLightPin02", "file": "Effect/GrowLancer/gl_light_pin02.bmd"},
@@ -70,6 +71,13 @@
         {"model": "glWindSpin02", "follow": true, "duration": 0.8, "offset": [0, 0, 40], "scale": 0.5, "alpha": [1, 0], "glow": true, "animationSpeed": 1},
         {"model": "glSpin04Cylinder", "follow": true, "duration": 0.6, "offset": [0, 0, 100], "spin": [0, 0, 720], "scale": [0.25, 0.4], "alpha": [1, 0], "glow": true},
         {"particle": "spark", "count": 10}
+      ]
+    },
+    {
+      "name": "glCircleShield",
+      "parts": [
+        {"model": "glCircleShields", "follow": true, "duration": 1.5, "offset": [0, 0, 80], "spin": [0, 0, 180], "scale": [0.3, 0.5], "alpha": [1, 0], "glow": true},
+        {"particle": "spark", "count": 6}
       ]
     },
     {

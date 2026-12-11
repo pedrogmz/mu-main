@@ -66,7 +66,7 @@ TEST_CASE("Skills.json: the shipped file loads without problems and saves as it 
     {
         CHECK_MESSAGE(issue.severity == ItemDataIssueSeverity::Warning, issue.ToString());
     }
-    REQUIRE(loaded.skills.size() == 435);
+    REQUIRE(loaded.skills.size() == 436);
     CHECK(std::is_sorted(loaded.skills.begin(), loaded.skills.end(),
                          [](const SkillDefinition& a, const SkillDefinition& b) { return a.number < b.number; }));
 
