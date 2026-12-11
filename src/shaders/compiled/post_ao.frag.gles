@@ -1,0 +1,114 @@
+#version 300 es
+precision mediump float;
+precision highp int;
+
+struct FSInput
+{
+    highp vec4 pos;
+    highp vec2 uv;
+};
+
+const float _247[16] = float[](0.0, 0.5, 0.125, 0.625, 0.75, 0.25, 0.875, 0.375, 0.1875, 0.6875, 0.0625, 0.5625, 0.9375, 0.4375, 0.8125, 0.3125);
+const vec3 _337[12] = vec3[](vec3(0.20999999344348907470703125, 0.0500000007450580596923828125, 0.100000001490116119384765625), vec3(-0.100000001490116119384765625, 0.25, 0.1500000059604644775390625), vec3(-0.2800000011920928955078125, -0.119999997317790985107421875, 0.07999999821186065673828125), vec3(0.14000000059604644775390625, -0.300000011920928955078125, 0.20000000298023223876953125), vec3(0.4199999868869781494140625, 0.2199999988079071044921875, 0.25), vec3(-0.3499999940395355224609375, 0.4000000059604644775390625, 0.119999997317790985107421875), vec3(-0.300000011920928955078125, -0.449999988079071044921875, 0.3499999940395355224609375), vec3(0.37999999523162841796875, -0.36000001430511474609375, 0.4199999868869781494140625), vec3(0.699999988079071044921875, 0.100000001490116119384765625, 0.300000011920928955078125), vec3(-0.1500000059604644775390625, 0.7200000286102294921875, 0.449999988079071044921875), vec3(-0.660000026226043701171875, -0.20000000298023223876953125, 0.550000011920928955078125), vec3(0.20000000298023223876953125, -0.62000000476837158203125, 0.699999988079071044921875));
+
+layout(std140) uniform mu_fs_ub0
+{
+    layout(row_major) highp mat4 projection;
+    layout(row_major) highp mat4 inverseProjection;
+    highp vec2 depthTexelSize;
+    highp float radius;
+    highp float padding;
+} _73;
+
+uniform highp sampler2D mu_fs_t0;
+
+in highp vec2 mu_v0;
+layout(location = 0) out highp vec4 _entryPointOutput;
+
+highp mat4 spvWorkaroundRowMajor(highp mat4 wrap) { return wrap; }
+mediump mat4 spvWorkaroundRowMajorMP(mediump mat4 wrap) { return wrap; }
+
+highp float SceneDepth(highp vec2 uv)
+{
+    return textureLod(mu_fs_t0, uv, 0.0).x;
+}
+
+highp vec3 ViewPosition(highp vec2 uv, highp float depth)
+{
+    highp vec4 view = vec4((uv.x * 2.0) - 1.0, 1.0 - (uv.y * 2.0), depth, 1.0) * spvWorkaroundRowMajor(_73.inverseProjection);
+    return view.xyz / vec3(view.w);
+}
+
+highp vec3 ViewPositionAt(highp vec2 uv)
+{
+    highp vec2 centre = (floor((uv / _73.depthTexelSize) + vec2(0.25)) + vec2(0.5)) * _73.depthTexelSize;
+    highp vec2 param = centre;
+    highp vec2 param_1 = centre;
+    highp float param_2 = SceneDepth(param);
+    return ViewPosition(param_1, param_2);
+}
+
+highp vec3 SurfaceNormal(highp vec2 uv, highp vec3 position)
+{
+    highp vec2 param = uv + vec2(_73.depthTexelSize.x, 0.0);
+    highp vec3 right = ViewPositionAt(param) - position;
+    highp vec2 param_1 = uv - vec2(_73.depthTexelSize.x, 0.0);
+    highp vec3 left = position - ViewPositionAt(param_1);
+    highp vec2 param_2 = uv + vec2(0.0, _73.depthTexelSize.y);
+    highp vec3 down = ViewPositionAt(param_2) - position;
+    highp vec2 param_3 = uv - vec2(0.0, _73.depthTexelSize.y);
+    highp vec3 up = position - ViewPositionAt(param_3);
+    bvec3 _169 = bvec3(abs(right.z) < abs(left.z));
+    highp vec3 alongX = vec3(_169.x ? right.x : left.x, _169.y ? right.y : left.y, _169.z ? right.z : left.z);
+    bvec3 _181 = bvec3(abs(down.z) < abs(up.z));
+    highp vec3 alongY = vec3(_181.x ? down.x : up.x, _181.y ? down.y : up.y, _181.z ? down.z : up.z);
+    highp vec3 normal = normalize(cross(alongX, alongY));
+    highp vec3 _193 = -normal;
+    bvec3 _195 = bvec3(dot(normal, position) > 0.0);
+    return vec3(_195.x ? _193.x : normal.x, _195.y ? _193.y : normal.y, _195.z ? _193.z : normal.z);
+}
+
+highp vec4 _main(FSInput _input)
+{
+    highp vec2 param = _input.uv;
+    if (SceneDepth(param) >= 1.0)
+    {
+        return vec4(1.0);
+    }
+    highp vec2 param_1 = _input.uv;
+    highp vec3 position = ViewPositionAt(param_1);
+    highp vec2 param_2 = _input.uv;
+    highp vec3 param_3 = position;
+    highp vec3 normal = SurfaceNormal(param_2, param_3);
+    uvec2 cell = uvec2(_input.pos.xy) & uvec2(3u);
+    highp float angle = 6.283185482025146484375 * _247[(cell.y * 4u) + cell.x];
+    highp vec3 turn = vec3(cos(angle), sin(angle), 0.0);
+    highp vec3 tangent = normalize((turn - (normal * dot(turn, normal))) + vec3(9.9999997473787516355514526367188e-05, 0.0, 0.0));
+    highp vec3 bitangent = cross(normal, tangent);
+    highp float occlusion = 0.0;
+    for (uint i = 0u; i < 12u; i++)
+    {
+        highp vec3 offset = ((tangent * _337[i].x) + (bitangent * _337[i].y)) + (normal * _337[i].z);
+        highp vec3 samplePosition = position + (offset * _73.radius);
+        highp vec4 clip = vec4(samplePosition, 1.0) * spvWorkaroundRowMajor(_73.projection);
+        highp vec2 sampleUv = vec2(((clip.x / clip.w) * 0.5) + 0.5, 0.5 - ((clip.y / clip.w) * 0.5));
+        highp vec2 param_4 = sampleUv;
+        highp vec3 toOccluder = ViewPositionAt(param_4) - position;
+        highp float distanceSquared = dot(toOccluder, toOccluder);
+        highp float rise = dot(toOccluder, normal) * inversesqrt(max(distanceSquared, 9.9999999747524270787835121154785e-07));
+        highp float inRange = clamp(1.0 - (distanceSquared / (_73.radius * _73.radius)), 0.0, 1.0);
+        occlusion += (clamp(rise - 0.1500000059604644775390625, 0.0, 1.0) * inRange);
+    }
+    highp float visibility = 1.0 - (occlusion / 12.0);
+    return vec4(visibility);
+}
+
+void main()
+{
+    FSInput _input;
+    _input.pos = gl_FragCoord;
+    _input.uv = mu_v0;
+    FSInput param = _input;
+    _entryPointOutput = _main(param);
+}
+

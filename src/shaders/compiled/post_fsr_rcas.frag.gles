@@ -1,0 +1,83 @@
+#version 300 es
+precision mediump float;
+precision highp int;
+
+struct FSInput
+{
+    highp vec4 pos;
+    highp vec2 uv;
+};
+
+layout(std140) uniform mu_fs_ub0
+{
+    highp float sharpness;
+    highp float maxX;
+    highp float maxY;
+    highp float padding;
+} _48;
+
+uniform highp sampler2D mu_fs_t0;
+
+in highp vec2 mu_v0;
+layout(location = 0) out highp vec4 _entryPointOutput;
+
+highp vec3 Load(ivec2 position)
+{
+    ivec2 clamped = clamp(position, ivec2(0), ivec2(int(_48.maxX), int(_48.maxY)));
+    return texelFetch(mu_fs_t0, ivec3(clamped, 0).xy, ivec3(clamped, 0).z).xyz;
+}
+
+highp vec3 Min3(highp vec3 a, highp vec3 b, highp vec3 c)
+{
+    return min(a, min(b, c));
+}
+
+highp vec3 Max3(highp vec3 a, highp vec3 b, highp vec3 c)
+{
+    return max(a, max(b, c));
+}
+
+highp float Max3(highp float a, highp float b, highp float c)
+{
+    return max(a, max(b, c));
+}
+
+highp vec4 _main(FSInput _input)
+{
+    ivec2 sp = ivec2(_input.pos.xy);
+    ivec2 param = sp + ivec2(0, -1);
+    highp vec3 b = Load(param);
+    ivec2 param_1 = sp + ivec2(-1, 0);
+    highp vec3 d = Load(param_1);
+    highp vec3 e = textureLod(mu_fs_t0, _input.uv, 0.0).xyz;
+    ivec2 param_2 = sp + ivec2(1, 0);
+    highp vec3 f = Load(param_2);
+    ivec2 param_3 = sp + ivec2(0, 1);
+    highp vec3 h = Load(param_3);
+    highp vec3 param_4 = b;
+    highp vec3 param_5 = d;
+    highp vec3 param_6 = f;
+    highp vec3 min4 = min(Min3(param_4, param_5, param_6), h);
+    highp vec3 param_7 = b;
+    highp vec3 param_8 = d;
+    highp vec3 param_9 = f;
+    highp vec3 max4 = max(Max3(param_7, param_8, param_9), h);
+    highp vec3 hitMin = min(min4, e) / max(max4 * 4.0, vec3(1.52587890625e-05));
+    highp vec3 hitMax = (vec3(1.0) - max(max4, e)) / min((min4 * 4.0) - vec3(4.0), vec3(-1.52587890625e-05));
+    highp vec3 lobeRgb = max(-hitMin, hitMax);
+    highp float param_10 = lobeRgb.x;
+    highp float param_11 = lobeRgb.y;
+    highp float param_12 = lobeRgb.z;
+    highp float lobe = max(-0.1875, min(Max3(param_10, param_11, param_12), 0.0)) * _48.sharpness;
+    return vec4((((((b + d) + f) + h) * lobe) + e) / vec3((4.0 * lobe) + 1.0), 1.0);
+}
+
+void main()
+{
+    FSInput _input;
+    _input.pos = gl_FragCoord;
+    _input.uv = mu_v0;
+    FSInput param = _input;
+    _entryPointOutput = _main(param);
+}
+

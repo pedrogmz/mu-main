@@ -1,0 +1,46 @@
+#version 300 es
+precision mediump float;
+precision highp int;
+
+struct FSInput
+{
+    highp vec4 pos;
+    highp vec2 uv;
+};
+
+layout(std140) uniform mu_fs_ub0
+{
+    highp vec2 sourceTexelSize;
+    highp float levelWeight;
+    highp float padding;
+} _19;
+
+uniform highp sampler2D mu_fs_t0;
+
+in highp vec2 mu_v0;
+layout(location = 0) out highp vec4 _entryPointOutput;
+
+highp vec4 _main(FSInput _input)
+{
+    highp vec2 halfTexel = _19.sourceTexelSize * 0.5;
+    highp vec2 uv = _input.uv;
+    highp vec3 sum = texture(mu_fs_t0, uv + vec2((-halfTexel.x) * 2.0, 0.0)).xyz;
+    sum += texture(mu_fs_t0, uv + vec2(halfTexel.x * 2.0, 0.0)).xyz;
+    sum += texture(mu_fs_t0, uv + vec2(0.0, (-halfTexel.y) * 2.0)).xyz;
+    sum += texture(mu_fs_t0, uv + vec2(0.0, halfTexel.y * 2.0)).xyz;
+    sum += (texture(mu_fs_t0, uv + vec2(-halfTexel.x, -halfTexel.y)).xyz * 2.0);
+    sum += (texture(mu_fs_t0, uv + vec2(halfTexel.x, -halfTexel.y)).xyz * 2.0);
+    sum += (texture(mu_fs_t0, uv + vec2(-halfTexel.x, halfTexel.y)).xyz * 2.0);
+    sum += (texture(mu_fs_t0, uv + vec2(halfTexel.x, halfTexel.y)).xyz * 2.0);
+    return vec4((sum / vec3(12.0)) * _19.levelWeight, 1.0);
+}
+
+void main()
+{
+    FSInput _input;
+    _input.pos = gl_FragCoord;
+    _input.uv = mu_v0;
+    FSInput param = _input;
+    _entryPointOutput = _main(param);
+}
+

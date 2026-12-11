@@ -1,0 +1,172 @@
+#version 300 es
+precision mediump float;
+precision highp int;
+
+struct FSInput
+{
+    highp vec4 pos;
+    highp vec2 uv;
+};
+
+const float _374[10] = float[](1.0, 1.0, 1.0, 1.0, 1.5, 2.0, 2.0, 2.0, 4.0, 8.0);
+
+layout(std140) uniform mu_fs_ub0
+{
+    highp vec2 texelSize;
+    highp float subpixelStrength;
+    highp float padding;
+} _68;
+
+uniform highp sampler2D mu_fs_t0;
+
+in highp vec2 mu_v0;
+layout(location = 0) out highp vec4 _entryPointOutput;
+
+highp float Luma(highp vec3 color)
+{
+    return dot(color, vec3(0.2989999949932098388671875, 0.58700001239776611328125, 0.114000000059604644775390625));
+}
+
+highp float LumaAt(highp vec2 uv)
+{
+    highp vec3 param = textureLod(mu_fs_t0, uv, 0.0).xyz;
+    return Luma(param);
+}
+
+highp float LumaOffset(highp vec2 uv, highp vec2 offset)
+{
+    highp vec2 param = uv + (offset * _68.texelSize);
+    return LumaAt(param);
+}
+
+highp float SubpixelBlend(highp float lumaCentre, highp float lumaRange, highp float neighbourAverage)
+{
+    highp float contrast = clamp(abs(neighbourAverage - lumaCentre) / lumaRange, 0.0, 1.0);
+    highp float smoothed = smoothstep(0.0, 1.0, contrast);
+    return (smoothed * smoothed) * _68.subpixelStrength;
+}
+
+highp vec4 _main(FSInput _input)
+{
+    highp vec2 uv = _input.uv;
+    highp vec4 centre = textureLod(mu_fs_t0, uv, 0.0);
+    highp vec3 param = centre.xyz;
+    highp float lumaCentre = Luma(param);
+    highp vec2 param_1 = uv;
+    highp vec2 param_2 = vec2(0.0, -1.0);
+    highp float lumaNorth = LumaOffset(param_1, param_2);
+    highp vec2 param_3 = uv;
+    highp vec2 param_4 = vec2(0.0, 1.0);
+    highp float lumaSouth = LumaOffset(param_3, param_4);
+    highp vec2 param_5 = uv;
+    highp vec2 param_6 = vec2(-1.0, 0.0);
+    highp float lumaWest = LumaOffset(param_5, param_6);
+    highp vec2 param_7 = uv;
+    highp vec2 param_8 = vec2(1.0, 0.0);
+    highp float lumaEast = LumaOffset(param_7, param_8);
+    highp float lumaMax = max(lumaCentre, max(max(lumaNorth, lumaSouth), max(lumaWest, lumaEast)));
+    highp float lumaMin = min(lumaCentre, min(min(lumaNorth, lumaSouth), min(lumaWest, lumaEast)));
+    highp float lumaRange = lumaMax - lumaMin;
+    if (lumaRange < max(0.031199999153614044189453125, lumaMax * 0.125))
+    {
+        return centre;
+    }
+    highp vec2 param_9 = uv;
+    highp vec2 param_10 = vec2(-1.0);
+    highp float lumaNorthWest = LumaOffset(param_9, param_10);
+    highp vec2 param_11 = uv;
+    highp vec2 param_12 = vec2(1.0, -1.0);
+    highp float lumaNorthEast = LumaOffset(param_11, param_12);
+    highp vec2 param_13 = uv;
+    highp vec2 param_14 = vec2(-1.0, 1.0);
+    highp float lumaSouthWest = LumaOffset(param_13, param_14);
+    highp vec2 param_15 = uv;
+    highp vec2 param_16 = vec2(1.0);
+    highp float lumaSouthEast = LumaOffset(param_15, param_16);
+    highp float edgeHorizontal = (abs((lumaNorthWest + lumaSouthWest) - (2.0 * lumaWest)) + (2.0 * abs((lumaNorth + lumaSouth) - (2.0 * lumaCentre)))) + abs((lumaNorthEast + lumaSouthEast) - (2.0 * lumaEast));
+    highp float edgeVertical = (abs((lumaNorthWest + lumaNorthEast) - (2.0 * lumaNorth)) + (2.0 * abs((lumaWest + lumaEast) - (2.0 * lumaCentre)))) + abs((lumaSouthWest + lumaSouthEast) - (2.0 * lumaSouth));
+    bool horizontal = edgeHorizontal >= edgeVertical;
+    highp float lumaBefore = horizontal ? lumaNorth : lumaWest;
+    highp float lumaAfter = horizontal ? lumaSouth : lumaEast;
+    highp float gradientBefore = abs(lumaBefore - lumaCentre);
+    highp float gradientAfter = abs(lumaAfter - lumaCentre);
+    bool before = gradientBefore >= gradientAfter;
+    highp float gradient = max(gradientBefore, gradientAfter);
+    highp float stepLength = horizontal ? _68.texelSize.y : _68.texelSize.x;
+    highp float lumaOther = before ? lumaBefore : lumaAfter;
+    if (before)
+    {
+        stepLength = -stepLength;
+    }
+    highp float lumaEdge = 0.5 * (lumaCentre + lumaOther);
+    highp vec2 edgeUv = uv;
+    if (horizontal)
+    {
+        edgeUv.y += (stepLength * 0.5);
+    }
+    else
+    {
+        edgeUv.x += (stepLength * 0.5);
+    }
+    highp vec2 _334 = vec2(_68.texelSize.x, 0.0);
+    highp vec2 _337 = vec2(0.0, _68.texelSize.y);
+    bvec2 _339 = bvec2(horizontal);
+    highp vec2 along = vec2(_339.x ? _334.x : _337.x, _339.y ? _334.y : _337.y);
+    highp float gradientScaled = gradient * 0.25;
+    highp vec2 uvNegative = edgeUv;
+    highp vec2 uvPositive = edgeUv;
+    highp float deltaNegative = 0.0;
+    highp float deltaPositive = 0.0;
+    bool doneNegative = false;
+    bool donePositive = false;
+    for (int _step = 0; _step < 10; _step++)
+    {
+        if (!doneNegative)
+        {
+            uvNegative -= (along * _374[_step]);
+            highp vec2 param_17 = uvNegative;
+            deltaNegative = LumaAt(param_17) - lumaEdge;
+            doneNegative = abs(deltaNegative) >= gradientScaled;
+        }
+        if (!donePositive)
+        {
+            uvPositive += (along * _374[_step]);
+            highp vec2 param_18 = uvPositive;
+            deltaPositive = LumaAt(param_18) - lumaEdge;
+            donePositive = abs(deltaPositive) >= gradientScaled;
+        }
+    }
+    highp float distanceNegative = horizontal ? (uv.x - uvNegative.x) : (uv.y - uvNegative.y);
+    highp float distancePositive = horizontal ? (uvPositive.x - uv.x) : (uvPositive.y - uv.y);
+    bool negativeNearer = distanceNegative < distancePositive;
+    highp float distanceNearer = min(distanceNegative, distancePositive);
+    highp float edgeLength = distanceNegative + distancePositive;
+    bool centreBelowEdge = lumaCentre < lumaEdge;
+    bool endBelowEdge = (negativeNearer ? deltaNegative : deltaPositive) < 0.0;
+    highp float edgeBlend = (endBelowEdge != centreBelowEdge) ? (0.5 - (distanceNearer / edgeLength)) : 0.0;
+    highp float neighbourAverage = (((((2.0 * (((lumaNorth + lumaSouth) + lumaWest) + lumaEast)) + lumaNorthWest) + lumaNorthEast) + lumaSouthWest) + lumaSouthEast) / 12.0;
+    highp float param_19 = lumaCentre;
+    highp float param_20 = lumaRange;
+    highp float param_21 = neighbourAverage;
+    highp float blend = max(edgeBlend, SubpixelBlend(param_19, param_20, param_21));
+    highp vec2 blendUv = uv;
+    if (horizontal)
+    {
+        blendUv.y += (blend * stepLength);
+    }
+    else
+    {
+        blendUv.x += (blend * stepLength);
+    }
+    return vec4(textureLod(mu_fs_t0, blendUv, 0.0).xyz, centre.w);
+}
+
+void main()
+{
+    FSInput _input;
+    _input.pos = gl_FragCoord;
+    _input.uv = mu_v0;
+    FSInput param = _input;
+    _entryPointOutput = _main(param);
+}
+
