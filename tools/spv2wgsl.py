@@ -2,6 +2,9 @@
 
 Usage: python spv2wgsl.py <in.spv> <out.wgsl>
 
+The NAGA environment variable names the naga executable (default: naga on the PATH). CMake's WebShaders target
+(cmake/WebShaders.cmake) runs this on the browser tier's SPIR-V, which has no clip distances.
+
 1. Remaps the descriptor bindings to XDL_wgpu's dense layout: in the sampler
    sets (0 = vertex, 2 = fragment) texture slot i -> binding 2i, its sampler
    -> 2i+1, then storage textures, then storage buffers. Uniform sets (1, 3)
@@ -16,6 +19,8 @@ import subprocess
 import sys
 import tempfile
 import os
+
+NAGA = os.environ.get("NAGA") or "naga"
 
 OP_TYPE_IMAGE, OP_TYPE_SAMPLER, OP_TYPE_SAMPLED_IMAGE = 25, 26, 27
 OP_TYPE_ARRAY, OP_TYPE_RUNTIME_ARRAY, OP_TYPE_STRUCT, OP_TYPE_POINTER = 28, 29, 30, 32
@@ -134,7 +139,7 @@ def main():
         spv = os.path.join(tmp, "in.spv")
         out = os.path.join(tmp, "out.wgsl")
         open(spv, "wb").write(struct.pack(f"<{len(words)}I", *words))
-        r = subprocess.run(["naga", "--keep-coordinate-space", spv, out], capture_output=True, text=True)
+        r = subprocess.run([NAGA, "--keep-coordinate-space", spv, out], capture_output=True, text=True)
         if r.returncode != 0:
             sys.stderr.write(r.stdout + r.stderr)
             raise SystemExit(r.returncode)
@@ -146,7 +151,7 @@ def main():
         wgsl = "diagnostic(off, derivative_uniformity);\n\n" + wgsl
     open(dst, "w", encoding="utf-8", newline="\n").write(wgsl)
     # Round-trip: naga must accept the edited WGSL.
-    r = subprocess.run(["naga", dst], capture_output=True, text=True)
+    r = subprocess.run([NAGA, dst], capture_output=True, text=True)
     if r.returncode != 0:
         sys.stderr.write(r.stdout + r.stderr)
         raise SystemExit("edited WGSL failed validation")
