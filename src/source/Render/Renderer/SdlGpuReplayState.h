@@ -24,6 +24,8 @@ public:
     bool SelectFragmentUniforms(std::span<const std::byte> bytes);
     // The buffers bound from storage slot 0.
     bool SelectVertexStorageBuffers(std::span<SDL_GPUBuffer* const> buffers);
+    // The textures bound from vertex sampler slot 0, all with one sampler (the browser tier's bones and terrain).
+    bool SelectVertexSamplers(std::span<SDL_GPUTexture* const> textures);
     // True when the buffer must be bound again, at VertexBufferOffset(), to draw `stride`-byte vertices
     // starting `offset` bytes in. A new stride always moves the binding: SDL's D3D12 backend takes the
     // stride from the pipeline only when the binding changes.
@@ -51,6 +53,8 @@ private:
     SDL_GPUSampler* m_normalMapSampler = nullptr;
     std::array<SDL_GPUBuffer*, kVertexStorageBufferCapacity> m_vertexStorageBuffers{};
     std::size_t m_vertexStorageBufferCount = 0;
+    std::array<SDL_GPUTexture*, kVertexStorageBufferCapacity> m_vertexSamplerTextures{};
+    std::size_t m_vertexSamplerTextureCount = 0;
     SDL_GPUBuffer* m_vertexBuffer = nullptr;
     Uint32 m_vertexStride = 0;
     Uint32 m_vertexBufferOffset = 0;
@@ -66,6 +70,7 @@ private:
     std::array<bool, kVertexUniformSlots> m_vertexUniformsValid{};
     bool m_fragmentUniformsValid = false;
     bool m_vertexStorageBufferValid = false;
+    bool m_vertexSamplersValid = false;
     bool m_vertexBufferValid = false;
     bool m_instanceBufferValid = false;
     bool m_indexBufferValid = false;

@@ -54,6 +54,7 @@
 #include "SdlGpuPostProcessing.h"
 #include "SdlGpuReplayState.h"
 #include "SdlGpuValidation.h"
+#include "VertexDataTexels.h"
 #include "SingleSampleTwins.h"
 #include "WorldPipelineSet.h"
 #include "Core/Content/ContentStore.h"
@@ -763,7 +764,8 @@ static std::vector<Uint8> s_vtxScratch;
 // How much of a per-frame scratch buffer is already on its GPU buffer this frame (StageDeferredGpuData).
 struct StagedRange
 {
-    SDL_GPUBuffer* buffer = nullptr;
+    // The buffer or texture staged into; another one means it was regrown and holds none of the staged bytes.
+    const void* target = nullptr;
     Uint32 bytes = 0u;
 };
 static StagedRange s_stagedVertices;
@@ -778,7 +780,39 @@ struct BufferUpload
     Uint32 size;
     bool cycle;
     Uint32 transferOffset = 0u;
+    // Set instead of `buffer` for the browser tier's vertex data textures: `offset` and `size` are then bytes of the
+    // texels, filled `textureWidth` texels per row (Render::SplitTexelRange).
+    SDL_GPUTexture* texture = nullptr;
+    Uint32 textureWidth = 0u;
+    Uint32 texelBytes = 0u;
 };
+
+// The bytes MapAppended copied: from `start`, `size` of them (none when nothing was appended).
+struct AppendedBytes
+{
+    Uint32 start;
+    Uint32 size;
+};
+
+// Copies the part of `scratch` not yet staged into `target` to the start of `transfer`. Empty if the map failed.
+static std::optional<AppendedBytes> MapAppended(SDL_GPUTransferBuffer* transfer, const void* target, const void* scratch,
+                                                Uint32 totalBytes, StagedRange& staged)
+{
+    const Uint32 start = staged.target == target ? staged.bytes : 0u;
+    if (totalBytes <= start)
+    {
+        return AppendedBytes{start, 0u};
+    }
+    void* mapped = SDL_MapGPUTransferBuffer(s_device, transfer, true);
+    if (!mapped)
+    {
+        return std::nullopt;
+    }
+    std::memcpy(mapped, static_cast<const Uint8*>(scratch) + start, totalBytes - start);
+    SDL_UnmapGPUTransferBuffer(s_device, transfer);
+    staged = {target, totalBytes};
+    return AppendedBytes{start, totalBytes - start};
+}
 
 // Copies the part of `scratch` not yet staged into `transfer` and queues its upload. The frame's first upload
 // cycles the buffer (the GPU may still read last frame's) and so sends everything; a later one sends only the
@@ -786,22 +820,63 @@ struct BufferUpload
 static bool StageAppended(SDL_GPUTransferBuffer* transfer, SDL_GPUBuffer* buffer, const void* scratch, Uint32 totalBytes,
                           StagedRange& staged, std::vector<BufferUpload>& uploads)
 {
-    // A different buffer means a regrow since the last call, which kept none of the staged data.
-    const Uint32 start = staged.buffer == buffer ? staged.bytes : 0u;
-    if (totalBytes <= start)
-    {
-        return true;
-    }
-    void* mapped = SDL_MapGPUTransferBuffer(s_device, transfer, true);
-    if (!mapped)
+    const std::optional<AppendedBytes> appended = MapAppended(transfer, buffer, scratch, totalBytes, staged);
+    if (!appended)
     {
         return false;
     }
-    std::memcpy(mapped, static_cast<const Uint8*>(scratch) + start, totalBytes - start);
-    SDL_UnmapGPUTransferBuffer(s_device, transfer);
-    uploads.push_back({transfer, buffer, start, totalBytes - start, start == 0u});
-    staged = {buffer, totalBytes};
+    if (appended->size > 0u)
+    {
+        uploads.push_back({transfer, buffer, appended->start, appended->size, appended->start == 0u});
+    }
     return true;
+}
+
+// StageAppended into a browser tier vertex data texture `width` texels of `texelBytes` wide.
+static bool StageAppendedTexels(SDL_GPUTransferBuffer* transfer, SDL_GPUTexture* texture, Uint32 width,
+                                Uint32 texelBytes, const void* scratch, Uint32 totalBytes, StagedRange& staged,
+                                std::vector<BufferUpload>& uploads)
+{
+    const std::optional<AppendedBytes> appended = MapAppended(transfer, texture, scratch, totalBytes, staged);
+    if (!appended)
+    {
+        return false;
+    }
+    if (appended->size > 0u)
+    {
+        uploads.push_back({transfer, nullptr, appended->start, appended->size, appended->start == 0u, 0u, texture,
+                           width, texelBytes});
+    }
+    return true;
+}
+
+// A BufferUpload into a texture, as the rectangles its texels fill. Only the first may cycle the texture: cycling
+// again would drop the rectangles before it.
+static void UploadTexels(SDL_GPUCopyPass* copyPass, const BufferUpload& upload)
+{
+    const Uint32 firstTexel = upload.offset / upload.texelBytes;
+    Render::TexelRegions regions{};
+    const std::size_t regionCount =
+        Render::SplitTexelRange(firstTexel, upload.size / upload.texelBytes, upload.textureWidth, regions);
+    for (std::size_t i = 0u; i < regionCount; ++i)
+    {
+        const Render::TexelRegion& region = regions[i];
+        SDL_GPUTextureTransferInfo source{};
+        source.transfer_buffer = upload.transfer;
+        source.offset = upload.transferOffset + (region.firstTexel - firstTexel) * upload.texelBytes;
+        source.pixels_per_row = upload.textureWidth;
+        source.rows_per_layer = region.height;
+
+        SDL_GPUTextureRegion destination{};
+        destination.texture = upload.texture;
+        destination.x = region.x;
+        destination.y = region.y;
+        destination.w = region.width;
+        destination.h = region.height;
+        destination.d = 1u;
+
+        SDL_UploadToGPUTexture(copyPass, &source, &destination, upload.cycle && i == 0u);
+    }
 }
 
 // Rest-pose vertices of cached skinned meshes (CacheSkinnedMesh, CacheWeightedSkinnedMesh), sub-allocated from a few
@@ -855,6 +930,8 @@ static std::uint64_t s_submittedFrames = 0u;
 // Per-frame packed float4 bone rows. Three rows represent one affine 3x4 bone transform.
 static SDL_GPUTransferBuffer* s_boneTransferBuf = nullptr;
 static SDL_GPUBuffer* s_boneGpuBuf = nullptr;
+// The browser tier's bones instead (Render::kVertexDataInTextures): RGBA32_UINT, Render::kBoneTexelsWidth wide.
+static SDL_GPUTexture* s_boneTexels = nullptr;
 // Metal only: bound before the real storage buffers so SDL sees a changed handle.
 static SDL_GPUBuffer* s_storageRebindDummyBuf = nullptr;
 static Uint32 s_boneCapacity = 0u;
@@ -871,6 +948,10 @@ static std::unordered_set<std::uint64_t> s_skinnedDrawKeys;
 // The Render::TerrainHeightGrid that ground-following shaders read (SetTerrainHeights).
 static SDL_GPUTransferBuffer* s_terrainHeightTransferBuf = nullptr;
 static SDL_GPUBuffer* s_terrainHeightGpuBuf = nullptr;
+// The browser tier's terrain heights instead: R32_UINT, Render::kTerrainTexelsWidth wide.
+static SDL_GPUTexture* s_terrainTexels = nullptr;
+// The browser tier reads s_boneTexels and s_terrainTexels with Load, but SDL binds every texture with a sampler.
+static SDL_GPUSampler* s_vertexDataSampler = nullptr;
 static std::optional<std::uint32_t> s_terrainHeightVersion;
 static bool s_terrainHeightUploadPending = false;
 
@@ -1232,6 +1313,29 @@ static void BindReplayVertexStorageBuffers(bool shadow, Render::SdlGpuReplayStat
     SDL_BindGPUVertexStorageBuffers(s_renderPass, 0, bound.data(), static_cast<Uint32>(bound.size()));
 }
 
+// The browser tier's BindReplayVertexStorageBuffers: the same data as textures, from vertex sampler slot 0.
+static void BindReplayVertexDataTexels(bool shadow, Render::SdlGpuReplayState& state)
+{
+    SDL_GPUTexture* const textures[] = {s_boneTexels, s_terrainTexels};
+    const std::span<SDL_GPUTexture* const> bound{textures, shadow ? 2u : 1u};
+    if (!state.SelectVertexSamplers(bound))
+        return;
+
+    const SDL_GPUTextureSamplerBinding bindings[] = {{s_boneTexels, s_vertexDataSampler},
+                                                     {s_terrainTexels, s_vertexDataSampler}};
+    SDL_BindGPUVertexSamplers(s_renderPass, 0, bindings, static_cast<Uint32>(bound.size()));
+}
+
+static bool HasBoneData()
+{
+    return Render::kVertexDataInTextures ? s_boneTexels != nullptr : s_boneGpuBuf != nullptr;
+}
+
+static bool HasTerrainHeights()
+{
+    return Render::kVertexDataInTextures ? s_terrainTexels != nullptr : s_terrainHeightGpuBuf != nullptr;
+}
+
 // Passes outside the frame's main pass draw with one sample even while anti-aliasing is on: the
 // offscreen captures and render targets, the post-RmlUi pass and FlushRenderCommands render into
 // single-sample textures. Each multisampled pipeline maps to its single-sample twin, built with
@@ -1346,8 +1450,8 @@ static void ReplayDrawCommand(const RenderCmd& command, SDL_GPUGraphicsPipeline*
     }
     const bool skinned = command.type == RenderCmdType::DrawSkinnedTriangles;
     const bool shadow = skinned && command.shadowIndex != ~0u;
-    if (!command.texture || !command.sampler || (skinned && (!boneDataReady || !s_boneGpuBuf)) ||
-        (shadow && !s_terrainHeightGpuBuf) || !BindReplayPipeline(pipeline, state, scissor))
+    if (!command.texture || !command.sampler || (skinned && (!boneDataReady || !HasBoneData())) ||
+        (shadow && !HasTerrainHeights()) || !BindReplayPipeline(pipeline, state, scissor))
     {
         return;
     }
@@ -1383,7 +1487,9 @@ static void ReplayDrawCommand(const RenderCmd& command, SDL_GPUGraphicsPipeline*
         firstInstance = command.colorOffset / sizeof(Uint32);
     }
 
-    if (skinned)
+    if (skinned && Render::kVertexDataInTextures)
+        BindReplayVertexDataTexels(shadow, state);
+    else if (skinned)
         BindReplayVertexStorageBuffers(shadow, state);
 
     Uint32 firstIndex = 0u;
@@ -2482,6 +2588,11 @@ public:
         DestroyVertexBuffers();
         DestroyBoneBuffers();
         DestroyTerrainHeightBuffers();
+        if (s_vertexDataSampler)
+        {
+            SDL_ReleaseGPUSampler(s_device, s_vertexDataSampler);
+            s_vertexDataSampler = nullptr;
+        }
         DestroySkinnedMeshCache();
         DestroyPipelines();
         ReleaseShaders();
@@ -3709,9 +3820,7 @@ public:
             if (boneBytes <= std::numeric_limits<Uint32>::max())
             {
                 const Uint32 boneDataSize = static_cast<Uint32>(boneBytes);
-                boneDataReady = EnsureBoneBufferCapacity(boneDataSize) &&
-                                StageAppended(s_boneTransferBuf, s_boneGpuBuf, s_boneRowScratch.data(), boneDataSize,
-                                              s_stagedBones, bufferUploads);
+                boneDataReady = EnsureBoneBufferCapacity(boneDataSize) && StageBones(boneDataSize, bufferUploads);
             }
         }
 
@@ -3725,7 +3834,15 @@ public:
         if (s_terrainHeightUploadPending)
         {
             constexpr Uint32 gridBytes = sizeof(Render::TerrainHeightGrid);
-            bufferUploads.push_back({s_terrainHeightTransferBuf, s_terrainHeightGpuBuf, 0u, gridBytes, true});
+            if (Render::kVertexDataInTextures)
+            {
+                bufferUploads.push_back({s_terrainHeightTransferBuf, nullptr, 0u, gridBytes, true, 0u, s_terrainTexels,
+                                         Render::kTerrainTexelsWidth, Render::kTerrainTexelBytes});
+            }
+            else
+            {
+                bufferUploads.push_back({s_terrainHeightTransferBuf, s_terrainHeightGpuBuf, 0u, gridBytes, true});
+            }
             s_terrainHeightUploadPending = false;
             s_dbgVtxBytesThisFrame += gridBytes;
             FrameProfiler::Count(FrameProfiler::Counter::VertexBytes, gridBytes);
@@ -3791,6 +3908,11 @@ public:
             {
                 for (const BufferUpload& upload : bufferUploads)
                 {
+                    if (upload.texture)
+                    {
+                        UploadTexels(copyPass, upload);
+                        continue;
+                    }
                     SDL_GPUTransferBufferLocation source{};
                     source.transfer_buffer = upload.transfer;
                     source.offset = upload.transferOffset;
@@ -5926,22 +6048,11 @@ public:
             return false;
         }
 
-        if (!s_terrainHeightGpuBuf)
+        if (!HasTerrainHeights() && !CreateTerrainHeightBuffers())
         {
-            SDL_GPUTransferBufferCreateInfo transferInfo{};
-            transferInfo.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
-            transferInfo.size = sizeof(Render::TerrainHeightGrid);
-            SDL_GPUBufferCreateInfo bufferInfo{};
-            bufferInfo.usage = SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ;
-            bufferInfo.size = sizeof(Render::TerrainHeightGrid);
-            s_terrainHeightTransferBuf = SDL_CreateGPUTransferBuffer(s_device, &transferInfo);
-            s_terrainHeightGpuBuf = s_terrainHeightTransferBuf ? SDL_CreateGPUBuffer(s_device, &bufferInfo) : nullptr;
-            if (!s_terrainHeightGpuBuf)
-            {
-                mu::log::Get("render")->error("SDL_gpu -- terrain height buffer creation failed: {}", SDL_GetError());
-                DestroyTerrainHeightBuffers();
-                return false;
-            }
+            mu::log::Get("render")->error("SDL_gpu -- terrain height buffer creation failed: {}", SDL_GetError());
+            DestroyTerrainHeightBuffers();
+            return false;
         }
 
         // Cycled, so frames still in flight keep reading the previous heights.
@@ -5959,6 +6070,34 @@ public:
         s_terrainHeightUploadPending = true;
         mu::log::Get("render")->info("SDL_gpu -- terrain heights uploaded (version {})", version);
         return true;
+    }
+
+    // The terrain heights' transfer buffer and their GPU buffer or, in the browser tier, texture.
+    [[nodiscard]] static bool CreateTerrainHeightBuffers()
+    {
+        constexpr Uint32 gridBytes = sizeof(Render::TerrainHeightGrid);
+        SDL_GPUTransferBufferCreateInfo transferInfo{};
+        transferInfo.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+        transferInfo.size = gridBytes;
+        s_terrainHeightTransferBuf = SDL_CreateGPUTransferBuffer(s_device, &transferInfo);
+        if (!s_terrainHeightTransferBuf)
+        {
+            return false;
+        }
+
+        if (Render::kVertexDataInTextures)
+        {
+            static_assert(gridBytes % Render::kTerrainTexelBytes == 0u);
+            const Uint32 rows = Render::TexelRows(gridBytes / Render::kTerrainTexelBytes, Render::kTerrainTexelsWidth);
+            s_terrainTexels = CreateVertexDataTexture(SDL_GPU_TEXTUREFORMAT_R32_UINT, Render::kTerrainTexelsWidth, rows);
+            return s_terrainTexels != nullptr;
+        }
+
+        SDL_GPUBufferCreateInfo bufferInfo{};
+        bufferInfo.usage = SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ;
+        bufferInfo.size = gridBytes;
+        s_terrainHeightGpuBuf = SDL_CreateGPUBuffer(s_device, &bufferInfo);
+        return s_terrainHeightGpuBuf != nullptr;
     }
 
     // -----------------------------------------------------------------------
@@ -6947,17 +7086,23 @@ private:
         s_vertShaderShadow =
             createShader("shadow_volume", "vert", SDL_GPU_SHADERSTAGE_VERTEX, 0, 0, 1, /*fatal=*/false);
 
-        // Rest-pose BMD geometry: one vertex storage buffer for packed bone rows, one uniform buffer.
-        s_vertShaderSkinned =
-            createShader("skinned_textured", "vert", SDL_GPU_SHADERSTAGE_VERTEX, 0, 1, 1, /*fatal=*/true);
+        // The skinned shaders read their bones (and the shadows the terrain heights) from vertex storage buffers or,
+        // in the browser tier, from as many vertex textures.
+        const auto vertexDataSamplers = [](Uint32 count) { return Render::kVertexDataInTextures ? count : 0u; };
+        const auto vertexDataStorageBuffers = [](Uint32 count) { return Render::kVertexDataInTextures ? 0u : count; };
+
+        // Rest-pose BMD geometry: the packed bone rows, one uniform buffer.
+        s_vertShaderSkinned = createShader("skinned_textured", "vert", SDL_GPU_SHADERSTAGE_VERTEX,
+                                           vertexDataSamplers(1), vertexDataStorageBuffers(1), 1, /*fatal=*/true);
         if (!s_vertShaderSkinned)
         {
             ReleaseShaders();
             return false;
         }
         // glTF geometry: the same resources, plus the joints, weights and tangent of each vertex.
-        s_vertShaderSkinnedWeighted =
-            createShader("skinned_weighted", "vert", SDL_GPU_SHADERSTAGE_VERTEX, 0, 1, 1, /*fatal=*/true);
+        s_vertShaderSkinnedWeighted = createShader("skinned_weighted", "vert", SDL_GPU_SHADERSTAGE_VERTEX,
+                                                   vertexDataSamplers(1), vertexDataStorageBuffers(1), 1,
+                                                   /*fatal=*/true);
         if (!s_vertShaderSkinnedWeighted)
         {
             ReleaseShaders();
@@ -6966,10 +7111,12 @@ private:
 
         // Body shadows: bone rows and terrain heights, then the skinning and shadow uniforms. Without it,
         // shadows stay on the CPU.
-        s_vertShaderSkinnedShadow =
-            createShader("skinned_shadow", "vert", SDL_GPU_SHADERSTAGE_VERTEX, 0, 2, 2, /*fatal=*/false);
-        s_vertShaderSkinnedWeightedShadow =
-            createShader("skinned_weighted_shadow", "vert", SDL_GPU_SHADERSTAGE_VERTEX, 0, 2, 2, /*fatal=*/false);
+        s_vertShaderSkinnedShadow = createShader("skinned_shadow", "vert", SDL_GPU_SHADERSTAGE_VERTEX,
+                                                 vertexDataSamplers(2), vertexDataStorageBuffers(2), 2,
+                                                 /*fatal=*/false);
+        s_vertShaderSkinnedWeightedShadow = createShader("skinned_weighted_shadow", "vert", SDL_GPU_SHADERSTAGE_VERTEX,
+                                                         vertexDataSamplers(2), vertexDataStorageBuffers(2), 2,
+                                                         /*fatal=*/false);
 
         // Enhanced lighting — non-fatal: without them Enhanced lighting is unavailable.
         // Uniform buffers: FogUniforms (b0) per draw, SceneLighting (b1) per frame.
@@ -9010,28 +9157,84 @@ private:
             return false;
         }
 
-        SDL_GPUBufferCreateInfo bufferInfo{};
-        bufferInfo.usage = SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ;
-        bufferInfo.size = newCapacity;
-        SDL_GPUBuffer* gpuBuffer = SDL_CreateGPUBuffer(s_device, &bufferInfo);
-        if (!gpuBuffer)
+        SDL_GPUBuffer* gpuBuffer = nullptr;
+        SDL_GPUTexture* texels = nullptr;
+        if (Render::kVertexDataInTextures)
+        {
+            const Uint32 rows = Render::TexelRows(newCapacity / Render::kBoneTexelBytes, Render::kBoneTexelsWidth);
+            texels = CreateVertexDataTexture(SDL_GPU_TEXTUREFORMAT_R32G32B32A32_UINT, Render::kBoneTexelsWidth, rows);
+        }
+        else
+        {
+            SDL_GPUBufferCreateInfo bufferInfo{};
+            bufferInfo.usage = SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ;
+            bufferInfo.size = newCapacity;
+            gpuBuffer = SDL_CreateGPUBuffer(s_device, &bufferInfo);
+        }
+        if (!gpuBuffer && !texels)
         {
             SDL_ReleaseGPUTransferBuffer(s_device, transferBuffer);
             return false;
         }
 
-        if (s_boneGpuBuf)
-        {
-            SDL_ReleaseGPUBuffer(s_device, s_boneGpuBuf);
-        }
-        if (s_boneTransferBuf)
-        {
-            SDL_ReleaseGPUTransferBuffer(s_device, s_boneTransferBuf);
-        }
+        ReleaseBoneGpuData();
         s_boneGpuBuf = gpuBuffer;
+        s_boneTexels = texels;
         s_boneTransferBuf = transferBuffer;
         s_boneCapacity = newCapacity;
         return true;
+    }
+
+    // The bones appended since the last call, into s_boneGpuBuf or, in the browser tier, s_boneTexels.
+    [[nodiscard]] static bool StageBones(Uint32 totalBytes, std::vector<BufferUpload>& uploads)
+    {
+        if (Render::kVertexDataInTextures)
+        {
+            return StageAppendedTexels(s_boneTransferBuf, s_boneTexels, Render::kBoneTexelsWidth,
+                                       Render::kBoneTexelBytes, s_boneRowScratch.data(), totalBytes, s_stagedBones,
+                                       uploads);
+        }
+        return StageAppended(s_boneTransferBuf, s_boneGpuBuf, s_boneRowScratch.data(), totalBytes, s_stagedBones,
+                             uploads);
+    }
+
+    // A browser tier vertex data texture (VertexDataTexels.h), read with Load through s_vertexDataSampler.
+    [[nodiscard]] static SDL_GPUTexture* CreateVertexDataTexture(SDL_GPUTextureFormat format, Uint32 width,
+                                                                 Uint32 height)
+    {
+        if (!s_vertexDataSampler)
+        {
+            SDL_GPUSamplerCreateInfo samplerInfo{};
+            samplerInfo.min_filter = SDL_GPU_FILTER_NEAREST;
+            samplerInfo.mag_filter = SDL_GPU_FILTER_NEAREST;
+            samplerInfo.mipmap_mode = SDL_GPU_SAMPLERMIPMAPMODE_NEAREST;
+            samplerInfo.address_mode_u = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;
+            samplerInfo.address_mode_v = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;
+            samplerInfo.address_mode_w = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;
+            s_vertexDataSampler = SDL_CreateGPUSampler(s_device, &samplerInfo);
+            if (!s_vertexDataSampler)
+            {
+                mu::log::Get("render")->error("SDL_gpu -- vertex data sampler creation failed: {}", SDL_GetError());
+                return nullptr;
+            }
+        }
+
+        SDL_GPUTextureCreateInfo textureInfo{};
+        textureInfo.type = SDL_GPU_TEXTURETYPE_2D;
+        textureInfo.format = format;
+        textureInfo.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER;
+        textureInfo.width = width;
+        textureInfo.height = height;
+        textureInfo.layer_count_or_depth = 1u;
+        textureInfo.num_levels = 1u;
+        textureInfo.sample_count = SDL_GPU_SAMPLECOUNT_1;
+        SDL_GPUTexture* texture = SDL_CreateGPUTexture(s_device, &textureInfo);
+        if (!texture)
+        {
+            mu::log::Get("render")->error("SDL_gpu -- {}x{} vertex data texture creation failed: {}", width, height,
+                                          SDL_GetError());
+        }
+        return texture;
     }
 
     static void DestroyVertexBuffers()
@@ -9061,18 +9264,29 @@ private:
         s_stripIdxCapacity = 0u;
     }
 
-    static void DestroyBoneBuffers()
+    // The bones' GPU buffer or texture and their transfer buffer.
+    static void ReleaseBoneGpuData()
     {
         if (s_boneGpuBuf)
         {
             SDL_ReleaseGPUBuffer(s_device, s_boneGpuBuf);
             s_boneGpuBuf = nullptr;
         }
+        if (s_boneTexels)
+        {
+            SDL_ReleaseGPUTexture(s_device, s_boneTexels);
+            s_boneTexels = nullptr;
+        }
         if (s_boneTransferBuf)
         {
             SDL_ReleaseGPUTransferBuffer(s_device, s_boneTransferBuf);
             s_boneTransferBuf = nullptr;
         }
+    }
+
+    static void DestroyBoneBuffers()
+    {
+        ReleaseBoneGpuData();
         s_boneCapacity = 0u;
         s_boneRowScratch.clear();
     }
@@ -9083,6 +9297,11 @@ private:
         {
             SDL_ReleaseGPUBuffer(s_device, s_terrainHeightGpuBuf);
             s_terrainHeightGpuBuf = nullptr;
+        }
+        if (s_terrainTexels)
+        {
+            SDL_ReleaseGPUTexture(s_device, s_terrainTexels);
+            s_terrainTexels = nullptr;
         }
         if (s_terrainHeightTransferBuf)
         {

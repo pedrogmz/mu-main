@@ -1,3 +1,31 @@
+struct VSInput {
+    pos: vec3<f32>,
+    normal: vec3<f32>,
+    uv: vec2<f32>,
+    color: vec4<f32>,
+    positionBoneIndex: i32,
+    normalBoneIndex: i32,
+    joints: vec4<u32>,
+    weights: vec4<f32>,
+    tangent: vec4<f32>,
+}
+
+struct VSOutput {
+    pos: vec4<f32>,
+    uv: vec2<f32>,
+    color: vec4<f32>,
+    fogFactor: f32,
+    eyeDepth: f32,
+    normal: vec3<f32>,
+    viewVector: vec3<f32>,
+    lightDirection: vec3<f32>,
+    worldPositionAndDynamicLights: vec4<f32>,
+    worldNormal: vec3<f32>,
+    tangent: vec4<f32>,
+    worldTangentAndNormalMapScale: vec4<f32>,
+    surfaceMaterial: vec4<f32>,
+}
+
 struct Skinning {
     mvp: mat4x4<f32>,
     bodyOriginAndScale: vec4<f32>,
@@ -8,12 +36,9 @@ struct Skinning {
     textureCoordinateMode: vec4<u32>,
     chromeParameters: vec4<f32>,
     textureCoordinateParameters: vec4<f32>,
-    eyePositionAndSpecular: vec4<f32>,
+    eyePosition: vec4<f32>,
     vertexToWorldRows: array<vec4<f32>, 3>,
-}
-
-struct boneRows {
-    data: array<vec4<f32>>,
+    surfaceMaterial: vec4<f32>,
 }
 
 struct VertexOutput {
@@ -24,533 +49,755 @@ struct VertexOutput {
     @location(3) member_4: f32,
     @location(4) member_5: vec3<f32>,
     @location(5) member_6: vec3<f32>,
-    @location(6) @interpolate(flat, either) member_7: vec4<f32>,
+    @location(6) @interpolate(flat, either) member_7: vec3<f32>,
     @location(7) member_8: vec4<f32>,
     @location(8) member_9: vec3<f32>,
     @location(9) member_10: vec4<f32>,
     @location(10) member_11: vec4<f32>,
-    @location(11) member_12: f32,
+    @location(11) @interpolate(flat, either) member_12: vec4<f32>,
 }
 
-@group(1) @binding(0)
+@group(0) @binding(0) 
+var boneTexels: texture_2d<u32>;
+@group(1) @binding(0) 
 var<uniform> unnamed: Skinning;
-@group(0) @binding(0)
-var<storage> boneRows_1: boneRows;
-var<private> inputpos_1: vec3<f32>;
-var<private> inputnormal_1: vec3<f32>;
-var<private> inputuv_1: vec2<f32>;
-var<private> inputcolor_1: vec4<f32>;
-var<private> inputpositionBoneIndex_1: i32;
-var<private> inputnormalBoneIndex_1: i32;
-var<private> inputjoints_1: vec4<u32>;
-var<private> inputweights_1: vec4<f32>;
-var<private> inputtangent_1: vec4<f32>;
-var<private> entryPointOutputpos: vec4<f32> = vec4<f32>(0f, 0f, 0f, 1f);
-var<private> entryPointOutputuv: vec2<f32>;
-var<private> entryPointOutputcolor: vec4<f32>;
-var<private> entryPointOutputfogFactor: f32;
-var<private> entryPointOutputeyeDepth: f32;
-var<private> entryPointOutputnormal: vec3<f32>;
-var<private> entryPointOutputviewVector: vec3<f32>;
-var<private> entryPointOutputlightDirectionAndSpecular: vec4<f32>;
-var<private> entryPointOutputworldPositionAndDynamicLights: vec4<f32>;
-var<private> entryPointOutputworldNormal: vec3<f32>;
-var<private> entryPointOutputtangent: vec4<f32>;
-var<private> entryPointOutputworldTangentAndNormalMapScale: vec4<f32>;
-var<private> entryPointOutputclipDist: f32;
+var<private> input_u002e_pos_1: vec3<f32>;
+var<private> input_u002e_normal_1: vec3<f32>;
+var<private> input_u002e_uv_1: vec2<f32>;
+var<private> input_u002e_color_1: vec4<f32>;
+var<private> input_u002e_positionBoneIndex_1: i32;
+var<private> input_u002e_normalBoneIndex_1: i32;
+var<private> input_u002e_joints_1: vec4<u32>;
+var<private> input_u002e_weights_1: vec4<f32>;
+var<private> input_u002e_tangent_1: vec4<f32>;
+var<private> u0040_entryPointOutput_u002e_pos: vec4<f32> = vec4<f32>(0f, 0f, 0f, 1f);
+var<private> u0040_entryPointOutput_u002e_uv: vec2<f32>;
+var<private> u0040_entryPointOutput_u002e_color: vec4<f32>;
+var<private> u0040_entryPointOutput_u002e_fogFactor: f32;
+var<private> u0040_entryPointOutput_u002e_eyeDepth: f32;
+var<private> u0040_entryPointOutput_u002e_normal: vec3<f32>;
+var<private> u0040_entryPointOutput_u002e_viewVector: vec3<f32>;
+var<private> u0040_entryPointOutput_u002e_lightDirection: vec3<f32>;
+var<private> u0040_entryPointOutput_u002e_worldPositionAndDynamicLights: vec4<f32>;
+var<private> u0040_entryPointOutput_u002e_worldNormal: vec3<f32>;
+var<private> u0040_entryPointOutput_u002e_tangent: vec4<f32>;
+var<private> u0040_entryPointOutput_u002e_worldTangentAndNormalMapScale: vec4<f32>;
+var<private> u0040_entryPointOutput_u002e_surfaceMaterial: vec4<f32>;
+@group(0) @binding(1) 
+var boneTexelSampler: sampler;
 
-fn main_1() {
-    var local: vec4<f32>;
-    var local_1: vec4<f32>;
-    var local_2: vec2<f32>;
-    var local_3: vec4<f32>;
-    var local_4: vec4<f32>;
-    var local_5: vec4<f32>;
-    var local_6: vec3<f32>;
-    var local_7: vec3<f32>;
-    var phi_2256_: vec3<f32>;
-    var phi_2571_: vec3<f32>;
-    var phi_2613_: vec3<f32>;
-    var phi_2655_: vec3<f32>;
-    var phi_2233_: vec3<f32>;
-    var phi_2257_: vec3<f32>;
-    var phi_2439_: vec3<f32>;
-    var phi_2484_: vec3<f32>;
-    var phi_2529_: vec3<f32>;
-    var phi_2236_: vec3<f32>;
-    var phi_2227_: vec3<f32>;
-    var phi_2228_: vec3<f32>;
-    var phi_2229_: vec3<f32>;
-    var phi_2230_: vec3<f32>;
-    var phi_2241_: vec3<f32>;
-    var phi_2237_: vec3<f32>;
-    var phi_2242_: vec2<f32>;
-    var phi_2259_: vec3<f32>;
-    var phi_2304_: vec3<f32>;
-    var phi_2349_: vec3<f32>;
-    var phi_2394_: vec3<f32>;
-    var phi_2251_: vec3<f32>;
-    var phi_2252_: vec3<f32>;
+fn RollOffChannel_u0028_f1_u003b_f1_u003b(value: ptr<function, f32>, knee: ptr<function, f32>) -> f32 {
+    var range: f32;
 
-    let _e70 = inputpos_1;
-    let _e71 = inputnormal_1;
-    let _e72 = inputuv_1;
-    let _e73 = inputcolor_1;
-    let _e74 = inputpositionBoneIndex_1;
-    let _e75 = inputnormalBoneIndex_1;
-    let _e76 = inputtangent_1;
-    let _e78 = inputweights_1[0u];
-    if (_e78 > 0f) {
-        let _e83 = vec4<f32>(_e70.x, _e70.y, _e70.z, 1f);
-        let _e85 = inputweights_1[0u];
-        let _e88 = inputjoints_1[0u];
-        let _e91 = unnamed.palette[1u];
-        phi_2256_ = vec3<f32>(0f, 0f, 0f);
-        if ((_e85 > 0f) && (_e88 < _e91)) {
-            let _e95 = inputjoints_1[0u];
-            let _e98 = unnamed.palette[0u];
-            let _e100 = (_e98 + (_e95 * 3u));
-            let _e103 = boneRows_1.data[_e100];
-            let _e107 = boneRows_1.data[(_e100 + 1u)];
-            let _e111 = boneRows_1.data[(_e100 + 2u)];
-            let _e113 = inputweights_1[0u];
-            phi_2256_ = (vec3<f32>(dot(_e103, _e83), dot(_e107, _e83), dot(_e111, _e83)) * _e113);
-        }
-        let _e120 = phi_2256_;
-        let _e122 = inputweights_1[1u];
-        let _e125 = inputjoints_1[1u];
-        let _e128 = unnamed.palette[1u];
-        phi_2571_ = _e120;
-        if ((_e122 > 0f) && (_e125 < _e128)) {
-            let _e132 = inputjoints_1[1u];
-            let _e135 = unnamed.palette[0u];
-            let _e137 = (_e135 + (_e132 * 3u));
-            let _e140 = boneRows_1.data[_e137];
-            let _e144 = boneRows_1.data[(_e137 + 1u)];
-            let _e148 = boneRows_1.data[(_e137 + 2u)];
-            let _e150 = inputweights_1[1u];
-            phi_2571_ = (_e120 + (vec3<f32>(dot(_e140, _e83), dot(_e144, _e83), dot(_e148, _e83)) * _e150));
-        }
-        let _e158 = phi_2571_;
-        let _e160 = inputweights_1[2u];
-        let _e163 = inputjoints_1[2u];
-        let _e166 = unnamed.palette[1u];
-        phi_2613_ = _e158;
-        if ((_e160 > 0f) && (_e163 < _e166)) {
-            let _e170 = inputjoints_1[2u];
-            let _e173 = unnamed.palette[0u];
-            let _e175 = (_e173 + (_e170 * 3u));
-            let _e178 = boneRows_1.data[_e175];
-            let _e182 = boneRows_1.data[(_e175 + 1u)];
-            let _e186 = boneRows_1.data[(_e175 + 2u)];
-            let _e188 = inputweights_1[2u];
-            phi_2613_ = (_e158 + (vec3<f32>(dot(_e178, _e83), dot(_e182, _e83), dot(_e186, _e83)) * _e188));
-        }
-        let _e196 = phi_2613_;
-        let _e198 = inputweights_1[3u];
-        let _e201 = inputjoints_1[3u];
-        let _e204 = unnamed.palette[1u];
-        phi_2655_ = _e196;
-        if ((_e198 > 0f) && (_e201 < _e204)) {
-            let _e208 = inputjoints_1[3u];
-            let _e211 = unnamed.palette[0u];
-            let _e213 = (_e211 + (_e208 * 3u));
-            let _e216 = boneRows_1.data[_e213];
-            let _e220 = boneRows_1.data[(_e213 + 1u)];
-            let _e224 = boneRows_1.data[(_e213 + 2u)];
-            let _e226 = inputweights_1[3u];
-            phi_2655_ = (_e196 + (vec3<f32>(dot(_e216, _e83), dot(_e220, _e83), dot(_e224, _e83)) * _e226));
-        }
-        let _e234 = phi_2655_;
-        let _e237 = unnamed.palette[2u];
-        phi_2233_ = _e234;
-        if (_e237 != 0u) {
-            let _e240 = unnamed.bodyOriginAndScale;
-            let _e244 = unnamed.bodyOriginAndScale[3u];
-            phi_2233_ = (_e240.xyz + (_e234 * _e244));
-        }
-        let _e248 = phi_2233_;
-        let _e250 = inputweights_1[0u];
-        let _e253 = inputjoints_1[0u];
-        let _e256 = unnamed.palette[1u];
-        phi_2257_ = vec3<f32>(0f, 0f, 0f);
-        if ((_e250 > 0f) && (_e253 < _e256)) {
-            let _e260 = inputjoints_1[0u];
-            let _e263 = unnamed.palette[0u];
-            let _e265 = (_e263 + (_e260 * 3u));
-            let _e268 = boneRows_1.data[_e265];
-            let _e272 = boneRows_1.data[(_e265 + 1u)];
-            let _e276 = boneRows_1.data[(_e265 + 2u)];
-            let _e278 = inputweights_1[0u];
-            phi_2257_ = (vec3<f32>(dot(_e268.xyz, _e71), dot(_e272.xyz, _e71), dot(_e276.xyz, _e71)) * _e278);
-        }
-        let _e288 = phi_2257_;
-        let _e290 = inputweights_1[1u];
-        let _e293 = inputjoints_1[1u];
-        let _e296 = unnamed.palette[1u];
-        phi_2439_ = _e288;
-        if ((_e290 > 0f) && (_e293 < _e296)) {
-            let _e300 = inputjoints_1[1u];
-            let _e303 = unnamed.palette[0u];
-            let _e305 = (_e303 + (_e300 * 3u));
-            let _e308 = boneRows_1.data[_e305];
-            let _e312 = boneRows_1.data[(_e305 + 1u)];
-            let _e316 = boneRows_1.data[(_e305 + 2u)];
-            let _e318 = inputweights_1[1u];
-            phi_2439_ = (_e288 + (vec3<f32>(dot(_e308.xyz, _e71), dot(_e312.xyz, _e71), dot(_e316.xyz, _e71)) * _e318));
-        }
-        let _e329 = phi_2439_;
-        let _e331 = inputweights_1[2u];
-        let _e334 = inputjoints_1[2u];
-        let _e337 = unnamed.palette[1u];
-        phi_2484_ = _e329;
-        if ((_e331 > 0f) && (_e334 < _e337)) {
-            let _e341 = inputjoints_1[2u];
-            let _e344 = unnamed.palette[0u];
-            let _e346 = (_e344 + (_e341 * 3u));
-            let _e349 = boneRows_1.data[_e346];
-            let _e353 = boneRows_1.data[(_e346 + 1u)];
-            let _e357 = boneRows_1.data[(_e346 + 2u)];
-            let _e359 = inputweights_1[2u];
-            phi_2484_ = (_e329 + (vec3<f32>(dot(_e349.xyz, _e71), dot(_e353.xyz, _e71), dot(_e357.xyz, _e71)) * _e359));
-        }
-        let _e370 = phi_2484_;
-        let _e372 = inputweights_1[3u];
-        let _e375 = inputjoints_1[3u];
-        let _e378 = unnamed.palette[1u];
-        phi_2529_ = _e370;
-        if ((_e372 > 0f) && (_e375 < _e378)) {
-            let _e382 = inputjoints_1[3u];
-            let _e385 = unnamed.palette[0u];
-            let _e387 = (_e385 + (_e382 * 3u));
-            let _e390 = boneRows_1.data[_e387];
-            let _e394 = boneRows_1.data[(_e387 + 1u)];
-            let _e398 = boneRows_1.data[(_e387 + 2u)];
-            let _e400 = inputweights_1[3u];
-            phi_2529_ = (_e370 + (vec3<f32>(dot(_e390.xyz, _e71), dot(_e394.xyz, _e71), dot(_e398.xyz, _e71)) * _e400));
-        }
-        let _e411 = phi_2529_;
-        let _e414 = unnamed.boneScaleAndRestPoseScale[1u];
-        let _e418 = unnamed.boneScaleAndRestPoseScale[1u];
-        let _e422 = unnamed.boneScaleAndRestPoseScale[0u];
-        let _e426 = unnamed.boneScaleAndRestPoseScale[0u];
-        let _e429 = (_e411 / vec3(select(_e426, select(1f, _e418, (_e414 != 0f)), (_e422 == 1f))));
-        let _e431 = inputweights_1[1u];
-        phi_2236_ = _e429;
-        if (_e431 > 0f) {
-            let _e433 = dot(_e429, _e429);
-            phi_2236_ = select(_e429, (_e429 * inverseSqrt(_e433)), vec3((_e433 > 0.000000000000000000000001f)));
-        }
-        let _e440 = phi_2236_;
-        phi_2241_ = _e440;
-        phi_2237_ = _e248;
-    } else {
-        switch bitcast<i32>(0u) {
-            default: {
-                let _e445 = unnamed.palette[1u];
-                if ((_e74 < 0i) || (_e74 >= bitcast<i32>(_e445))) {
-                    phi_2229_ = _e70;
-                    break;
-                }
-                let _e452 = unnamed.palette[0u];
-                let _e454 = (_e452 + (bitcast<u32>(_e74) * 3u));
-                let _e457 = boneRows_1.data[_e454];
-                let _e461 = boneRows_1.data[(_e454 + 1u)];
-                let _e465 = boneRows_1.data[(_e454 + 2u)];
-                local_3 = _e457;
-                local_4 = _e461;
-                local_5 = _e465;
-                let _e468 = unnamed.boneScaleAndRestPoseScale[0u];
-                if (_e468 == 1f) {
-                    let _e472 = unnamed.boneScaleAndRestPoseScale[1u];
-                    let _e476 = unnamed.boneScaleAndRestPoseScale[1u];
-                    let _e478 = (_e70 * select(1f, _e476, (_e472 != 0f)));
-                    let _e482 = vec4<f32>(_e478.x, _e478.y, _e478.z, 1f);
-                    phi_2227_ = vec3<f32>(dot(_e457, _e482), dot(_e461, _e482), dot(_e465, _e482));
-                } else {
-                    let _e496 = unnamed.boneScaleAndRestPoseScale[0u];
-                    let _e499 = local_3[3u];
-                    let _e501 = local_4[3u];
-                    let _e503 = local_5[3u];
-                    phi_2227_ = ((vec3<f32>(dot(_e457.xyz, _e70), dot(_e461.xyz, _e70), dot(_e465.xyz, _e70)) * _e496) + vec3<f32>(_e499, _e501, _e503));
-                }
-                let _e507 = phi_2227_;
-                let _e510 = unnamed.palette[2u];
-                phi_2228_ = _e507;
-                if (_e510 != 0u) {
-                    let _e513 = unnamed.bodyOriginAndScale;
-                    let _e517 = unnamed.bodyOriginAndScale[3u];
-                    phi_2228_ = (_e513.xyz + (_e507 * _e517));
-                }
-                let _e521 = phi_2228_;
-                phi_2229_ = _e521;
-                break;
-            }
-        }
-        let _e523 = phi_2229_;
-        switch bitcast<i32>(0u) {
-            default: {
-                let _e528 = unnamed.palette[1u];
-                if ((_e75 < 0i) || (_e75 >= bitcast<i32>(_e528))) {
-                    phi_2230_ = _e71;
-                    break;
-                }
-                let _e535 = unnamed.palette[0u];
-                let _e537 = (_e535 + (bitcast<u32>(_e75) * 3u));
-                let _e540 = boneRows_1.data[_e537];
-                let _e544 = boneRows_1.data[(_e537 + 1u)];
-                let _e548 = boneRows_1.data[(_e537 + 2u)];
-                phi_2230_ = vec3<f32>(dot(_e540.xyz, _e71), dot(_e544.xyz, _e71), dot(_e548.xyz, _e71));
-                break;
-            }
-        }
-        let _e557 = phi_2230_;
-        phi_2241_ = _e557;
-        phi_2237_ = _e523;
+    let _e69 = (*knee);
+    range = (1f - _e69);
+    let _e71 = (*value);
+    let _e72 = (*knee);
+    let _e74 = (*knee);
+    let _e75 = range;
+    let _e76 = (*value);
+    let _e77 = (*knee);
+    let _e81 = range;
+    let _e87 = (*value);
+    return select(_e87, (_e74 + (_e75 * (1f - exp((-(max((_e76 - _e77), 0f)) / _e81))))), (_e71 > _e72));
+}
+
+fn RollOffHighlight_u0028_vf3_u003b_f1_u003b(color: ptr<function, vec3<f32>>, knee_1: ptr<function, f32>) -> vec3<f32> {
+    var param: f32;
+    var param_1: f32;
+    var param_2: f32;
+    var param_3: f32;
+    var param_4: f32;
+    var param_5: f32;
+
+    let _e75 = (*color)[0u];
+    param = _e75;
+    let _e76 = (*knee_1);
+    param_1 = _e76;
+    let _e77 = RollOffChannel_u0028_f1_u003b_f1_u003b((&param), (&param_1));
+    let _e79 = (*color)[1u];
+    param_2 = _e79;
+    let _e80 = (*knee_1);
+    param_3 = _e80;
+    let _e81 = RollOffChannel_u0028_f1_u003b_f1_u003b((&param_2), (&param_3));
+    let _e83 = (*color)[2u];
+    param_4 = _e83;
+    let _e84 = (*knee_1);
+    param_5 = _e84;
+    let _e85 = RollOffChannel_u0028_f1_u003b_f1_u003b((&param_4), (&param_5));
+    return clamp(vec3<f32>(_e77, _e81, _e85), vec3(0f), vec3(1f));
+}
+
+fn RollsOffHighlight_u0028_f1_u003b(knee_2: ptr<function, f32>) -> bool {
+    let _e67 = (*knee_2);
+    let _e69 = (*knee_2);
+    return ((_e67 > 0f) && (_e69 < 1f));
+}
+
+fn getTextureCoordinates_u0028_vf2_u003b_vf3_u003b(restCoordinates: ptr<function, vec2<f32>>, normal: ptr<function, vec3<f32>>) -> vec2<f32> {
+    var mode: u32;
+    var chromeWave: f32;
+    var chromeWave2_: f32;
+    var chromeLight: vec2<f32>;
+    var offset: vec2<f32>;
+    var u: f32;
+    var lightDot: f32;
+    var scale: f32;
+    var uScale: f32;
+    var lightScale: f32;
+    var waveScale: f32;
+    var coordinate: f32;
+    var coordinate_1: f32;
+
+    let _e83 = unnamed.textureCoordinateMode[0u];
+    mode = _e83;
+    let _e86 = unnamed.chromeParameters[0u];
+    chromeWave = _e86;
+    let _e89 = unnamed.chromeParameters[1u];
+    chromeWave2_ = _e89;
+    let _e91 = unnamed.chromeParameters;
+    chromeLight = _e91.zw;
+    let _e94 = unnamed.textureCoordinateParameters;
+    offset = _e94.xy;
+    let _e96 = mode;
+    if (_e96 == 1u) {
+        let _e99 = (*normal)[2u];
+        let _e101 = chromeWave;
+        let _e104 = (*normal)[1u];
+        let _e106 = chromeWave;
+        return vec2<f32>(((_e99 * 0.5f) + _e101), ((_e104 * 0.5f) + (_e106 * 2f)));
     }
-    let _e559 = phi_2241_;
-    let _e561 = phi_2237_;
-    let _e567 = unnamed.mvp;
-    let _e569 = (vec4<f32>(_e561.x, _e561.y, _e561.z, 1f) * transpose(_e567));
-    local_1 = _e569;
-    local_6 = _e559;
-    switch bitcast<i32>(0u) {
-        default: {
-            let _e573 = unnamed.textureCoordinateMode[0u];
-            let _e576 = unnamed.chromeParameters[0u];
-            let _e579 = unnamed.chromeParameters[1u];
-            let _e581 = unnamed.chromeParameters;
-            local_2 = _e581.zw;
-            let _e584 = unnamed.textureCoordinateParameters;
-            let _e585 = _e584.xy;
-            if (_e573 == 1u) {
-                let _e588 = local_6[2u];
-                let _e592 = local_6[1u];
-                phi_2242_ = vec2<f32>(((_e588 * 0.5f) + _e576), ((_e592 * 0.5f) + (_e576 * 2f)));
-                break;
-            }
-            if (_e573 == 2u) {
-                let _e599 = local_6[2u];
-                let _e601 = local_6[0u];
-                let _e607 = local_6[1u];
-                let _e609 = local_6[0u];
-                phi_2242_ = vec2<f32>((((_e599 + _e601) * 0.8f) + (_e579 * 2f)), ((_e607 + _e609) + (_e579 * 3f)));
-                break;
-            }
-            if (_e573 == 3u) {
-                let _e615 = dot(_e559, vec3<f32>(0f, -0.1f, -0.8f));
-                phi_2242_ = vec2<f32>(_e615, (1f - _e615));
-                break;
-            }
-            if ((_e573 == 4u) || (_e573 == 5u)) {
-                let _e624 = dot(_e559, vec3<f32>(_e581.z, _e581.w, 1f));
-                let _e634 = local_6[1u];
-                let _e638 = local_2[1u];
-                let _e643 = local_6[2u];
-                phi_2242_ = (vec2<f32>(((_e624 + (_e634 * select(3f, 0.5f, (_e573 == 4u)))) + (_e638 * select(5f, 3f, (_e573 == 4u)))), (((1f - _e624) - (_e643 * select(2.5f, 0.5f, (_e573 == 4u)))) - (_e576 * select(1f, 3f, (_e573 == 4u))))) + _e585);
-                break;
-            }
-            if (_e573 == 6u) {
-                let _e652 = local_6[2u];
-                let _e654 = local_6[0u];
-                phi_2242_ = vec2((((_e652 + _e654) * 0.8f) + (_e579 * 2f)));
-                break;
-            }
-            if (_e573 == 7u) {
-                let _e662 = local_6[2u];
-                let _e664 = local_6[0u];
-                let _e669 = unnamed.textureCoordinateParameters[2u];
-                phi_2242_ = vec2((((_e662 + _e664) * 0.8f) + _e669));
-                break;
-            }
-            if (_e573 == 8u) {
-                phi_2242_ = ((_e559.xy * _e72) + _e585);
-                break;
-            }
-            if (_e573 == 9u) {
-                let _e678 = local_6[2u];
-                let _e682 = local_6[1u];
-                phi_2242_ = vec2<f32>(((_e678 * 0.5f) + 0.2f), ((_e682 * 0.5f) + 0.5f));
-                break;
-            }
-            phi_2242_ = _e72;
-            break;
-        }
+    let _e110 = mode;
+    if (_e110 == 2u) {
+        let _e113 = (*normal)[2u];
+        let _e115 = (*normal)[0u];
+        let _e118 = chromeWave2_;
+        let _e122 = (*normal)[1u];
+        let _e124 = (*normal)[0u];
+        let _e126 = chromeWave2_;
+        return vec2<f32>((((_e113 + _e115) * 0.8f) + (_e118 * 2f)), ((_e122 + _e124) + (_e126 * 3f)));
     }
-    let _e687 = phi_2242_;
-    local = _e73;
-    let _e690 = unnamed.palette[3u];
-    if (_e690 == 1u) {
-        let _e693 = unnamed.lightDirection;
-        let _e698 = max(((dot(_e559, _e693.xyz) * 0.8f) + 0.4f), 0.2f);
-        let _e699 = local;
-        let _e702 = clamp((_e699.xyz * _e698), vec3<f32>(0f, 0f, 0f), vec3<f32>(1f, 1f, 1f));
-        local[0u] = _e702.x;
-        local[1u] = _e702.y;
-        local[2u] = _e702.z;
-        let _e711 = unnamed.lightDirection[3u];
-        if ((_e711 > 0f) && (_e711 < 1f)) {
-            local_7 = (_e73.xyz * _e698);
-            let _e719 = unnamed.lightDirection[3u];
-            let _e721 = local_7[0u];
-            let _e722 = (1f - _e719);
-            let _e734 = local_7[1u];
-            let _e735 = (1f - _e719);
-            let _e747 = local_7[2u];
-            let _e748 = (1f - _e719);
-            let _e760 = clamp(vec3<f32>(select(_e721, (_e719 + (_e722 * (1f - exp((-(max((_e721 - _e719), 0f)) / _e722))))), (_e721 > _e719)), select(_e734, (_e719 + (_e735 * (1f - exp((-(max((_e734 - _e719), 0f)) / _e735))))), (_e734 > _e719)), select(_e747, (_e719 + (_e748 * (1f - exp((-(max((_e747 - _e719), 0f)) / _e748))))), (_e747 > _e719))), vec3<f32>(0f, 0f, 0f), vec3<f32>(1f, 1f, 1f));
-            local[0u] = _e760.x;
-            local[1u] = _e760.y;
-            local[2u] = _e760.z;
-        }
+    let _e130 = mode;
+    if (_e130 == 3u) {
+        let _e132 = (*normal);
+        u = dot(_e132, vec3<f32>(0f, -0.1f, -0.8f));
+        let _e134 = u;
+        let _e135 = u;
+        return vec2<f32>(_e134, (1f - _e135));
     }
-    let _e768 = local_1[3u];
-    let _e772 = unnamed.fogParameters[1u];
-    let _e775 = unnamed.fogParameters[0u];
-    let _e776 = (_e772 - _e775);
-    let _e780 = unnamed.fogParameters[1u];
-    let _e782 = local_1[3u];
-    let _e789 = local_1[3u];
-    let _e792 = unnamed.eyePositionAndSpecular;
-    let _e796 = unnamed.lightDirection;
-    let _e799 = unnamed.eyePositionAndSpecular[3u];
-    let _e807 = vec4<f32>(_e561.x, _e561.y, _e561.z, 1f);
-    let _e810 = unnamed.vertexToWorldRows[0i];
-    let _e814 = unnamed.vertexToWorldRows[1i];
-    let _e818 = unnamed.vertexToWorldRows[2i];
-    let _e822 = unnamed.palette[3u];
-    let _e828 = unnamed.vertexToWorldRows[0i];
-    let _e833 = unnamed.vertexToWorldRows[1i];
-    let _e838 = unnamed.vertexToWorldRows[2i];
-    let _e844 = unnamed.palette[3u];
-    let _e847 = inputweights_1[0u];
-    let _e851 = inputtangent_1[3u];
-    let _e856 = unnamed.textureCoordinateParameters[3u];
-    let _e858 = ((((_e844 >= 2u) && (_e847 > 0f)) && (_e851 != 0f)) && (_e856 != 0f));
-    phi_2252_ = vec3<f32>(0f, 0f, 0f);
-    if _e858 {
-        let _e859 = _e76.xyz;
-        let _e861 = inputweights_1[0u];
-        let _e864 = inputjoints_1[0u];
-        let _e867 = unnamed.palette[1u];
-        phi_2259_ = vec3<f32>(0f, 0f, 0f);
-        if ((_e861 > 0f) && (_e864 < _e867)) {
-            let _e871 = inputjoints_1[0u];
-            let _e874 = unnamed.palette[0u];
-            let _e876 = (_e874 + (_e871 * 3u));
-            let _e879 = boneRows_1.data[_e876];
-            let _e883 = boneRows_1.data[(_e876 + 1u)];
-            let _e887 = boneRows_1.data[(_e876 + 2u)];
-            let _e889 = inputweights_1[0u];
-            phi_2259_ = (vec3<f32>(dot(_e879.xyz, _e859), dot(_e883.xyz, _e859), dot(_e887.xyz, _e859)) * _e889);
-        }
-        let _e899 = phi_2259_;
-        let _e901 = inputweights_1[1u];
-        let _e904 = inputjoints_1[1u];
-        let _e907 = unnamed.palette[1u];
-        phi_2304_ = _e899;
-        if ((_e901 > 0f) && (_e904 < _e907)) {
-            let _e911 = inputjoints_1[1u];
-            let _e914 = unnamed.palette[0u];
-            let _e916 = (_e914 + (_e911 * 3u));
-            let _e919 = boneRows_1.data[_e916];
-            let _e923 = boneRows_1.data[(_e916 + 1u)];
-            let _e927 = boneRows_1.data[(_e916 + 2u)];
-            let _e929 = inputweights_1[1u];
-            phi_2304_ = (_e899 + (vec3<f32>(dot(_e919.xyz, _e859), dot(_e923.xyz, _e859), dot(_e927.xyz, _e859)) * _e929));
-        }
-        let _e940 = phi_2304_;
-        let _e942 = inputweights_1[2u];
-        let _e945 = inputjoints_1[2u];
-        let _e948 = unnamed.palette[1u];
-        phi_2349_ = _e940;
-        if ((_e942 > 0f) && (_e945 < _e948)) {
-            let _e952 = inputjoints_1[2u];
-            let _e955 = unnamed.palette[0u];
-            let _e957 = (_e955 + (_e952 * 3u));
-            let _e960 = boneRows_1.data[_e957];
-            let _e964 = boneRows_1.data[(_e957 + 1u)];
-            let _e968 = boneRows_1.data[(_e957 + 2u)];
-            let _e970 = inputweights_1[2u];
-            phi_2349_ = (_e940 + (vec3<f32>(dot(_e960.xyz, _e859), dot(_e964.xyz, _e859), dot(_e968.xyz, _e859)) * _e970));
-        }
-        let _e981 = phi_2349_;
-        let _e983 = inputweights_1[3u];
-        let _e986 = inputjoints_1[3u];
-        let _e989 = unnamed.palette[1u];
-        phi_2394_ = _e981;
-        if ((_e983 > 0f) && (_e986 < _e989)) {
-            let _e993 = inputjoints_1[3u];
-            let _e996 = unnamed.palette[0u];
-            let _e998 = (_e996 + (_e993 * 3u));
-            let _e1001 = boneRows_1.data[_e998];
-            let _e1005 = boneRows_1.data[(_e998 + 1u)];
-            let _e1009 = boneRows_1.data[(_e998 + 2u)];
-            let _e1011 = inputweights_1[3u];
-            phi_2394_ = (_e981 + (vec3<f32>(dot(_e1001.xyz, _e859), dot(_e1005.xyz, _e859), dot(_e1009.xyz, _e859)) * _e1011));
-        }
-        let _e1022 = phi_2394_;
-        let _e1025 = unnamed.boneScaleAndRestPoseScale[1u];
-        let _e1029 = unnamed.boneScaleAndRestPoseScale[1u];
-        let _e1033 = unnamed.boneScaleAndRestPoseScale[0u];
-        let _e1037 = unnamed.boneScaleAndRestPoseScale[0u];
-        let _e1040 = (_e1022 / vec3(select(_e1037, select(1f, _e1029, (_e1025 != 0f)), (_e1033 == 1f))));
-        let _e1042 = inputweights_1[1u];
-        phi_2251_ = _e1040;
-        if (_e1042 > 0f) {
-            let _e1044 = dot(_e1040, _e1040);
-            phi_2251_ = select(_e1040, (_e1040 * inverseSqrt(_e1044)), vec3((_e1044 > 0.000000000000000000000001f)));
-        }
-        let _e1051 = phi_2251_;
-        phi_2252_ = _e1051;
+    let _e138 = mode;
+    let _e140 = mode;
+    if ((_e138 == 4u) || (_e140 == 5u)) {
+        let _e143 = (*normal);
+        let _e144 = chromeLight;
+        lightDot = dot(_e143, vec3<f32>(_e144.x, _e144.y, 1f));
+        let _e149 = mode;
+        scale = select(2.5f, 0.5f, (_e149 == 4u));
+        let _e152 = mode;
+        uScale = select(3f, 0.5f, (_e152 == 4u));
+        let _e155 = mode;
+        lightScale = select(5f, 3f, (_e155 == 4u));
+        let _e158 = mode;
+        waveScale = select(1f, 3f, (_e158 == 4u));
+        let _e161 = lightDot;
+        let _e163 = (*normal)[1u];
+        let _e164 = uScale;
+        let _e168 = chromeLight[1u];
+        let _e169 = lightScale;
+        let _e172 = lightDot;
+        let _e175 = (*normal)[2u];
+        let _e176 = scale;
+        let _e179 = chromeWave;
+        let _e180 = waveScale;
+        let _e184 = offset;
+        return (vec2<f32>(((_e161 + (_e163 * _e164)) + (_e168 * _e169)), (((1f - _e172) - (_e175 * _e176)) - (_e179 * _e180))) + _e184);
     }
-    let _e1053 = phi_2252_;
-    let _e1055 = inputtangent_1[3u];
-    let _e1064 = unnamed.vertexToWorldRows[0i];
-    let _e1069 = unnamed.vertexToWorldRows[1i];
-    let _e1074 = unnamed.vertexToWorldRows[2i];
-    let _e1079 = unnamed.textureCoordinateParameters[3u];
-    let _e1082 = local;
-    entryPointOutputpos = _e569;
-    entryPointOutputuv = _e687;
-    entryPointOutputcolor = _e1082;
-    entryPointOutputfogFactor = select(1f, clamp(((_e780 - abs(_e782)) / _e776), 0f, 1f), (_e776 > 0.001f));
-    entryPointOutputeyeDepth = abs(_e789);
-    entryPointOutputnormal = _e559;
-    entryPointOutputviewVector = (_e792.xyz - _e561);
-    entryPointOutputlightDirectionAndSpecular = vec4<f32>(_e796.x, _e796.y, _e796.z, _e799);
-    entryPointOutputworldPositionAndDynamicLights = vec4<f32>(dot(_e810, _e807), dot(_e814, _e807), dot(_e818, _e807), select(0f, 1f, (_e822 == 3u)));
-    entryPointOutputworldNormal = vec3<f32>(dot(_e828.xyz, _e559), dot(_e833.xyz, _e559), dot(_e838.xyz, _e559));
-    entryPointOutputtangent = vec4<f32>(_e1053.x, _e1053.y, _e1053.z, select(0f, sign(_e1055), _e858));
-    entryPointOutputworldTangentAndNormalMapScale = vec4<f32>(dot(_e1064.xyz, _e1053), dot(_e1069.xyz, _e1053), dot(_e1074.xyz, _e1053), select(0f, _e1079, _e858));
-    entryPointOutputclipDist = (_e768 - 1f);
+    let _e186 = mode;
+    if (_e186 == 6u) {
+        let _e189 = (*normal)[2u];
+        let _e191 = (*normal)[0u];
+        let _e194 = chromeWave2_;
+        coordinate = (((_e189 + _e191) * 0.8f) + (_e194 * 2f));
+        let _e197 = coordinate;
+        return vec2(_e197);
+    }
+    let _e199 = mode;
+    if (_e199 == 7u) {
+        let _e202 = (*normal)[2u];
+        let _e204 = (*normal)[0u];
+        let _e209 = unnamed.textureCoordinateParameters[2u];
+        coordinate_1 = (((_e202 + _e204) * 0.8f) + _e209);
+        let _e211 = coordinate_1;
+        return vec2(_e211);
+    }
+    let _e213 = mode;
+    if (_e213 == 8u) {
+        let _e215 = (*normal);
+        let _e217 = (*restCoordinates);
+        let _e219 = offset;
+        return ((_e215.xy * _e217) + _e219);
+    }
+    let _e221 = mode;
+    if (_e221 == 9u) {
+        let _e224 = (*normal)[2u];
+        let _e228 = (*normal)[1u];
+        return vec2<f32>(((_e224 * 0.5f) + 0.2f), ((_e228 * 0.5f) + 0.5f));
+    }
+    let _e232 = (*restCoordinates);
+    return _e232;
+}
+
+fn WebTierTexel_u0028_u1_u003b_u1_u003b(index: ptr<function, u32>, width: ptr<function, u32>) -> vec3<i32> {
+    let _e68 = (*index);
+    let _e69 = (*width);
+    let _e72 = (*index);
+    let _e73 = (*width);
+    return vec3<i32>(bitcast<i32>((_e68 % _e69)), bitcast<i32>((_e72 / _e73)), 0i);
+}
+
+fn loadBoneRow_u0028_u1_u003b(row: ptr<function, u32>) -> vec4<f32> {
+    var param_6: u32;
+    var param_7: u32;
+    var param_8: u32;
+    var param_9: u32;
+
+    let _e71 = (*row);
+    param_6 = _e71;
+    param_7 = 1024u;
+    let _e72 = WebTierTexel_u0028_u1_u003b_u1_u003b((&param_6), (&param_7));
+    let _e74 = (*row);
+    param_8 = _e74;
+    param_9 = 1024u;
+    let _e75 = WebTierTexel_u0028_u1_u003b_u1_u003b((&param_8), (&param_9));
+    let _e77 = textureLoad(boneTexels, _e72.xy, _e75.z);
+    return bitcast<vec4<f32>>(_e77);
+}
+
+fn loadBone_u0028_u1_u003b_vf4_u003b_vf4_u003b_vf4_u003b(boneIndex: ptr<function, u32>, row0_: ptr<function, vec4<f32>>, row1_: ptr<function, vec4<f32>>, row2_: ptr<function, vec4<f32>>) {
+    var row_1: u32;
+    var param_10: u32;
+    var param_11: u32;
+    var param_12: u32;
+
+    let _e76 = unnamed.palette[0u];
+    let _e77 = (*boneIndex);
+    row_1 = (_e76 + (_e77 * 3u));
+    let _e80 = row_1;
+    param_10 = _e80;
+    let _e81 = loadBoneRow_u0028_u1_u003b((&param_10));
+    (*row0_) = _e81;
+    let _e82 = row_1;
+    param_11 = (_e82 + 1u);
+    let _e84 = loadBoneRow_u0028_u1_u003b((&param_11));
+    (*row1_) = _e84;
+    let _e85 = row_1;
+    param_12 = (_e85 + 2u);
+    let _e87 = loadBoneRow_u0028_u1_u003b((&param_12));
+    (*row2_) = _e87;
     return;
 }
 
-@vertex
-fn main(@location(0) inputpos: vec3<f32>, @location(1) inputnormal: vec3<f32>, @location(2) inputuv: vec2<f32>, @location(3) inputcolor: vec4<f32>, @location(4) inputpositionBoneIndex: i32, @location(5) inputnormalBoneIndex: i32, @location(6) inputjoints: vec4<u32>, @location(7) inputweights: vec4<f32>, @location(8) inputtangent: vec4<f32>) -> VertexOutput {
-    inputpos_1 = inputpos;
-    inputnormal_1 = inputnormal;
-    inputuv_1 = inputuv;
-    inputcolor_1 = inputcolor;
-    inputpositionBoneIndex_1 = inputpositionBoneIndex;
-    inputnormalBoneIndex_1 = inputnormalBoneIndex;
-    inputjoints_1 = inputjoints;
-    inputweights_1 = inputweights;
-    inputtangent_1 = inputtangent;
+fn transformNormal_u0028_vf3_u003b_i1_u003b(normal_1: ptr<function, vec3<f32>>, boneIndex_1: ptr<function, i32>) -> vec3<f32> {
+    var row0_1: vec4<f32>;
+    var row1_1: vec4<f32>;
+    var row2_1: vec4<f32>;
+    var param_13: u32;
+    var param_14: vec4<f32>;
+    var param_15: vec4<f32>;
+    var param_16: vec4<f32>;
+
+    let _e75 = (*boneIndex_1);
+    let _e77 = (*boneIndex_1);
+    let _e80 = unnamed.palette[1u];
+    if ((_e75 < 0i) || (_e77 >= bitcast<i32>(_e80))) {
+        let _e84 = (*normal_1);
+        return _e84;
+    }
+    let _e85 = (*boneIndex_1);
+    param_13 = bitcast<u32>(_e85);
+    loadBone_u0028_u1_u003b_vf4_u003b_vf4_u003b_vf4_u003b((&param_13), (&param_14), (&param_15), (&param_16));
+    let _e87 = param_14;
+    row0_1 = _e87;
+    let _e88 = param_15;
+    row1_1 = _e88;
+    let _e89 = param_16;
+    row2_1 = _e89;
+    let _e90 = row0_1;
+    let _e92 = (*normal_1);
+    let _e94 = row1_1;
+    let _e96 = (*normal_1);
+    let _e98 = row2_1;
+    let _e100 = (*normal_1);
+    return vec3<f32>(dot(_e90.xyz, _e92), dot(_e94.xyz, _e96), dot(_e98.xyz, _e100));
+}
+
+fn placeBody_u0028_vf3_u003b(transformed: ptr<function, vec3<f32>>) -> vec3<f32> {
+    let _e69 = unnamed.palette[2u];
+    if (_e69 != 0u) {
+        let _e72 = unnamed.bodyOriginAndScale;
+        let _e74 = (*transformed);
+        let _e77 = unnamed.bodyOriginAndScale[3u];
+        (*transformed) = (_e72.xyz + (_e74 * _e77));
+    }
+    let _e80 = (*transformed);
+    return _e80;
+}
+
+fn transformPosition_u0028_vf3_u003b_i1_u003b(position: ptr<function, vec3<f32>>, boneIndex_2: ptr<function, i32>) -> vec3<f32> {
+    var row0_2: vec4<f32>;
+    var row1_2: vec4<f32>;
+    var row2_2: vec4<f32>;
+    var param_17: u32;
+    var param_18: vec4<f32>;
+    var param_19: vec4<f32>;
+    var param_20: vec4<f32>;
+    var restScale: f32;
+    var restPosition: vec4<f32>;
+    var transformed_1: vec3<f32>;
+    var param_21: vec3<f32>;
+
+    let _e79 = (*boneIndex_2);
+    let _e81 = (*boneIndex_2);
+    let _e84 = unnamed.palette[1u];
+    if ((_e79 < 0i) || (_e81 >= bitcast<i32>(_e84))) {
+        let _e88 = (*position);
+        return _e88;
+    }
+    let _e89 = (*boneIndex_2);
+    param_17 = bitcast<u32>(_e89);
+    loadBone_u0028_u1_u003b_vf4_u003b_vf4_u003b_vf4_u003b((&param_17), (&param_18), (&param_19), (&param_20));
+    let _e91 = param_18;
+    row0_2 = _e91;
+    let _e92 = param_19;
+    row1_2 = _e92;
+    let _e93 = param_20;
+    row2_2 = _e93;
+    let _e96 = unnamed.boneScaleAndRestPoseScale[0u];
+    if (_e96 == 1f) {
+        let _e100 = unnamed.boneScaleAndRestPoseScale[1u];
+        let _e104 = unnamed.boneScaleAndRestPoseScale[1u];
+        restScale = select(1f, _e104, (_e100 != 0f));
+        let _e106 = (*position);
+        let _e107 = restScale;
+        let _e108 = (_e106 * _e107);
+        restPosition = vec4<f32>(_e108.x, _e108.y, _e108.z, 1f);
+        let _e113 = row0_2;
+        let _e114 = restPosition;
+        let _e116 = row1_2;
+        let _e117 = restPosition;
+        let _e119 = row2_2;
+        let _e120 = restPosition;
+        transformed_1 = vec3<f32>(dot(_e113, _e114), dot(_e116, _e117), dot(_e119, _e120));
+    } else {
+        let _e123 = row0_2;
+        let _e125 = (*position);
+        let _e127 = row1_2;
+        let _e129 = (*position);
+        let _e131 = row2_2;
+        let _e133 = (*position);
+        transformed_1 = vec3<f32>(dot(_e123.xyz, _e125), dot(_e127.xyz, _e129), dot(_e131.xyz, _e133));
+        let _e136 = transformed_1;
+        let _e139 = unnamed.boneScaleAndRestPoseScale[0u];
+        let _e142 = row0_2[3u];
+        let _e144 = row1_2[3u];
+        let _e146 = row2_2[3u];
+        transformed_1 = ((_e136 * _e139) + vec3<f32>(_e142, _e144, _e146));
+    }
+    let _e149 = transformed_1;
+    param_21 = _e149;
+    let _e150 = placeBody_u0028_vf3_u003b((&param_21));
+    return _e150;
+}
+
+fn skinWeightedNormal_u0028_vf3_u003b_vu4_u003b_vf4_u003b(normal_2: ptr<function, vec3<f32>>, joints: ptr<function, vec4<u32>>, weights: ptr<function, vec4<f32>>) -> vec3<f32> {
+    var transformed_2: vec3<f32>;
+    var k: u32;
+    var row0_3: vec4<f32>;
+    var row1_3: vec4<f32>;
+    var row2_3: vec4<f32>;
+    var param_22: u32;
+    var param_23: vec4<f32>;
+    var param_24: vec4<f32>;
+    var param_25: vec4<f32>;
+    var restScale_1: f32;
+    var skinScale: f32;
+    var lengthSquared: f32;
+
+    transformed_2 = vec3<f32>(0f, 0f, 0f);
+    k = 0u;
+    loop {
+        let _e81 = k;
+        if (_e81 < 4u) {
+            let _e83 = k;
+            let _e85 = (*weights)[_e83];
+            let _e87 = k;
+            let _e89 = (*joints)[_e87];
+            let _e92 = unnamed.palette[1u];
+            if ((_e85 > 0f) && (_e89 < _e92)) {
+                let _e95 = k;
+                let _e97 = (*joints)[_e95];
+                param_22 = _e97;
+                loadBone_u0028_u1_u003b_vf4_u003b_vf4_u003b_vf4_u003b((&param_22), (&param_23), (&param_24), (&param_25));
+                let _e98 = param_23;
+                row0_3 = _e98;
+                let _e99 = param_24;
+                row1_3 = _e99;
+                let _e100 = param_25;
+                row2_3 = _e100;
+                let _e101 = k;
+                let _e103 = (*weights)[_e101];
+                let _e104 = row0_3;
+                let _e106 = (*normal_2);
+                let _e108 = row1_3;
+                let _e110 = (*normal_2);
+                let _e112 = row2_3;
+                let _e114 = (*normal_2);
+                let _e118 = transformed_2;
+                transformed_2 = (_e118 + (vec3<f32>(dot(_e104.xyz, _e106), dot(_e108.xyz, _e110), dot(_e112.xyz, _e114)) * _e103));
+            }
+            continue;
+        } else {
+            break;
+        }
+        continuing {
+            let _e120 = k;
+            k = (_e120 + bitcast<u32>(1i));
+        }
+    }
+    let _e125 = unnamed.boneScaleAndRestPoseScale[1u];
+    let _e129 = unnamed.boneScaleAndRestPoseScale[1u];
+    restScale_1 = select(1f, _e129, (_e125 != 0f));
+    let _e133 = unnamed.boneScaleAndRestPoseScale[0u];
+    let _e135 = restScale_1;
+    let _e138 = unnamed.boneScaleAndRestPoseScale[0u];
+    skinScale = select(_e138, _e135, (_e133 == 1f));
+    let _e140 = skinScale;
+    let _e141 = transformed_2;
+    transformed_2 = (_e141 / vec3(_e140));
+    let _e145 = (*weights)[1u];
+    if (_e145 > 0f) {
+        let _e147 = transformed_2;
+        let _e148 = transformed_2;
+        lengthSquared = dot(_e147, _e148);
+        let _e150 = lengthSquared;
+        let _e152 = transformed_2;
+        let _e153 = lengthSquared;
+        let _e156 = transformed_2;
+        transformed_2 = select(_e156, (_e152 * inverseSqrt(_e153)), vec3((_e150 > 0.000000000000000000000001f)));
+    }
+    let _e159 = transformed_2;
+    return _e159;
+}
+
+fn skinWeightedPosition_u0028_vf3_u003b_vu4_u003b_vf4_u003b(position_1: ptr<function, vec3<f32>>, joints_1: ptr<function, vec4<u32>>, weights_1: ptr<function, vec4<f32>>) -> vec3<f32> {
+    var bindPosition: vec4<f32>;
+    var transformed_3: vec3<f32>;
+    var k_1: u32;
+    var row0_4: vec4<f32>;
+    var row1_4: vec4<f32>;
+    var row2_4: vec4<f32>;
+    var param_26: u32;
+    var param_27: vec4<f32>;
+    var param_28: vec4<f32>;
+    var param_29: vec4<f32>;
+    var param_30: vec3<f32>;
+
+    let _e80 = (*position_1);
+    bindPosition = vec4<f32>(_e80.x, _e80.y, _e80.z, 1f);
+    transformed_3 = vec3<f32>(0f, 0f, 0f);
+    k_1 = 0u;
+    loop {
+        let _e85 = k_1;
+        if (_e85 < 4u) {
+            let _e87 = k_1;
+            let _e89 = (*weights_1)[_e87];
+            let _e91 = k_1;
+            let _e93 = (*joints_1)[_e91];
+            let _e96 = unnamed.palette[1u];
+            if ((_e89 > 0f) && (_e93 < _e96)) {
+                let _e99 = k_1;
+                let _e101 = (*joints_1)[_e99];
+                param_26 = _e101;
+                loadBone_u0028_u1_u003b_vf4_u003b_vf4_u003b_vf4_u003b((&param_26), (&param_27), (&param_28), (&param_29));
+                let _e102 = param_27;
+                row0_4 = _e102;
+                let _e103 = param_28;
+                row1_4 = _e103;
+                let _e104 = param_29;
+                row2_4 = _e104;
+                let _e105 = k_1;
+                let _e107 = (*weights_1)[_e105];
+                let _e108 = row0_4;
+                let _e109 = bindPosition;
+                let _e111 = row1_4;
+                let _e112 = bindPosition;
+                let _e114 = row2_4;
+                let _e115 = bindPosition;
+                let _e119 = transformed_3;
+                transformed_3 = (_e119 + (vec3<f32>(dot(_e108, _e109), dot(_e111, _e112), dot(_e114, _e115)) * _e107));
+            }
+            continue;
+        } else {
+            break;
+        }
+        continuing {
+            let _e121 = k_1;
+            k_1 = (_e121 + bitcast<u32>(1i));
+        }
+    }
+    let _e124 = transformed_3;
+    param_30 = _e124;
+    let _e125 = placeBody_u0028_vf3_u003b((&param_30));
+    return _e125;
+}
+
+fn u0040_main_u0028_struct_u002d_VSInput_u002d_vf3_u002d_vf3_u002d_vf2_u002d_vf4_u002d_i1_u002d_i1_u002d_vu4_u002d_vf4_u002d_vf41_u003b(input: ptr<function, VSInput>) -> VSOutput {
+    var skinnedPosition: vec3<f32>;
+    var param_31: vec3<f32>;
+    var param_32: vec4<u32>;
+    var param_33: vec4<f32>;
+    var skinnedNormal: vec3<f32>;
+    var param_34: vec3<f32>;
+    var param_35: vec4<u32>;
+    var param_36: vec4<f32>;
+    var param_37: vec3<f32>;
+    var param_38: i32;
+    var param_39: vec3<f32>;
+    var param_40: i32;
+    var output: VSOutput;
+    var param_41: vec2<f32>;
+    var param_42: vec3<f32>;
+    var luminosity: f32;
+    var param_43: f32;
+    var param_44: vec3<f32>;
+    var param_45: f32;
+    var range_1: f32;
+    var position_2: vec4<f32>;
+    var normalMapped: bool;
+    var skinnedTangent: vec3<f32>;
+    var param_46: vec3<f32>;
+    var param_47: vec4<u32>;
+    var param_48: vec4<f32>;
+
+    let _e95 = (*input).weights[0u];
+    if (_e95 > 0f) {
+        let _e98 = (*input).pos;
+        param_31 = _e98;
+        let _e100 = (*input).joints;
+        param_32 = _e100;
+        let _e102 = (*input).weights;
+        param_33 = _e102;
+        let _e103 = skinWeightedPosition_u0028_vf3_u003b_vu4_u003b_vf4_u003b((&param_31), (&param_32), (&param_33));
+        skinnedPosition = _e103;
+        let _e105 = (*input).normal;
+        param_34 = _e105;
+        let _e107 = (*input).joints;
+        param_35 = _e107;
+        let _e109 = (*input).weights;
+        param_36 = _e109;
+        let _e110 = skinWeightedNormal_u0028_vf3_u003b_vu4_u003b_vf4_u003b((&param_34), (&param_35), (&param_36));
+        skinnedNormal = _e110;
+    } else {
+        let _e112 = (*input).pos;
+        param_37 = _e112;
+        let _e114 = (*input).positionBoneIndex;
+        param_38 = _e114;
+        let _e115 = transformPosition_u0028_vf3_u003b_i1_u003b((&param_37), (&param_38));
+        skinnedPosition = _e115;
+        let _e117 = (*input).normal;
+        param_39 = _e117;
+        let _e119 = (*input).normalBoneIndex;
+        param_40 = _e119;
+        let _e120 = transformNormal_u0028_vf3_u003b_i1_u003b((&param_39), (&param_40));
+        skinnedNormal = _e120;
+    }
+    let _e121 = skinnedPosition;
+    let _e127 = unnamed.mvp;
+    output.pos = (vec4<f32>(_e121.x, _e121.y, _e121.z, 1f) * transpose(_e127));
+    let _e132 = (*input).uv;
+    param_41 = _e132;
+    let _e133 = skinnedNormal;
+    param_42 = _e133;
+    let _e134 = getTextureCoordinates_u0028_vf2_u003b_vf3_u003b((&param_41), (&param_42));
+    output.uv = _e134;
+    let _e137 = (*input).color;
+    output.color = _e137;
+    let _e141 = unnamed.palette[3u];
+    if (_e141 == 1u) {
+        let _e143 = skinnedNormal;
+        let _e145 = unnamed.lightDirection;
+        luminosity = max(((dot(_e143, _e145.xyz) * 0.8f) + 0.4f), 0.2f);
+        let _e152 = output.color;
+        let _e154 = luminosity;
+        let _e158 = clamp((_e152.xyz * _e154), vec3(0f), vec3(1f));
+        output.color[0u] = _e158.x;
+        output.color[1u] = _e158.y;
+        output.color[2u] = _e158.z;
+        let _e170 = unnamed.lightDirection[3u];
+        param_43 = _e170;
+        let _e171 = RollsOffHighlight_u0028_f1_u003b((&param_43));
+        if _e171 {
+            let _e173 = (*input).color;
+            let _e175 = luminosity;
+            param_44 = (_e173.xyz * _e175);
+            let _e179 = unnamed.lightDirection[3u];
+            param_45 = _e179;
+            let _e180 = RollOffHighlight_u0028_vf3_u003b_f1_u003b((&param_44), (&param_45));
+            output.color[0u] = _e180.x;
+            output.color[1u] = _e180.y;
+            output.color[2u] = _e180.z;
+        }
+    }
+    let _e192 = unnamed.fogParameters[1u];
+    let _e195 = unnamed.fogParameters[0u];
+    range_1 = (_e192 - _e195);
+    let _e197 = range_1;
+    let _e201 = unnamed.fogParameters[1u];
+    let _e204 = output.pos[3u];
+    let _e207 = range_1;
+    output.fogFactor = select(1f, clamp(((_e201 - abs(_e204)) / _e207), 0f, 1f), (_e197 > 0.001f));
+    let _e214 = output.pos[3u];
+    output.eyeDepth = abs(_e214);
+    let _e217 = skinnedNormal;
+    output.normal = _e217;
+    let _e220 = unnamed.eyePosition;
+    let _e222 = skinnedPosition;
+    output.viewVector = (_e220.xyz - _e222);
+    let _e226 = unnamed.lightDirection;
+    output.lightDirection = _e226.xyz;
+    let _e230 = unnamed.surfaceMaterial;
+    output.surfaceMaterial = _e230;
+    let _e232 = skinnedPosition;
+    position_2 = vec4<f32>(_e232.x, _e232.y, _e232.z, 1f);
+    let _e239 = unnamed.vertexToWorldRows[0i];
+    let _e240 = position_2;
+    let _e244 = unnamed.vertexToWorldRows[1i];
+    let _e245 = position_2;
+    let _e249 = unnamed.vertexToWorldRows[2i];
+    let _e250 = position_2;
+    let _e254 = unnamed.palette[3u];
+    output.worldPositionAndDynamicLights = vec4<f32>(dot(_e239, _e240), dot(_e244, _e245), dot(_e249, _e250), select(0f, 1f, (_e254 == 3u)));
+    let _e261 = unnamed.vertexToWorldRows[0i];
+    let _e263 = skinnedNormal;
+    let _e267 = unnamed.vertexToWorldRows[1i];
+    let _e269 = skinnedNormal;
+    let _e273 = unnamed.vertexToWorldRows[2i];
+    let _e275 = skinnedNormal;
+    output.worldNormal = vec3<f32>(dot(_e261.xyz, _e263), dot(_e267.xyz, _e269), dot(_e273.xyz, _e275));
+    let _e281 = unnamed.palette[3u];
+    let _e285 = (*input).weights[0u];
+    let _e290 = (*input).tangent[3u];
+    let _e295 = unnamed.textureCoordinateParameters[3u];
+    normalMapped = ((((_e281 >= 2u) && (_e285 > 0f)) && (_e290 != 0f)) && (_e295 != 0f));
+    skinnedTangent = vec3<f32>(0f, 0f, 0f);
+    let _e298 = normalMapped;
+    if _e298 {
+        let _e300 = (*input).tangent;
+        param_46 = _e300.xyz;
+        let _e303 = (*input).joints;
+        param_47 = _e303;
+        let _e305 = (*input).weights;
+        param_48 = _e305;
+        let _e306 = skinWeightedNormal_u0028_vf3_u003b_vu4_u003b_vf4_u003b((&param_46), (&param_47), (&param_48));
+        skinnedTangent = _e306;
+    }
+    let _e307 = skinnedTangent;
+    let _e308 = normalMapped;
+    let _e311 = (*input).tangent[3u];
+    output.tangent = vec4<f32>(_e307.x, _e307.y, _e307.z, select(0f, sign(_e311), _e308));
+    let _e321 = unnamed.vertexToWorldRows[0i];
+    let _e323 = skinnedTangent;
+    let _e327 = unnamed.vertexToWorldRows[1i];
+    let _e329 = skinnedTangent;
+    let _e333 = unnamed.vertexToWorldRows[2i];
+    let _e335 = skinnedTangent;
+    let _e337 = normalMapped;
+    let _e340 = unnamed.textureCoordinateParameters[3u];
+    output.worldTangentAndNormalMapScale = vec4<f32>(dot(_e321.xyz, _e323), dot(_e327.xyz, _e329), dot(_e333.xyz, _e335), select(0f, _e340, _e337));
+    let _e344 = output;
+    return _e344;
+}
+
+fn main_1() {
+    var input_1: VSInput;
+    var flattenTemp: VSOutput;
+    var param_49: VSInput;
+
+    let _e69 = input_u002e_pos_1;
+    input_1.pos = _e69;
+    let _e71 = input_u002e_normal_1;
+    input_1.normal = _e71;
+    let _e73 = input_u002e_uv_1;
+    input_1.uv = _e73;
+    let _e75 = input_u002e_color_1;
+    input_1.color = _e75;
+    let _e77 = input_u002e_positionBoneIndex_1;
+    input_1.positionBoneIndex = _e77;
+    let _e79 = input_u002e_normalBoneIndex_1;
+    input_1.normalBoneIndex = _e79;
+    let _e81 = input_u002e_joints_1;
+    input_1.joints = _e81;
+    let _e83 = input_u002e_weights_1;
+    input_1.weights = _e83;
+    let _e85 = input_u002e_tangent_1;
+    input_1.tangent = _e85;
+    let _e87 = input_1;
+    param_49 = _e87;
+    let _e88 = u0040_main_u0028_struct_u002d_VSInput_u002d_vf3_u002d_vf3_u002d_vf2_u002d_vf4_u002d_i1_u002d_i1_u002d_vu4_u002d_vf4_u002d_vf41_u003b((&param_49));
+    flattenTemp = _e88;
+    let _e90 = flattenTemp.pos;
+    u0040_entryPointOutput_u002e_pos = _e90;
+    let _e92 = flattenTemp.uv;
+    u0040_entryPointOutput_u002e_uv = _e92;
+    let _e94 = flattenTemp.color;
+    u0040_entryPointOutput_u002e_color = _e94;
+    let _e96 = flattenTemp.fogFactor;
+    u0040_entryPointOutput_u002e_fogFactor = _e96;
+    let _e98 = flattenTemp.eyeDepth;
+    u0040_entryPointOutput_u002e_eyeDepth = _e98;
+    let _e100 = flattenTemp.normal;
+    u0040_entryPointOutput_u002e_normal = _e100;
+    let _e102 = flattenTemp.viewVector;
+    u0040_entryPointOutput_u002e_viewVector = _e102;
+    let _e104 = flattenTemp.lightDirection;
+    u0040_entryPointOutput_u002e_lightDirection = _e104;
+    let _e106 = flattenTemp.worldPositionAndDynamicLights;
+    u0040_entryPointOutput_u002e_worldPositionAndDynamicLights = _e106;
+    let _e108 = flattenTemp.worldNormal;
+    u0040_entryPointOutput_u002e_worldNormal = _e108;
+    let _e110 = flattenTemp.tangent;
+    u0040_entryPointOutput_u002e_tangent = _e110;
+    let _e112 = flattenTemp.worldTangentAndNormalMapScale;
+    u0040_entryPointOutput_u002e_worldTangentAndNormalMapScale = _e112;
+    let _e114 = flattenTemp.surfaceMaterial;
+    u0040_entryPointOutput_u002e_surfaceMaterial = _e114;
+    return;
+}
+
+@vertex 
+fn main(@location(0) input_u002e_pos: vec3<f32>, @location(1) input_u002e_normal: vec3<f32>, @location(2) input_u002e_uv: vec2<f32>, @location(3) input_u002e_color: vec4<f32>, @location(4) input_u002e_positionBoneIndex: i32, @location(5) input_u002e_normalBoneIndex: i32, @location(6) input_u002e_joints: vec4<u32>, @location(7) input_u002e_weights: vec4<f32>, @location(8) input_u002e_tangent: vec4<f32>) -> VertexOutput {
+    input_u002e_pos_1 = input_u002e_pos;
+    input_u002e_normal_1 = input_u002e_normal;
+    input_u002e_uv_1 = input_u002e_uv;
+    input_u002e_color_1 = input_u002e_color;
+    input_u002e_positionBoneIndex_1 = input_u002e_positionBoneIndex;
+    input_u002e_normalBoneIndex_1 = input_u002e_normalBoneIndex;
+    input_u002e_joints_1 = input_u002e_joints;
+    input_u002e_weights_1 = input_u002e_weights;
+    input_u002e_tangent_1 = input_u002e_tangent;
     main_1();
-    let _e31 = entryPointOutputpos;
-    let _e32 = entryPointOutputuv;
-    let _e33 = entryPointOutputcolor;
-    let _e34 = entryPointOutputfogFactor;
-    let _e35 = entryPointOutputeyeDepth;
-    let _e36 = entryPointOutputnormal;
-    let _e37 = entryPointOutputviewVector;
-    let _e38 = entryPointOutputlightDirectionAndSpecular;
-    let _e39 = entryPointOutputworldPositionAndDynamicLights;
-    let _e40 = entryPointOutputworldNormal;
-    let _e41 = entryPointOutputtangent;
-    let _e42 = entryPointOutputworldTangentAndNormalMapScale;
-    let _e43 = entryPointOutputclipDist;
+    let _e31 = u0040_entryPointOutput_u002e_pos;
+    let _e32 = u0040_entryPointOutput_u002e_uv;
+    let _e33 = u0040_entryPointOutput_u002e_color;
+    let _e34 = u0040_entryPointOutput_u002e_fogFactor;
+    let _e35 = u0040_entryPointOutput_u002e_eyeDepth;
+    let _e36 = u0040_entryPointOutput_u002e_normal;
+    let _e37 = u0040_entryPointOutput_u002e_viewVector;
+    let _e38 = u0040_entryPointOutput_u002e_lightDirection;
+    let _e39 = u0040_entryPointOutput_u002e_worldPositionAndDynamicLights;
+    let _e40 = u0040_entryPointOutput_u002e_worldNormal;
+    let _e41 = u0040_entryPointOutput_u002e_tangent;
+    let _e42 = u0040_entryPointOutput_u002e_worldTangentAndNormalMapScale;
+    let _e43 = u0040_entryPointOutput_u002e_surfaceMaterial;
     return VertexOutput(_e31, _e32, _e33, _e34, _e35, _e36, _e37, _e38, _e39, _e40, _e41, _e42, _e43);
 }

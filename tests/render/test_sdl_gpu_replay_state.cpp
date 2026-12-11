@@ -175,3 +175,22 @@ TEST_CASE("a shadow draw's second uniform slot and storage buffer are tracked [r
     CHECK(state.SelectVertexUniforms(1, skinning));
     CHECK(state.SelectVertexStorageBuffers(bones));
 }
+
+TEST_CASE("vertex sampler textures are skipped until they or the pipeline change [render][sdl_gpu_replay_state]")
+{
+    Render::SdlGpuReplayState state;
+    SDL_GPUTexture* const bones[] = {Pointer<SDL_GPUTexture>(5)};
+    SDL_GPUTexture* const bonesAndTerrain[] = {Pointer<SDL_GPUTexture>(5), Pointer<SDL_GPUTexture>(6)};
+
+    state.SelectPipeline(Pointer<SDL_GPUGraphicsPipeline>(1));
+    CHECK(state.SelectVertexSamplers(bonesAndTerrain));
+    CHECK_FALSE(state.SelectVertexSamplers(bonesAndTerrain));
+    CHECK(state.SelectVertexSamplers(bones));
+    CHECK_FALSE(state.SelectVertexSamplers(bones));
+
+    state.SelectPipeline(Pointer<SDL_GPUGraphicsPipeline>(2));
+    CHECK(state.SelectVertexSamplers(bones));
+
+    state.Invalidate();
+    CHECK(state.SelectVertexSamplers(bones));
+}
