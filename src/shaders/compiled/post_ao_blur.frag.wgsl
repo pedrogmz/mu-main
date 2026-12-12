@@ -15,6 +15,7 @@ struct AmbientOcclusion {
 
 @group(3) @binding(0) 
 var<uniform> unnamed: AmbientOcclusion;
+// SDLGPU_ForceAllowSamplingForTexture(2, 0)
 @group(2) @binding(0) 
 var depthTexture: texture_2d<f32>;
 @group(2) @binding(1) 

@@ -300,18 +300,20 @@ FetchContent_Declare(miniaudio
 )
 FetchContent_MakeAvailable(miniaudio)
 
-# Without this patch a failed music load can hang the next one. MuClient includes only the patched
+# Without these patches a failed music load can hang the next one, and every failed sound load reads
+# freed memory. MuClient includes only the patched
 # copy: the fetched tree stays off the include path, because its extras include the unpatched header
 # by relative path. MiniAudioImpl.cpp also needs extras/stb_vorbis.c, which does not include
-# miniaudio.h, so it is copied next to the patched header. MiniAudioImpl.cpp stops the build if the
+# miniaudio.h, so it is copied next to the patched header. MiniAudioImpl.cpp stops the build if a
 # patch is missing.
 include("${CMAKE_SOURCE_DIR}/cmake/PatchedCopy.cmake")
 set(MU_MINIAUDIO_INCLUDE_DIR "${CMAKE_BINARY_DIR}/miniaudio-patched")
 mu_patched_copy(
     SOURCE "${miniaudio_SOURCE_DIR}/miniaudio.h"
     PATCH "${CMAKE_SOURCE_DIR}/cmake/patches/miniaudio-0.11.25-stream-load-signal-order.patch"
+          "${CMAKE_SOURCE_DIR}/cmake/patches/miniaudio-0.11.25-failed-load-free-order.patch"
     OUTPUT_DIR "${MU_MINIAUDIO_INCLUDE_DIR}"
-    MARKER "MU_MINIAUDIO_STREAM_LOAD_PATCHED"
+    MARKER "MU_MINIAUDIO_STREAM_LOAD_PATCHED" "MU_MINIAUDIO_FAILED_LOAD_PATCHED"
 )
 configure_file("${miniaudio_SOURCE_DIR}/extras/stb_vorbis.c" "${MU_MINIAUDIO_INCLUDE_DIR}/stb_vorbis.c" COPYONLY)
 # configure_file() does not rerun configure when its output is deleted; this does.

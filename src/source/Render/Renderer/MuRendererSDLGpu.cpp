@@ -227,6 +227,13 @@ static_assert(sizeof(FogUniform) <= Render::SdlGpuReplayState::kFragmentUniformC
     return driver && std::string_view(driver) == "metal";
 }
 
+// Whether `driver` refuses alpha-to-coverage into a color target without alpha. WebGPU's validation does (the pipeline
+// is invalid and every draw with it fails); Vulkan, D3D12, Metal and WebGL2 take the fragment's alpha regardless.
+[[nodiscard]] static bool AlphaToCoverageNeedsAlphaTarget(const char* driver)
+{
+    return driver && std::string_view(driver) == "webgpu";
+}
+
 // ---------------------------------------------------------------------------
 // Returns the path to a compiled shader blob given its file extension (the
 // device's Render::ShaderFormat), shader stage, and shader base name. Uses
@@ -8080,9 +8087,12 @@ private:
             mu::log::Get("render")->info("SDL_gpu -- HDR scene unavailable at {}x: format unsupported", s_sampleCount);
             return;
         }
+        // The scene's alpha-to-coverage twins need an alpha channel where the driver says so.
+        const bool needsAlpha = !s_alphaCoveragePipelines.empty() &&
+                                AlphaToCoverageNeedsAlphaTarget(SDL_GetGPUDeviceDriver(s_device));
         for (const SDL_GPUTextureFormat format : kHdrSceneFormats)
         {
-            if (!supported(format))
+            if (!supported(format) || (needsAlpha && format == SDL_GPU_TEXTUREFORMAT_R11G11B10_UFLOAT))
             {
                 continue;
             }
