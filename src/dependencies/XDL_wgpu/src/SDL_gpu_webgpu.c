@@ -6308,13 +6308,45 @@ static bool WEBGPU_SetSwapchainParameters(SDL_GPURenderer *driverData, SDL_Windo
     return true;
 }
 
+// XDL: whether a texture of `format` can be multisampled, whatever the count. Core WebGPU cannot multisample the
+// 32-bit float formats of more than one channel, R11G11B10 needs rg11b10ufloat-renderable, and compatibility mode
+// (no CoreFeaturesAndLimits) cannot multisample rgba16float, r32float or any integer format either.
+static bool WEBGPU_INTERNAL_FormatCanBeMultisampled(WebGPURenderer *renderer, SDL_GPUTextureFormat format)
+{
+    switch (format) {
+    case SDL_GPU_TEXTUREFORMAT_R32G32_FLOAT:
+    case SDL_GPU_TEXTUREFORMAT_R32G32B32A32_FLOAT:
+        return false;
+    case SDL_GPU_TEXTUREFORMAT_R11G11B10_UFLOAT:
+        return wgpuDeviceHasFeature(renderer->device, WGPUFeatureName_RG11B10UfloatRenderable);
+    default:
+        break;
+    }
+    if (wgpuDeviceHasFeature(renderer->device, WGPUFeatureName_CoreFeaturesAndLimits)) {
+        return true;
+    }
+    switch (format) {
+    case SDL_GPU_TEXTUREFORMAT_R16G16B16A16_FLOAT:
+    case SDL_GPU_TEXTUREFORMAT_R32_FLOAT:
+        return false;
+    default:
+        return !IsIntegerFormat(format);
+    }
+}
+
 static bool WEBGPU_SupportsSampleCount(SDL_GPURenderer *driverData, SDL_GPUTextureFormat format, SDL_GPUSampleCount sampleCount)
 {
+    if (sampleCount == SDL_GPU_SAMPLECOUNT_1) {
+        return true;
+    }
     if (sampleCount == SDL_GPU_SAMPLECOUNT_2 || sampleCount == SDL_GPU_SAMPLECOUNT_8) {
         SDL_SetError("WebGPU only supports sample counts 1 and 4.");
         return false;
     }
-
+    if (!WEBGPU_INTERNAL_FormatCanBeMultisampled((WebGPURenderer *)driverData, format)) {
+        SDL_SetError("This WebGPU device cannot multisample texture format %d.", (int)format);
+        return false;
+    }
     return true;
 }
 
