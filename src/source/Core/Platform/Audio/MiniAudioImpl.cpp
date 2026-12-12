@@ -18,6 +18,10 @@
 // cppcheck-suppress preprocessorErrorDirective
 #error "miniaudio.h lacks the stream load patch (cmake/patches); a failed music load could hang"
 #endif
+#if !defined(MU_MINIAUDIO_FAILED_LOAD_PATCHED)
+// cppcheck-suppress preprocessorErrorDirective
+#error "miniaudio.h lacks the failed load patch (cmake/patches); a failed sound load reads freed memory"
+#endif
 
 // Include stb_vorbis implementation after miniaudio.
 // The header-only include above provides declarations; this provides definitions.
