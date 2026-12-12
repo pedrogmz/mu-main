@@ -40,6 +40,15 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME test_wasd_movement
+    SOURCES
+        test_wasd_movement.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
+    LINK_LIBS
+        MuClient
+)
+
+mu_add_test(
     NAME test_earthquake_falloff
     SOURCES
         test_earthquake_falloff.cpp
@@ -198,6 +207,8 @@ mu_add_test(
         ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
     LINK_LIBS MuClient
 )
+# The shipped skills and buffs, which say the buff each skill the helper buffs with casts.
+target_compile_definitions(test_helper_actions PRIVATE MU_TEST_DATA_DIR="${CMAKE_SOURCE_DIR}/src/bin/Data")
 
 mu_add_test(
     NAME test_character_realism
@@ -249,6 +260,12 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME test_teleport_state
+    SOURCES
+        test_teleport_state.cpp
+)
+
+mu_add_test(
     NAME test_master_skill_base
     SOURCES
         test_master_skill_base.cpp
@@ -263,4 +280,9 @@ mu_add_test(
         test_buff_strip_time.cpp
     LINK_LIBS
         MuClient
+)
+
+mu_add_test(
+    NAME friend_request_tests
+    SOURCES test_friend_request.cpp
 )

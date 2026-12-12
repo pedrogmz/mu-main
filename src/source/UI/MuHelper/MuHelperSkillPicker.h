@@ -62,6 +62,7 @@ namespace mu::ui::window
         // The hero's learned skills the MU Helper can use as attacks (`attack`) or as buffs, in
         // skill-list order. The picker's own list, and the config window's inline catalog.
         static std::vector<int> CollectLearnedSkills(bool attack);
+        // Whether the picker offers the skill for a buff slot.
         static bool IsBuffSkill(int iSkillType);
 
     private:

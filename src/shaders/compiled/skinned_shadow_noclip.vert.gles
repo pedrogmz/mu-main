@@ -1,0 +1,206 @@
+#version 300 es
+
+struct VSInput
+{
+    vec3 pos;
+    vec4 color;
+    int positionBoneIndex;
+};
+
+struct VSOutput
+{
+    vec4 pos;
+    vec2 uv;
+    vec4 color;
+    float fogFactor;
+};
+
+layout(std140) uniform mu_vs_ub0
+{
+    layout(row_major) mat4 mvp;
+    vec4 bodyOriginAndScale;
+    vec4 boneScaleAndRestPoseScale;
+    uvec4 palette;
+    vec4 lightDirection;
+    vec4 fogParameters;
+    uvec4 textureCoordinateMode;
+    vec4 chromeParameters;
+    vec4 textureCoordinateParameters;
+} _86;
+
+layout(std140) uniform mu_vs_ub1
+{
+    vec4 shadowOrigin;
+    vec4 shadowProjection;
+} _97;
+
+uniform highp usampler2D mu_vs_t0;
+uniform highp usampler2D mu_vs_t1;
+
+layout(location = 0) in vec3 input_pos;
+layout(location = 3) in vec4 input_color;
+layout(location = 4) in int input_positionBoneIndex;
+out vec2 mu_v0;
+out vec4 mu_v1;
+out float mu_v2;
+
+highp mat4 spvWorkaroundRowMajor(highp mat4 wrap) { return wrap; }
+mediump mat4 spvWorkaroundRowMajorMP(mediump mat4 wrap) { return wrap; }
+
+ivec3 WebTierTexel(uint index, uint width)
+{
+    return ivec3(int(index % width), int(index / width), 0);
+}
+
+vec4 loadBoneRow(uint row)
+{
+    uint param = row;
+    uint param_1 = 1024u;
+    uint param_2 = row;
+    uint param_3 = 1024u;
+    return uintBitsToFloat(texelFetch(mu_vs_t0, WebTierTexel(param, param_1).xy, WebTierTexel(param_2, param_3).z));
+}
+
+vec3 transformPosition(vec3 position, int boneIndex)
+{
+    if ((boneIndex < 0) || (boneIndex >= int(_86.palette.y)))
+    {
+        return position;
+    }
+    uint row = _86.palette.x + (uint(boneIndex) * 3u);
+    uint param = row;
+    vec4 row0 = loadBoneRow(param);
+    uint param_1 = row + 1u;
+    vec4 row1 = loadBoneRow(param_1);
+    uint param_2 = row + 2u;
+    vec4 row2 = loadBoneRow(param_2);
+    vec3 transformed;
+    if (_86.boneScaleAndRestPoseScale.x == 1.0)
+    {
+        float restScale = (_86.boneScaleAndRestPoseScale.y != 0.0) ? _86.boneScaleAndRestPoseScale.y : 1.0;
+        vec4 restPosition = vec4(position * restScale, 1.0);
+        transformed = vec3(dot(row0, restPosition), dot(row1, restPosition), dot(row2, restPosition));
+    }
+    else
+    {
+        transformed = vec3(dot(row0.xyz, position), dot(row1.xyz, position), dot(row2.xyz, position));
+        transformed = (transformed * _86.boneScaleAndRestPoseScale.x) + vec3(row0.w, row1.w, row2.w);
+    }
+    if (_86.palette.z != 0u)
+    {
+        transformed = _86.bodyOriginAndScale.xyz + (transformed * _86.bodyOriginAndScale.w);
+    }
+    return transformed;
+}
+
+vec3 skinnedPosition(VSInput _input)
+{
+    vec3 param = _input.pos;
+    int param_1 = _input.positionBoneIndex;
+    return transformPosition(param, param_1);
+}
+
+vec3 shearShadow(vec3 position)
+{
+    vec3 relative = position - _97.shadowOrigin.xyz;
+    vec2 axis = vec2(cos(_97.shadowProjection.w), sin(_97.shadowProjection.w));
+    float along = dot(relative.xy, axis);
+    float _123 = relative.z;
+    float _131 = relative.z;
+    vec3 _138 = relative;
+    vec2 _140 = _138.xy + (axis * ((_123 * (along + _97.shadowProjection.x)) / (_131 - _97.shadowProjection.y)));
+    relative.x = _140.x;
+    relative.y = _140.y;
+    return relative + _97.shadowOrigin.xyz;
+}
+
+uint loadTerrainWord(uint word)
+{
+    uint param = word;
+    uint param_1 = 256u;
+    uint param_2 = word;
+    uint param_3 = 256u;
+    return texelFetch(mu_vs_t1, WebTierTexel(param, param_1).xy, WebTierTexel(param_2, param_3).z).x;
+}
+
+float terrainCornerHeight(int x, int y)
+{
+    uint param = (uint(y & 255) * 256u) + uint(x & 255);
+    return uintBitsToFloat(loadTerrainWord(param));
+}
+
+float terrainHeight(inout float x, inout float y)
+{
+    if (((_97.shadowProjection.z == 0.0) || (x < 0.0)) || (y < 0.0))
+    {
+        return 0.0;
+    }
+    x /= 100.0;
+    y /= 100.0;
+    int xi = int(x);
+    int yi = int(y);
+    uint index = uint((yi * 256) + xi);
+    uint param = 65536u + (index >> uint(5));
+    if ((index >= 65536u) || (((loadTerrainWord(param) >> (index & 31u)) & 1u) != 0u))
+    {
+        return _97.shadowOrigin.w;
+    }
+    float xd = x - float(xi);
+    float yd = y - float(yi);
+    int param_1 = xi;
+    int param_2 = yi;
+    float h1 = terrainCornerHeight(param_1, param_2);
+    int param_3 = xi;
+    int param_4 = yi + 1;
+    float h2 = terrainCornerHeight(param_3, param_4);
+    int param_5 = xi + 1;
+    int param_6 = yi;
+    float h3 = terrainCornerHeight(param_5, param_6);
+    int param_7 = xi + 1;
+    int param_8 = yi + 1;
+    float h4 = terrainCornerHeight(param_7, param_8);
+    float left = h1 + ((h2 - h1) * yd);
+    float right = h3 + ((h4 - h3) * yd);
+    return left + ((right - left) * xd);
+}
+
+vec4 clipPosition(vec3 position)
+{
+    return vec4(position, 1.0) * spvWorkaroundRowMajor(_86.mvp);
+}
+
+VSOutput _main(VSInput _input)
+{
+    VSInput param = _input;
+    vec3 param_1 = skinnedPosition(param);
+    vec3 position = shearShadow(param_1);
+    float param_2 = position.x;
+    float param_3 = position.y;
+    float _450 = terrainHeight(param_2, param_3);
+    position.z = _450 + 5.0;
+    vec3 param_4 = position;
+    VSOutput _output;
+    _output.pos = clipPosition(param_4);
+    _output.uv = vec2(0.0);
+    _output.color = _input.color;
+    float range = _86.fogParameters.y - _86.fogParameters.x;
+    _output.fogFactor = (range > 0.001000000047497451305389404296875) ? clamp((_86.fogParameters.y - abs(_output.pos.w)) / range, 0.0, 1.0) : 1.0;
+    return _output;
+}
+
+void main()
+{
+    VSInput _input;
+    _input.pos = input_pos;
+    _input.color = input_color;
+    _input.positionBoneIndex = input_positionBoneIndex;
+    VSInput param = _input;
+    VSOutput flattenTemp = _main(param);
+    gl_Position = flattenTemp.pos;
+    mu_v0 = flattenTemp.uv;
+    mu_v1 = flattenTemp.color;
+    mu_v2 = flattenTemp.fogFactor;
+    gl_Position.z = 2.0 * gl_Position.z - gl_Position.w;
+    gl_Position.y = -gl_Position.y;
+}
+

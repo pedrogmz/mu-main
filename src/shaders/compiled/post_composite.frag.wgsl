@@ -92,12 +92,12 @@ fn Grade_u0028_vf3_u003b(color: ptr<function, vec3<f32>>) -> vec3<f32> {
     let _e73 = x;
     let _e74 = lowerSlice;
     let _e77 = y;
-    let _e79 = textureSample(grading, gradingSampler, vec2<f32>((_e73 + (_e74 * 0.03125f)), _e77));
+    let _e79 = textureSampleLevel(grading, gradingSampler, vec2<f32>((_e73 + (_e74 * 0.03125f)), _e77), 0f);
     lower = _e79.xyz;
     let _e81 = x;
     let _e82 = upperSlice;
     let _e85 = y;
-    let _e87 = textureSample(grading, gradingSampler, vec2<f32>((_e81 + (_e82 * 0.03125f)), _e85));
+    let _e87 = textureSampleLevel(grading, gradingSampler, vec2<f32>((_e81 + (_e82 * 0.03125f)), _e85), 0f);
     upper = _e87.xyz;
     let _e89 = lower;
     let _e90 = upper;
@@ -178,23 +178,26 @@ fn SceneToGradedDisplay_u0028_vf3_u003b_vf3_u003b(color_2: ptr<function, vec3<f3
 
 fn AmbientOcclusion_u0028_vf2_u003b(uv: ptr<function, vec2<f32>>) -> f32 {
     var visibility: f32;
+    var effect: vec3<f32>;
     var effectLight: f32;
 
-    let _e46 = (*uv);
-    let _e47 = textureSample(ambientOcclusion, ambientOcclusionSampler, _e46);
-    visibility = _e47.x;
-    let _e50 = unnamed.ambientOcclusionEffects;
-    if (_e50 > 0f) {
-        let _e52 = (*uv);
-        let _e53 = textureSample(bloomSource, bloomSourceSampler, _e52);
-        effectLight = dot(_e53.xyz, vec3<f32>(0.2126f, 0.7152f, 0.0722f));
-        let _e56 = visibility;
-        let _e57 = effectLight;
-        visibility = mix(_e56, 1f, clamp((_e57 * 4f), 0f, 1f));
+    let _e47 = (*uv);
+    let _e48 = textureSampleLevel(ambientOcclusion, ambientOcclusionSampler, _e47, 0f);
+    visibility = _e48.x;
+    let _e51 = unnamed.ambientOcclusionEffects;
+    if (_e51 > 0f) {
+        let _e53 = (*uv);
+        let _e54 = textureSampleLevel(bloomSource, bloomSourceSampler, _e53, 0f);
+        effect = _e54.xyz;
+        let _e56 = effect;
+        effectLight = dot(_e56, vec3<f32>(0.2126f, 0.7152f, 0.0722f));
+        let _e58 = visibility;
+        let _e59 = effectLight;
+        visibility = mix(_e58, 1f, clamp((_e59 * 4f), 0f, 1f));
     }
-    let _e61 = visibility;
-    let _e64 = unnamed.ambientOcclusionStrength;
-    return max((1f - ((1f - _e61) * _e64)), 0f);
+    let _e63 = visibility;
+    let _e66 = unnamed.ambientOcclusionStrength;
+    return max((1f - ((1f - _e63) * _e66)), 0f);
 }
 
 fn u0040_main_u0028_struct_u002d_FSInput_u002d_vf4_u002d_vf21_u003b(input: ptr<function, FSInput>) -> vec4<f32> {
@@ -211,7 +214,7 @@ fn u0040_main_u0028_struct_u002d_FSInput_u002d_vf4_u002d_vf21_u003b(input: ptr<f
     let _e56 = unnamed.inverseTargetSize;
     uv_1 = (_e53.xy * _e56);
     let _e58 = uv_1;
-    let _e59 = textureSample(scene, sceneSampler, _e58);
+    let _e59 = textureSampleLevel(scene, sceneSampler, _e58, 0f);
     color_3 = _e59;
     let _e61 = unnamed.ambientOcclusionStrength;
     if (_e61 > 0f) {
@@ -228,7 +231,7 @@ fn u0040_main_u0028_struct_u002d_FSInput_u002d_vf4_u002d_vf21_u003b(input: ptr<f
     let _e75 = unnamed.bloomScale;
     if (_e75 > 0f) {
         let _e77 = uv_1;
-        let _e78 = textureSample(bloom, bloomSampler, _e77);
+        let _e78 = textureSampleLevel(bloom, bloomSampler, _e77, 0f);
         let _e81 = unnamed.bloomScale;
         glow_2 = (_e78.xyz * _e81);
     }

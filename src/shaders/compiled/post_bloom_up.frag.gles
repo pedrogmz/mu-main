@@ -24,14 +24,14 @@ highp vec4 _main(FSInput _input)
 {
     highp vec2 halfTexel = _19.sourceTexelSize * 0.5;
     highp vec2 uv = _input.uv;
-    highp vec3 sum = texture(mu_fs_t0, uv + vec2((-halfTexel.x) * 2.0, 0.0)).xyz;
-    sum += texture(mu_fs_t0, uv + vec2(halfTexel.x * 2.0, 0.0)).xyz;
-    sum += texture(mu_fs_t0, uv + vec2(0.0, (-halfTexel.y) * 2.0)).xyz;
-    sum += texture(mu_fs_t0, uv + vec2(0.0, halfTexel.y * 2.0)).xyz;
-    sum += (texture(mu_fs_t0, uv + vec2(-halfTexel.x, -halfTexel.y)).xyz * 2.0);
-    sum += (texture(mu_fs_t0, uv + vec2(halfTexel.x, -halfTexel.y)).xyz * 2.0);
-    sum += (texture(mu_fs_t0, uv + vec2(-halfTexel.x, halfTexel.y)).xyz * 2.0);
-    sum += (texture(mu_fs_t0, uv + vec2(halfTexel.x, halfTexel.y)).xyz * 2.0);
+    highp vec3 sum = textureLod(mu_fs_t0, uv + vec2((-halfTexel.x) * 2.0, 0.0), 0.0).xyz;
+    sum += textureLod(mu_fs_t0, uv + vec2(halfTexel.x * 2.0, 0.0), 0.0).xyz;
+    sum += textureLod(mu_fs_t0, uv + vec2(0.0, (-halfTexel.y) * 2.0), 0.0).xyz;
+    sum += textureLod(mu_fs_t0, uv + vec2(0.0, halfTexel.y * 2.0), 0.0).xyz;
+    sum += (textureLod(mu_fs_t0, uv + vec2(-halfTexel.x, -halfTexel.y), 0.0).xyz * 2.0);
+    sum += (textureLod(mu_fs_t0, uv + vec2(halfTexel.x, -halfTexel.y), 0.0).xyz * 2.0);
+    sum += (textureLod(mu_fs_t0, uv + vec2(-halfTexel.x, halfTexel.y), 0.0).xyz * 2.0);
+    sum += (textureLod(mu_fs_t0, uv + vec2(halfTexel.x, halfTexel.y), 0.0).xyz * 2.0);
     return vec4((sum / vec3(12.0)) * _19.levelWeight, 1.0);
 }
 

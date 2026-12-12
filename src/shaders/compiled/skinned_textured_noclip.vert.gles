@@ -1,0 +1,299 @@
+#version 300 es
+
+struct VSInput
+{
+    vec3 pos;
+    vec3 normal;
+    vec2 uv;
+    vec4 color;
+    int positionBoneIndex;
+    int normalBoneIndex;
+};
+
+struct VSOutput
+{
+    vec4 pos;
+    vec2 uv;
+    vec4 color;
+    float fogFactor;
+    float eyeDepth;
+    vec3 normal;
+    vec3 viewVector;
+    vec3 lightDirection;
+    vec4 worldPositionAndDynamicLights;
+    vec3 worldNormal;
+    vec4 tangent;
+    vec4 worldTangentAndNormalMapScale;
+    vec4 surfaceMaterial;
+};
+
+layout(std140) uniform mu_vs_ub0
+{
+    layout(row_major) mat4 mvp;
+    vec4 bodyOriginAndScale;
+    vec4 boneScaleAndRestPoseScale;
+    uvec4 palette;
+    vec4 lightDirection;
+    vec4 fogParameters;
+    uvec4 textureCoordinateMode;
+    vec4 chromeParameters;
+    vec4 textureCoordinateParameters;
+    vec4 eyePosition;
+    vec4 vertexToWorldRows[3];
+    vec4 surfaceMaterial;
+} _173;
+
+uniform highp usampler2D mu_vs_t0;
+
+layout(location = 0) in vec3 input_pos;
+layout(location = 1) in vec3 input_normal;
+layout(location = 2) in vec2 input_uv;
+layout(location = 3) in vec4 input_color;
+layout(location = 4) in int input_positionBoneIndex;
+layout(location = 5) in int input_normalBoneIndex;
+out vec2 mu_v0;
+out vec4 mu_v1;
+out float mu_v2;
+out float mu_v3;
+out vec3 mu_v4;
+out vec3 mu_v5;
+flat out vec3 mu_v6;
+out vec4 mu_v7;
+out vec3 mu_v8;
+out vec4 mu_v9;
+out vec4 mu_v10;
+flat out vec4 mu_v11;
+
+highp mat4 spvWorkaroundRowMajor(highp mat4 wrap) { return wrap; }
+mediump mat4 spvWorkaroundRowMajorMP(mediump mat4 wrap) { return wrap; }
+
+ivec3 WebTierTexel(uint index, uint width)
+{
+    return ivec3(int(index % width), int(index / width), 0);
+}
+
+vec4 loadBoneRow(uint row)
+{
+    uint param = row;
+    uint param_1 = 1024u;
+    uint param_2 = row;
+    uint param_3 = 1024u;
+    return uintBitsToFloat(texelFetch(mu_vs_t0, WebTierTexel(param, param_1).xy, WebTierTexel(param_2, param_3).z));
+}
+
+void loadBone(uint boneIndex, out vec4 row0, out vec4 row1, out vec4 row2)
+{
+    uint row = _173.palette.x + (boneIndex * 3u);
+    uint param = row;
+    row0 = loadBoneRow(param);
+    uint param_1 = row + 1u;
+    row1 = loadBoneRow(param_1);
+    uint param_2 = row + 2u;
+    row2 = loadBoneRow(param_2);
+}
+
+vec3 placeBody(inout vec3 transformed)
+{
+    if (_173.palette.z != 0u)
+    {
+        transformed = _173.bodyOriginAndScale.xyz + (transformed * _173.bodyOriginAndScale.w);
+    }
+    return transformed;
+}
+
+vec3 transformPosition(vec3 position, int boneIndex)
+{
+    if ((boneIndex < 0) || (boneIndex >= int(_173.palette.y)))
+    {
+        return position;
+    }
+    uint param = uint(boneIndex);
+    vec4 param_1;
+    vec4 param_2;
+    vec4 param_3;
+    loadBone(param, param_1, param_2, param_3);
+    vec4 row0 = param_1;
+    vec4 row1 = param_2;
+    vec4 row2 = param_3;
+    vec3 transformed;
+    if (_173.boneScaleAndRestPoseScale.x == 1.0)
+    {
+        float restScale = (_173.boneScaleAndRestPoseScale.y != 0.0) ? _173.boneScaleAndRestPoseScale.y : 1.0;
+        vec4 restPosition = vec4(position * restScale, 1.0);
+        transformed = vec3(dot(row0, restPosition), dot(row1, restPosition), dot(row2, restPosition));
+    }
+    else
+    {
+        transformed = vec3(dot(row0.xyz, position), dot(row1.xyz, position), dot(row2.xyz, position));
+        transformed = (transformed * _173.boneScaleAndRestPoseScale.x) + vec3(row0.w, row1.w, row2.w);
+    }
+    vec3 param_4 = transformed;
+    vec3 _296 = placeBody(param_4);
+    return _296;
+}
+
+vec3 transformNormal(vec3 normal, int boneIndex)
+{
+    if ((boneIndex < 0) || (boneIndex >= int(_173.palette.y)))
+    {
+        return normal;
+    }
+    uint param = uint(boneIndex);
+    vec4 param_1;
+    vec4 param_2;
+    vec4 param_3;
+    loadBone(param, param_1, param_2, param_3);
+    vec4 row0 = param_1;
+    vec4 row1 = param_2;
+    vec4 row2 = param_3;
+    return vec3(dot(row0.xyz, normal), dot(row1.xyz, normal), dot(row2.xyz, normal));
+}
+
+vec2 getTextureCoordinates(vec2 restCoordinates, vec3 normal)
+{
+    uint mode = _173.textureCoordinateMode.x;
+    float chromeWave = _173.chromeParameters.x;
+    float chromeWave2 = _173.chromeParameters.y;
+    vec2 chromeLight = _173.chromeParameters.zw;
+    vec2 offset = _173.textureCoordinateParameters.xy;
+    if (mode == 1u)
+    {
+        return vec2((normal.z * 0.5) + chromeWave, (normal.y * 0.5) + (chromeWave * 2.0));
+    }
+    if (mode == 2u)
+    {
+        return vec2(((normal.z + normal.x) * 0.800000011920928955078125) + (chromeWave2 * 2.0), (normal.y + normal.x) + (chromeWave2 * 3.0));
+    }
+    if (mode == 3u)
+    {
+        float u = dot(normal, vec3(0.0, -0.100000001490116119384765625, -0.800000011920928955078125));
+        return vec2(u, 1.0 - u);
+    }
+    if ((mode == 4u) || (mode == 5u))
+    {
+        float lightDot = dot(normal, vec3(chromeLight, 1.0));
+        float scale = (mode == 4u) ? 0.5 : 2.5;
+        float uScale = (mode == 4u) ? 0.5 : 3.0;
+        float lightScale = (mode == 4u) ? 3.0 : 5.0;
+        float waveScale = (mode == 4u) ? 3.0 : 1.0;
+        return vec2((lightDot + (normal.y * uScale)) + (chromeLight.y * lightScale), ((1.0 - lightDot) - (normal.z * scale)) - (chromeWave * waveScale)) + offset;
+    }
+    if (mode == 6u)
+    {
+        float coordinate = ((normal.z + normal.x) * 0.800000011920928955078125) + (chromeWave2 * 2.0);
+        return vec2(coordinate);
+    }
+    if (mode == 7u)
+    {
+        float coordinate_1 = ((normal.z + normal.x) * 0.800000011920928955078125) + _173.textureCoordinateParameters.z;
+        return vec2(coordinate_1);
+    }
+    if (mode == 8u)
+    {
+        return (normal.xy * restCoordinates) + offset;
+    }
+    if (mode == 9u)
+    {
+        return vec2((normal.z * 0.5) + 0.20000000298023223876953125, (normal.y * 0.5) + 0.5);
+    }
+    return restCoordinates;
+}
+
+bool RollsOffHighlight(float knee)
+{
+    return (knee > 0.0) && (knee < 1.0);
+}
+
+float RollOffChannel(float value, float knee)
+{
+    float range = 1.0 - knee;
+    return (value > knee) ? (knee + (range * (1.0 - exp((-max(value - knee, 0.0)) / range)))) : value;
+}
+
+vec3 RollOffHighlight(vec3 color, float knee)
+{
+    float param = color.x;
+    float param_1 = knee;
+    float param_2 = color.y;
+    float param_3 = knee;
+    float param_4 = color.z;
+    float param_5 = knee;
+    return clamp(vec3(RollOffChannel(param, param_1), RollOffChannel(param_2, param_3), RollOffChannel(param_4, param_5)), vec3(0.0), vec3(1.0));
+}
+
+VSOutput _main(VSInput _input)
+{
+    vec3 param = _input.pos;
+    int param_1 = _input.positionBoneIndex;
+    vec3 skinnedPosition = transformPosition(param, param_1);
+    vec3 param_2 = _input.normal;
+    int param_3 = _input.normalBoneIndex;
+    vec3 skinnedNormal = transformNormal(param_2, param_3);
+    VSOutput _output;
+    _output.pos = vec4(skinnedPosition, 1.0) * spvWorkaroundRowMajor(_173.mvp);
+    vec2 param_4 = _input.uv;
+    vec3 param_5 = skinnedNormal;
+    _output.uv = getTextureCoordinates(param_4, param_5);
+    _output.color = _input.color;
+    if (_173.palette.w == 1u)
+    {
+        float luminosity = max((dot(skinnedNormal, _173.lightDirection.xyz) * 0.800000011920928955078125) + 0.4000000059604644775390625, 0.20000000298023223876953125);
+        vec4 _601 = _output.color;
+        vec3 _607 = clamp(_601.xyz * luminosity, vec3(0.0), vec3(1.0));
+        _output.color.x = _607.x;
+        _output.color.y = _607.y;
+        _output.color.z = _607.z;
+        float param_6 = _173.lightDirection.w;
+        if (RollsOffHighlight(param_6))
+        {
+            vec3 param_7 = _input.color.xyz * luminosity;
+            float param_8 = _173.lightDirection.w;
+            vec3 _629 = RollOffHighlight(param_7, param_8);
+            _output.color.x = _629.x;
+            _output.color.y = _629.y;
+            _output.color.z = _629.z;
+        }
+    }
+    float range = _173.fogParameters.y - _173.fogParameters.x;
+    _output.fogFactor = (range > 0.001000000047497451305389404296875) ? clamp((_173.fogParameters.y - abs(_output.pos.w)) / range, 0.0, 1.0) : 1.0;
+    _output.eyeDepth = abs(_output.pos.w);
+    _output.normal = skinnedNormal;
+    _output.viewVector = _173.eyePosition.xyz - skinnedPosition;
+    _output.lightDirection = _173.lightDirection.xyz;
+    _output.surfaceMaterial = _173.surfaceMaterial;
+    vec4 position = vec4(skinnedPosition, 1.0);
+    _output.worldPositionAndDynamicLights = vec4(dot(_173.vertexToWorldRows[0], position), dot(_173.vertexToWorldRows[1], position), dot(_173.vertexToWorldRows[2], position), float(_173.palette.w == 3u));
+    _output.worldNormal = vec3(dot(_173.vertexToWorldRows[0].xyz, skinnedNormal), dot(_173.vertexToWorldRows[1].xyz, skinnedNormal), dot(_173.vertexToWorldRows[2].xyz, skinnedNormal));
+    _output.tangent = vec4(0.0);
+    _output.worldTangentAndNormalMapScale = vec4(dot(_173.vertexToWorldRows[0].xyz, vec3(0.0)), dot(_173.vertexToWorldRows[1].xyz, vec3(0.0)), dot(_173.vertexToWorldRows[2].xyz, vec3(0.0)), false ? _173.textureCoordinateParameters.w : 0.0);
+    return _output;
+}
+
+void main()
+{
+    VSInput _input;
+    _input.pos = input_pos;
+    _input.normal = input_normal;
+    _input.uv = input_uv;
+    _input.color = input_color;
+    _input.positionBoneIndex = input_positionBoneIndex;
+    _input.normalBoneIndex = input_normalBoneIndex;
+    VSInput param = _input;
+    VSOutput flattenTemp = _main(param);
+    gl_Position = flattenTemp.pos;
+    mu_v0 = flattenTemp.uv;
+    mu_v1 = flattenTemp.color;
+    mu_v2 = flattenTemp.fogFactor;
+    mu_v3 = flattenTemp.eyeDepth;
+    mu_v4 = flattenTemp.normal;
+    mu_v5 = flattenTemp.viewVector;
+    mu_v6 = flattenTemp.lightDirection;
+    mu_v7 = flattenTemp.worldPositionAndDynamicLights;
+    mu_v8 = flattenTemp.worldNormal;
+    mu_v9 = flattenTemp.tangent;
+    mu_v10 = flattenTemp.worldTangentAndNormalMapScale;
+    mu_v11 = flattenTemp.surfaceMaterial;
+    gl_Position.z = 2.0 * gl_Position.z - gl_Position.w;
+    gl_Position.y = -gl_Position.y;
+}
+

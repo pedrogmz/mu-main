@@ -24,11 +24,11 @@ var<private> u0040_entryPointOutput: vec4<f32>;
 fn Finite_u0028_vf3_u003b(value: ptr<function, vec3<f32>>) -> vec3<f32> {
     var keep: vec3<u32>;
 
-    let _e23 = (*value);
-    keep = (select(vec3<u32>(0u, 0u, 0u), vec3<u32>(1u, 1u, 1u), ((bitcast<vec3<u32>>(_e23) & vec3<u32>(2147483647u, 2147483647u, 2147483647u)) < vec3<u32>(2139095040u, 2139095040u, 2139095040u))) * vec3(4294967295u));
-    let _e30 = (*value);
-    let _e32 = keep;
-    return bitcast<vec3<f32>>((bitcast<vec3<u32>>(_e30) & _e32));
+    let _e24 = (*value);
+    keep = (select(vec3<u32>(0u, 0u, 0u), vec3<u32>(1u, 1u, 1u), ((bitcast<vec3<u32>>(_e24) & vec3<u32>(2147483647u, 2147483647u, 2147483647u)) < vec3<u32>(2139095040u, 2139095040u, 2139095040u))) * vec3(4294967295u));
+    let _e31 = (*value);
+    let _e33 = keep;
+    return bitcast<vec3<f32>>((bitcast<vec3<u32>>(_e31) & _e33));
 }
 
 fn u0040_main_u0028_struct_u002d_FSInput_u002d_vf4_u002d_vf21_u003b(input: ptr<function, FSInput>) -> vec4<f32> {
@@ -40,60 +40,60 @@ fn u0040_main_u0028_struct_u002d_FSInput_u002d_vf4_u002d_vf21_u003b(input: ptr<f
     var param_3: vec3<f32>;
     var param_4: vec3<f32>;
 
-    let _e30 = unnamed.sourceTexelSize;
-    halfTexel = (_e30 * 0.5f);
-    let _e33 = (*input).uv;
-    let _e34 = textureSample(source, linearSampler, _e33);
-    param = _e34.xyz;
-    let _e36 = Finite_u0028_vf3_u003b((&param));
-    sum = (_e36 * 4f);
-    let _e39 = (*input).uv;
-    let _e40 = halfTexel;
-    let _e42 = textureSample(source, linearSampler, (_e39 - _e40));
-    param_1 = _e42.xyz;
-    let _e44 = Finite_u0028_vf3_u003b((&param_1));
-    let _e45 = sum;
-    sum = (_e45 + _e44);
-    let _e48 = (*input).uv;
-    let _e49 = halfTexel;
-    let _e51 = textureSample(source, linearSampler, (_e48 + _e49));
-    param_2 = _e51.xyz;
-    let _e53 = Finite_u0028_vf3_u003b((&param_2));
-    let _e54 = sum;
-    sum = (_e54 + _e53);
-    let _e57 = (*input).uv;
-    let _e59 = halfTexel[0u];
-    let _e61 = halfTexel[1u];
-    let _e65 = textureSample(source, linearSampler, (_e57 + vec2<f32>(_e59, -(_e61))));
-    param_3 = _e65.xyz;
-    let _e67 = Finite_u0028_vf3_u003b((&param_3));
-    let _e68 = sum;
-    sum = (_e68 + _e67);
-    let _e71 = (*input).uv;
-    let _e73 = halfTexel[0u];
-    let _e75 = halfTexel[1u];
-    let _e79 = textureSample(source, linearSampler, (_e71 - vec2<f32>(_e73, -(_e75))));
-    param_4 = _e79.xyz;
-    let _e81 = Finite_u0028_vf3_u003b((&param_4));
-    let _e82 = sum;
-    sum = (_e82 + _e81);
-    let _e84 = sum;
-    let _e86 = (_e84 / vec3(8f));
-    return vec4<f32>(_e86.x, _e86.y, _e86.z, 1f);
+    let _e31 = unnamed.sourceTexelSize;
+    halfTexel = (_e31 * 0.5f);
+    let _e34 = (*input).uv;
+    let _e35 = textureSampleLevel(source, linearSampler, _e34, 0f);
+    param = _e35.xyz;
+    let _e37 = Finite_u0028_vf3_u003b((&param));
+    sum = (_e37 * 4f);
+    let _e40 = (*input).uv;
+    let _e41 = halfTexel;
+    let _e43 = textureSampleLevel(source, linearSampler, (_e40 - _e41), 0f);
+    param_1 = _e43.xyz;
+    let _e45 = Finite_u0028_vf3_u003b((&param_1));
+    let _e46 = sum;
+    sum = (_e46 + _e45);
+    let _e49 = (*input).uv;
+    let _e50 = halfTexel;
+    let _e52 = textureSampleLevel(source, linearSampler, (_e49 + _e50), 0f);
+    param_2 = _e52.xyz;
+    let _e54 = Finite_u0028_vf3_u003b((&param_2));
+    let _e55 = sum;
+    sum = (_e55 + _e54);
+    let _e58 = (*input).uv;
+    let _e60 = halfTexel[0u];
+    let _e62 = halfTexel[1u];
+    let _e66 = textureSampleLevel(source, linearSampler, (_e58 + vec2<f32>(_e60, -(_e62))), 0f);
+    param_3 = _e66.xyz;
+    let _e68 = Finite_u0028_vf3_u003b((&param_3));
+    let _e69 = sum;
+    sum = (_e69 + _e68);
+    let _e72 = (*input).uv;
+    let _e74 = halfTexel[0u];
+    let _e76 = halfTexel[1u];
+    let _e80 = textureSampleLevel(source, linearSampler, (_e72 - vec2<f32>(_e74, -(_e76))), 0f);
+    param_4 = _e80.xyz;
+    let _e82 = Finite_u0028_vf3_u003b((&param_4));
+    let _e83 = sum;
+    sum = (_e83 + _e82);
+    let _e85 = sum;
+    let _e87 = (_e85 / vec3(8f));
+    return vec4<f32>(_e87.x, _e87.y, _e87.z, 1f);
 }
 
 fn main_1() {
     var input_1: FSInput;
     var param_5: FSInput;
 
-    let _e23 = input_u002e_pos_1;
-    input_1.pos = _e23;
-    let _e25 = input_u002e_uv_1;
-    input_1.uv = _e25;
-    let _e27 = input_1;
-    param_5 = _e27;
-    let _e28 = u0040_main_u0028_struct_u002d_FSInput_u002d_vf4_u002d_vf21_u003b((&param_5));
-    u0040_entryPointOutput = _e28;
+    let _e24 = input_u002e_pos_1;
+    input_1.pos = _e24;
+    let _e26 = input_u002e_uv_1;
+    input_1.uv = _e26;
+    let _e28 = input_1;
+    param_5 = _e28;
+    let _e29 = u0040_main_u0028_struct_u002d_FSInput_u002d_vf4_u002d_vf21_u003b((&param_5));
+    u0040_entryPointOutput = _e29;
     return;
 }
 

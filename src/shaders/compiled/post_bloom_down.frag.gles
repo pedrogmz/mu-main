@@ -29,15 +29,15 @@ highp vec3 Finite(highp vec3 value)
 highp vec4 _main(FSInput _input)
 {
     highp vec2 halfTexel = _54.sourceTexelSize * 0.5;
-    highp vec3 param = texture(mu_fs_t0, _input.uv).xyz;
+    highp vec3 param = textureLod(mu_fs_t0, _input.uv, 0.0).xyz;
     highp vec3 sum = Finite(param) * 4.0;
-    highp vec3 param_1 = texture(mu_fs_t0, _input.uv - halfTexel).xyz;
+    highp vec3 param_1 = textureLod(mu_fs_t0, _input.uv - halfTexel, 0.0).xyz;
     sum += Finite(param_1);
-    highp vec3 param_2 = texture(mu_fs_t0, _input.uv + halfTexel).xyz;
+    highp vec3 param_2 = textureLod(mu_fs_t0, _input.uv + halfTexel, 0.0).xyz;
     sum += Finite(param_2);
-    highp vec3 param_3 = texture(mu_fs_t0, _input.uv + vec2(halfTexel.x, -halfTexel.y)).xyz;
+    highp vec3 param_3 = textureLod(mu_fs_t0, _input.uv + vec2(halfTexel.x, -halfTexel.y), 0.0).xyz;
     sum += Finite(param_3);
-    highp vec3 param_4 = texture(mu_fs_t0, _input.uv - vec2(halfTexel.x, -halfTexel.y)).xyz;
+    highp vec3 param_4 = textureLod(mu_fs_t0, _input.uv - vec2(halfTexel.x, -halfTexel.y), 0.0).xyz;
     sum += Finite(param_4);
     return vec4(sum / vec3(8.0), 1.0);
 }

@@ -19,6 +19,11 @@ int3 WebTierTexel(uint index, uint width)
     return int3(int(index % width), int(index / width), 0);
 }
 
+#endif
+
+// No clipDist in the browser tier, nor in the *_noclip variants (MU_NO_CLIP_DISTANCE) for GPUs without Vulkan's
+// shaderClipDistance, whose pipelines clip depth in hardware instead.
+#if defined(MU_WEB_GPU_TIER) || defined(MU_NO_CLIP_DISTANCE)
 #define MU_CLIP_DISTANCE_OUTPUT
 #define MU_SET_CLIP_DISTANCE(output)
 #else

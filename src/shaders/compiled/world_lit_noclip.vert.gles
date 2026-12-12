@@ -1,0 +1,78 @@
+#version 300 es
+
+struct VSInput
+{
+    vec3 pos;
+    vec2 uv;
+    vec4 color;
+    vec3 normal;
+};
+
+struct VSOutput
+{
+    vec4 pos;
+    vec2 uv;
+    vec4 color;
+    float fogFactor;
+    float eyeDepth;
+    vec3 worldPosition;
+    vec3 darkening;
+};
+
+layout(std140) uniform mu_vs_ub0
+{
+    layout(row_major) mat4 mvp;
+    float fogStart;
+    float fogEnd;
+    vec2 fogPad;
+} _32;
+
+layout(location = 0) in vec3 input_pos;
+layout(location = 1) in vec2 input_uv;
+layout(location = 2) in vec4 input_color;
+layout(location = 3) in vec3 input_normal;
+out vec2 mu_v0;
+out vec4 mu_v1;
+out float mu_v2;
+out float mu_v3;
+out vec3 mu_v4;
+out vec3 mu_v5;
+
+highp mat4 spvWorkaroundRowMajor(highp mat4 wrap) { return wrap; }
+mediump mat4 spvWorkaroundRowMajorMP(mediump mat4 wrap) { return wrap; }
+
+VSOutput _main(VSInput _input)
+{
+    VSOutput o;
+    o.pos = vec4(_input.pos, 1.0) * spvWorkaroundRowMajor(_32.mvp);
+    o.uv = _input.uv;
+    o.color = _input.color;
+    float dist = abs(o.pos.w);
+    float range = _32.fogEnd - _32.fogStart;
+    o.fogFactor = (range > 0.001000000047497451305389404296875) ? clamp((_32.fogEnd - dist) / range, 0.0, 1.0) : 1.0;
+    o.eyeDepth = dist;
+    o.worldPosition = _input.pos;
+    o.darkening = _input.normal - vec3(0.0, 0.0, 1.0);
+    return o;
+}
+
+void main()
+{
+    VSInput _input;
+    _input.pos = input_pos;
+    _input.uv = input_uv;
+    _input.color = input_color;
+    _input.normal = input_normal;
+    VSInput param = _input;
+    VSOutput flattenTemp = _main(param);
+    gl_Position = flattenTemp.pos;
+    mu_v0 = flattenTemp.uv;
+    mu_v1 = flattenTemp.color;
+    mu_v2 = flattenTemp.fogFactor;
+    mu_v3 = flattenTemp.eyeDepth;
+    mu_v4 = flattenTemp.worldPosition;
+    mu_v5 = flattenTemp.darkening;
+    gl_Position.z = 2.0 * gl_Position.z - gl_Position.w;
+    gl_Position.y = -gl_Position.y;
+}
+

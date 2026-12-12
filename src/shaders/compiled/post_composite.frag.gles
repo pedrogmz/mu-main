@@ -32,10 +32,11 @@ layout(location = 0) out highp vec4 _entryPointOutput;
 
 highp float AmbientOcclusion(highp vec2 uv)
 {
-    highp float visibility = texture(mu_fs_t3, uv).x;
+    highp float visibility = textureLod(mu_fs_t3, uv, 0.0).x;
     if (_66.ambientOcclusionEffects > 0.0)
     {
-        highp float effectLight = dot(texture(mu_fs_t4, uv).xyz, vec3(0.2125999927520751953125, 0.715200006961822509765625, 0.072200000286102294921875));
+        highp vec3 effect = textureLod(mu_fs_t4, uv, 0.0).xyz;
+        highp float effectLight = dot(effect, vec3(0.2125999927520751953125, 0.715200006961822509765625, 0.072200000286102294921875));
         visibility = mix(visibility, 1.0, clamp(effectLight * 4.0, 0.0, 1.0));
     }
     return max(1.0 - ((1.0 - visibility) * _66.ambientOcclusionStrength), 0.0);
@@ -72,8 +73,8 @@ highp vec3 Grade(highp vec3 color)
     highp float sliceBlend = blue - lowerSlice;
     highp float x = ((color.x * 31.0) + 0.5) / 1024.0;
     highp float y = ((color.y * 31.0) + 0.5) / 32.0;
-    highp vec3 lower = texture(mu_fs_t2, vec2(x + (lowerSlice * 0.03125), y)).xyz;
-    highp vec3 upper = texture(mu_fs_t2, vec2(x + (upperSlice * 0.03125), y)).xyz;
+    highp vec3 lower = textureLod(mu_fs_t2, vec2(x + (lowerSlice * 0.03125), y), 0.0).xyz;
+    highp vec3 upper = textureLod(mu_fs_t2, vec2(x + (upperSlice * 0.03125), y), 0.0).xyz;
     return mix(lower, upper, vec3(sliceBlend));
 }
 
@@ -81,8 +82,8 @@ highp vec3 SceneToGradedDisplay(highp vec3 color, highp vec3 glow)
 {
     highp vec3 param = color;
     highp vec3 param_1 = glow;
-    highp vec3 _415 = SceneToDisplay(param, param_1);
-    highp vec3 display = _415;
+    highp vec3 _417 = SceneToDisplay(param, param_1);
+    highp vec3 display = _417;
     if (_66.gradingStrength > 0.0)
     {
         highp vec3 param_2 = display;
@@ -107,7 +108,7 @@ highp float DitherNoise(highp vec2 pixel)
 highp vec4 _main(FSInput _input)
 {
     highp vec2 uv = _input.pos.xy * _66.inverseTargetSize;
-    highp vec4 color = texture(mu_fs_t0, uv);
+    highp vec4 color = textureLod(mu_fs_t0, uv, 0.0);
     if (_66.ambientOcclusionStrength > 0.0)
     {
         highp vec2 param = uv;
@@ -120,7 +121,7 @@ highp vec4 _main(FSInput _input)
     highp vec3 glow = vec3(0.0);
     if (_66.bloomScale > 0.0)
     {
-        glow = texture(mu_fs_t1, uv).xyz * _66.bloomScale;
+        glow = textureLod(mu_fs_t1, uv, 0.0).xyz * _66.bloomScale;
     }
     highp vec3 param_1 = color.xyz;
     highp vec3 param_2 = glow;

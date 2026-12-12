@@ -1,0 +1,92 @@
+#version 300 es
+precision mediump float;
+precision highp int;
+
+struct FSInput
+{
+    highp vec4 pos;
+    highp vec2 uv;
+};
+
+layout(std140) uniform mu_fs_ub0
+{
+    layout(row_major) highp mat4 projection;
+    layout(row_major) highp mat4 inverseProjection;
+    highp vec2 depthTexelSize;
+    highp float radius;
+    highp float padding;
+} _56;
+
+uniform highp sampler2D mu_fs_t0;
+uniform highp sampler2D mu_fs_t1;
+
+in highp vec2 mu_v0;
+layout(location = 0) out highp vec4 _entryPointOutput;
+
+highp mat4 spvWorkaroundRowMajor(highp mat4 wrap) { return wrap; }
+mediump mat4 spvWorkaroundRowMajorMP(mediump mat4 wrap) { return wrap; }
+
+highp float ViewDistance(highp vec2 uv)
+{
+    highp float depth = textureLod(mu_fs_t0, uv, 0.0).x;
+    highp vec4 view = vec4((uv.x * 2.0) - 1.0, 1.0 - (uv.y * 2.0), depth, 1.0) * spvWorkaroundRowMajor(_56.inverseProjection);
+    return (-view.z) / view.w;
+}
+
+highp vec4 _main(FSInput _input)
+{
+    highp vec2 param = _input.uv;
+    highp float here = ViewDistance(param);
+    highp vec2 occlusionTexelSize = _56.depthTexelSize * 2.0;
+    highp vec2 texel = (_input.uv / occlusionTexelSize) - vec2(0.5);
+    highp vec2 corner = floor(texel);
+    highp vec2 along = texel - corner;
+    highp vec4 blended = vec4(0.0);
+    highp float furthest = 0.0;
+    highp vec4 values[4];
+    highp float theres[4];
+    highp float bilinears[4];
+    for (int i = 0; i < 4; i++)
+    {
+        highp vec2 _step = vec2(float(i & 1), float(i >> 1));
+        highp vec2 at = ((corner + _step) + vec2(0.5)) * occlusionTexelSize;
+        values[i] = textureLod(mu_fs_t1, at, 0.0);
+        highp vec2 param_1 = (floor((at / _56.depthTexelSize) + vec2(0.25)) + vec2(0.5)) * _56.depthTexelSize;
+        theres[i] = ViewDistance(param_1);
+        bilinears[i] = mix(1.0 - along.x, along.x, _step.x) * mix(1.0 - along.y, along.y, _step.y);
+        blended += (values[i] * bilinears[i]);
+        furthest = max(furthest, abs(theres[i] - here));
+    }
+    if (furthest <= (0.00999999977648258209228515625 * here))
+    {
+        return blended;
+    }
+    highp vec2 dx = vec2(_56.depthTexelSize.x, 0.0);
+    highp vec2 dy = vec2(0.0, _56.depthTexelSize.y);
+    highp vec2 param_2 = _input.uv + dx;
+    highp vec2 param_3 = _input.uv - dx;
+    highp vec2 param_4 = _input.uv + dy;
+    highp vec2 param_5 = _input.uv - dy;
+    highp float slope = max(min(abs(ViewDistance(param_2) - here), abs(ViewDistance(param_3) - here)), min(abs(ViewDistance(param_4) - here), abs(ViewDistance(param_5) - here)));
+    highp float tolerance = max(0.00999999977648258209228515625 * here, 3.0 * slope);
+    highp vec4 sum = vec4(0.0);
+    highp float weightSum = 0.0;
+    for (int j = 0; j < 4; j++)
+    {
+        highp float off = abs(theres[j] - here) / max(tolerance, 0.001000000047497451305389404296875);
+        highp float weight = (bilinears[j] / (1.0 + (off * off))) + 9.9999997473787516355514526367188e-05;
+        sum += (values[j] * weight);
+        weightSum += weight;
+    }
+    return sum / vec4(weightSum);
+}
+
+void main()
+{
+    FSInput _input;
+    _input.pos = gl_FragCoord;
+    _input.uv = mu_v0;
+    FSInput param = _input;
+    _entryPointOutput = _main(param);
+}
+
