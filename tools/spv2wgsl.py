@@ -99,6 +99,27 @@ def remap_bindings(words):
             words[decorations[var][DEC_BINDING]] = new
 
 
+# The depth textures each shader reads as floats (Texture2D in HLSL). WebGPU refuses a depth texture where a filterable
+# float texture is declared, so each gets XDL_wgpu's SDLGPU_ForceAllowSamplingForTexture directive, which declares it
+# unfilterable; its sampler must be a nearest one.
+DEPTH_TEXTURES = {
+    "post_ao.frag": {"depthTexture"},
+    "post_ao_blur.frag": {"depthTexture"},
+}
+
+
+def mark_depth_textures(wgsl, shader):
+    names = DEPTH_TEXTURES.get(shader, set())
+    for name in names:
+        pattern = rf"@group\((\d+)\) @binding\((\d+)\) \nvar {name}: texture_2d<f32>;"
+        match = re.search(pattern, wgsl)
+        if not match:
+            raise SystemExit(f"{shader}: no texture_2d<f32> named {name} to mark as a depth texture")
+        directive = f"// SDLGPU_ForceAllowSamplingForTexture({match.group(1)}, {match.group(2)})\n"
+        wgsl = wgsl[:match.start()] + directive + wgsl[match.start():]
+    return wgsl
+
+
 def post_edit(wgsl):
     wgsl = wgsl.replace("enable clip_distances;\n\n", "").replace("enable clip_distances;\n", "")
     wgsl = re.sub(r"@interpolate\(flat\)", "@interpolate(flat, either)", wgsl)
@@ -145,6 +166,7 @@ def main():
             raise SystemExit(r.returncode)
         wgsl = open(out, encoding="utf-8").read()
     wgsl = strip_vertex_input_interp(post_edit(wgsl))
+    wgsl = mark_depth_textures(wgsl, os.path.basename(dst).removesuffix(".wgsl"))
     if "@fragment" in wgsl and "diagnostic(off, derivative_uniformity)" not in wgsl:
         # HLSL samples with implicit derivatives inside branches (world_lit's terrain sun light);
         # Tint rejects that unless the uniformity diagnostic is off, which keeps HLSL's behaviour.
