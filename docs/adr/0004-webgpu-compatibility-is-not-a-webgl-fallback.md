@@ -1,6 +1,8 @@
 # ADR 0004: WebGPU Compatibility Mode Is Not a WebGL Fallback
 
-**Status:** Accepted
+**Status:** Superseded by [ADR 0005](0005-webgl2-is-an-sdl-gpu-driver.md) for the
+WebGL decision (the separate WebGL client and the rule against a WebGL renderer).
+The compatibility-mode findings below still hold.
 
 **Date:** 2026-11-03
 
