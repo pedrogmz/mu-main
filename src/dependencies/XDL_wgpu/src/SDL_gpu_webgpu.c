@@ -4654,7 +4654,9 @@ static void WEBGPU_GenerateMipmaps(SDL_GPUCommandBuffer *commandBuffer, SDL_GPUT
         }
     }
 
-    WEBGPU_INTERNAL_ReleaseTextureContainer(cmdBuf->renderer, (WebGPUTextureContainer *)renderTexture);
+    // XDL: the blits and copies above still reference the scratch texture until this command buffer completes, so it is
+    // queued like any released texture. Freeing it here left the submission decrementing freed memory.
+    WEBGPU_INTERNAL_QueueTextureContainerForRelease(cmdBuf->renderer, (WebGPUTextureContainer *)renderTexture);
 }
 
 static SDL_GPUBuffer *WEBGPU_CreateBuffer(
