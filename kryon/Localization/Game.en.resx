@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- KryonMU wording: the cash shop's WCoin (C) is the Kryon Coin. Only overridden entries; see docs/translation-system.md. -->
+<root>
+  <data name="W Coin(C)" xml:space="preserve">
+    <value>Kryon Coin</value>
+  </data>
+  <data name="My W Coin : %s" xml:space="preserve">
+    <value>My Kryon Coin : %s</value>
+  </data>
+  <data name="Send W Coin" xml:space="preserve">
+    <value>Send Kryon Coin</value>
+  </data>
+  <data name="Recharge W Coin" xml:space="preserve">
+    <value>Recharge Kryon Coin</value>
+  </data>
+  <data name="W Coin: %s Coins" xml:space="preserve">
+    <value>Kryon Coin: %s</value>
+  </data>
+  <data name="%s W Coin" xml:space="preserve">
+    <value>%s Kryon Coin</value>
+  </data>
+  <data name="You do not have enough W Coin or points." xml:space="preserve">
+    <value>You do not have enough Kryon Coin or points.</value>
+  </data>
+</root>
