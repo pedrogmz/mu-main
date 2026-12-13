@@ -1124,6 +1124,11 @@ if (DOTNET_EXECUTABLE)
   # Optional texts of a distribution or a fork: .resx files whose entries replace or add to the ones of
   # the same name in Localization/, so those stay unedited (docs/translation-system.md).
   set(MU_LOCALIZATION_OVERLAY_DIR "" CACHE PATH "Folder of .resx files that override src/Localization")
+  # KryonMU fork: its own wording (e.g. "Kryon Coin") lives in kryon/Localization and applies unless
+  # another folder is configured. A local variable, so build folders configured before pick it up too.
+  if(NOT MU_LOCALIZATION_OVERLAY_DIR AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../kryon/Localization")
+    set(MU_LOCALIZATION_OVERLAY_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../kryon/Localization")
+  endif()
   set(RESX_OVERLAY_DEPENDS "")
   set(RESX_OVERLAY_ARGS "")
   if(MU_LOCALIZATION_OVERLAY_DIR)

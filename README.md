@@ -217,6 +217,14 @@ fork's work always pass `--repo pedrogmz/mu-main`. Never open them upstream: on
 2026-12-04 a new-classes issue was created upstream by mistake
 (`Mutizens/MuMain#1272`); the correct copy is `pedrogmz/mu-main#24`.
 
+### Kryon wording
+
+KryonMU's own texts live in `kryon/Localization` as a localization overlay
+(`docs/translation-system.md`): each `.resx` holds only the entries it replaces, so
+`src/Localization` stays as upstream has it. `src/CMakeLists.txt` uses that folder unless
+`MU_LOCALIZATION_OVERLAY_DIR` names another one. Today it renames the cash shop's WCoin (C)
+to "Kryon Coin" (en, es, pt; other languages keep the upstream text).
+
 ### Kryon RmlUi theme
 
 - Windows without their own `.rml` under `themes/kryon/` load `themes/modern/<window>.rml`,
