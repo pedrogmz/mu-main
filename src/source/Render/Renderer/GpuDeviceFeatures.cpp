@@ -3,6 +3,7 @@
 #include "Core/Utilities/Log/MuLogger.h"
 
 #include <SDL3/SDL_gpu.h>
+#include <SDL3/SDL_hints.h>
 #include <SDL3/SDL_properties.h>
 
 #include <cstring>
@@ -50,7 +51,10 @@ std::span<const GpuDeviceFeatures> GpuDeviceFeatureSets()
     return kFeatureSets;
 }
 
-SDL_GPUDevice* CreateGpuDevice(SDL_PropertiesID props)
+namespace
+{
+// Every feature set on the driver `props` names (or on SDL's pick), the full set first.
+SDL_GPUDevice* CreateWithBestFeatures(SDL_PropertiesID props)
 {
     std::string fullSetError;
     for (const GpuDeviceFeatures& features : kFeatureSets)
@@ -73,6 +77,31 @@ SDL_GPUDevice* CreateGpuDevice(SDL_PropertiesID props)
         }
     }
     return nullptr;
+}
+
+bool DriverIsNamed(SDL_PropertiesID props)
+{
+    return SDL_GetHint(SDL_HINT_GPU_DRIVER) != nullptr || SDL_HasProperty(props, SDL_PROP_GPU_DEVICE_CREATE_NAME_STRING);
+}
+} // namespace
+
+SDL_GPUDevice* CreateGpuDevice(SDL_PropertiesID props)
+{
+    if (DriverIsNamed(props))
+    {
+        return CreateWithBestFeatures(props);
+    }
+    // Left to SDL, a driver that fails moves SDL on to the next one, and a smaller feature set would never be
+    // tried on the first: Firefox's WebGPU has no clip distances, and the client ran on WebGL2 instead. So each
+    // driver, in SDL's order, gets every feature set before the next driver is tried.
+    SDL_GPUDevice* device = nullptr;
+    for (int i = 0; device == nullptr && i < SDL_GetNumGPUDrivers(); ++i)
+    {
+        SDL_SetStringProperty(props, SDL_PROP_GPU_DEVICE_CREATE_NAME_STRING, SDL_GetGPUDriver(i));
+        device = CreateWithBestFeatures(props);
+    }
+    SDL_ClearProperty(props, SDL_PROP_GPU_DEVICE_CREATE_NAME_STRING);
+    return device;
 }
 
 const GpuDeviceFeatures& CurrentGpuDeviceFeatures()

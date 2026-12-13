@@ -33,8 +33,9 @@ struct GpuDeviceFeatures
 
 // Creates the device from `props` (Render::FillGpuDeviceProperties), trying
 // the full feature set, then smaller ones; each attempt overwrites the feature
-// properties in `props`. nullptr when no GPU qualifies even with the smallest
-// set; SDL_GetError() then says why.
+// properties in `props`. With no driver named, each driver in SDL's order gets
+// every set before the next driver is tried. nullptr when no GPU qualifies even
+// with the smallest set; SDL_GetError() then says why.
 SDL_GPUDevice* CreateGpuDevice(SDL_PropertiesID props);
 
 // The features of the device CreateGpuDevice returned last.
