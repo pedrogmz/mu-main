@@ -27,9 +27,10 @@
 #define WEBGL_MAX_UNIFORM_SLOTS 4
 #define WEBGL_FRAGMENT_UNIFORM_BASE WEBGL_MAX_UNIFORM_SLOTS
 #define WEBGL_VERTEX_UNIT_BASE 16
-#define WEBGL_UNIFORM_RING_SIZE (4u * 1024u * 1024u)
 #define WEBGL_MAX_FRAMEBUFFERS 64
 #define WEBGL_MAX_VERTEX_ATTRIBUTES 16
+#define WEBGL_MAX_TEXTURE_UNITS (WEBGL_VERTEX_UNIT_BASE + MAX_TEXTURE_SAMPLERS_PER_STAGE)
+#define WEBGL_UNIFORM_BINDING_POINTS (2 * WEBGL_MAX_UNIFORM_SLOTS)
 
 #ifndef GL_TEXTURE_MAX_ANISOTROPY_EXT
 #define GL_TEXTURE_MAX_ANISOTROPY_EXT 0x84FE
@@ -142,10 +143,30 @@ typedef struct WebGLUniformSlot
     Uint8 *data;
     Uint32 capacity;
     Uint32 length;
-    bool dirty;
-    // Where the data was last written in the ring, for a draw that binds it again unchanged.
-    Uint32 ringOffset;
+    bool dirty; // Pushed since its binding point's buffer last got it.
 } WebGLUniformSlot;
+
+// What GL last got for a vertex attribute location, so a draw only calls GL for what changed. Zeroed: unknown.
+typedef struct WebGLAttributeState
+{
+    bool known;
+    bool integer;
+    bool normalized;
+    GLint size;
+    GLenum type;
+    GLsizei stride;
+    GLuint buffer;
+    GLuint divisor;
+    intptr_t offset;
+} WebGLAttributeState;
+
+// What a texture unit holds; texture 0 or sampler 0 is unknown (or nothing), so the next bind always reaches GL.
+typedef struct WebGLTextureUnit
+{
+    GLenum target;
+    GLuint texture;
+    GLuint sampler;
+} WebGLTextureUnit;
 
 typedef struct WebGLCommandBuffer
 {
@@ -194,14 +215,27 @@ struct WebGLRenderer
     bool anisotropy;
     GLfloat maxAnisotropy;
     GLint maxSamples;
-    GLint uniformOffsetAlignment;
 
     GLuint vertexArray;
     GLuint readFramebuffer;
     GLuint drawFramebuffer;
 
-    GLuint uniformRing;
-    Uint32 uniformRingOffset;
+    // A buffer per uniform binding point, replaced whole (glBufferData) when its slot changes. ANGLE turns that into
+    // a D3D11 Map(WRITE_DISCARD), which never waits; small writes into one shared buffer the GPU still reads made
+    // WebGL2 run at a quarter of WebGPU's frame rate on Windows (issue 49).
+    GLuint uniformBuffers[WEBGL_UNIFORM_BINDING_POINTS];
+    Uint32 uniformBufferSizes[WEBGL_UNIFORM_BINDING_POINTS];
+    Uint8 *uniformScratch; // A slot's data padded to its block size.
+    Uint32 uniformScratchSize;
+
+    // The GL state draws set, cached: WebGL calls are costly (Firefox sends each to its GPU process), and a frame
+    // draws hundreds of times with mostly the same attributes, textures and capabilities.
+    GLuint arrayBuffer;
+    WebGLAttributeState attributeStates[WEBGL_MAX_VERTEX_ATTRIBUTES];
+    Uint32 activeUnit;
+    WebGLTextureUnit textureUnits[WEBGL_MAX_TEXTURE_UNITS];
+    Uint32 knownCapabilities;   // WebGLCapability bits whose state below is known
+    Uint32 enabledCapabilities; // WebGLCapability bits GL has enabled
 
     Uint32 nextShaderSerial;
     WebGLProgram **programs;
@@ -473,6 +507,60 @@ static GLenum WEBGL_INTERNAL_TextureTarget(SDL_GPUTextureType type)
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+// Cached GL bindings (see WebGLRenderer::attributeStates). Every bind and delete of a buffer, texture or sampler goes
+// through these, so the cache never says GL holds what it no longer does; GL unbinds a deleted object everywhere and
+// may hand its name to the next one created.
+
+static void WEBGL_INTERNAL_BindBuffer(WebGLRenderer *renderer, const WebGLBuffer *buffer)
+{
+    glBindBuffer(buffer->target, buffer->buffer);
+    if (buffer->target == GL_ARRAY_BUFFER) {
+        renderer->arrayBuffer = buffer->buffer;
+    }
+}
+
+static void WEBGL_INTERNAL_DeleteBuffer(WebGLRenderer *renderer, GLuint buffer)
+{
+    for (Uint32 location = 0; location < WEBGL_MAX_VERTEX_ATTRIBUTES; location += 1) {
+        if (renderer->attributeStates[location].buffer == buffer) {
+            renderer->attributeStates[location].known = false;
+        }
+    }
+    if (renderer->arrayBuffer == buffer) {
+        renderer->arrayBuffer = 0;
+    }
+    glDeleteBuffers(1, &buffer);
+}
+
+// Binds the texture on the active unit to create, fill or mipmap it.
+static void WEBGL_INTERNAL_BindTextureToEdit(WebGLRenderer *renderer, const WebGLTexture *texture)
+{
+    glBindTexture(texture->target, texture->texture);
+    renderer->textureUnits[renderer->activeUnit].target = texture->target;
+    renderer->textureUnits[renderer->activeUnit].texture = texture->texture;
+}
+
+static void WEBGL_INTERNAL_DeleteTexture(WebGLRenderer *renderer, GLuint texture)
+{
+    for (Uint32 unit = 0; unit < WEBGL_MAX_TEXTURE_UNITS; unit += 1) {
+        if (renderer->textureUnits[unit].texture == texture) {
+            renderer->textureUnits[unit].texture = 0;
+        }
+    }
+    glDeleteTextures(1, &texture);
+}
+
+static void WEBGL_INTERNAL_DeleteSampler(WebGLRenderer *renderer, GLuint sampler)
+{
+    for (Uint32 unit = 0; unit < WEBGL_MAX_TEXTURE_UNITS; unit += 1) {
+        if (renderer->textureUnits[unit].sampler == sampler) {
+            renderer->textureUnits[unit].sampler = 0;
+        }
+    }
+    glDeleteSamplers(1, &sampler);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
 // Resources
 
 static SDL_GPUTexture *WEBGL_CreateTexture(SDL_GPURenderer *driverData, const SDL_GPUTextureCreateInfo *createinfo)
@@ -502,7 +590,7 @@ static SDL_GPUTexture *WEBGL_CreateTexture(SDL_GPURenderer *driverData, const SD
     }
 
     glGenTextures(1, &texture->texture);
-    glBindTexture(texture->target, texture->texture);
+    WEBGL_INTERNAL_BindTextureToEdit(renderer, texture);
     const GLsizei levels = createinfo->num_levels > 0 ? (GLsizei)createinfo->num_levels : 1;
     if (texture->target == GL_TEXTURE_2D_ARRAY || texture->target == GL_TEXTURE_3D) {
         glTexStorage3D(texture->target, levels, format.internalFormat, createinfo->width, createinfo->height,
@@ -515,7 +603,7 @@ static SDL_GPUTexture *WEBGL_CreateTexture(SDL_GPURenderer *driverData, const SD
     if (glGetError() != GL_NO_ERROR) {
         SDL_SetError("WebGL: creating a %ux%u texture of format %d failed", createinfo->width, createinfo->height,
                      (int)createinfo->format);
-        glDeleteTextures(1, &texture->texture);
+        WEBGL_INTERNAL_DeleteTexture(renderer, texture->texture);
         SDL_free(texture);
         return NULL;
     }
@@ -545,7 +633,7 @@ static void WEBGL_INTERNAL_DestroyTexture(WebGLRenderer *renderer, WebGLTexture 
 {
     WEBGL_INTERNAL_ForgetFramebuffersOf(renderer, texture);
     if (texture->texture) {
-        glDeleteTextures(1, &texture->texture);
+        WEBGL_INTERNAL_DeleteTexture(renderer, texture->texture);
     }
     if (texture->renderbuffer) {
         glDeleteRenderbuffers(1, &texture->renderbuffer);
@@ -585,7 +673,7 @@ static SDL_GPUBuffer *WEBGL_CreateBuffer(SDL_GPURenderer *driverData, SDL_GPUBuf
         // An index buffer is bound through the vertex array; bind the one draws use so no other loses its indices.
         glBindVertexArray(((WebGLRenderer *)driverData)->vertexArray);
     }
-    glBindBuffer(buffer->target, buffer->buffer);
+    WEBGL_INTERNAL_BindBuffer((WebGLRenderer *)driverData, buffer);
     glBufferData(buffer->target, size, NULL, GL_DYNAMIC_DRAW);
     return (SDL_GPUBuffer *)buffer;
 }
@@ -602,7 +690,7 @@ static void WEBGL_ReleaseBuffer(SDL_GPURenderer *driverData, SDL_GPUBuffer *buff
             renderer->vertexBuffers[i] = NULL;
         }
     }
-    glDeleteBuffers(1, &glBuffer->buffer);
+    WEBGL_INTERNAL_DeleteBuffer(renderer, glBuffer->buffer);
     SDL_free(glBuffer);
 }
 
@@ -690,7 +778,7 @@ static void WEBGL_ReleaseSampler(SDL_GPURenderer *driverData, SDL_GPUSampler *sa
 {
     (void)driverData;
     WebGLSampler *glSampler = (WebGLSampler *)sampler;
-    glDeleteSamplers(1, &glSampler->sampler);
+    WEBGL_INTERNAL_DeleteSampler((WebGLRenderer *)driverData, glSampler->sampler);
     SDL_free(glSampler);
 }
 
@@ -1028,39 +1116,66 @@ static void WEBGL_INTERNAL_BindCopyFramebuffers(WebGLRenderer *renderer, const W
 // ---------------------------------------------------------------------------------------------------------------------
 // Pipeline state
 
-static void WEBGL_INTERNAL_ApplyRasterizer(const SDL_GPURasterizerState *rasterizer)
+// The capabilities only pipeline binds switch, cached like the bindings (see WebGLRenderer::knownCapabilities).
+typedef enum WebGLCapability
 {
-    if (rasterizer->cull_mode == SDL_GPU_CULLMODE_NONE) {
-        glDisable(GL_CULL_FACE);
+    WEBGL_CAPABILITY_CULL_FACE,
+    WEBGL_CAPABILITY_POLYGON_OFFSET_FILL,
+    WEBGL_CAPABILITY_DEPTH_TEST,
+    WEBGL_CAPABILITY_STENCIL_TEST,
+    WEBGL_CAPABILITY_BLEND,
+    WEBGL_CAPABILITY_SAMPLE_ALPHA_TO_COVERAGE,
+    WEBGL_CAPABILITY_COUNT
+} WebGLCapability;
+
+static const GLenum WEBGL_INTERNAL_CapabilityEnums[WEBGL_CAPABILITY_COUNT] = {
+    GL_CULL_FACE, GL_POLYGON_OFFSET_FILL, GL_DEPTH_TEST, GL_STENCIL_TEST, GL_BLEND, GL_SAMPLE_ALPHA_TO_COVERAGE,
+};
+
+static void WEBGL_INTERNAL_SetCapability(WebGLRenderer *renderer, WebGLCapability capability, bool enabled)
+{
+    const Uint32 bit = 1u << capability;
+    const bool known = (renderer->knownCapabilities & bit) != 0;
+    if (known && ((renderer->enabledCapabilities & bit) != 0) == enabled) {
+        return;
+    }
+    if (enabled) {
+        glEnable(WEBGL_INTERNAL_CapabilityEnums[capability]);
+        renderer->enabledCapabilities |= bit;
     } else {
-        glEnable(GL_CULL_FACE);
+        glDisable(WEBGL_INTERNAL_CapabilityEnums[capability]);
+        renderer->enabledCapabilities &= ~bit;
+    }
+    renderer->knownCapabilities |= bit;
+}
+
+static void WEBGL_INTERNAL_ApplyRasterizer(WebGLRenderer *renderer, const SDL_GPURasterizerState *rasterizer)
+{
+    const bool cull = rasterizer->cull_mode != SDL_GPU_CULLMODE_NONE;
+    WEBGL_INTERNAL_SetCapability(renderer, WEBGL_CAPABILITY_CULL_FACE, cull);
+    if (cull) {
         glCullFace(rasterizer->cull_mode == SDL_GPU_CULLMODE_FRONT ? GL_FRONT : GL_BACK);
     }
     // The shaders flip Y, which mirrors the winding GL sees.
     glFrontFace(rasterizer->front_face == SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE ? GL_CW : GL_CCW);
+    WEBGL_INTERNAL_SetCapability(renderer, WEBGL_CAPABILITY_POLYGON_OFFSET_FILL, rasterizer->enable_depth_bias);
     if (rasterizer->enable_depth_bias) {
-        glEnable(GL_POLYGON_OFFSET_FILL);
         glPolygonOffset(rasterizer->depth_bias_slope_factor, rasterizer->depth_bias_constant_factor);
-    } else {
-        glDisable(GL_POLYGON_OFFSET_FILL);
     }
 }
 
 static void WEBGL_INTERNAL_ApplyDepthStencil(WebGLRenderer *renderer, const SDL_GPUDepthStencilState *state)
 {
+    WEBGL_INTERNAL_SetCapability(renderer, WEBGL_CAPABILITY_DEPTH_TEST, state->enable_depth_test);
     if (state->enable_depth_test) {
-        glEnable(GL_DEPTH_TEST);
         glDepthFunc(WEBGL_INTERNAL_CompareOp(state->compare_op));
-    } else {
-        glDisable(GL_DEPTH_TEST);
     }
     glDepthMask(state->enable_depth_write ? GL_TRUE : GL_FALSE);
 
+    WEBGL_INTERNAL_SetCapability(renderer, WEBGL_CAPABILITY_STENCIL_TEST, state->enable_stencil_test);
     if (!state->enable_stencil_test) {
-        glDisable(GL_STENCIL_TEST);
         return;
     }
-    glEnable(GL_STENCIL_TEST);
     const SDL_GPUStencilOpState *front = &state->front_stencil_state;
     const SDL_GPUStencilOpState *back = &state->back_stencil_state;
     // The flipped winding swaps which faces GL calls front.
@@ -1075,19 +1190,18 @@ static void WEBGL_INTERNAL_ApplyDepthStencil(WebGLRenderer *renderer, const SDL_
     glStencilMask(state->write_mask);
 }
 
-static void WEBGL_INTERNAL_ApplyBlend(const WebGLGraphicsPipeline *pipeline)
+static void WEBGL_INTERNAL_ApplyBlend(WebGLRenderer *renderer, const WebGLGraphicsPipeline *pipeline)
 {
     const SDL_GPUColorTargetBlendState *blend = &pipeline->blend;
-    if (pipeline->hasColorTarget && blend->enable_blend) {
-        glEnable(GL_BLEND);
+    const bool blending = pipeline->hasColorTarget && blend->enable_blend;
+    WEBGL_INTERNAL_SetCapability(renderer, WEBGL_CAPABILITY_BLEND, blending);
+    if (blending) {
         glBlendFuncSeparate(WEBGL_INTERNAL_BlendFactor(blend->src_color_blendfactor),
                             WEBGL_INTERNAL_BlendFactor(blend->dst_color_blendfactor),
                             WEBGL_INTERNAL_BlendFactor(blend->src_alpha_blendfactor),
                             WEBGL_INTERNAL_BlendFactor(blend->dst_alpha_blendfactor));
         glBlendEquationSeparate(WEBGL_INTERNAL_BlendOp(blend->color_blend_op),
                                 WEBGL_INTERNAL_BlendOp(blend->alpha_blend_op));
-    } else {
-        glDisable(GL_BLEND);
     }
     if (pipeline->hasColorTarget && blend->enable_color_write_mask) {
         const SDL_GPUColorComponentFlags mask = blend->color_write_mask;
@@ -1096,11 +1210,7 @@ static void WEBGL_INTERNAL_ApplyBlend(const WebGLGraphicsPipeline *pipeline)
     } else {
         glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
     }
-    if (pipeline->alphaToCoverage) {
-        glEnable(GL_SAMPLE_ALPHA_TO_COVERAGE);
-    } else {
-        glDisable(GL_SAMPLE_ALPHA_TO_COVERAGE);
-    }
+    WEBGL_INTERNAL_SetCapability(renderer, WEBGL_CAPABILITY_SAMPLE_ALPHA_TO_COVERAGE, pipeline->alphaToCoverage);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1281,14 +1391,11 @@ static void WEBGL_BindGraphicsPipeline(SDL_GPUCommandBuffer *commandBuffer, SDL_
     if (previous != pipeline->program) {
         glUseProgram(pipeline->program->program);
     }
-    WEBGL_INTERNAL_ApplyRasterizer(&pipeline->rasterizer);
+    WEBGL_INTERNAL_ApplyRasterizer(renderer, &pipeline->rasterizer);
     WEBGL_INTERNAL_ApplyDepthStencil(renderer, &pipeline->depthStencil);
-    WEBGL_INTERNAL_ApplyBlend(pipeline);
-    // SDL keeps a slot's uniform data across pipelines; the new program binds it again.
-    for (Uint32 slot = 0; slot < WEBGL_MAX_UNIFORM_SLOTS; slot += 1) {
-        renderer->vertexUniforms[slot].dirty = renderer->vertexUniforms[slot].length > 0;
-        renderer->fragmentUniforms[slot].dirty = renderer->fragmentUniforms[slot].length > 0;
-    }
+    WEBGL_INTERNAL_ApplyBlend(renderer, pipeline);
+    // SDL keeps a slot's uniform data across pipelines, and so do the binding points' buffers: the new program reads
+    // them as they are (WEBGL_INTERNAL_ReplaceUniformSlot pads them again if its block is larger).
 }
 
 static void WEBGL_SetViewport(SDL_GPUCommandBuffer *commandBuffer, const SDL_GPUViewport *viewport)
@@ -1341,31 +1448,43 @@ static void WEBGL_BindIndexBuffer(SDL_GPUCommandBuffer *commandBuffer, const SDL
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, renderer->indexBuffer->buffer);
 }
 
-static void WEBGL_INTERNAL_BindSamplers(Uint32 unitBase, Uint32 firstSlot,
+static void WEBGL_INTERNAL_BindSamplers(WebGLRenderer *renderer, Uint32 unitBase, Uint32 firstSlot,
                                         const SDL_GPUTextureSamplerBinding *bindings, Uint32 numBindings)
 {
     for (Uint32 i = 0; i < numBindings; i += 1) {
         const WebGLTexture *texture = (const WebGLTexture *)bindings[i].texture;
         const WebGLSampler *sampler = (const WebGLSampler *)bindings[i].sampler;
-        const GLuint unit = unitBase + firstSlot + i;
-        glActiveTexture(GL_TEXTURE0 + unit);
-        glBindTexture(texture->target, texture->texture);
-        glBindSampler(unit, sampler->sampler);
+        const Uint32 unit = unitBase + firstSlot + i;
+        if (unit >= WEBGL_MAX_TEXTURE_UNITS) {
+            continue;
+        }
+        WebGLTextureUnit *state = &renderer->textureUnits[unit];
+        if (state->texture != texture->texture || state->target != texture->target) {
+            if (renderer->activeUnit != unit) {
+                glActiveTexture(GL_TEXTURE0 + unit);
+                renderer->activeUnit = unit;
+            }
+            glBindTexture(texture->target, texture->texture);
+            state->target = texture->target;
+            state->texture = texture->texture;
+        }
+        if (state->sampler != sampler->sampler) {
+            glBindSampler(unit, sampler->sampler);
+            state->sampler = sampler->sampler;
+        }
     }
 }
 
 static void WEBGL_BindVertexSamplers(SDL_GPUCommandBuffer *commandBuffer, Uint32 firstSlot,
                                      const SDL_GPUTextureSamplerBinding *textureSamplerBindings, Uint32 numBindings)
 {
-    (void)commandBuffer;
-    WEBGL_INTERNAL_BindSamplers(WEBGL_VERTEX_UNIT_BASE, firstSlot, textureSamplerBindings, numBindings);
+    WEBGL_INTERNAL_BindSamplers(((WebGLCommandBuffer *)commandBuffer)->renderer, WEBGL_VERTEX_UNIT_BASE, firstSlot, textureSamplerBindings, numBindings);
 }
 
 static void WEBGL_BindFragmentSamplers(SDL_GPUCommandBuffer *commandBuffer, Uint32 firstSlot,
                                        const SDL_GPUTextureSamplerBinding *textureSamplerBindings, Uint32 numBindings)
 {
-    (void)commandBuffer;
-    WEBGL_INTERNAL_BindSamplers(0, firstSlot, textureSamplerBindings, numBindings);
+    WEBGL_INTERNAL_BindSamplers(((WebGLCommandBuffer *)commandBuffer)->renderer, 0, firstSlot, textureSamplerBindings, numBindings);
 }
 
 static void WEBGL_BindVertexStorageTextures(SDL_GPUCommandBuffer *commandBuffer, Uint32 firstSlot,
@@ -1429,44 +1548,78 @@ static void WEBGL_PushFragmentUniformData(SDL_GPUCommandBuffer *commandBuffer, U
     WEBGL_INTERNAL_StoreUniforms(&renderer->fragmentUniforms[slotIndex], data, length);
 }
 
-// Writes a changed slot into the ring and binds it; an unchanged one is bound again where it already is.
-static void WEBGL_INTERNAL_BindUniformSlot(WebGLRenderer *renderer, WebGLUniformSlot *slot, GLuint bindingPoint,
-                                           GLint blockSize)
+// A slot the draw binds: its program block size, or 0 when the program has no such block or nothing was pushed.
+static Uint32 WEBGL_INTERNAL_UniformBindSize(const WebGLUniformSlot *slot, GLint blockSize)
 {
-    if (blockSize <= 0 || slot->length == 0) {
+    return (blockSize > 0 && slot->length > 0) ? SDL_max((Uint32)blockSize, slot->length) : 0;
+}
+
+// A changed slot's data, padded to the program's block size, replaces the whole buffer of its binding point.
+static void WEBGL_INTERNAL_ReplaceUniformSlot(WebGLRenderer *renderer, WebGLUniformSlot *slot, GLuint bindingPoint,
+                                              GLint blockSize)
+{
+    const Uint32 size = WEBGL_INTERNAL_UniformBindSize(slot, blockSize);
+    if (size == 0 || (!slot->dirty && size <= renderer->uniformBufferSizes[bindingPoint])) {
         return;
     }
-    const Uint32 size = SDL_max((Uint32)blockSize, slot->length);
-    if (slot->dirty) {
-        const Uint32 alignment = (Uint32)renderer->uniformOffsetAlignment;
-        Uint32 offset = (renderer->uniformRingOffset + alignment - 1) / alignment * alignment;
-        glBindBuffer(GL_UNIFORM_BUFFER, renderer->uniformRing);
-        if (offset + size > WEBGL_UNIFORM_RING_SIZE) {
-            // Orphaned: draws already issued keep reading the old storage.
-            glBufferData(GL_UNIFORM_BUFFER, WEBGL_UNIFORM_RING_SIZE, NULL, GL_STREAM_DRAW);
-            offset = 0;
+    const void *data = slot->data;
+    if (size > slot->length) {
+        if (size > renderer->uniformScratchSize) {
+            Uint8 *grown = (Uint8 *)SDL_realloc(renderer->uniformScratch, size);
+            if (!grown) {
+                return;
+            }
+            renderer->uniformScratch = grown;
+            renderer->uniformScratchSize = size;
         }
-        glBufferSubData(GL_UNIFORM_BUFFER, offset, slot->length, slot->data);
-        renderer->uniformRingOffset = offset + size;
-        slot->ringOffset = offset;
-        slot->dirty = false;
+        SDL_memcpy(renderer->uniformScratch, slot->data, slot->length);
+        SDL_memset(renderer->uniformScratch + slot->length, 0, size - slot->length);
+        data = renderer->uniformScratch;
     }
-    glBindBufferRange(GL_UNIFORM_BUFFER, bindingPoint, renderer->uniformRing, slot->ringOffset, size);
+    glBindBuffer(GL_UNIFORM_BUFFER, renderer->uniformBuffers[bindingPoint]);
+    glBufferData(GL_UNIFORM_BUFFER, size, data, GL_DYNAMIC_DRAW);
+    renderer->uniformBufferSizes[bindingPoint] = size;
+    slot->dirty = false;
 }
 
 static void WEBGL_INTERNAL_BindUniforms(WebGLRenderer *renderer)
 {
     const WebGLProgram *program = renderer->pipeline->program;
     for (Uint32 slot = 0; slot < WEBGL_MAX_UNIFORM_SLOTS; slot += 1) {
-        if (renderer->vertexUniforms[slot].dirty || program->vertexUniformSize[slot] > 0) {
-            WEBGL_INTERNAL_BindUniformSlot(renderer, &renderer->vertexUniforms[slot], slot,
-                                           program->vertexUniformSize[slot]);
+        WEBGL_INTERNAL_ReplaceUniformSlot(renderer, &renderer->vertexUniforms[slot], slot,
+                                          program->vertexUniformSize[slot]);
+        WEBGL_INTERNAL_ReplaceUniformSlot(renderer, &renderer->fragmentUniforms[slot],
+                                          WEBGL_FRAGMENT_UNIFORM_BASE + slot, program->fragmentUniformSize[slot]);
+    }
+}
+
+// Points the attribute's location at `buffer`, calling GL only for what differs from what the location has.
+static void WEBGL_INTERNAL_SetAttribute(WebGLRenderer *renderer, const WebGLVertexAttribute *attribute, GLuint buffer,
+                                        GLsizei stride, intptr_t offset, GLuint divisor)
+{
+    WebGLAttributeState *state = &renderer->attributeStates[attribute->location];
+    const bool samePointer = state->known && state->buffer == buffer && state->offset == offset &&
+                             state->stride == stride && state->size == attribute->size &&
+                             state->type == attribute->type && state->integer == attribute->integer &&
+                             state->normalized == attribute->normalized;
+    if (!samePointer) {
+        if (renderer->arrayBuffer != buffer) {
+            glBindBuffer(GL_ARRAY_BUFFER, buffer);
+            renderer->arrayBuffer = buffer;
         }
-        if (renderer->fragmentUniforms[slot].dirty || program->fragmentUniformSize[slot] > 0) {
-            WEBGL_INTERNAL_BindUniformSlot(renderer, &renderer->fragmentUniforms[slot],
-                                           WEBGL_FRAGMENT_UNIFORM_BASE + slot, program->fragmentUniformSize[slot]);
+        if (attribute->integer) {
+            glVertexAttribIPointer(attribute->location, attribute->size, attribute->type, stride, (const void *)offset);
+        } else {
+            glVertexAttribPointer(attribute->location, attribute->size, attribute->type, attribute->normalized, stride,
+                                  (const void *)offset);
         }
     }
+    if (!state->known || state->divisor != divisor) {
+        glVertexAttribDivisor(attribute->location, divisor);
+    }
+    *state = (WebGLAttributeState){ .known = true, .integer = attribute->integer, .normalized = attribute->normalized,
+                                    .size = attribute->size, .type = attribute->type, .stride = stride,
+                                    .buffer = buffer, .divisor = divisor, .offset = offset };
 }
 
 // The pipeline's attributes from the bound vertex buffers, moved by `vertexOffset` vertices and `firstInstance`
@@ -1485,22 +1638,15 @@ static void WEBGL_INTERNAL_BindAttributes(WebGLRenderer *renderer, Sint32 vertex
             }
         }
         const WebGLBuffer *buffer = renderer->vertexBuffers[attribute->bufferSlot];
-        if (!description || !buffer) {
+        if (!description || !buffer || attribute->location >= WEBGL_MAX_VERTEX_ATTRIBUTES) {
             continue;
         }
         const bool perInstance = description->input_rate == SDL_GPU_VERTEXINPUTRATE_INSTANCE;
         const Sint64 shift = perInstance ? (Sint64)firstInstance : (Sint64)vertexOffset;
         const Sint64 offset = (Sint64)renderer->vertexBindings[attribute->bufferSlot].offset + attribute->offset +
                               shift * description->pitch;
-        glBindBuffer(GL_ARRAY_BUFFER, buffer->buffer);
-        if (attribute->integer) {
-            glVertexAttribIPointer(attribute->location, attribute->size, attribute->type, (GLsizei)description->pitch,
-                                   (const void *)(intptr_t)offset);
-        } else {
-            glVertexAttribPointer(attribute->location, attribute->size, attribute->type, attribute->normalized,
-                                  (GLsizei)description->pitch, (const void *)(intptr_t)offset);
-        }
-        glVertexAttribDivisor(attribute->location, perInstance ? 1 : 0);
+        WEBGL_INTERNAL_SetAttribute(renderer, attribute, buffer->buffer, (GLsizei)description->pitch, (intptr_t)offset,
+                                    perInstance ? 1 : 0);
         enabled |= 1u << attribute->location;
     }
     const Uint32 changed = enabled ^ renderer->enabledAttributes;
@@ -1655,8 +1801,8 @@ static void WEBGL_EndCopyPass(SDL_GPUCommandBuffer *commandBuffer)
 static void WEBGL_UploadToTexture(SDL_GPUCommandBuffer *commandBuffer, const SDL_GPUTextureTransferInfo *source,
                                   const SDL_GPUTextureRegion *destination, bool cycle)
 {
-    (void)commandBuffer;
     (void)cycle;
+    WebGLRenderer *renderer = ((WebGLCommandBuffer *)commandBuffer)->renderer;
     const WebGLTransferBuffer *transfer = (const WebGLTransferBuffer *)source->transfer_buffer;
     const WebGLTexture *texture = (const WebGLTexture *)destination->texture;
     const Uint32 rowPixels = source->pixels_per_row ? source->pixels_per_row : destination->w;
@@ -1679,7 +1825,7 @@ static void WEBGL_UploadToTexture(SDL_GPUCommandBuffer *commandBuffer, const SDL
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
     glPixelStorei(GL_UNPACK_ROW_LENGTH, (GLint)rowPixels);
     glPixelStorei(GL_UNPACK_IMAGE_HEIGHT, (GLint)layerRows);
-    glBindTexture(texture->target, texture->texture);
+    WEBGL_INTERNAL_BindTextureToEdit(renderer, texture);
     if (texture->target == GL_TEXTURE_2D_ARRAY || texture->target == GL_TEXTURE_3D) {
         const GLint z = (GLint)(texture->target == GL_TEXTURE_3D ? destination->z : destination->layer);
         glTexSubImage3D(texture->target, (GLint)destination->mip_level, (GLint)destination->x, (GLint)destination->y,
@@ -1706,7 +1852,7 @@ static void WEBGL_UploadToBuffer(SDL_GPUCommandBuffer *commandBuffer, const SDL_
     if (buffer->target == GL_ELEMENT_ARRAY_BUFFER) {
         glBindVertexArray(renderer->vertexArray);
     }
-    glBindBuffer(buffer->target, buffer->buffer);
+    WEBGL_INTERNAL_BindBuffer(renderer, buffer);
     if (cycle && destination->offset == 0 && destination->size == buffer->size) {
         // The whole buffer: let GL hand over fresh storage rather than wait for draws still reading the old.
         glBufferData(buffer->target, buffer->size, transfer->data + source->offset, GL_DYNAMIC_DRAW);
@@ -1786,7 +1932,7 @@ static void WEBGL_GenerateMipmaps(SDL_GPUCommandBuffer *commandBuffer, SDL_GPUTe
 {
     (void)commandBuffer;
     const WebGLTexture *glTexture = (const WebGLTexture *)texture;
-    glBindTexture(glTexture->target, glTexture->texture);
+    WEBGL_INTERNAL_BindTextureToEdit(((WebGLCommandBuffer *)commandBuffer)->renderer, glTexture);
     glGenerateMipmap(glTexture->target);
 }
 
@@ -2119,7 +2265,8 @@ static void WEBGL_DestroyDevice(SDL_GPUDevice *device)
         SDL_free(renderer->vertexUniforms[slot].data);
         SDL_free(renderer->fragmentUniforms[slot].data);
     }
-    glDeleteBuffers(1, &renderer->uniformRing);
+    glDeleteBuffers(WEBGL_UNIFORM_BINDING_POINTS, renderer->uniformBuffers);
+    SDL_free(renderer->uniformScratch);
     glDeleteVertexArrays(1, &renderer->vertexArray);
     emscripten_webgl_make_context_current(0);
     emscripten_webgl_destroy_context(renderer->context);
@@ -2163,10 +2310,6 @@ static void WEBGL_INTERNAL_QueryCapabilities(WebGLRenderer *renderer)
         glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &renderer->maxAnisotropy);
     }
     glGetIntegerv(GL_MAX_SAMPLES, &renderer->maxSamples);
-    glGetIntegerv(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &renderer->uniformOffsetAlignment);
-    if (renderer->uniformOffsetAlignment <= 0) {
-        renderer->uniformOffsetAlignment = 256;
-    }
 }
 
 static bool WEBGL_PrepareDriver(SDL_VideoDevice *_this, SDL_PropertiesID props)
@@ -2196,9 +2339,13 @@ static SDL_GPUDevice *WEBGL_CreateDevice(bool debugMode, bool preferLowPower, SD
 
     glGenVertexArrays(1, &renderer->vertexArray);
     glBindVertexArray(renderer->vertexArray);
-    glGenBuffers(1, &renderer->uniformRing);
-    glBindBuffer(GL_UNIFORM_BUFFER, renderer->uniformRing);
-    glBufferData(GL_UNIFORM_BUFFER, WEBGL_UNIFORM_RING_SIZE, NULL, GL_STREAM_DRAW);
+    // Each binding point keeps its buffer; a 16-byte placeholder until a slot fills it.
+    glGenBuffers(WEBGL_UNIFORM_BINDING_POINTS, renderer->uniformBuffers);
+    for (Uint32 point = 0; point < WEBGL_UNIFORM_BINDING_POINTS; point += 1) {
+        glBindBuffer(GL_UNIFORM_BUFFER, renderer->uniformBuffers[point]);
+        glBufferData(GL_UNIFORM_BUFFER, 16, NULL, GL_DYNAMIC_DRAW);
+        glBindBufferBase(GL_UNIFORM_BUFFER, point, renderer->uniformBuffers[point]);
+    }
 
     SDL_GPUDevice *result = (SDL_GPUDevice *)SDL_calloc(1, sizeof(SDL_GPUDevice));
     if (!result) {
