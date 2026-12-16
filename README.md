@@ -225,6 +225,17 @@ KryonMU's own texts live in `kryon/Localization` as a localization overlay
 `MU_LOCALIZATION_OVERLAY_DIR` names another one. Today it renames the cash shop's WCoin (C)
 to "Kryon Coin" (en, es, pt; other languages keep the upstream text).
 
+### Kryon cash shop script
+
+`src/bin/Data/InGameShopScript/512.2026.001` is KryonMU's shop script (the server's
+catalog must use the version 512 / 2026 / 1). It is `512.2012.084` with only the packages
+the production catalog sells: the WCoin (P) tab is gone (its own packages moved to the
+Kryon Coin categories, its copies of WCoin (C) packages dropped), the WCoin (C) tab, price
+unit and descriptions say "Kryon Coin", and the jewel bundles are not sold. When the
+production catalog changes, copy this folder to a new version, change it the same way and
+set that version in the catalog, so the old and new client builds each load a script that
+matches the server they talk to.
+
 ### Kryon RmlUi theme
 
 - Windows without their own `.rml` under `themes/kryon/` load `themes/modern/<window>.rml`,
