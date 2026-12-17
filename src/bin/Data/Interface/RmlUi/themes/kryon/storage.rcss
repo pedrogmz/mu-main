@@ -59,7 +59,7 @@
 .stor-btn-lock   { left: 97px;  }
 .stor-btn-lock.locked-mode { color: token(accent-gold-hover); border-color: token(border-hover); }
 /* The padlock shows the storage's state: open until it is locked, then shut and lit. */
-.stor-btn-lock.locked-mode .modern-icon-btn-icon-px { image-color: token(accent-gold-hover); decorator: image(icons/icon_lock.tga contain); }
+.stor-btn-lock.locked-mode .modern-icon-btn-icon-px { image-color: token(accent-gold-hover); decorator: image(../modern/icons/icon_lock.tga contain); }
 .stor-btn-expand { left: 138px; }
 
 /* Native item grid: the first cell's top-left, in #panel's units. */

@@ -213,6 +213,21 @@ def overlay_text(handmade_dir, source, selector):
     return HEADER_HANDMADE % source.relative_to(handmade_dir).as_posix() + text
 
 
+ICON_REF_RE = re.compile(r"(?<![\w./])icons/([\w./-]+)")
+
+
+def base_icon_refs(css, base_theme, handmade_dir):
+    """The base theme's art paths (icons/...) resolve against the stylesheet, which is now in this
+    theme's folder; this theme's icons/ holds only its handmade art. Each path with no handmade
+    file of its own (any extension: the game swaps .tga for .OZT) points back at the base theme's."""
+    def sub(m):
+        own = handmade_dir / "icons" / m.group(1)
+        if own.parent.is_dir() and any(f.stem.lower() == own.stem.lower() for f in own.parent.iterdir()):
+            return m.group(0)
+        return "../%s/icons/%s" % (base_theme, m.group(1))
+    return ICON_REF_RE.sub(sub, css)
+
+
 def write_stylesheets(data, base_dir, dest, handmade_dir):
     """The base theme's stylesheets, retinted, then their shared and own handmade overlays."""
     recolor = Recolor(data["recolor"])
@@ -225,7 +240,8 @@ def write_stylesheets(data, base_dir, dest, handmade_dir):
     for src in sorted(base_dir.glob("*.rcss")):
         if src.name in skip:
             continue
-        css = HEADER_GENERATED % (data["baseTheme"], src.name) + recolor.text(src.read_text(encoding="utf-8"))
+        css = HEADER_GENERATED % (data["baseTheme"], src.name) + base_icon_refs(
+            recolor.text(src.read_text(encoding="utf-8")), data["baseTheme"], handmade_dir)
         for source, selector in shared.get(src.name, []):
             css += overlay_text(handmade_dir, source, selector)
         own = handmade_dir / src.name

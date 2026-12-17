@@ -1021,25 +1021,25 @@ input, select, textarea, .btn, [data-event-click] { drag: block; }
 
 /* One class per picture, for .modern-icon-btn-icon-px and any other element that shows an icon.
    Paths resolve against this file, so the art sits in icons/ beside it. */
-.icon-close    { decorator: image(icons/icon_close.tga contain); }
-.icon-quest    { decorator: image(icons/icon_quest.tga contain); }
-.icon-pet      { decorator: image(icons/icon_pet.tga contain); }
-.icon-master   { decorator: image(icons/icon_master.tga contain); }
-.icon-repair   { decorator: image(icons/icon_repair.tga contain); }
-.icon-shop     { decorator: image(icons/icon_shop.tga contain); }
-.icon-plus     { decorator: image(icons/icon_plus.tga contain); }
-.icon-minus    { decorator: image(icons/icon_minus.tga contain); }
-.icon-deposit  { decorator: image(icons/icon_deposit.tga contain); }
-.icon-withdraw { decorator: image(icons/icon_withdraw.tga contain); }
-.icon-lock     { decorator: image(icons/icon_lock.tga contain); }
-.icon-unlock   { decorator: image(icons/icon_unlock.tga contain); }
-.icon-mix      { decorator: image(icons/icon_mix.tga contain); }
-.icon-accept   { decorator: image(icons/icon_accept.tga contain); }
-.icon-zen      { decorator: image(icons/icon_zen.tga contain); }
-.icon-left     { decorator: image(icons/icon_left.tga contain); }
-.icon-right    { decorator: image(icons/icon_right.tga contain); }
-.icon-gear     { decorator: image(icons/icon_gear.tga contain); }
-.icon-auto     { decorator: image(icons/icon_auto.tga contain); }
+.icon-close    { decorator: image(../modern/icons/icon_close.tga contain); }
+.icon-quest    { decorator: image(../modern/icons/icon_quest.tga contain); }
+.icon-pet      { decorator: image(../modern/icons/icon_pet.tga contain); }
+.icon-master   { decorator: image(../modern/icons/icon_master.tga contain); }
+.icon-repair   { decorator: image(../modern/icons/icon_repair.tga contain); }
+.icon-shop     { decorator: image(../modern/icons/icon_shop.tga contain); }
+.icon-plus     { decorator: image(../modern/icons/icon_plus.tga contain); }
+.icon-minus    { decorator: image(../modern/icons/icon_minus.tga contain); }
+.icon-deposit  { decorator: image(../modern/icons/icon_deposit.tga contain); }
+.icon-withdraw { decorator: image(../modern/icons/icon_withdraw.tga contain); }
+.icon-lock     { decorator: image(../modern/icons/icon_lock.tga contain); }
+.icon-unlock   { decorator: image(../modern/icons/icon_unlock.tga contain); }
+.icon-mix      { decorator: image(../modern/icons/icon_mix.tga contain); }
+.icon-accept   { decorator: image(../modern/icons/icon_accept.tga contain); }
+.icon-zen      { decorator: image(../modern/icons/icon_zen.tga contain); }
+.icon-left     { decorator: image(../modern/icons/icon_left.tga contain); }
+.icon-right    { decorator: image(../modern/icons/icon_right.tga contain); }
+.icon-gear     { decorator: image(../modern/icons/icon_gear.tga contain); }
+.icon-auto     { decorator: image(../modern/icons/icon_auto.tga contain); }
 
 /* px companions of .btn and .checkbox-box, for panels scaled by transform: scale(root_scale),
    where their dp sizes would be scaled twice. Same recipe and values, reference px; no size of
@@ -1107,7 +1107,7 @@ input, select, textarea, .btn, [data-event-click] { drag: block; }
 		inset 0 1px 0 rgba(235, 212, 169, 12),
 		inset 0 -1px 0 #000000;
 }
-/* The theme's zen coin (icons/small/), tinted gold. */
+/* The theme's zen coin (../modern/icons/small/), tinted gold. */
 .modern-wallet-coin-px {
 	position: absolute;
 	left: 8px;
@@ -1115,7 +1115,7 @@ input, select, textarea, .btn, [data-event-click] { drag: block; }
 	width: 12px;
 	height: 12px;
 	margin-top: -6px;
-	decorator: image(icons/small/icon_zen.tga contain);
+	decorator: image(../modern/icons/small/icon_zen.tga contain);
 	image-color: token(accent-gold);
 }
 /* The label and the amount cancel the panel's scale around the corner they are anchored by and

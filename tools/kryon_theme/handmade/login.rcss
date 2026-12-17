@@ -149,3 +149,43 @@
 .trust-warning {
 	font-family: "token(font-body)";
 }
+
+/* Kryon keeps the full-size window. Modern drew its login at 70% from upstream's 2026-12 merge
+   (every length times 0.7); the Kryon card above is laid out on the full 329x245 design, so the
+   lengths it does not set itself stay at the full design's values. */
+#panel {
+	width: 329dp;
+	height: 245dp;
+	font-size: 12dp;
+}
+.login-groove {
+	left: 4dp;
+	right: 4dp;
+	top: 4dp;
+	bottom: 4dp;
+	box-shadow:
+		inset 0 0 0 1dp rgba(121, 112, 83, 15),
+		inset 0 0 12dp rgba(0, 0, 0, 153);
+}
+.checkbox-row .checkbox-box {
+	width: 12dp;
+	height: 12dp;
+}
+.checkbox-row .checkbox-label {
+	left: 18dp;
+	top: 0;
+	font-size: 8.5dp;
+}
+.checkbox-tick {
+	left: 2dp;
+	width: 6dp;
+	height: 3dp;
+	border-left-width: 2dp;
+	border-bottom-width: 2dp;
+}
+.trust-warning {
+	left: 30dp;
+	top: 257dp;
+	width: 280dp;
+	font-size: 10dp;
+}

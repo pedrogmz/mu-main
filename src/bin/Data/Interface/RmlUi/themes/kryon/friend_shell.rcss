@@ -42,7 +42,7 @@
 div { display: block; }
 button { font-family: "token(font-body)"; font-size: 10dp; color: token(text-secondary); cursor: pointer; pointer-events: auto; }
 
-/* Reaches back out over the rail to the panel's own top-right corner. Icon buttons (icons/small/,
+/* Reaches back out over the rail to the panel's own top-right corner. Icon buttons (../modern/icons/small/,
    the heavier set for small buttons) rather than the legacy theme's sprite set; the shared markup's
    letters stay for other themes and are made clear here. z-index because the rail behind it is a
    drag handle that claims pointer events of its own. */
@@ -54,11 +54,11 @@ button { font-family: "token(font-body)"; font-size: 10dp; color: token(text-sec
 #window_controls button, #window_controls button:hover { color: rgba(0, 0, 0, 0); padding: 3dp; image-color: token(text-muted); }
 #window_controls button:hover { image-color: token(text-primary); }
 #btn_close:hover { image-color: token(accent-crimson-hover); }
-#btn_minimize { decorator: image(icons/small/icon_minus.tga contain) content-box; }
-#btn_maximize { decorator: image(icons/small/icon_plus.tga contain) content-box; }
+#btn_minimize { decorator: image(../modern/icons/small/icon_minus.tga contain) content-box; }
+#btn_maximize { decorator: image(../modern/icons/small/icon_plus.tga contain) content-box; }
 /* Maximized: the button restores the window, shown as a window outline. */
-#btn_maximize.restore { decorator: image(icons/small/icon_frame.tga contain) content-box; }
-#btn_close { decorator: image(icons/small/icon_close.tga contain) content-box; }
+#btn_maximize.restore { decorator: image(../modern/icons/small/icon_frame.tga contain) content-box; }
+#btn_close { decorator: image(../modern/icons/small/icon_close.tga contain) content-box; }
 
 /* 4dp under the header rail (top 7dp, 38dp tall, so it ends at 45dp). */
 #tabs { position: absolute; left: 4dp; right: 4dp; top: 49dp; white-space: nowrap; }

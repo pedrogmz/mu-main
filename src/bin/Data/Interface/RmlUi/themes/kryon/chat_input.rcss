@@ -3,7 +3,7 @@
    constants there -- see legacy/chat_input.rcss rather than repeating the derivation. What differs
    is that this theme draws no sprite art at all: legacy's background bitmap carries every button's
    OFF state, so an unlit button is invisible-but-present there, whereas here each button needs a
-   visible resting state of its own. Each button shows its own icon (icons/small/, the
+   visible resting state of its own. Each button shows its own icon (../modern/icons/small/, the
    heavier set for small buttons) in its content box, so the padding is the margin round the picture. */
 
 #panel.workspace-placed { bottom: auto; transform-origin: left top; }
@@ -52,16 +52,16 @@
 .cib-btn-size    { left: 230dp; }
 .cib-btn-alpha   { left: 257dp; }
 
-.cib-btn-normal  { decorator: image(icons/small/icon_chat.tga contain) content-box; }
-.cib-btn-party   { decorator: image(icons/small/icon_party.tga contain) content-box; }
-.cib-btn-guild   { decorator: image(icons/small/icon_guild.tga contain) content-box; }
-.cib-btn-gens    { decorator: image(icons/small/icon_gens.tga contain) content-box; }
-.cib-btn-whisper { decorator: image(icons/small/icon_whisper_block.tga contain) content-box; }
-.cib-btn-system  { decorator: image(icons/small/icon_system.tga contain) content-box; }
-.cib-btn-chatlog { decorator: image(icons/small/icon_chat_log.tga contain) content-box; }
-.cib-btn-frame   { decorator: image(icons/small/icon_frame.tga contain) content-box; }
-.cib-btn-size    { decorator: image(icons/small/icon_resize.tga contain) content-box; }
-.cib-btn-alpha   { decorator: image(icons/small/icon_transparency.tga contain) content-box; }
+.cib-btn-normal  { decorator: image(../modern/icons/small/icon_chat.tga contain) content-box; }
+.cib-btn-party   { decorator: image(../modern/icons/small/icon_party.tga contain) content-box; }
+.cib-btn-guild   { decorator: image(../modern/icons/small/icon_guild.tga contain) content-box; }
+.cib-btn-gens    { decorator: image(../modern/icons/small/icon_gens.tga contain) content-box; }
+.cib-btn-whisper { decorator: image(../modern/icons/small/icon_whisper_block.tga contain) content-box; }
+.cib-btn-system  { decorator: image(../modern/icons/small/icon_system.tga contain) content-box; }
+.cib-btn-chatlog { decorator: image(../modern/icons/small/icon_chat_log.tga contain) content-box; }
+.cib-btn-frame   { decorator: image(../modern/icons/small/icon_frame.tga contain) content-box; }
+.cib-btn-size    { decorator: image(../modern/icons/small/icon_resize.tga contain) content-box; }
+.cib-btn-alpha   { decorator: image(../modern/icons/small/icon_transparency.tga contain) content-box; }
 
 /* The typed text fills about two thirds of the 14dp field, centred by the top padding. */
 .cib-whisper-field {

@@ -88,7 +88,7 @@
 	height: 10px;
 	padding: 2px;
 	background-color: token(accent-crimson);
-	decorator: image(icons/icon_close.tga contain) content-box;
+	decorator: image(../modern/icons/icon_close.tga contain) content-box;
 	image-color: token(text-primary);
 	border-width: 1px;
 	border-color: token(border-title);

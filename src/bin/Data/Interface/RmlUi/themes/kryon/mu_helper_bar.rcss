@@ -64,11 +64,11 @@
 	image-color: token(accent-gold-hover);
 }
 
-/* Icons from the heavier small set (icons/small/), in each button's content box: the settings cog, and the
+/* Icons from the heavier small set (../modern/icons/small/), in each button's content box: the settings cog, and the
    circling play mark that starts the helper. While it runs, the stop button shows the same mark
    lit on gold, the theme's "on" state. The shared markup's dots are not used here. */
-#btn_config { decorator: image(icons/small/icon_gear.tga contain) content-box; }
-#btn_start, #btn_stop { decorator: image(icons/small/icon_auto.tga contain) content-box; }
+#btn_config { decorator: image(../modern/icons/small/icon_gear.tga contain) content-box; }
+#btn_start, #btn_stop { decorator: image(../modern/icons/small/icon_auto.tga contain) content-box; }
 #btn_stop { background-color: token(accent-gold); border-color: token(accent-gold); image-color: token(surface-deep); }
 .dot { display: none; }
 

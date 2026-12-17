@@ -67,8 +67,8 @@
 	pointer-events: auto;
 }
 #panel.qp-etc .qp-btn-l, #panel.qp-etc .qp-btn-r { top: 165px; }
-.qp-btn-l { left: 131px; decorator: image(icons/icon_left.tga contain) content-box; }
-.qp-btn-r { left: 153px; decorator: image(icons/icon_right.tga contain) content-box; }
+.qp-btn-l { left: 131px; decorator: image(../modern/icons/icon_left.tga contain) content-box; }
+.qp-btn-r { left: 153px; decorator: image(../modern/icons/icon_right.tga contain) content-box; }
 .qp-btn-l:hover, .qp-btn-r:hover { border-color: token(border-hover); image-color: token(accent-gold-hover); }
 .qp-btn-l.locked, .qp-btn-r.locked { filter: brightness(0.6); }
 

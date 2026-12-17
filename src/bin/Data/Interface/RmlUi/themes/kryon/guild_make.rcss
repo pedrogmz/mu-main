@@ -41,7 +41,7 @@
 	border: 1px token(border-frame);
 	border-radius: token(radius-sm)px;
 	pointer-events: auto;
-	decorator: image(icons/icon_close.tga contain) content-box;
+	decorator: image(../modern/icons/icon_close.tga contain) content-box;
 	image-color: token(text-secondary);
 }
 #btn_exit:hover { border-color: token(accent-steel-hover); image-color: token(text-primary); }
