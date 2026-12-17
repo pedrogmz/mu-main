@@ -1,5 +1,5 @@
 ; The modern theme the Kryon theme is generated from: a git tree, the folder's content, so it
 ; survives squash merges and rebases. Move it with generate_theme.py --pin; base_delta.py
 ; lists what changed in the folder since.
-tree=3583ce099ff942cf2952dabad845cde601636e40
-; last commit touching the folder when pinned: 8fcad6018 2026-12-16 refactor(ui): guild window binds its text size as --text-px so themes can size it
+tree=3c3f1257aeb4605cdfce35dd737617b04a2c83dd
+; last commit touching the folder when pinned: 0572ac631 2026-12-16 refactor(ui): guild creation window binds its text size as --text-px so themes can size it
