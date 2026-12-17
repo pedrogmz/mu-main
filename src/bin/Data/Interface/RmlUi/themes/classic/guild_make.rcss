@@ -219,3 +219,7 @@
 #btn_back { left: 100px; top: 350px; decorator: image(gm-classic-cancel); }
 #btn_back:hover, #btn_back:active { decorator: image(gm-classic-cancel-hover); }
 .gm-btn .gm-label { display: none; }
+
+/* Each text's native size (title_px, info_px, text_px, result_px), bound by guild_make.rml as
+   --text-px so a theme can size it. */
+.text-px { font-size: var(--text-px); }
