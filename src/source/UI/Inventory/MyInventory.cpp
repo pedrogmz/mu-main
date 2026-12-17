@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include "UI/Inventory/MyInventory.h"
 #include "UI/Core/WindowSystem.h"
+#include "UI/Inventory/CarriedItems.h"
 #include "I18N/All.h"
 extern bool SelectFlag;
 #ifdef _EDITOR
@@ -31,6 +32,7 @@ extern bool SelectFlag;
 #endif // CSK_FIX_BLUELUCKYBAG_MOVECOMMAND
 #include "GameLogic/Items/ChangeRingManager.h"
 #include "GameLogic/Items/EquipmentRestrictions.h"
+#include "GameLogic/Items/ItemSounds.h"
 #include "GameLogic/Social/MonkSystem.h"
 #include "Character/CharacterManager.h"
 #include "GameLogic/Items/ItemCategories.h"
@@ -442,7 +444,7 @@ bool CMyInventory::IsEquipable(int iIndex, ITEM* pItem) const
     const WORD wEnergy = CharacterAttribute->Energy + CharacterAttribute->AddEnergy;
     const WORD wVitality = CharacterAttribute->Vitality + CharacterAttribute->AddVitality;
     const WORD wCharisma = CharacterAttribute->Charisma + CharacterAttribute->AddCharisma;
-    const WORD wLevel = CharacterAttribute->Level;
+    const int level = gCharacterManager.GetHeroTotalLevel();
 
     const int iItemLevel = pItem->Level;
 
@@ -487,7 +489,7 @@ bool CMyInventory::IsEquipable(int iIndex, ITEM* pItem) const
         return false;
     if (pItem->RequireCharisma > wCharisma)
         return false;
-    if (pItem->RequireLevel > wLevel)
+    if (pItem->RequireLevel > level)
         return false;
 
     if (pItem->Type == ITEM_DARK_RAVEN_ITEM)
@@ -678,14 +680,6 @@ bool CMyInventory::UpdateMouseEvent()
             ResetMouseLButton();
             return false;
         }
-        if (pItemObj && GameLogic::Items::IsHighValueItem(pItemObj) == true)
-        {
-            g_pSystemLogBox->AddText(I18N::Game::YouAreNotAllowedToDropThisExpensiveItem, TYPE_ERROR_MESSAGE);
-            CInventoryCtrl::BackupPickedItem();
-
-            ResetMouseLButton();
-            return false;
-        }
         if (pItemObj && GameLogic::Items::IsDropBan(pItemObj))
         {
             g_pSystemLogBox->AddText(I18N::Game::ThisItemCannotBeDropped, TYPE_ERROR_MESSAGE);
@@ -715,8 +709,14 @@ bool CMyInventory::UpdateMouseEvent()
             const int iSourceIndex = pPickedItem->GetSourceLinealPos();
             const int tx = (int)(CollisionPosition[0] / TERRAIN_SCALE);
             const int ty = (int)(CollisionPosition[1] / TERRAIN_SCALE);
-            if (pPickedItem->GetOwnerInventory() == m_pNewInventoryCtrl
-                || g_pMyInventoryExt->GetOwnerOf(pPickedItem) != nullptr)
+            const bool isFromInventory = pPickedItem->GetOwnerInventory() == m_pNewInventoryCtrl ||
+                                         g_pMyInventoryExt->GetOwnerOf(pPickedItem) != nullptr;
+            const bool isFromEquipment = pItemObj && pItemObj->ex_src_type == ITEM_EX_SRC_EQUIPMENT;
+            if ((isFromInventory || isFromEquipment) && pItemObj && GameLogic::Items::IsHighValueItem(pItemObj))
+            {
+                ConfirmExpensiveItemDrop(tx, ty);
+            }
+            else if (isFromInventory)
             {
                 if (Hero->Dead == 0)
                 {
@@ -724,7 +724,7 @@ bool CMyInventory::UpdateMouseEvent()
                     SendDropItem = iSourceIndex;
                 }
             }
-            else if (pItemObj && pItemObj->ex_src_type == ITEM_EX_SRC_EQUIPMENT)
+            else if (isFromEquipment)
             {
                 SocketClient->ToGameServer()->SendDropItemRequest(tx, ty, iSourceIndex);
                 SendDropItem = iSourceIndex;
@@ -812,6 +812,16 @@ bool CMyInventory::UpdateKeyEvent()
         return true;
     }
 
+    return UpdateItemHotKeyBinding(m_pNewInventoryCtrl);
+}
+
+bool CMyInventory::UpdateItemHotKeyBinding(CInventoryCtrl* grid)
+{
+    if (grid == nullptr)
+    {
+        return true;
+    }
+
     if (IsRepeat(VK_CONTROL))
     {
         int iHotKey = -1;
@@ -834,7 +844,7 @@ bool CMyInventory::UpdateKeyEvent()
 
         if (iHotKey != -1)
         {
-            const ITEM* pItem = m_pNewInventoryCtrl->FindItemAtPointer();
+            const ITEM* pItem = grid->FindItemAtPointer();
             if (pItem == nullptr)
             {
                 return false;
@@ -1567,11 +1577,11 @@ bool CMyInventory::EquipmentWindowProcess()
 
                 if (g_pNewUISystem->IsVisible(INTERFACE_NPCSHOP) && g_pNPCShop->IsRepairShop())
                 {
-                    SocketClient->ToGameServer()->SendRepairItemRequest(m_iPointedSlot, 0);
+                    GameLogic::Items::RequestRepair(m_iPointedSlot, false);
                 }
                 else if (m_bRepairEnableLevel == true)
                 {
-                    SocketClient->ToGameServer()->SendRepairItemRequest(m_iPointedSlot, 1);
+                    GameLogic::Items::RequestRepair(m_iPointedSlot, true);
                 }
 
                 return true;
@@ -1887,7 +1897,7 @@ int CMyInventory::FindItemIndexWithTagInUseOrder(Data::Items::ItemTag tag) const
 {
     for (const int itemType : g_ItemDatabase.GetItemTypesWithTagInUseOrder(tag))
     {
-        const int iIndex = FindItemReverseIndex(itemType);
+        const int iIndex = UI::Inventory::FindCarriedItemReverseIndex(static_cast<short>(itemType));
         if (iIndex != -1)
         {
             return iIndex;

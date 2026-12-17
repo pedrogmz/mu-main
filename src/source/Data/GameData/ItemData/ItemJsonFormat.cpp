@@ -109,6 +109,7 @@ template <typename TDefinition, typename TVisitor> void VisitStatFields(TDefinit
     visit("droppableWhileRented", definition.droppableWhileRented, true);
     visit("personalShopSellableWhileRented", definition.personalShopSellableWhileRented, true);
     visit("sellableWhenRentalExpired", definition.sellableWhenRentalExpired, false);
+    visit("mixStackable", definition.mixStackable, false);
 }
 
 // Same order as ItemRequirement and VisitRequirementFields.

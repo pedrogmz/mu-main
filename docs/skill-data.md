@@ -49,10 +49,35 @@ The entries are sorted by number. A field whose value is 0 is left out.
 | `castSound` | The sound every player near the caster hears when the server says the skill was cast (packets 0x19 and 0x1E), by its `SOUND_` name in `Data/Audio/SoundFiles.json`: `"castSound": "SOUND_GROWLANCER_WRATH"`. The game loads these sounds right after the skill table. A name that is no `SOUND_` id stops the game. Left out for none: the skills of the original classes play their sounds from their own code. |
 | `castVisual` | What players see when the server says the skill was cast (packets 0x19 and 0x1E): the name of a visual of `Data/Skills/SkillVisuals.json` ([Skill visuals](#skill-visuals)), `"castVisual": "glWrath"`. A name that is no visual of that file stops the game. Left out for none. |
 | `buff` | The buff the skill casts, by buff number (`Data/Buffs/Buffs.json`); a master skill without one casts the buff of the base skill it builds on. Left out for none. |
+| `damageType` | The kind of damage the server computes for the skill, by OpenMU's names (`DamageType`): `physical`, `wizardry`, `curse` or `fenrir`; left out for none (`none` reads the same). The skill tooltip picks its damage line by it (see below). |
 | `icon` | The icon the HUD draws: `{"atlas": "skill2", "column": 3, "row": 8}`, an atlas (`skill1`, `skill2`, `skill3`, `command`: 12 x 9 cells; `master`: 25 x 18) and a cell. Left out, the HUD picks the icon by its rule for the skill number. |
 
 A master skill's place in the master skill tree (its rank, the skill it builds on and its icon) is in
 `Data/Skills/MasterSkills.json`.
+
+### The tooltip's damage line
+
+The skill tooltip shows a damage line from one of two formulas:
+
+- **Wizardry damage**: the hero's wizardry damage (energy / 9 to energy / 4, with the items' bonuses) plus the
+  skill's damage (its `damage` to 1.5 × `damage`). For the Summoner's curses, the curse damage instead.
+- **Skill damage**: the hero's attack damage plus the skill's damage.
+
+A `wizardry` skill shows the wizardry damage and a `physical` skill the skill damage, whichever class uses it, also
+a class that gets the skill from an item (a weapon, the Dinorant). Every other skill shows the line of the hero's
+class: wizardry damage for the Dark Wizard and the Summoner, skill damage for the other classes. Plasma Storm
+(`fenrir`) adds a line of its own, from the hero's stats: below the wizardry damage for the Dark Wizard and the
+Summoner, alone for the other classes. The lines are the skill's base damage: the server's multipliers (the staff
+rise, a class's skill multiplier) are not in them.
+
+The original client chose the line by the hero's class for every skill. So the Magic Gladiator's wizardry skills
+(Evil Spirit, Gigantic Storm, Lightning, ...) showed its attack damage, though the server computes them as wizardry,
+and the physical skills a Dark Wizard or a Summoner gets from an item (the slashes of early weapons, the Dinorant's
+Fire Breath) showed its wizardry damage.
+
+The shipped `damageType`s are OpenMU's (Season 6). Left out are four Magic Gladiator master skills OpenMU defines
+without a master skill definition (Ice Mastery, Earth Prison and its strengthener, Gigantic Storm Strengthener),
+whose type there is doubtful.
 
 A number or a name used twice, an unknown class, a value out of its field's range or a
 field of the wrong form stops the game. A field the game doesn't know, a text in

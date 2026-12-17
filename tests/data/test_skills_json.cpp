@@ -10,6 +10,7 @@
 #include "Data/DataHandler/SkillData/SkillStorage.h"
 #include "Data/DataHandler/TextFile.h"
 #include "Data/GameData/SkillData/SkillDatabase.h"
+#include "Data/GameData/SkillData/SkillNumber.h"
 #include "Data/GameData/SkillData/SkillsJson.h"
 #include "Data/GameData/SkillData/SkillReferences.h"
 #include "Data/DataHandler/BuffData/BuffStorage.h"
@@ -113,15 +114,26 @@ TEST_CASE("Skills.json: every shipped master skill and the skill it builds on ar
     std::vector<ItemDataIssue> issues;
     Data::Skills::ValidateMasterSkillNumbers(
         masters.skills, [](int skill) { return g_SkillDatabase.Has(skill); }, "MasterSkills.json", issues);
-    // Nova Cast Strengthener (395) builds on 58, Nova's charge, which the skill data has no entry for; the tree needs
-    // it learned before 395, as the original client did.
+    // Nova Cast Strengthener (395) builds on 58, Nova's charge, which a character learns as Nova (40).
+    CHECK_MESSAGE(issues.empty(), (issues.empty() ? std::string() : issues.front().message));
+}
+
+TEST_CASE("Skills.json: a master skill which builds on Nova's charge waits for Nova")
+{
+    CHECK(Data::Skills::GetLearnedSkill(AT_SKILL_NOVA_BEGIN) == AT_SKILL_NOVA);
+    CHECK(Data::Skills::GetLearnedSkill(AT_SKILL_NOVA) == AT_SKILL_NOVA);
+    Data::Skills::MasterSkillDefinition cast;
+    cast.skill = 395;
+    cast.brand = AT_SKILL_NOVA_BEGIN;
+    const std::vector<Data::Skills::MasterSkillDefinition> skills{cast};
+    std::vector<ItemDataIssue> issues;
+    Data::Skills::ValidateMasterSkillNumbers(
+        skills, [](int skill) { return skill == 395 || skill == AT_SKILL_NOVA; }, "MasterSkills.json", issues);
+    CHECK(issues.empty());
+    Data::Skills::ValidateMasterSkillNumbers(
+        skills, [](int skill) { return skill == 395; }, "MasterSkills.json", issues);
     REQUIRE(issues.size() == 1);
     CHECK(issues.front().message.rfind("58 is no skill", 0) == 0);
-    const auto nova = std::find_if(masters.skills.begin(), masters.skills.end(),
-                                   [](const Data::Skills::MasterSkillDefinition& skill) { return skill.skill == 395; });
-    REQUIRE(nova != masters.skills.end());
-    CHECK(issues.front().field ==
-          Data::Skills::MasterSkillField(static_cast<size_t>(nova - masters.skills.begin()), "brand"));
 }
 
 TEST_CASE("Skills.json: the attack skills of the classes of later seasons name their class and step")
@@ -359,4 +371,33 @@ TEST_CASE("Skills.json: a type, use type or element without a name in the file i
     REQUIRE(issues.size() == 1);
     CHECK(issues.front().field == "skills[0].masteryType");
     CHECK(issues.front().severity == ItemDataIssueSeverity::Fatal);
+}
+
+TEST_CASE("Skills.json: a damage type is one of OpenMU's names and saves as it loads")
+{
+    const ReadResult read = Read(R"({"number": 237, "displayName": "Gigantic Storm", "damageType": "wizardry"})");
+    REQUIRE(read.skills.size() == 1);
+    CHECK(read.skills.front().attribute.DamageType == static_cast<BYTE>(SkillDamageType::Wizardry));
+    CHECK(Data::Skills::WriteSkillsJson(read.skills).find(R"("damageType": "wizardry")") != std::string::npos);
+
+    // Left out, or "none", is no damage type, and isn't written.
+    const ReadResult none = Read(R"({"number": 1, "displayName": "A"}, {"number": 2, "displayName": "B",
+                                    "damageType": "none"})");
+    REQUIRE(none.skills.size() == 2);
+    for (const SkillDefinition& skill : none.skills)
+    {
+        CHECK(skill.attribute.DamageType == static_cast<BYTE>(SkillDamageType::None));
+    }
+    CHECK(Data::Skills::WriteSkillsJson(none.skills).find("damageType") == std::string::npos);
+
+    CHECK(FatalField(Read(R"({"number": 1, "displayName": "A", "damageType": "magic"})")) == "skills[0].damageType");
+    CHECK(FatalField(Read(R"({"number": 1, "displayName": "A", "damageType": 1})")) == "skills[0].damageType");
+
+    ReadResult outOfRange = Read(R"({"number": 1, "displayName": "A"})");
+    REQUIRE(outOfRange.skills.size() == 1);
+    outOfRange.skills.front().attribute.DamageType = 5;
+    std::vector<ItemDataIssue> issues;
+    Data::Skills::ValidateSkills(outOfRange.skills, {}, "Skills.json", issues);
+    REQUIRE(issues.size() == 1);
+    CHECK(issues.front().field == "skills[0].damageType");
 }
