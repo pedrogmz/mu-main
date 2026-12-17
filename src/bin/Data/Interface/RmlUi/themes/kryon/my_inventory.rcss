@@ -91,20 +91,20 @@
 /* The slots: recessed boxes. */
 .equip-slot { box-sizing: border-box; border: 1px token(border-inner); background-color: rgba(0, 0, 0, 90);
 	image-color: rgba(205, 178, 129, 46); }
-/* Each slot shows a faint outline of what it takes (../modern/icons/icon_slot_*);
+/* Each slot shows a faint outline of what it takes (icons/icon_slot_*);
    an item worn in it is drawn over it. */
-#slot_helper { decorator: image(../modern/icons/icon_slot_helper.tga contain); }
-#slot_helm { decorator: image(../modern/icons/icon_slot_helm.tga contain); }
-#slot_wing { decorator: image(../modern/icons/icon_slot_wings.tga contain); }
-#slot_weapon_left { decorator: image(../modern/icons/icon_slot_shield.tga contain); }
-#slot_armor { decorator: image(../modern/icons/icon_slot_armor.tga contain); }
-#slot_weapon_right { decorator: image(../modern/icons/icon_slot_sword.tga contain); }
-#slot_gloves { decorator: image(../modern/icons/icon_slot_gloves.tga contain); }
-#slot_pants { decorator: image(../modern/icons/icon_slot_pants.tga contain); }
-#slot_boots { decorator: image(../modern/icons/icon_slot_boots.tga contain); }
-#slot_ring_left { decorator: image(../modern/icons/icon_slot_ring.tga contain); }
-#slot_amulet { decorator: image(../modern/icons/icon_slot_amulet.tga contain); }
-#slot_ring_right { decorator: image(../modern/icons/icon_slot_ring.tga contain); }
+#slot_helper { decorator: image(icons/icon_slot_helper.tga contain); }
+#slot_helm { decorator: image(icons/icon_slot_helm.tga contain); }
+#slot_wing { decorator: image(icons/icon_slot_wings.tga contain); }
+#slot_weapon_left { decorator: image(icons/icon_slot_shield.tga contain); }
+#slot_armor { decorator: image(icons/icon_slot_armor.tga contain); }
+#slot_weapon_right { decorator: image(icons/icon_slot_sword.tga contain); }
+#slot_gloves { decorator: image(icons/icon_slot_gloves.tga contain); }
+#slot_pants { decorator: image(icons/icon_slot_pants.tga contain); }
+#slot_boots { decorator: image(icons/icon_slot_boots.tga contain); }
+#slot_ring_left { decorator: image(icons/icon_slot_ring.tga contain); }
+#slot_amulet { decorator: image(icons/icon_slot_amulet.tga contain); }
+#slot_ring_right { decorator: image(icons/icon_slot_ring.tga contain); }
 
 /* A slot's state (CMyInventory::SyncSlotStates()): no-art where the class wears nothing there (a
    Dark Lord's helm, a Rage Fighter's gloves); its item's wear or unfitness as a tint inset 1 from the
