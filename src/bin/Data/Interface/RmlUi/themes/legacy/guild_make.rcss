@@ -193,3 +193,7 @@
 
 /* The mark grid's and the palette's cells take the pointer (guild_mark_paint, guild_mark_color). */
 .gm-grid .gm-cell, .gm-palette .gm-cell { pointer-events: auto; cursor: pointer; }
+
+/* Each text's native size (title_px, info_px, text_px, result_px), bound by guild_make.rml as
+   --text-px so a theme can size it. */
+.text-px { font-size: var(--text-px); }

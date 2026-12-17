@@ -381,3 +381,6 @@
 .scroll-pane scrollbarvertical sliderarrowinc { decorator: image(gi-classic-scroll-down); }
 .scroll-pane scrollbarvertical sliderarrowdec:active,
 .scroll-pane scrollbarvertical sliderarrowinc:active { filter: brightness(0.7); }
+
+/* Each text's native size (text_px), bound by guild_info.rml as --text-px so a theme can size it. */
+.text-px { font-size: var(--text-px); }

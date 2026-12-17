@@ -1,0 +1,13 @@
+/* Kryon event entry windows (Blood Castle, Devil Square...): the exit button is already base.rcss's
+   Kryon .modern-icon-btn-px, but shows a text x (.modern-icon-btn-glyph-px); it shows Kryon's gold
+   close icon instead, as every other Kryon exit button. */
+#btn_exit .entry-exit-glyph {
+	width: 18px;
+	height: 18px;
+	margin-left: -9px;
+	margin-top: -9px;
+	font-size: 0;
+	color: transparent;
+	transform: none;
+	decorator: image(icons/close.tga contain);
+}

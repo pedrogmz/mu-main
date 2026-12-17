@@ -1,54 +1,22 @@
-/* Kryon guild window: the same header as the other docked Kryon windows (party, quest, pet) -- the
-   diamond on the top edge, the title in spaced capitals, a divider under it -- and the no-guild
-   hint where the party window puts its own message.
-   guild_info.rml is shared by every theme and has no header rail or joint of its own, so the
-   frame pieces it keeps for the legacy theme (docked_panel_frame.rcss hides them) draw them:
-   .frame-top is the rail with the divider, .frame-left the diamond. */
+/* Kryon guild window. The header (diamond, title, divider) and the exit button come from
+   shared/docked_legacy_header.rcss, as in the guild creation window. */
 
-.frame-piece.frame-top {
-	display: block;
-	position: absolute;
-	left: 8px;
-	right: 8px;
-	top: 7px;
-	height: 38px;
-	background-color: transparent;
-	decorator: none;
-	border-width: 0;
-	border-bottom-width: 1px;
-	border-bottom-color: token(kryon-divider);
-	pointer-events: none;
-}
-.frame-piece.frame-left {
-	display: block;
-	position: absolute;
-	left: 50%;
-	top: -1px;
-	width: 13px;
-	height: 13px;
-	margin-left: -6.5px;
-	background-color: token(kryon-card-bottom);
-	decorator: none;
-	border-width: 1px;
-	border-color: token(kryon-corner);
-	box-shadow: inset 0 0 0 2px token(kryon-card-bottom), inset 0 0 0 4px token(kryon-btn-1);
-	transform: rotate(45deg);
-	pointer-events: none;
-}
-
-/* The title, with or without a guild: Kryon's window title. */
+/* The title's place in the rail, with or without a guild. */
 #gi_hint_title,
 #gi_title {
 	top: 14px;
-	color: token(kryon-title);
-	font-family: "token(font-title)";
-	font-weight: normal;
-	letter-spacing: 2px;
-	text-transform: uppercase;
 }
 
-/* The hint, under the divider at the party window's message place and pitch. */
-#gi_hint_1 { left: 20px; top: 60px; }
-#gi_hint_2 { left: 20px; top: 75px; }
-#gi_hint_3 { left: 20px; top: 90px; }
-.gi-note { color: token(text-primary); }
+/* The no-guild hint, under the divider at the party window's message place and pitch, in its
+   colour. Party's 12px message wraps; this hint is three fixed lines, and the longest ("the guild
+   master you want to join") only stays inside the divider at 11px from x = 16. guild_info.rml binds
+   the native size as --text-px (.text-px), which a theme may replace. */
+#gi_hint_1 { left: 16px; top: 60px; }
+#gi_hint_2 { left: 16px; top: 75px; }
+#gi_hint_3 { left: 16px; top: 90px; }
+#gi_hint_1,
+#gi_hint_2,
+#gi_hint_3 {
+	font-size: calc(11px * var(--root-scale, 1));
+	color: token(text-secondary);
+}

@@ -57,7 +57,7 @@
 	border: 1px token(border-frame);
 	border-radius: token(radius-sm)px;
 	pointer-events: auto;
-	decorator: image(../modern/icons/icon_close.tga contain) content-box;
+	decorator: image(icons/icon_close.tga contain) content-box;
 	image-color: token(text-secondary);
 }
 #btn_exit:hover { border-color: token(accent-steel-hover); image-color: token(text-primary); }
@@ -283,13 +283,52 @@
 #gi_tab_hit_1 { left: 68px; }
 #gi_tab_hit_2 { left: 124px; }
 
-/* ---- handmade/guild_info.rcss: the Kryon look, appended so it wins by source order. ---- */
-/* Kryon guild window: the same header as the other docked Kryon windows (party, quest, pet) -- the
-   diamond on the top edge, the title in spaced capitals, a divider under it -- and the no-guild
-   hint where the party window puts its own message.
-   guild_info.rml is shared by every theme and has no header rail or joint of its own, so the
-   frame pieces it keeps for the legacy theme (docked_panel_frame.rcss hides them) draw them:
-   .frame-top is the rail with the divider, .frame-left the diamond. */
+/* Each text's native size (text_px), bound by guild_info.rml as --text-px so a theme can size it. */
+.text-px { font-size: var(--text-px); }
+
+/* ---- handmade/shared/docked_exit_button.rcss: the Kryon look, appended so it wins by source order. ---- */
+/* Kryon exit button for the docked windows whose shared RML has a bare #btn_exit (no
+   .modern-icon-btn-px of its own): the guild, guild creation, castle, catapult, chat command, gate
+   switch, gateman, Gens ranking, guard and United Market Place windows. Modern draws it as an
+   18 x 18 box with its white close art (the market draws nothing); here it is base.rcss's Kryon
+   .modern-icon-btn-px as the party window shows it: 37 x 26 outside its border, 9 above the
+   panel's bottom, Kryon's gold close icon untinted. The shared RML's #btn_exit draws its icon as its
+   decorator, in the content box: 18 x 18 inside 4 / 9.5 padding, with the gradient after it. */
+
+#btn_exit {
+	display: block;
+	position: absolute;
+	top: 392px;
+	left: 13px;
+	width: 18px;
+	height: 18px;
+	padding: 4px 9.5px;
+	background-color: token(kryon-tab-idle);
+	decorator:
+		image(icons/close.tga contain) content-box,
+		linear-gradient(180deg, token(kryon-card-top) 0%, token(kryon-tab-idle) 100%);
+	border: 1px token(kryon-tab-border);
+	border-radius: token(radius-sm)px;
+	box-shadow: 0 2px 5px rgba(0, 0, 0, 133), inset 0 1px 0 rgba(232, 210, 168, 18), inset 0 -1px 0 #000000;
+	image-color: #ffffff;
+	cursor: pointer;
+	pointer-events: auto;
+}
+#btn_exit:hover {
+	border-color: token(kryon-btn-border-hover);
+	decorator:
+		image(icons/close.tga contain) content-box,
+		linear-gradient(180deg, token(kryon-tab-top) 0%, token(kryon-tab-bottom) 100%);
+	image-color: #ffffff;
+}
+
+/* ---- handmade/shared/docked_legacy_header.rcss: the Kryon look, appended so it wins by source order. ---- */
+/* Kryon header and exit button for the docked windows whose RML is shared by every theme and has
+   no header rail or joint of its own (guild_info.rml, guild_make.rml): they read like the party,
+   quest and pet windows -- the diamond on the top edge, a divider under the title. Their exit
+   button is shared/docked_exit_button.rcss.
+   The frame pieces the shared RML keeps for the legacy theme (docked_panel_frame.rcss hides them)
+   draw the header: .frame-top is the rail with the divider, .frame-left the diamond. */
 
 .frame-piece.frame-top {
 	display: block;
@@ -322,19 +361,39 @@
 	pointer-events: none;
 }
 
-/* The title, with or without a guild: Kryon's window title. */
+/* The title: Kryon's window title, sized as the party window's (11px, laid out at the physical
+   size like every .sharp-text). */
+#title,
 #gi_hint_title,
 #gi_title {
-	top: 14px;
 	color: token(kryon-title);
 	font-family: "token(font-title)";
 	font-weight: normal;
-	letter-spacing: 2px;
+	font-size: calc(11px * var(--root-scale, 1));
+	letter-spacing: calc(2px * var(--root-scale, 1));
 	text-transform: uppercase;
 }
 
-/* The hint, under the divider at the party window's message place and pitch. */
-#gi_hint_1 { left: 20px; top: 60px; }
-#gi_hint_2 { left: 20px; top: 75px; }
-#gi_hint_3 { left: 20px; top: 90px; }
-.gi-note { color: token(text-primary); }
+/* ---- handmade/guild_info.rcss: the Kryon look, appended so it wins by source order. ---- */
+/* Kryon guild window. The header (diamond, title, divider) and the exit button come from
+   shared/docked_legacy_header.rcss, as in the guild creation window. */
+
+/* The title's place in the rail, with or without a guild. */
+#gi_hint_title,
+#gi_title {
+	top: 14px;
+}
+
+/* The no-guild hint, under the divider at the party window's message place and pitch, in its
+   colour. Party's 12px message wraps; this hint is three fixed lines, and the longest ("the guild
+   master you want to join") only stays inside the divider at 11px from x = 16. guild_info.rml binds
+   the native size as --text-px (.text-px), which a theme may replace. */
+#gi_hint_1 { left: 16px; top: 60px; }
+#gi_hint_2 { left: 16px; top: 75px; }
+#gi_hint_3 { left: 16px; top: 90px; }
+#gi_hint_1,
+#gi_hint_2,
+#gi_hint_3 {
+	font-size: calc(11px * var(--root-scale, 1));
+	color: token(text-secondary);
+}
