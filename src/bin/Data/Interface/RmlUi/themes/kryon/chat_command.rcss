@@ -105,3 +105,39 @@
 .cc-cell.cc-template-label { width: calc(131px * var(--root-scale)); }
 .cc-remove-mark { width: calc(15px * var(--root-scale)); }
 .cc-label { width: calc(64px * var(--root-scale)); }
+
+/* ---- handmade/shared/docked_exit_button.rcss: the Kryon look, appended so it wins by source order. ---- */
+/* Kryon exit button for the docked windows whose shared RML has a bare #btn_exit (no
+   .modern-icon-btn-px of its own): the guild, guild creation, castle, catapult, chat command, gate
+   switch, gateman, Gens ranking, guard and United Market Place windows. Modern draws it as an
+   18 x 18 box with its white close art (the market draws nothing); here it is base.rcss's Kryon
+   .modern-icon-btn-px as the party window shows it: 37 x 26 outside its border, 9 above the
+   panel's bottom, Kryon's gold close icon untinted. The shared RML's #btn_exit draws its icon as its
+   decorator, in the content box: 18 x 18 inside 4 / 9.5 padding, with the gradient after it. */
+
+#btn_exit {
+	display: block;
+	position: absolute;
+	top: 392px;
+	left: 13px;
+	width: 18px;
+	height: 18px;
+	padding: 4px 9.5px;
+	background-color: token(kryon-tab-idle);
+	decorator:
+		image(icons/close.tga contain) content-box,
+		linear-gradient(180deg, token(kryon-card-top) 0%, token(kryon-tab-idle) 100%);
+	border: 1px token(kryon-tab-border);
+	border-radius: token(radius-sm)px;
+	box-shadow: 0 2px 5px rgba(0, 0, 0, 133), inset 0 1px 0 rgba(232, 210, 168, 18), inset 0 -1px 0 #000000;
+	image-color: #ffffff;
+	cursor: pointer;
+	pointer-events: auto;
+}
+#btn_exit:hover {
+	border-color: token(kryon-btn-border-hover);
+	decorator:
+		image(icons/close.tga contain) content-box,
+		linear-gradient(180deg, token(kryon-tab-top) 0%, token(kryon-tab-bottom) 100%);
+	image-color: #ffffff;
+}
