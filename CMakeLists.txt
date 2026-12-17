@@ -24,6 +24,11 @@ option(MU_ENABLE_SHADER_COMPILATION
     "Compile HLSL shaders via glslang, SPIRV-Cross, and DXC; OFF copies checked-in shader blobs" OFF)
 option(MU_WARNINGS_AS_ERRORS
     "Treat warnings as errors in the game's own code, its tests and DXC's shader compiles (CI turns this on)" OFF)
+option(MU_CJK_FONTS
+    "Ship the Chinese and Japanese UI fonts (Noto Sans TC/SC/JP) and offer the ja/zh languages; the Kryon web build turns this off" ON)
+if(NOT MU_CJK_FONTS)
+    add_compile_definitions(MU_NO_CJK_FONTS)
+endif()
 # CMake turns linker warnings into errors (LINK_WARNING_AS_ERROR) from 4.0 on and ignores the setting before.
 if(MU_WARNINGS_AS_ERRORS AND CMAKE_VERSION VERSION_LESS 4.0)
     message(WARNING "MU_WARNINGS_AS_ERRORS makes linker warnings errors only with CMake 4.0 or newer; "

@@ -72,11 +72,13 @@ RmlUiRuntime::~RmlUiRuntime()
 
 namespace
 {
+#ifndef MU_NO_CJK_FONTS
 void LoadChineseFont(const BundledFont& font)
 {
     Rml::LoadFontFace(font.regular, true);
     Rml::LoadFontFace(font.bold);
 }
+#endif
 
 void LoadBundledFonts()
 {
@@ -100,9 +102,13 @@ void LoadBundledFonts()
     // data still carries in Korean, such as the lucky item menu) draws from it instead of as
     // boxes, as the native text renderer drew it. Noto Sans TC goes first so Traditional Chinese
     // keeps its own glyphs and punctuation, as in the native text renderer's fallback order.
+#ifndef MU_NO_CJK_FONTS
     LoadChineseFont(kNotoSansTcFont);
+#endif
     Rml::LoadFontFace("fonts/NanumGothic-Regular.ttf", true);
+#ifndef MU_NO_CJK_FONTS
     LoadChineseFont(kNotoSansScFont);
+#endif
 
     // Third, explicitly-named face -- already bundled for the legacy GDI text shim's own font
     // picker (BundledFonts.h) but never previously registered with RmlUi. Loaded for its Unicode
@@ -116,7 +122,9 @@ void LoadBundledFonts()
 
     // Japanese map names name this face (the themes' font-map-name-ja); as a fallback behind the
     // Chinese faces it would mix Chinese and Japanese forms in one name.
+#ifndef MU_NO_CJK_FONTS
     Rml::LoadFontFace("fonts/NotoSansJP-Regular.otf");
+#endif
 
     // The native fixed-width face (kBundledFixedFont, BundledFonts.h), for text the original drew
     // with g_hFixFont -- the character list's server messages (server_msg.rcss).

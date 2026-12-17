@@ -15,19 +15,25 @@ struct BundledFont
     const char* bold;
 };
 
+// MU_NO_CJK_FONTS (CMake MU_CJK_FONTS=OFF) leaves the Chinese and Japanese faces
+// out: the Kryon web build ships Latin-script languages only and saves ~31 MB.
+#ifndef MU_NO_CJK_FONTS
 // Chinese faces are selectable so each locale can use its own glyph forms.
 inline constexpr BundledFont kNotoSansTcFont{"Noto Sans TC", "fonts/NotoSansTC-Regular.otf",
                                              "fonts/NotoSansTC-Bold.otf"};
 inline constexpr BundledFont kNotoSansScFont{"Noto Sans SC", "fonts/NotoSansSC-Regular.otf",
                                              "fonts/NotoSansSC-Bold.otf"};
+#endif
 
 inline constexpr BundledFont kDejaVuSansFont{"DejaVu Sans", "fonts/DejaVuSans.ttf", "fonts/DejaVuSans-Bold.ttf"};
 
 inline constexpr BundledFont kBundledFonts[] = {
     {"Liberation Sans", "fonts/LiberationSans-Regular.ttf", "fonts/LiberationSans-Bold.ttf"},
     kDejaVuSansFont,
+#ifndef MU_NO_CJK_FONTS
     kNotoSansTcFont,
     kNotoSansScFont,
+#endif
 };
 
 inline constexpr std::string_view kDefaultBundledFontFamily = "DejaVu Sans";
@@ -45,9 +51,13 @@ inline constexpr BundledFont kBundledFixedFont{
 // ponytail: one Hangul face; SDL_ttf synthesizes bold, bundle NanumGothic-Bold if metric parity requires it.
 inline constexpr BundledFont kBundledFallbackFonts[] = {
     kDejaVuSansFont,
+#ifndef MU_NO_CJK_FONTS
     kNotoSansTcFont,
+#endif
     {"Nanum Gothic", "fonts/NanumGothic-Regular.ttf", "fonts/NanumGothic-Regular.ttf"},
+#ifndef MU_NO_CJK_FONTS
     kNotoSansScFont,
+#endif
 };
 
 [[nodiscard]] constexpr const BundledFont& ResolveBundledFont(std::string_view configuredFamily)
