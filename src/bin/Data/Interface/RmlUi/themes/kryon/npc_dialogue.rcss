@@ -65,8 +65,8 @@
 	cursor: pointer;
 	pointer-events: auto;
 }
-.nd-btn-l { left: 131px; decorator: image(../modern/icons/icon_left.tga contain) content-box; }
-.nd-btn-r { left: 153px; decorator: image(../modern/icons/icon_right.tga contain) content-box; }
+.nd-btn-l { left: 131px; decorator: image(icons/icon_left.tga contain) content-box; }
+.nd-btn-r { left: 153px; decorator: image(icons/icon_right.tga contain) content-box; }
 .nd-btn-npc { top: 165px; }
 .nd-btn-ans { top: 372px; }
 .nd-btn-l:hover, .nd-btn-r:hover { border-color: token(border-hover); image-color: token(accent-gold-hover); }

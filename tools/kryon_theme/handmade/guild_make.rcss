@@ -1,0 +1,11 @@
+/* Kryon guild creation window (the guild master's). The header (diamond, title, divider) and the
+   exit button come from shared/docked_legacy_header.rcss, as in the guild window. */
+
+#title { top: 14px; }
+
+/* Page 0's question, under the divider like the party and guild windows' messages. */
+#info {
+	top: 60px;
+	font-size: calc(11px * var(--root-scale, 1));
+	color: token(text-secondary);
+}
