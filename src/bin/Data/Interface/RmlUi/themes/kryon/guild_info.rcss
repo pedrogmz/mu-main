@@ -337,7 +337,22 @@
 }
 
 /* The hint, under the divider at the party window's message place and pitch. */
-#gi_hint_1 { left: 20px; top: 60px; }
-#gi_hint_2 { left: 20px; top: 75px; }
-#gi_hint_3 { left: 20px; top: 90px; }
-.gi-note { color: token(text-primary); }
+#gi_hint_1 { left: 16px; top: 60px; }
+#gi_hint_2 { left: 16px; top: 75px; }
+#gi_hint_3 { left: 16px; top: 90px; }
+
+/* Sizes as the party window's (party_info.rcss): its title 11px, laid out at the physical size like
+   every .sharp-text. Its message is 12px but wraps; the guild hint is three fixed lines, and the
+   longest ("the guild master you want to join") only stays inside the divider at 11px from x = 16.
+   guild_info.rml binds the native size as --text-px (.text-px), which a theme may replace. */
+#gi_hint_title,
+#gi_title {
+	font-size: calc(11px * var(--root-scale, 1));
+	letter-spacing: calc(2px * var(--root-scale, 1));
+}
+#gi_hint_1,
+#gi_hint_2,
+#gi_hint_3 {
+	font-size: calc(11px * var(--root-scale, 1));
+	color: token(text-secondary);
+}
