@@ -30,6 +30,14 @@ $buildDir = "out\build\wasm-merge"
 
 if (-not $DataOnly) {
 Write-Host "=== Compiling MuMain to WebAssembly ===" -ForegroundColor Cyan
+# The web build serves Latin-script languages only: MU_CJK_FONTS=OFF drops the Chinese and
+# Japanese fonts and languages (~31 MB of buckets). Set on the existing cache, since this build
+# dir predates the option in the wasm-web preset; an unchanged value rebuilds nothing.
+cmake -B $buildDir -DMU_CJK_FONTS=OFF | Out-Null
+if ($LASTEXITCODE -ne 0) {
+    Write-Error "CMake reconfigure failed."
+    exit $LASTEXITCODE
+}
 ninja -C $buildDir Main
 if ($LASTEXITCODE -ne 0) {
     Write-Error "Compilation failed."
@@ -70,7 +78,10 @@ if (Test-Path $stackPublic) {
         Write-Host "=== Adding the private data in $PrivateData ===" -ForegroundColor Cyan
         $sources += @("--add", "$PrivateData@/Data")
     }
-    node $bucketScript --out "$stackPublic\assets" @sources
+    # The Chinese and Japanese fonts are not used by this build (MU_CJK_FONTS=OFF above).
+    $sources += @("--exclude", "/fonts/NotoSansJP-*", "--exclude", "/fonts/NotoSansSC-*", "--exclude", "/fonts/NotoSansTC-*")
+    # Each bucket also gets a precompressed .br copy, served with Content-Encoding: br.
+    node $bucketScript --out "$stackPublic\assets" --brotli @sources
     if ($LASTEXITCODE -ne 0) {
         Write-Error "Data bucket build failed."
         exit $LASTEXITCODE
@@ -81,6 +92,13 @@ if (Test-Path $stackPublic) {
         Copy-Item "$buildDir\src\Main.js" "$stackPublic\Main.js" -Force
         Copy-Item "$buildDir\src\Main.data.js" "$stackPublic\Main.data.js" -Force
         Copy-Item "$buildDir\src\Main.data" "$stackPublic\Main.data" -Force
+        # Main.wasm (~27 MB) is served from its precompressed Main.wasm.br (~6 MB).
+        $compressScript = Join-Path (Split-Path $stackPublic -Parent) "scripts\precompress.js"
+        node $compressScript "$stackPublic\Main.wasm"
+        if ($LASTEXITCODE -ne 0) {
+            Write-Error "Main.wasm compression failed."
+            exit $LASTEXITCODE
+        }
     }
     Write-Host "Deployed successfully to $stackPublic" -ForegroundColor Green
 } else {

@@ -204,7 +204,8 @@
       "description": "WASM Web client for openmu-browser-stack",
       "inherits": "wasm-base",
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release"
+        "CMAKE_BUILD_TYPE": "Release",
+        "MU_CJK_FONTS": "OFF"
       }
     },
     {

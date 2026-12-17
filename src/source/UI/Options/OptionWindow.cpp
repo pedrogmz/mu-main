@@ -175,14 +175,18 @@ static const struct { const char* code; const wchar_t* label; } s_Languages[] = 
     { "de",    L"Deutsch" },
     { "es",    L"Español" },                                                  // Español
     { "id",    L"Bahasa Indonesia" },
+#ifndef MU_NO_CJK_FONTS
     { "ja",    L"日本語" },                                       // 日本語
+#endif
     { "pl",    L"Polski" },
     { "pt",    L"Português" },                                                // Português
     { "ru",    L"Русский" },                   // Русский
     { "tl",    L"Tagalog" },
     { "uk",    L"Українська" }, // Українська
+#ifndef MU_NO_CJK_FONTS
     { "zh-CN", L"简体中文" },
     { "zh-TW", L"繁體中文" },                                      // 繁體中文
+#endif
 };
 // clang-format on
 static const int s_NumLanguages = sizeof(s_Languages) / sizeof(s_Languages[0]);
@@ -203,8 +207,10 @@ static const FontOption s_Fonts[] = {
     {L"", L"Default"},
     {L"Liberation Sans", L"Liberation Sans"},
     {L"DejaVu Sans", L"DejaVu Sans"},
+#ifndef MU_NO_CJK_FONTS
     {L"Noto Sans TC", L"Noto Sans TC"},
     {L"Noto Sans SC", L"Noto Sans SC"},
+#endif
 };
 static const int s_NumFonts = sizeof(s_Fonts) / sizeof(s_Fonts[0]);
 
