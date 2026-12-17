@@ -8,12 +8,9 @@
 	color: token(kryon-btn-text);
 }
 
-/* The bottom buttons show Kryon icons (handmade/icons, make_icons.py); the repair glyph modern
-   uses is missing from DejaVu Sans, so it showed nothing. */
-#btn_exit .modern-icon-btn-glyph-px,
-#btn_repair .modern-icon-btn-glyph-px,
-#btn_myshop .modern-icon-btn-glyph-px,
-#btn_expand .modern-icon-btn-glyph-px,
+/* The bottom buttons use base.rcss's .icon-* classes (Kryon art, see handmade/base.rcss); expand
+   keeps its own picture, and the jewel bank's button, still a glyph upstream, shows the gem. */
+#btn_expand .modern-icon-btn-icon-px { decorator: image(icons/expand.tga contain); }
 #btn_jewelbank .modern-icon-btn-glyph-px {
 	width: 16px;
 	height: 16px;
@@ -22,9 +19,5 @@
 	font-size: 0;
 	color: transparent;
 	transform: none;
+	decorator: image(icons/gem.tga contain);
 }
-#btn_exit .modern-icon-btn-glyph-px { decorator: image(icons/close.tga contain); }
-#btn_repair .modern-icon-btn-glyph-px { decorator: image(icons/repair.tga contain); }
-#btn_myshop .modern-icon-btn-glyph-px { decorator: image(icons/shop.tga contain); }
-#btn_expand .modern-icon-btn-glyph-px { decorator: image(icons/expand.tga contain); }
-#btn_jewelbank .modern-icon-btn-glyph-px { decorator: image(icons/gem.tga contain); }

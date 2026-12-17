@@ -40,23 +40,30 @@
    family's default 37px. */
 .inv-btn-exit, .inv-btn-repair, .inv-btn-myshop, .inv-btn-expand, .inv-btn-jewelbank { width: 30px; }
 .inv-btn-exit   { left: 13px;  color: #d5b579; border-color: #735a36; }
+/* The warm-red exit tints its icon the way it tints its border. */
+.inv-btn-exit .modern-icon-btn-icon-px { image-color: #d5b579; }
 .inv-btn-repair { left: 46px;  }
 .inv-btn-myshop { left: 79px;  }
 .inv-btn-myshop.close-mode { color: token(accent-gold-hover); border-color: token(border-hover); }
+.inv-btn-myshop.close-mode .modern-icon-btn-icon-px { image-color: token(accent-gold-hover); }
 .inv-btn-expand { left: 112px; }
 .inv-btn-jewelbank { left: 145px; }
 
 /* Set/Socket option header labels -- gray/yellow match legacy since they're semantic
-   (active vs. inactive), not part of modern's chrome palette. */
+   (active vs. inactive), not part of modern's chrome palette. They cancel the panel's scale around
+   their top-left and are sized in screen px (reference * --root-scale), so the text is sharp; the
+   box covers the same area as before. */
 .option-label {
 	position: absolute;
 	top: 32px;
-	width: 95px;
-	height: 12px;
+	width: calc(95px * var(--root-scale, 1));
+	height: calc(12px * var(--root-scale, 1));
+	transform-origin: left top;
+	transform: scale(calc(1 / var(--root-scale, 1)));
 	text-align: center;
 	font-family: "token(font-body)";
 	font-weight: normal;
-	font-size: 10px;
+	font-size: min(calc(var(--text-px, 13px) * 10 / 11), calc(10px * var(--root-scale, 1)));
 	color: #a98850;
 	pointer-events: auto;
 	cursor: default;
@@ -82,13 +89,28 @@
 #slot_amulet { left: 54px; top: 87px; width: 28px; height: 28px; }
 #slot_ring_right { left: 54px; top: 150px; width: 28px; height: 28px; }
 /* The slots: recessed boxes. */
-.equip-slot { box-sizing: border-box; border: 1px token(border-inner); background-color: rgba(0, 0, 0, 90); }
+.equip-slot { box-sizing: border-box; border: 1px token(border-inner); background-color: rgba(0, 0, 0, 90);
+	image-color: rgba(205, 178, 129, 46); }
+/* Each slot shows a faint outline of what it takes (../modern/icons/icon_slot_*);
+   an item worn in it is drawn over it. */
+#slot_helper { decorator: image(../modern/icons/icon_slot_helper.tga contain); }
+#slot_helm { decorator: image(../modern/icons/icon_slot_helm.tga contain); }
+#slot_wing { decorator: image(../modern/icons/icon_slot_wings.tga contain); }
+#slot_weapon_left { decorator: image(../modern/icons/icon_slot_shield.tga contain); }
+#slot_armor { decorator: image(../modern/icons/icon_slot_armor.tga contain); }
+#slot_weapon_right { decorator: image(../modern/icons/icon_slot_sword.tga contain); }
+#slot_gloves { decorator: image(../modern/icons/icon_slot_gloves.tga contain); }
+#slot_pants { decorator: image(../modern/icons/icon_slot_pants.tga contain); }
+#slot_boots { decorator: image(../modern/icons/icon_slot_boots.tga contain); }
+#slot_ring_left { decorator: image(../modern/icons/icon_slot_ring.tga contain); }
+#slot_amulet { decorator: image(../modern/icons/icon_slot_amulet.tga contain); }
+#slot_ring_right { decorator: image(../modern/icons/icon_slot_ring.tga contain); }
 
 /* A slot's state (CMyInventory::SyncSlotStates()): no-art where the class wears nothing there (a
    Dark Lord's helm, a Rage Fighter's gloves); its item's wear or unfitness as a tint inset 1 from the
    left and 4 from the right and bottom, as RenderEquippedItem() drew it; refused while the item on
    the cursor cannot go in. */
-.equip-slot.no-art { background-color: transparent; border-color: transparent; }
+.equip-slot.no-art { background-color: transparent; border-color: transparent; decorator: none; }
 /* Where the equipped item draws and the pointer hits it (CMyInventory), tinted by the slot's state. */
 .equip-slot-item { position: absolute; left: 1px; top: 0; right: 3px; bottom: 4px; }
 .equip-slot.broken .equip-slot-item, .equip-slot.unequipable .equip-slot-item { background-color: rgba(255, 0, 0, 64); }
@@ -200,16 +222,7 @@
    controls take their own. */
 #panel.slot-placed { pointer-events: none; }
 
-/* Sharp text: the option labels lay out at the physical size and cancel #panel's scale around
-   their top-left corner, so they keep their 95x12 box (and hover area) on screen. */
-.option-label {
-	width: calc(95px * var(--root-scale, 1));
-	height: calc(12px * var(--root-scale, 1));
-	font-size: calc(10px * var(--root-scale, 1));
-	white-space: nowrap;
-	transform-origin: left top;
-	transform: scale(calc(1 / var(--root-scale, 1)));
-}
+
 
 /* ---- handmade/shared/inventory_frame.rcss: the Kryon look, appended so it wins by source order. ---- */
 /* Kryon frame for the item windows (inventory, storage, trade, shops, Chaos Machine, ...): they
@@ -275,12 +288,9 @@
 	color: token(kryon-btn-text);
 }
 
-/* The bottom buttons show Kryon icons (handmade/icons, make_icons.py); the repair glyph modern
-   uses is missing from DejaVu Sans, so it showed nothing. */
-#btn_exit .modern-icon-btn-glyph-px,
-#btn_repair .modern-icon-btn-glyph-px,
-#btn_myshop .modern-icon-btn-glyph-px,
-#btn_expand .modern-icon-btn-glyph-px,
+/* The bottom buttons use base.rcss's .icon-* classes (Kryon art, see handmade/base.rcss); expand
+   keeps its own picture, and the jewel bank's button, still a glyph upstream, shows the gem. */
+#btn_expand .modern-icon-btn-icon-px { decorator: image(icons/expand.tga contain); }
 #btn_jewelbank .modern-icon-btn-glyph-px {
 	width: 16px;
 	height: 16px;
@@ -289,9 +299,5 @@
 	font-size: 0;
 	color: transparent;
 	transform: none;
+	decorator: image(icons/gem.tga contain);
 }
-#btn_exit .modern-icon-btn-glyph-px { decorator: image(icons/close.tga contain); }
-#btn_repair .modern-icon-btn-glyph-px { decorator: image(icons/repair.tga contain); }
-#btn_myshop .modern-icon-btn-glyph-px { decorator: image(icons/shop.tga contain); }
-#btn_expand .modern-icon-btn-glyph-px { decorator: image(icons/expand.tga contain); }
-#btn_jewelbank .modern-icon-btn-glyph-px { decorator: image(icons/gem.tga contain); }

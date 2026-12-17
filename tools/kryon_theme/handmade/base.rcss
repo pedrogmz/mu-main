@@ -347,3 +347,37 @@
 }
 .kryon-corner-tl { border-top-width: 2dp; border-left-width: 2dp; }
 .kryon-corner-tr { border-top-width: 2dp; border-right-width: 2dp; }
+
+/* ---- Button icons ----
+   Modern's buttons show white art from icons/ (base.rcss's .icon-* classes), tinted like their text.
+   Kryon draws the ones it has its own gold art for (make_icons.py), untinted; the rest keep modern's
+   art from its folder, since this theme's icons/ holds only Kryon's. */
+.icon-close    { decorator: image(icons/close.tga contain); }
+.icon-quest    { decorator: image(icons/quest.tga contain); }
+.icon-pet      { decorator: image(icons/pet.tga contain); }
+.icon-master   { decorator: image(icons/master.tga contain); }
+.icon-repair   { decorator: image(icons/repair.tga contain); }
+.icon-shop     { decorator: image(icons/shop.tga contain); }
+.icon-plus     { decorator: image(icons/plus.tga contain); }
+.icon-left     { decorator: image(icons/chevron_left.tga contain); }
+.icon-right    { decorator: image(icons/chevron_right.tga contain); }
+.icon-minus    { decorator: image(../modern/icons/icon_minus.tga contain); }
+.icon-deposit  { decorator: image(../modern/icons/icon_deposit.tga contain); }
+.icon-withdraw { decorator: image(../modern/icons/icon_withdraw.tga contain); }
+.icon-lock     { decorator: image(../modern/icons/icon_lock.tga contain); }
+.icon-unlock   { decorator: image(../modern/icons/icon_unlock.tga contain); }
+.icon-mix      { decorator: image(../modern/icons/icon_mix.tga contain); }
+.icon-accept   { decorator: image(../modern/icons/icon_accept.tga contain); }
+.icon-zen      { decorator: image(../modern/icons/icon_zen.tga contain); }
+.icon-gear     { decorator: image(../modern/icons/icon_gear.tga contain); }
+.icon-auto     { decorator: image(../modern/icons/icon_auto.tga contain); }
+/* Kryon's art is already gold: no tint, at rest or on hover. */
+.modern-icon-btn-px .icon-close, .modern-icon-btn-px .icon-quest, .modern-icon-btn-px .icon-pet,
+.modern-icon-btn-px .icon-master, .modern-icon-btn-px .icon-repair, .modern-icon-btn-px .icon-shop,
+.modern-icon-btn-px .icon-plus, .modern-icon-btn-px .icon-left, .modern-icon-btn-px .icon-right,
+.modern-icon-btn-px:hover .icon-close, .modern-icon-btn-px:hover .icon-quest, .modern-icon-btn-px:hover .icon-pet,
+.modern-icon-btn-px:hover .icon-master, .modern-icon-btn-px:hover .icon-repair, .modern-icon-btn-px:hover .icon-shop,
+.modern-icon-btn-px:hover .icon-plus, .modern-icon-btn-px:hover .icon-left, .modern-icon-btn-px:hover .icon-right,
+#btn_expand .modern-icon-btn-icon-px, #btn_expand:hover .modern-icon-btn-icon-px {
+	image-color: #ffffff;
+}

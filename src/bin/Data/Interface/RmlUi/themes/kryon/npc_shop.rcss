@@ -25,20 +25,21 @@
 /* Overrides modern-header-text-px's left-aligned single-line layout with a full-width centered
    two-line block, matching this window's own native RT3_SORT_CENTER title/tax-rate lines (unlike
    MyInventory/Storage Ext's left-aligned single title). margin-top approximates vertical centering
-   of the ~24px-tall two-line block within the 42px rail. */
+   of the ~24px-tall two-line block within the 42px rail. The width is in the header text's screen
+   px (base.rcss's .modern-header-text-px), so the lines centre on the same 190px. */
 .shop-header-text-px {
 	left: 0;
-	width: 190px;
+	width: calc(190px * var(--root-scale, 1));
 	text-align: center;
 	margin-top: -13px;
 }
 .shop-tax-rate-px {
 	display: block;
-	margin-top: 2px;
+	margin-top: calc(2px * var(--root-scale, 1));
 }
 
 /* Repair/Repair-All buttons: same 37x26 chrome as every other CInventoryCtrl-owning window's
-   corner buttons (base.rcss's .modern-icon-btn-px). Both use the same repair glyph -- the native
+   corner buttons (base.rcss's .modern-icon-btn-px). Both show the same hammer icon -- the native
    buttons shared one identical sprite (newui_repair_00.tga) too, differing only by tooltip. */
 .shop-btn-repair     { left: 54px; }
 .shop-btn-repair-all { left: 98px; }
@@ -214,42 +215,37 @@
 /* ---- handmade/npc_shop.rcss: the Kryon look, appended so it wins by source order. ---- */
 /* Kryon NPC shop (merchant): its own details on top of shared/inventory_frame.rcss. */
 
-/* Header: title and tax-rate line left-aligned with the item grid (x = 15px in #panel), each placed
-   on its own line in the 42px rail. They used to stack in the flow, but the sharp-text title lays
-   out at the physical size (13px * --root-scale) and only shrinks visually, so its layout height
-   pushed the tax-rate line down onto the grid, where the cells covered it. Absolute tops keep both
-   lines inside the rail at any scale. */
+/* Header: title and tax-rate line left-aligned with the item grid (x = 15px in #panel), each on its
+   own line in the 42px rail. base.rcss's .modern-header-text-px cancels the panel's scale and lays
+   its contents out in screen px, so every length inside it is the reference length times
+   --root-scale, and the lines take the game's text size (text_px) like the other headers; they
+   must not cancel the scale again. */
 .shop-header-text-px {
 	left: 7px;
 	right: auto;
 	top: 0;
-	width: 168px;
-	height: 42px;
+	width: calc(168px * var(--root-scale, 1));
+	height: calc(42px * var(--root-scale, 1));
 	margin-top: 0;
 	text-align: left;
 }
 .shop-header-text-px #title {
 	position: absolute;
 	left: 0;
-	top: 9px;
-	width: calc(168px * var(--root-scale, 1));
+	top: calc(9px * var(--root-scale, 1));
+	width: 100%;
 	text-align: left;
 }
-
-/* Tax-rate line: sharp like the title (laid out at the physical size and scaled back around its
-   top-left corner); at 7px stretched by the panel's scale it was blurry and hard to read. */
 .shop-header-text-px #tax_rate {
 	position: absolute;
 	left: 0;
-	top: 27px;
+	top: calc(27px * var(--root-scale, 1));
 	margin-top: 0;
-	width: calc(168px * var(--root-scale, 1));
-	font-size: calc(8px * var(--root-scale, 1));
+	width: 100%;
+	font-size: min(calc(var(--text-px, 13px) * 9 / 11), calc(9px * var(--root-scale, 1)));
 	white-space: nowrap;
 	text-align: left;
 	color: token(kryon-label);
-	transform-origin: left top;
-	transform: scale(calc(1 / var(--root-scale, 1)));
 }
 
 /* Repair / Repair-all buttons show the Kryon repair icon (handmade/icons, make_icons.py); the
