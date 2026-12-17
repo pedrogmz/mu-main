@@ -300,3 +300,6 @@
 #gi_tab_hit_0 { left: 12px; }
 #gi_tab_hit_1 { left: 68px; }
 #gi_tab_hit_2 { left: 124px; }
+
+/* Each text's native size (text_px), bound by guild_info.rml as --text-px so a theme can size it. */
+.text-px { font-size: var(--text-px); }

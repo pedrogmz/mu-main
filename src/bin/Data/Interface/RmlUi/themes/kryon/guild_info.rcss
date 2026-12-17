@@ -283,6 +283,9 @@
 #gi_tab_hit_1 { left: 68px; }
 #gi_tab_hit_2 { left: 124px; }
 
+/* Each text's native size (text_px), bound by guild_info.rml as --text-px so a theme can size it. */
+.text-px { font-size: var(--text-px); }
+
 /* ---- handmade/guild_info.rcss: the Kryon look, appended so it wins by source order. ---- */
 /* Kryon guild window: the same header as the other docked Kryon windows (party, quest, pet) -- the
    diamond on the top edge, the title in spaced capitals, a divider under it -- and the no-guild
