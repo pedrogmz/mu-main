@@ -21,3 +21,8 @@
 	transform: none;
 	decorator: image(icons/gem.tga contain);
 }
+
+/* Set/Socket option labels grow with the panel, like the header title (base.rcss). */
+.option-label {
+	font-size: calc(10px * var(--root-scale, 1));
+}

@@ -189,3 +189,21 @@
 .attr-lines span.hinted { pointer-events: auto; }
 /* The command row's box shows what the command adds (#1017). */
 .attr-textbox.hinted { pointer-events: auto; }
+
+/* ---- handmade/character_info.rcss: the Kryon look, appended so it wins by source order. ---- */
+/* Kryon character window: every line grows with the panel (reference px times --root-scale), as
+   before upstream sized them by the game's native text size: min() with --text-px picked the native
+   size, which at 1080p left the name and the stat lines small and hard to read. The line heights
+   already scale with the panel, so the lines keep their spacing. */
+#name, #classname, #servername {
+	font-size: calc(12px * var(--root-scale, 1));
+}
+#classname, #servername {
+	font-size: calc(11px * var(--root-scale, 1));
+}
+.summary-lines {
+	font-size: calc(10px * var(--root-scale, 1));
+}
+.attr-label, .attr-value, .attr-lines {
+	font-size: calc(12px * var(--root-scale, 1));
+}
