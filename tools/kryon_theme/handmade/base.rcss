@@ -84,9 +84,13 @@
 	text-transform: uppercase;
 	font-effect: shadow(0dp 1dp #000000);
 }
+/* Kryon's titles grow with the panel (the design's 13px times --root-scale), as before upstream sized
+   them by the game's native text size: min() with --text-px picked the native size, which at 1080p
+   left the uppercase title about two thirds as tall as the panel's frame calls for. */
 .modern-header-title-px {
 	color: token(kryon-title);
 	font-family: "token(font-title)";
+	font-size: calc(13px * var(--root-scale, 1));
 	font-weight: normal;
 	letter-spacing: 2px;
 	text-transform: uppercase;

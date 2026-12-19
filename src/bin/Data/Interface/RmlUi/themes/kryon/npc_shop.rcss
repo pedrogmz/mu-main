@@ -242,7 +242,7 @@
 	top: calc(27px * var(--root-scale, 1));
 	margin-top: 0;
 	width: 100%;
-	font-size: min(calc(var(--text-px, 13px) * 9 / 11), calc(9px * var(--root-scale, 1)));
+	font-size: calc(8px * var(--root-scale, 1)); /* grows with the panel, like the title (base.rcss) */
 	white-space: nowrap;
 	text-align: left;
 	color: token(kryon-label);
