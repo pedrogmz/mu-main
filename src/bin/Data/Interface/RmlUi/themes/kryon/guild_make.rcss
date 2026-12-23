@@ -236,7 +236,7 @@
    The frame pieces the shared RML keeps for the legacy theme (docked_panel_frame.rcss hides them)
    draw the header: .frame-top is the rail with the divider, .frame-left the diamond. */
 
-.frame-piece.frame-top {
+#panel .frame-piece.frame-top {
 	display: block;
 	position: absolute;
 	left: 8px;
@@ -248,10 +248,16 @@
 	border-width: 0;
 	border-bottom-width: 1px;
 	border-bottom-color: token(kryon-divider);
+	box-shadow: none;
 	pointer-events: none;
 }
-.frame-piece.frame-left {
+/* #panel: modern places its outer edge on .frame-left with that specificity. */
+#panel .frame-piece.frame-left {
 	display: block;
+	z-index: auto;
+	right: auto;
+	bottom: auto;
+	border-radius: 0;
 	position: absolute;
 	left: 50%;
 	top: -1px;
