@@ -13,9 +13,9 @@
 
 .tab-row {
 	position: absolute;
-	left: 10px;
+	left: 9px;
 	top: 27px;
-	width: 166px;
+	width: 172px;
 	height: 22px;
 	background-color: token(surface-panel);
 	border-radius: token(radius-sm)dp;
@@ -26,17 +26,21 @@
 	height: 22px;
 	text-align: center;
 	line-height: 22px;
-	font-size: 12px;
+	/* The two long labels fill their tabs at 11px: capped there, the three keep one size at a larger
+	   text size. */
+	font-size: min(11px, calc(10px * var(--text-scale, 1)));
 	color: token(text-secondary);
 	cursor: pointer;
 	pointer-events: auto;
 	white-space: nowrap;
 	overflow: hidden;
 }
-.tab-btn.active { color: token(text-warm); background-color: token(accent-steel); border-radius: token(radius-sm)dp; }
-.tab-btn-quest { left: 0; width: 48px; }
-.tab-btn-jobchange { left: 48px; width: 48px; }
-.tab-btn-castletemple { left: 96px; width: 72px; }
+.tab-btn.active { color: token(text-warm); background-color: token(accent-steel-selected); border-radius: token(radius-sm)dp; }
+.tab-btn-quest { left: 0; width: 34px; }
+.tab-btn-jobchange { left: 34px; width: 69px; }
+.tab-btn-castletemple { left: 103px; width: 69px; }
+/* The label fills its tab, so .text-fit (my_quest_info.rml) fits it to the tab's width. */
+.tab-label { display: block; white-space: nowrap; }
 
 .quest-tab, .jobchange-tab, .castletemple-tab {
 	position: absolute;
@@ -55,7 +59,7 @@
 	width: 140px;
 	color: token(accent-gold-hover);
 	font-weight: bold;
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 	text-align: left;
 }
 .quest-empty-msg span { display: block; }
@@ -75,7 +79,7 @@
 	line-height: 18px;
 	padding-left: 4px;
 	color: token(text-primary);
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 	cursor: pointer;
 	pointer-events: auto;
 	white-space: nowrap;
@@ -118,7 +122,7 @@
 	display: block;
 	width: 100%;
 	padding: 1px 4px;
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 	color: token(text-primary);
 }
 .quest-content-row.row-heading { font-weight: bold; }
@@ -155,7 +159,7 @@
 	width: 172px;
 	color: token(accent-steel-hover);
 	font-weight: bold;
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 	margin-bottom: 8px;
 }
 .jobchange-contents, .jobchange-state {
@@ -163,7 +167,7 @@
 	text-align: center;
 	width: 172px;
 	color: token(text-primary);
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 }
 .jobchange-contents span, .jobchange-state span { display: block; }
 .jobchange-state { color: token(accent-gold-hover); font-weight: bold; margin-top: 12px; }
@@ -174,7 +178,7 @@
 	width: 172px;
 	color: token(accent-gold-hover);
 	font-weight: bold;
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 	margin-top: 6px;
 }
 .castle-line, .temple-line {
@@ -182,7 +186,7 @@
 	text-align: center;
 	width: 172px;
 	color: token(text-primary);
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 }
 
 /* Requirement/reward rows by kind (UI::Quests::RewardModel::RowStyle; the RML toggles
@@ -209,17 +213,18 @@
 	transform: scale(calc(1 / var(--root-scale, 1)));
 }
 .tab-row {
-	width: calc(166px * var(--root-scale, 1));
+	width: calc(172px * var(--root-scale, 1));
 	height: calc(22px * var(--root-scale, 1));
 }
 .tab-btn {
 	height: calc(22px * var(--root-scale, 1));
 	line-height: calc(22px * var(--root-scale, 1));
-	font-size: calc(12px * var(--root-scale, 1));
+	/* Modern's size: the two long labels fill their tabs at 11px. */
+	font-size: min(calc(11px * var(--root-scale, 1)), calc(10px * var(--root-scale, 1) * var(--text-scale, 1)));
 }
-.tab-btn-quest { left: 0; width: calc(48px * var(--root-scale, 1)); }
-.tab-btn-jobchange { left: calc(48px * var(--root-scale, 1)); width: calc(48px * var(--root-scale, 1)); }
-.tab-btn-castletemple { left: calc(96px * var(--root-scale, 1)); width: calc(72px * var(--root-scale, 1)); }
+.tab-btn-quest { left: 0; width: calc(34px * var(--root-scale, 1)); }
+.tab-btn-jobchange { left: calc(34px * var(--root-scale, 1)); width: calc(69px * var(--root-scale, 1)); }
+.tab-btn-castletemple { left: calc(103px * var(--root-scale, 1)); width: calc(69px * var(--root-scale, 1)); }
 
 .quest-tab,
 .jobchange-tab,

@@ -28,3 +28,8 @@
 .docked-rail-accent {
 	display: none;
 }
+/* Modern draws its rail, edge and groove on the shared documents' frame pieces; the card above is
+   Kryon's frame. shared/docked_legacy_header.rcss shows the ones it draws the header with. */
+.frame-piece {
+	display: none;
+}

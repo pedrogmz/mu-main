@@ -3,6 +3,7 @@
 
 #include "stdafx.h"
 #include "Core/Utilities/Random.h"
+#include "Render/Effects/Systems/GameSystems.h"
 #include "Render/Effects/EffectDraw.h"
 #include "Core/Utilities/DrawSpawnCheck.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
@@ -16,6 +17,7 @@
 #include "ZzzEffect.h"
 #include "Render/Effects/EffectRegistry.h"
 #include "Render/Effects/Behaviors/MoveHandlers.h"
+#include "Data/GameData/EffectData/EffectTypeCatalogue.h"
 #include "Data/GameData/ItemData/ItemModelSlots.h"
 #include "Audio/DSPlaySound.h"
 #include "Audio/SoundPlaces.h"
@@ -25,9 +27,11 @@
 #include "GameLogic/Skills/SkillEffectMgr.h"
 #include "GameLogic/Skills/SkillManager.h"
 #include "Character/CharacterManager.h"
+#include "Camera/CameraState.h"
 #include "UI/Core/WindowSystem.h"
 #include "Engine/Object/ZzzInterface.h"
 #include "Scenes/MainScene.h"
+#include "Render/Effects/EffectClock.h"
 #include "Render/Effects/PreviewSlots.h"
 #include "Render/SkillVisuals/SkillVisuals.h"
 
@@ -245,7 +249,7 @@ void DeleteEffect(int efftype)
 
 bool DeleteParticle(int iType)
 {
-    if (!g_pOption->GetRenderAllEffects())
+    if (!FullEffectsEnabled())
     {
         return false;
     }
@@ -392,6 +396,22 @@ void CreateEffectFpsChecked(int Type, vec3_t Position, vec3_t Angle, vec3_t Ligh
 void CreateEffect(int Type, vec3_t Position, vec3_t Angle, vec3_t Light, int SubType, OBJECT* Owner, short PKKey, WORD SkillIndex, WORD Skill, WORD SkillSerialNum, float Scale, short int sTargetIndex)
 {
     Diagnostics::DrawSpawnCheck::Note("effect");
+    // A type moved to data plays its effect system instead (EffectTypes.json "system").
+    if (const std::string_view system = g_EffectTypeCatalogue.SystemOf(Type, SubType); !system.empty())
+    {
+        Render::Effects::Systems::EffectCall call;
+        call.position = {Position[0], Position[1], Position[2]};
+        call.angle = {Angle[0], Angle[1], Angle[2]};
+        if (Light != nullptr)
+        {
+            call.light = {Light[0], Light[1], Light[2]};
+        }
+        call.subType = SubType;
+        call.owner = Owner;
+        call.scale = Scale;
+        Render::Effects::Systems::PlayForEffectCall(system, call);
+        return;
+    }
     for (int icntEffect = 0; icntEffect < MAX_EFFECTS; icntEffect++)
     {
         OBJECT* o = &Effects[icntEffect];
@@ -3776,7 +3796,7 @@ void CreateEffect(int Type, vec3_t Position, vec3_t Angle, vec3_t Light, int Sub
                 VectorCopy(Position, o->Position);
                 VectorCopy(Light, o->Light);
                 o->Alpha = 1.0f;
-                o->m_dwTime = timeGetTime();
+                o->m_dwTime = Render::Effects::Clock::Now();
                 o->Position[2] = 0.0f;
                 break;
             case MODEL_TWINTAIL_EFFECT:
@@ -3788,7 +3808,7 @@ void CreateEffect(int Type, vec3_t Position, vec3_t Angle, vec3_t Light, int Sub
                     VectorCopy(Light, o->Light);
                     o->Alpha = 1.0f;
                     o->Position[2] = 0.0f;
-                    o->m_dwTime = timeGetTime();
+                    o->m_dwTime = Render::Effects::Clock::Now();
                     o->m_iAnimation = 0;
                 }
                 else if (o->SubType == 1 || o->SubType == 2)
@@ -4184,7 +4204,7 @@ void CreateEffect(int Type, vec3_t Position, vec3_t Angle, vec3_t Light, int Sub
                 VectorCopy(Light, o->Light);
                 o->Alpha = 1.0f;
                 o->Position[2] = 0.0f;
-                o->m_dwTime = timeGetTime();
+                o->m_dwTime = Render::Effects::Clock::Now();
                 o->Scale = o->Scale;
             }
             break;
@@ -7174,7 +7194,7 @@ void MoveEffect(OBJECT* o, int iIndex)
 
         if (rand_fps_check(10))
         {
-            CreateParticle(BITMAP_SMOKE + 1, Position, o->Angle, Light);
+            CreateParticle(BITMAP_SMOKE + 1, o->Position, o->Angle, Light);
         }
         break;
 
@@ -7204,7 +7224,7 @@ void MoveEffect(OBJECT* o, int iIndex)
         o->Alpha = o->LifeTime / 10.f;
         if (rand_fps_check(10))
         {
-            CreateParticle(BITMAP_SMOKE + 1, Position, o->Angle, Light);
+            CreateParticle(BITMAP_SMOKE + 1, o->Position, o->Angle, Light);
         }
         break;
 
@@ -7738,7 +7758,7 @@ void MoveEffects()
 {
     if (SceneFlag == MAIN_SCENE)
     {
-        g_pCatapultWindow->SetCameraPos();
+        g_Camera.ClearFocusOverride();
     }
 
     for (int i = 0; i < MAX_EFFECTS; i++)
@@ -7757,6 +7777,7 @@ void MoveEffects()
     }
     g_SkillEffects.MoveEffects();
     Render::SkillVisuals::Move();
+    Render::Effects::Systems::UpdateGameSystems();
 }
 
 // An effect drawn as its owner's weapon draws a copy that takes the weapon item's attributes.
@@ -7831,6 +7852,11 @@ void RenderSkillSpear(const OBJECT* o)
 }
 
 static unsigned int s_effectCullFrame = 0;
+
+unsigned int EffectCullFrame()
+{
+    return s_effectCullFrame;
+}
 
 void CullEffects()
 {
@@ -8543,6 +8569,7 @@ void RenderEffects(bool bRenderBlendMesh)
     if (!bRenderBlendMesh)
     {
         Render::SkillVisuals::Render();
+        Render::Effects::Systems::DrawGameSystems();
     }
 }
 
@@ -8908,7 +8935,7 @@ static void UpdateDrawnEffectSprites(OBJECT* o)
 // The steps and spawns of the ground marks RenderEffectShadows draws, where the main scene draws them.
 static void UpdateDrawnEffectShadowState(OBJECT* o)
 {
-    if (SceneFlag != MAIN_SCENE || g_pOption == nullptr || !g_pOption->GetRenderAllEffects())
+    if (SceneFlag != MAIN_SCENE || !FullEffectsEnabled())
         return;
 
     if (o->Type == BITMAP_LIGHTNING + 1)
@@ -9023,7 +9050,9 @@ void DescribeEffectShadow(const OBJECT& effect, Render::EffectDrawing::EffectDra
 {
     using namespace Render::EffectDrawing;
     const OBJECT* o = &effect;
-    vec3_t Light;
+    // Black until a case colours it: a SubType no case colours (BITMAP_MAGIC+1 SubType 14 and up) lays a mark that
+    // adds no light.
+    vec3_t Light{};
     float Luminosity = (float)(Random::DrawRand(o, 1) % 4 + 8) * 0.1f;
     float Rotation, Scale;
     out.SetState({.blend = Blend::Glow});
@@ -9406,7 +9435,7 @@ void DescribeEffectShadow(const OBJECT& effect, Render::EffectDrawing::EffectDra
 
 void RenderEffectShadows()
 {
-    if (!g_pOption->GetRenderAllEffects())
+    if (!FullEffectsEnabled())
     {
         return;
     }

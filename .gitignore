@@ -44,6 +44,8 @@ build-linux/
 !src/bin/Data/Interface/MapNameOrnament/**
 # RmlUi UI content (RML/RCSS documents and themes) is authored source, not build output.
 !src/bin/Data/
+# Which data tables merge their mounts' copies by key (Data/Tables.json, docs/content-access.md).
+!src/bin/Data/Tables.json
 !src/bin/Data/Interface/
 !src/bin/Data/Interface/RmlUi/
 !src/bin/Data/Interface/RmlUi/**
@@ -142,3 +144,6 @@ __pycache__/
 # Camera data (Data/Camera/PlayerZoom.json).
 !src/bin/Data/Camera/
 !src/bin/Data/Camera/**
+# The player actions and their default keys (Data/Input/KeyActions.json).
+!src/bin/Data/Input/
+!src/bin/Data/Input/**

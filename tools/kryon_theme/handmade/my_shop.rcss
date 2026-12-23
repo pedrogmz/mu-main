@@ -6,7 +6,7 @@
 .my-shop-title-field {
 	width: calc(169px * var(--root-scale, 1));
 	height: calc(26px * var(--root-scale, 1));
-	padding: calc(6px * var(--root-scale, 1)) calc(6px * var(--root-scale, 1)) 0 calc(38px * var(--root-scale, 1));
+	padding: calc(6px * var(--root-scale, 1)) calc(6px * var(--root-scale, 1)) 0;
 	font-size: calc(12px * var(--root-scale, 1));
 	transform-origin: left top;
 	transform: scale(calc(1 / var(--root-scale, 1)));

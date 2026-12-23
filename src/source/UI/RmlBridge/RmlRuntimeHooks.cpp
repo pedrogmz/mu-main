@@ -65,7 +65,10 @@ void InstallRuntimeHooks()
         ApplySceneStackingDepths();
         Tooltip::ExpireUnrefreshed();
         if (Rml::Context* context = RmlUiRuntime::Instance().GetContext())
+        {
             DocumentHints::Update(*context);
+            mu::ui::NotifyBeforeUpdate(*context);
+        }
     };
     hooks.afterUpdate = [](Rml::Context* context)
     {

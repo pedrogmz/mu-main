@@ -33,9 +33,11 @@
 #include "Data/DataHandler/MonsterData/MonsterDataHandler.h"
 #include "GameLogic/Monsters/MonsterNames.h"
 #include "World/GameMaps/MonsterSpawnWorld.h"
+#include "Data/DataHandler/ContentSave.h"
 #include "Data/GameConfig/GameConfig.h"
 #include "UI/Core/UIManager.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
+#include "Render/Textures/TexturePack.h"
 #include "Render/Textures/ZzzTexture.h"
 #include "Render/Renderer/MuRenderer.h"
 #include "Render/PostProcessing/RenderScale.h"
@@ -83,7 +85,6 @@
 #include "Core/Platform/BundledFonts.h"
 #include "Engine/Pathing/ZzzPath.h"
 #include "Engine/Object/EnhancedMovement.h"
-#include "Engine/Object/WasdMovement.h"
 #include "App/Platform/Windows/Local.h"
 #include "GameLogic/Items/PersonalShopTitleImp.h"
 
@@ -94,7 +95,9 @@
 
 #include "MUHelper/MuHelper.h"
 #include "Camera/CameraManager.h"
-
+#include "Core/Input/KeyBindings.h"
+#include "GameLogic/Commands/ChatCommandCatalog.h"
+#include "GameShop/InGameShopSystem.h"
 
 #include "GameLogic/Events/CSChaosCastle.h"
 #ifdef _WIN32
@@ -797,13 +800,19 @@ extern bool EnableFastInput;
 #ifdef _WIN32
 LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
-    // F10 zoom-lock toggle. The native hook runs before SDL event routing, so
-    // editor-open sessions still get the toggle. Bit 30 of lParam = previous
-    // key state — skip auto-repeat ticks so a held key only toggles once.
+    // Windows sends F10 as a system key, which would open the (absent) window menu instead of reaching SDL: it
+    // becomes a press the key bindings read like any other key (the camera's zoom lock by default). Bit 30 of
+    // lParam = previous key state — skip auto-repeat ticks so a held key presses once.
     constexpr LPARAM PREVIOUS_KEY_STATE_MASK = 1 << 30;
-    if (msg == WM_SYSKEYDOWN && wParam == VK_F10 && (lParam & PREVIOUS_KEY_STATE_MASK) == 0)
+    if (msg == WM_SYSKEYDOWN && wParam == VK_F10)
     {
-        CameraManager::Instance().ToggleZoomLock();
+        if ((lParam & PREVIOUS_KEY_STATE_MASK) == 0)
+        {
+            SDL_Event press{};
+            press.type = SDL_EVENT_KEY_DOWN;
+            press.key.scancode = SDL_SCANCODE_F10;
+            Core::Input::RecordPressEdge(press);
+        }
         return 0;
     }
 
@@ -1106,11 +1115,11 @@ static bool SDLCALL Win32MessageHook(void* /*userdata*/, MSG* msg)
     if (msg->hwnd != nullptr && msg->hwnd != g_hWnd)
         return true;
 
-    // Only F10's zoom lock and Enter's legacy input flag need this bridge. SDL
+    // Only F10 (a system key on Windows) and Enter's legacy input flag need this bridge. SDL
     // dispatches everything else.
-    const bool isZoomLockKey = msg->message == WM_SYSKEYDOWN && msg->wParam == VK_F10;
+    const bool isF10Key = msg->message == WM_SYSKEYDOWN && msg->wParam == VK_F10;
     const bool isEnterKey = msg->message == WM_CHAR && msg->wParam == VK_RETURN;
-    if (isZoomLockKey || isEnterKey)
+    if (isF10Key || isEnterKey)
     {
         WndProc(msg->hwnd, msg->message, msg->wParam, msg->lParam);
     }
@@ -1279,10 +1288,7 @@ void HandleContentScaleChange()
 {
     if (!RefreshWindowContentScale())
         return;
-    ReinitializeFonts();
-    RmlUiRuntime::Instance().RefreshScale();
-    UI::Placement::Invalidate();
-    CSceneUICoordinator::Instance().RepositionSceneUI();
+    RefreshScaledText();
 }
 
 void HandleWindowResize(int width, int height)
@@ -1629,15 +1635,11 @@ bool RouteActionInput(SDL_Event& event, bool synthetic, bool& propagates)
         // (and Windows synthetic events below) must handle them here instead.
         if (event.key.scancode == SDL_SCANCODE_RETURN || event.key.scancode == SDL_SCANCODE_KP_ENTER)
             SetEnterPressed(true);
-        if (event.key.scancode == SDL_SCANCODE_F10 && !event.key.repeat)
-            CameraManager::Instance().ToggleZoomLock();
 #else
         // Synthetic SDL events do not generate the Win32 messages that handle
         // these system keys for physical input.
         if (synthetic && event.key.scancode == SDL_SCANCODE_RETURN)
             SetEnterPressed(true);
-        if (synthetic && event.key.scancode == SDL_SCANCODE_F10 && !event.key.repeat)
-            CameraManager::Instance().ToggleZoomLock();
 #endif
         return true;
     default:
@@ -2045,6 +2047,14 @@ void ReinitializeFonts()
     // each frame, so they need no per-control rebuild after a resolution change.
 }
 
+void RefreshScaledText()
+{
+    ReinitializeFonts();
+    RmlUiRuntime::Instance().RefreshScale();
+    UI::Placement::Invalidate();
+    CSceneUICoordinator::Instance().RepositionSceneUI();
+}
+
 DWORD GetDesktopBitsPerPel()
 {
     DEVMODE dm = {};
@@ -2142,6 +2152,46 @@ static std::string OpenContent()
     Content::Open(storage);
     Content::Audit::StartFromEnvironment();
     return root;
+}
+
+// The content folders read before the game's own files: the texture pack the player chose, then the client's
+// mounts (config.ini [Content] Mounts, Override by default); and the one editors save to ([Content] SaveTo).
+// Returns the line for the error report.
+static std::string MountContent(const GameConfig& config)
+{
+    std::vector<Content::Mount> mounts;
+    std::string problem;
+    if (const auto pack = Render::Textures::TexturePack::MountOf(config.GetTexturePack(), &problem))
+    {
+        mounts.push_back(*pack);
+    }
+    else if (!problem.empty())
+    {
+        mu::log::Get("render")->warn("Texture pack not used, the original textures stay: {}", problem);
+    }
+    std::vector<std::string> rejected;
+    for (Content::Mount& mount :
+         Content::MountsFromText(mu_wchar_to_utf8(config.GetContentMounts().c_str()), &rejected))
+    {
+        mounts.push_back(std::move(mount));
+    }
+    for (const std::string& entry : rejected)
+    {
+        mu::log::Get("core")->warn("Content mount not used, not a content folder: {}", entry);
+    }
+    Content::SetMounts(mounts);
+    Data::SetSaveLayer(mu_wchar_to_utf8(config.GetContentSaveTo().c_str()));
+
+    std::string line;
+    for (const Content::Mount& mount : Content::Mounts())
+    {
+        line += (line.empty() ? "" : ", ") + mount.folder + (mount.at.empty() ? "" : " at " + mount.at);
+    }
+    if (line.empty())
+    {
+        line = "none";
+    }
+    return Data::SaveLayer().empty() ? line : line + "; saves to " + Data::SaveLayer();
 }
 
 // The language the player reads: SetLocale falls back to en for a locale it doesn't know.
@@ -2257,6 +2307,8 @@ bool StartClient(char* szCmdLine)
 
     // Load game settings from INI file first
     GameConfig::GetInstance().Load();
+    const std::string mounts = MountContent(GameConfig::GetInstance());
+    g_ErrorReport.Write(L"> Content mounts: %hs\r\n", mounts.c_str());
 
     // The animation task pool is off unless config.ini or the command line turns it on.
     if (GameConfig::GetInstance().GetEnableAnimationTaskPool() || wcsstr(GetCommandLineW(), L"--enable-taskpool"))
@@ -2433,7 +2485,6 @@ bool StartClient(char* szCmdLine)
     Bitmaps.UpdateTextureFiltering();
     // Also before the first texture loads: the pack is read once, so a new choice takes effect after a
     // restart.
-    Bitmaps.SetTexturePack(GameConfig::GetInstance().GetTexturePack());
 
 #ifdef _WIN32
     // Expose SDL's native handles for remaining Windows integrations, including
@@ -2546,7 +2597,25 @@ bool StartClient(char* szCmdLine)
     g_MonsterDataHandler.SetNamesChangedCallback(&GameLogic::Monsters::Names::RefreshShownNames);
     g_MonsterDataHandler.SetMonstersChangedCallback(&World::Monsters::ApplyLiveSetup);
     Engine::Characters::SetEnhancedMovementEnabled(GameConfig::GetInstance().GetEnhancedMovement());
-    Engine::Characters::SetWasdMovementEnabled(GameConfig::GetInstance().GetWasdMovement());
+    // When the contexts of Data/Input/KeyActions.json are on: a window's keys only while it is open, the free
+    // camera's only while it flies.
+#ifdef _EDITOR
+    Core::Input::SetContextQuery("FreeCamera",
+                                 [] { return CameraManager::Instance().GetCurrentMode() == CameraMode::FreeFly; });
+    Core::Input::SetFeatureQuery("FreeCamera", [] { return true; });
+#endif
+    // The actions that need a feature (KeyActionInfo::feature): listed and counting only while it is there.
+    Core::Input::SetFeatureQuery("InGameShop", [] { return g_InGameShopSystem->IsShopOpen(); });
+    Core::Input::SetFeatureQuery("ChatCommands", [] { return GameLogic::Commands::Catalog().IsAvailable(); });
+    Core::Input::SetContextQuery(
+        "Inventory",
+        [] { return g_pNewUISystem != nullptr && g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_INVENTORY); });
+    Core::Input::SetContextQuery(
+        "Storage",
+        [] { return g_pNewUISystem != nullptr && g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_STORAGE); });
+    Core::Input::SetContextQuery(
+        "NpcShop",
+        [] { return g_pNewUISystem != nullptr && g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCSHOP); });
 
 #ifdef _EDITOR
     // Initialize MU Editor with the live SDL GPU window.

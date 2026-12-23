@@ -10,6 +10,7 @@ namespace CfgSections
     inline constexpr wchar_t CfgSectionConnectionSettings[] = L"CONNECTION SETTINGS";
     inline constexpr wchar_t CfgSectionCamera[] = L"Camera";
     inline constexpr wchar_t CfgSectionRender[] = L"Render";
+    inline constexpr wchar_t CfgSectionContent[] = L"Content";
 }
 
 namespace CfgKeys
@@ -51,6 +52,10 @@ namespace CfgKeys
     // Rml::Context::SetDensityIndependentPixelRatio(). Only RCSS authored in `dp` units responds
     // to this; existing `px`-authored windows are unaffected until retrofitted.
     inline constexpr wchar_t CfgKeyUIScalePercent[] = L"UIScalePercent";
+    // Size of the game's text against what the display's scale gives it, as a percentage; the
+    // windows keep their size. For a dense display, where the text outgrows window rows, or a
+    // player who wants smaller or larger text. The options window's Display tab sets it.
+    inline constexpr wchar_t CfgKeyTextScalePercent[] = L"TextScalePercent";
     // Animates characters on worker threads when many are in view. Off unless set here or
     // started with --enable-taskpool; manual config.ini edit only.
     inline constexpr wchar_t CfgKeyEnableAnimationTaskPool[] = L"EnableAnimationTaskPool";
@@ -95,8 +100,6 @@ namespace CfgKeys
     // The character realism features (smooth turning, look-at, flight feel, mount lean, foot
     // placement and the like); off moves and draws characters as before them. Both looks.
     inline constexpr wchar_t CfgKeyEnhancedMovement[] = L"EnhancedMovement";
-    // W/A/S/D walk the hero relative to the camera; their single-letter hotkeys stay quiet.
-    inline constexpr wchar_t CfgKeyWasdMovement[] = L"WasdMovement";
 
     inline constexpr wchar_t CfgKeyRenderBackend[] = L"Backend";
     // DXP-23's per-system effect-cost toggles (MainScene.h's SetDisableEffects/SetDisableParticles/
@@ -117,6 +120,13 @@ namespace CfgKeys
     // at startup -- see Render::Textures::TexturePack.
     inline constexpr wchar_t CfgKeyTexturePack[] = L"TexturePack";
     inline constexpr wchar_t CfgKeyUseS6PlayerModels[] = L"UseS6PlayerModels";
+    // The content folders read before the game's own files, the first one first: "folder" for the whole content,
+    // "folder@at" for one folder of it (Content::MountsFromText). Read once at startup and never written back, so a
+    // client's default reaches every player; the texture pack is mounted above them.
+    inline constexpr wchar_t CfgKeyContentMounts[] = L"Mounts";
+    // The mount folder the editors save content to (Data::SetSaveLayer): a fork or mod's own, such as "Override",
+    // which then holds only what it changes; empty for the game's own files. Read once at startup.
+    inline constexpr wchar_t CfgKeyContentSaveTo[] = L"SaveTo";
 }
 
 namespace CfgDefaults
@@ -166,6 +176,13 @@ namespace CfgDefaults
     inline constexpr int CfgMinUIScalePercent = 75;
     inline constexpr int CfgMaxUIScalePercent = 150;
 
+    // 100% = the text size the display's scale gives. Clamped on load and on set: below 60% the
+    // text is unreadable even on a dense display, above 130% it no longer fits its window rows.
+    // The options row offers a part of this range (UI::Options::TextScalePercentChoices()).
+    inline constexpr int CfgDefaultTextScalePercent = 100;
+    inline constexpr int CfgMinTextScalePercent = 60;
+    inline constexpr int CfgMaxTextScalePercent = 130;
+
     inline constexpr bool CfgDefaultEnableAnimationTaskPool = false;
 
     // The buff countdown (B14): 10 s by default, 0 (off) to 30 s, clamped on load and on set.
@@ -199,12 +216,6 @@ namespace CfgDefaults
     inline constexpr bool CfgDefaultAmbientOcclusion = true;
     inline constexpr int CfgDefaultStyleStep = 0;
     inline constexpr bool CfgDefaultEnhancedMovement = false;
-    // Off unless the build sets MU_DEFAULT_WASD_MOVEMENT (see src/CMakeLists.txt).
-#ifdef MU_DEFAULT_WASD_MOVEMENT
-    inline constexpr bool CfgDefaultWasdMovement = true;
-#else
-    inline constexpr bool CfgDefaultWasdMovement = false;
-#endif
 
     inline constexpr bool CfgDefaultDisableEffects = false;
     inline constexpr bool CfgDefaultDisableParticles = false;
@@ -215,6 +226,8 @@ namespace CfgDefaults
     inline constexpr int CfgDefaultFpsCap = -1;  // Uncapped
     inline constexpr wchar_t CfgDefaultTexturePack[] = L""; // The original textures
     inline constexpr bool CfgDefaultUseS6PlayerModels = true;
+    inline constexpr wchar_t CfgDefaultContentMounts[] = L"Override";
+    inline constexpr wchar_t CfgDefaultContentSaveTo[] = L""; // The game's own files
 
     // "default" = the target's pick (its GPU device adapter: Vulkan on Windows to avoid
     // D3D12's vsync-cap bug; SDL's own auto-pick elsewhere). Other accepted values:

@@ -69,6 +69,7 @@
 	position: absolute;
 	left: 134px;
 	top: 48px;
+	width: calc(48px * var(--root-scale)); /* up to the frame's right border (182) */
 	font-weight: bold;
 	font-size: 1em;
 	white-space: nowrap;
@@ -161,6 +162,8 @@
 .notice-line {
 	color: token(text-hint);
 }
+/* RmlUi drops the white space between two elements, so the gap between the lines of one flow is theirs. */
+.warning-label, .notice-line { margin-right: 0.3em; }
 
 /* Former RenderWarningArrow()'s "Warning" text badge -- left/top/width come live from C++ per
    entry (item_warning_badges), since they track a live, variable-length set of flagged item grid
@@ -180,6 +183,9 @@
 
 /* Trade partner's level by bucket (CTrade::ConvertYourLevel(); the RML toggles
    .level-bucket-<N>). The original client's colors. */
+/* The level fills its box, so .text-fit (trade.rml) shrinks a level the text size makes wider than
+   the room left of the frame's border. */
+.level-text .text-fit { display: block; white-space: nowrap; }
 .level-text.level-bucket-10  { color: #ff0000; }
 .level-text.level-bucket-50  { color: #ff9600; }
 .level-text.level-bucket-100 { color: #00c918; }
@@ -211,7 +217,6 @@
 .bg-bottom { left: 0;    top: 384px; width: 190px; height: 45px; decorator: image(trade-bg-bottom); }
 
 /* Lengths inside counter-scaled layers: reference px times the panel's --root-scale. */
-#title { margin-left: calc(50% - 50% * var(--root-scale)); }
 #your_gold_text { width: calc(159px * var(--root-scale)); }
 #my_gold_text { width: calc(159px * var(--root-scale)); }
 /* A badge is counter-scaled: its item's width in reference px at the panel's scale. */

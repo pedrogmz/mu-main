@@ -3,6 +3,7 @@
 
 #include "stdafx.h"
 #include "UI/Inventory/InventoryActionController.h"
+#include "UI/Core/UiExtension.h"
 #include "UI/Inventory/MyInventory.h"
 #include "UI/Inventory/InventoryCtrl.h"
 #include "UI/Core/WindowSystem.h"
@@ -578,6 +579,7 @@ bool CInventoryActionController::RepairItemAtMousePoint(CInventoryCtrl* targetCo
 
     const int iIndex = targetControl->GetIndex(pItem->x, pItem->y);
 
+    mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::RepairRequested});
     if (g_pNewUISystem->IsVisible(INTERFACE_NPCSHOP) && g_pNPCShop->IsRepairShop())
     {
         GameLogic::Items::RequestRepair(iIndex, false);
@@ -688,7 +690,7 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
     if ((pItem->Type >= ITEM_RESET_FRUIT_STRENGTH && pItem->Type <= ITEM_RESET_FRUIT_ENERGY) ||
         (pItem->Type == ITEM_RESET_FRUIT_CONTROL && gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK_LORD))
     {
-        WORD point[5] = {
+        int point[5] = {
             0,
         };
         point[0] = CharacterAttribute->Strength + CharacterAttribute->AddStrength;
@@ -860,16 +862,19 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
 
         if (bReadBookGem)
         {
-            const WORD wStrength = CharacterAttribute->Strength + CharacterAttribute->AddStrength;
-            const WORD wEnergy = CharacterAttribute->Energy + CharacterAttribute->AddEnergy;
+            const int wStrength = CharacterAttribute->Strength + CharacterAttribute->AddStrength;
+            const int wEnergy = CharacterAttribute->Energy + CharacterAttribute->AddEnergy;
 
             if (gCharacterManager.GetHeroTotalLevel() >= ItemAttribute[pItem->Type].RequireLevel &&
                 wEnergy >= pItem->RequireEnergy && wStrength >= pItem->RequireStrength)
             {
-                SendRequestUse(iIndex, 0);
+                // SendRequestUse() sends nothing while the vault or a trade is open or the last use is unanswered.
+                if (SendRequestUse(iIndex, 0))
+                    mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::SkillItemSent});
             }
         }
 
+        mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::SkillItemChecked});
         return true;
     }
 

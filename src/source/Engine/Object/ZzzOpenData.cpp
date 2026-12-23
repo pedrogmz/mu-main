@@ -1,6 +1,7 @@
 ﻿#include "stdafx.h"
 #include "Camera/CameraManager.h"
 #include "Data/DataHandler/CameraData/PlayerZoomStorage.h"
+#include "Data/DataHandler/InputData/KeyActionsStorage.h"
 #include "Data/GameData/CameraData/PlayerZoom.h"
 #include "Core/Platform/Quit.h"
 #include "Core/Platform/UserFolder.h"
@@ -70,6 +71,7 @@
 #include "Data/GameData/MonsterData/MonsterModelSlots.h"
 #include "Audio/SoundNumbers.h"
 #include "Data/GameData/EffectData/EffectTypeCatalogue.h"
+#include "Render/Effects/Systems/GameSystems.h"
 #include "Render/Effects/EffectRegistry.h"
 #include "Render/Items/ItemEffects.h"
 #include "Render/Items/LookDrawing.h"
@@ -132,7 +134,8 @@ void OpenPlayers()
     for (int i = 0; i < 1; i++)
         gLoadData.AccessModel(MODEL_SHADOW_BODY + i, L"Data\\Player\\", L"Shadow", i + 1);
 
-    Models[MODEL_PLAYER].BoneHead = 20;
+    // The head the file names (attach.head), else the Biped's (Bip01 Head).
+    Models[MODEL_PLAYER].BoneHead = Models[MODEL_PLAYER].AttachmentOr("head", 20);
     Models[MODEL_PLAYER].BoneFoot[0] = 6;
     Models[MODEL_PLAYER].BoneFoot[1] = 13;
 
@@ -423,6 +426,17 @@ static void OpenCameraData()
     CameraManager::Instance().SetZoomLocked(Data::CameraData::CurrentPlayerZoom().lockedAtStart);
 }
 
+// Loads the player actions and their default keys (Data/Input/KeyActions.json), then the player's own keys from
+// config.ini; errors stop the game.
+static void OpenKeyActionData()
+{
+    std::string errorMessage;
+    if (!Data::InputData::LoadKeyActions(errorMessage))
+    {
+        StopOnDataError("Key binding data error", errorMessage);
+    }
+}
+
 // Loads the skill table (Data/Skills/Skills.json), the sounds its skills' casts play, which load after the game's
 // other sounds (OpenSounds runs before), and the visuals the casts show (Data/Skills/SkillVisuals.json), after the
 // effect catalogue; errors stop the game.
@@ -504,6 +518,10 @@ static void OpenEffectTypeData()
         return;
     }
     Render::Effects::BuildRegistry(g_EffectTypeCatalogue.GetCreateParams());
+    if (!Render::Effects::Systems::LoadGameSystems(errorMessage))
+    {
+        StopOnDataError("Effect system data error", errorMessage);
+    }
 }
 
 // Loads the item models (Data/Items/Models); without them no item could be
@@ -2337,6 +2355,7 @@ static void OpenBasicDataStep9()
     OpenMapData();
     OpenBuffData();
     OpenCameraData();
+    OpenKeyActionData();
 
     mu_swprintf(Text, L"Data\\Local\\%ls\\Quest_%ls.bmd", g_strSelectedML.c_str(), g_strSelectedML.c_str());
     g_csQuest.OpenQuestScript(Text);

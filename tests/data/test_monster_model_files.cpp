@@ -1,4 +1,4 @@
-#include "stdafx.h"
+﻿#include "stdafx.h"
 
 #include "doctest.h"
 
@@ -12,6 +12,8 @@
 #include "Data/GameData/ItemData/ItemTextureFiles.h"
 #include "Data/GameData/MonsterData/MonsterModelDatabase.h"
 #include "Data/GameData/MonsterData/MonsterModelsJson.h"
+#include "Render/Models/Gltf/GlbLoader.h"
+#include "Render/Models/Gltf/SkinnedModel.h"
 #include "Render/Models/ZzzBMD.h"
 
 #include <algorithm>
@@ -110,7 +112,10 @@ std::vector<std::string> TexturesNotInFolders(const std::string& file, const std
     const std::filesystem::path path = ClientData.parent_path() / file;
     BMD model;
     const std::wstring folder = path.parent_path().wstring() + L"/";
-    if (!model.Open2(folder.c_str(), path.filename().wstring().c_str()))
+    std::string reason;
+    const bool opened = path.extension() == ".glb" ? Render::Models::Gltf::LoadGlbAsModel(model, path, reason)
+                                                   : model.Open2(folder.c_str(), path.filename().wstring().c_str());
+    if (!opened)
     {
         return {"(the file does not open)"};
     }
@@ -125,13 +130,18 @@ std::vector<std::string> TexturesNotInFolders(const std::string& file, const std
                 name = replaced;
             }
         }
-        const std::optional<std::string> stored = Data::Items::GetStoredTextureFileName(name);
-        if (Data::Items::IsHiddenTexture(name) || !stored)
+        const std::vector<std::string> stored = Data::Items::GetStoredTextureFileNames(name);
+        if (Data::Items::IsHiddenTexture(name) || stored.empty())
         {
             continue;
         }
-        const bool found = std::any_of(folders.begin(), folders.end(), [&](const std::string& textureFolder)
-                                       { return !FindIgnoringCase(ClientData / textureFolder, *stored).empty(); });
+        const bool found = std::any_of(folders.begin(), folders.end(),
+                                       [&](const std::string& textureFolder)
+                                       {
+                                           return std::ranges::any_of(
+                                               stored, [&](const std::string& form)
+                                               { return !FindIgnoringCase(ClientData / textureFolder, form).empty(); });
+                                       });
         if (!found)
         {
             missing.push_back(name);
@@ -239,8 +249,31 @@ TEST_CASE("Monster models: the game's load fills the model table [data][monsters
     REQUIRE(g_MonsterDataHandler.LoadModels(error));
     const MonsterModelDefinition* hound = g_MonsterModelDatabase.Find(MODEL_HOUND);
     REQUIRE(hound != nullptr);
-    CHECK(hound->load.file == "Data/Monster/Monster02.bmd");
+    CHECK(hound->load.file == "Data/Monster/Monster02.glb");
     CHECK(g_MonsterModelDatabase.Find(MODEL_SMITH) != nullptr);
     CHECK(g_MonsterModelDatabase.Find(MODEL_PLAYER) == nullptr);
 }
 
+TEST_CASE("Monster models: every map variant the shipped list names is a material variant of its file [data][monsters]")
+{
+    const Data::Monsters::MonsterModelsLoadResult result = LoadShipped();
+    for (const MonsterModelDefinition& model : result.models)
+    {
+        if (model.mapVariants.empty())
+        {
+            continue;
+        }
+        const std::filesystem::path path = ClientData.parent_path() / model.load.file;
+        BMD file;
+        std::string reason;
+        INFO(model.slot << " " << model.load.file << " " << reason);
+        REQUIRE(Render::Models::Gltf::LoadGlbAsModel(file, path, reason));
+        const Render::Models::Gltf::SkinnedModel* skinned = Render::Models::Gltf::SkinnedModelOf(file);
+        REQUIRE(skinned != nullptr);
+        for (const auto& entry : model.mapVariants)
+        {
+            INFO(entry.variant);
+            CHECK(skinned->SelectMaterialVariant(entry.variant));
+        }
+    }
+}

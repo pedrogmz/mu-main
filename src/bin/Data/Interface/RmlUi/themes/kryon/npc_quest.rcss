@@ -31,7 +31,7 @@
 	text-align: center;
 	color: token(accent-gold-hover);
 	font-weight: bold;
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 }
 
 .nq-quest-title {
@@ -41,7 +41,7 @@
 	width: 190px;
 	text-align: center;
 	color: token(accent-steel-hover);
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 }
 
 .nq-divider {
@@ -64,7 +64,7 @@
 	height: 32px;
 	line-height: 32px;
 	font-weight: bold;
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 	white-space: nowrap;
 }
 
@@ -81,7 +81,7 @@
 	width: 108px;
 	height: 29px;
 	line-height: 29px;
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 }
 
 .nq-cost {
@@ -99,7 +99,7 @@
 	top: 7px;
 	color: token(accent-gold-hover);
 	font-weight: bold;
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 }
 .nq-cost-amount {
 	display: block;
@@ -108,7 +108,7 @@
 	top: 7px;
 	width: 150px;
 	text-align: right;
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 }
 
 /* The dialogue band: the lines centred on it while a quest is in progress, otherwise from the
@@ -128,13 +128,13 @@
 .nq-message-line {
 	display: block;
 	color: token(text-primary);
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 }
 .nq-answer-row {
 	display: block;
 	color: token(accent-gold-hover);
 	font-weight: bold;
-	font-size: 12px;
+	font-size: calc(12px * var(--text-scale, 1));
 	cursor: pointer;
 	pointer-events: auto;
 }

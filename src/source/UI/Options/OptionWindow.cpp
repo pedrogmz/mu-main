@@ -16,7 +16,6 @@
 #include "Render/Lighting/DynamicLightsSetting.h"
 #include "Render/Lighting/EnhancedLightingSetting.h"
 #include "Engine/Object/EnhancedMovement.h"
-#include "Engine/Object/WasdMovement.h"
 #include "Engine/Object/ZzzOpenData.h"
 #include "Render/Lighting/LightMoodScales.h"
 #include "Render/PostProcessing/PlayerStyle.h"
@@ -149,9 +148,12 @@ bool UI::Options::ResolutionChoosable(WindowMode mode)
     return mode != WindowMode::Borderless;
 }
 
-int UI::Options::FindClosestUIScaleIndex(int percent)
+namespace
 {
-    const auto& choices = UIScalePercentChoices();
+// The index of the entry of an ascending, non-empty percentage ladder nearest to `percent`; ties
+// resolve to the lower entry.
+int FindClosestPercentIndex(const std::vector<int>& choices, int percent)
+{
     int bestIndex = 0;
     int bestDistance = std::abs(choices.front() - percent);
     for (size_t i = 1; i < choices.size(); ++i)
@@ -165,6 +167,26 @@ int UI::Options::FindClosestUIScaleIndex(int percent)
     }
 
     return bestIndex;
+}
+} // namespace
+
+int UI::Options::FindClosestUIScaleIndex(int percent)
+{
+    return FindClosestPercentIndex(UIScalePercentChoices(), percent);
+}
+
+const std::vector<int>& UI::Options::TextScalePercentChoices()
+{
+    // Ascending, inside GameConfig's clamp and up to its top (CfgMaxTextScalePercent), with 100 (the
+    // default) among them. Smaller text than 75% is hard to read on a monitor; config.ini still takes
+    // down to CfgMinTextScalePercent for a display whose density makes 75% too large.
+    static const std::vector<int> choices = {75, 85, 100, 115, 130};
+    return choices;
+}
+
+int UI::Options::FindClosestTextScaleIndex(int percent)
+{
+    return FindClosestPercentIndex(TextScalePercentChoices(), percent);
 }
 
 // I18N locale codes paired with each language's display name in that language, held as wide
@@ -383,6 +405,7 @@ mu::ui::window::COptionWindow::COptionWindow()
     m_iThemeIndex = -1;
     m_iTexturePackIndex = 0;
     m_iUIScaleIndex = FindCurrentUIScaleIndex();
+    m_iTextScaleIndex = FindCurrentTextScaleIndex();
 }
 
 mu::ui::window::COptionWindow::~COptionWindow()
@@ -512,6 +535,8 @@ void mu::ui::window::COptionWindow::BindRmlModel(Rml::DataModelConstructor& c, O
     c.Bind("window_mode_row_label", &model.windowModeRowLabel);
     c.Bind("window_mode_value_label", &model.windowModeValueLabel);
     c.Bind("window_mode_tooltip", &model.windowModeTooltip);
+    c.Bind("window_mode_shown", &model.windowModeShown);
+    c.Bind("resolution_shown", &model.resolutionShown);
     c.Bind("language_labels", &model.languageLabels);
     c.Bind("language_index", &model.languageIndex);
     c.Bind("language_row_label", &model.languageRowLabel);
@@ -571,8 +596,6 @@ void mu::ui::window::COptionWindow::BindRmlModel(Rml::DataModelConstructor& c, O
     c.Bind("enhanced_graphics_label", &model.enhancedGraphicsLabel);
     c.Bind("enhanced_movement", &model.enhancedMovement);
     c.Bind("enhanced_movement_label", &model.enhancedMovementLabel);
-    c.Bind("wasd_movement", &model.wasdMovement);
-    c.Bind("wasd_movement_label", &model.wasdMovementLabel);
     c.Bind("edge_smoothing", &model.edgeSmoothing);
     c.Bind("edge_smoothing_label", &model.edgeSmoothingLabel);
     c.Bind("edge_smoothing_tooltip", &model.edgeSmoothingTooltip);
@@ -604,6 +627,7 @@ void mu::ui::window::COptionWindow::BindRmlModel(Rml::DataModelConstructor& c, O
     c.Bind("tuning_save_message", &model.tuningSaveMessage);
     c.Bind("tuning_preview_note", &model.tuningPreviewNote);
     BindRenderOptionModel(c, model);
+    BindKeyBindingModel(c, model);
 
     // Interface/UI tab.
     c.Bind("show_fps_counter", &model.showFpsCounter);
@@ -619,6 +643,11 @@ void mu::ui::window::COptionWindow::BindRmlModel(Rml::DataModelConstructor& c, O
     c.Bind("ui_scale_row_label", &model.uiScaleRowLabel);
     c.Bind("ui_scale_value_label", &model.uiScaleValueLabel);
     c.Bind("ui_scale_tooltip", &model.uiScaleTooltip);
+    c.Bind("text_scale_labels", &model.textScaleLabels);
+    c.Bind("text_scale_index", &model.textScaleIndex);
+    c.Bind("text_scale_row_label", &model.textScaleRowLabel);
+    c.Bind("text_scale_value_label", &model.textScaleValueLabel);
+    c.Bind("text_scale_tooltip", &model.textScaleTooltip);
     c.Bind("texture_pack_labels", &model.texturePackLabels);
     c.Bind("texture_pack_index", &model.texturePackIndex);
     c.Bind("texture_pack_row_label", &model.texturePackRowLabel);
@@ -698,8 +727,6 @@ void mu::ui::window::COptionWindow::BindRmlModel(Rml::DataModelConstructor& c, O
     c.BindEventCallback("option_toggle_enhanced_movement",
                         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         { RmlToggleEnhancedMovement(); });
-    c.BindEventCallback("option_toggle_wasd_movement", [this](Rml::DataModelHandle, Rml::Event&,
-                                                              const Rml::VariantList&) { RmlToggleWasdMovement(); });
     c.BindEventCallback("option_toggle_enhanced_feature",
                         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
                         {
@@ -816,9 +843,13 @@ void mu::ui::window::COptionWindow::Show(bool bShow)
         else
             m_RmlView.Document()->Hide();
     }
-    // Closing the window ends a tuning interaction too (a slider still held or focused).
+    // Closing the window ends a tuning interaction too (a slider still held or focused), and a key
+    // capture.
     if (!bShow)
+    {
         FinishTuningInteraction();
+        m_iCapturingKeyAction = -1;
+    }
 }
 
 bool mu::ui::window::COptionWindow::UpdateMouseEvent()
@@ -834,6 +865,9 @@ bool mu::ui::window::COptionWindow::UpdateMouseEvent()
 
 bool mu::ui::window::COptionWindow::UpdateKeyEvent()
 {
+    if (!UpdateKeyCapture())
+        return false;
+
     if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_OPTION) == true)
     {
         if (mu::ui::window::IsPress(VK_ESCAPE) == true)
@@ -851,10 +885,11 @@ bool mu::ui::window::COptionWindow::Update()
 {
     // Outside any RmlUi event dispatch -- safe to destroy/rebuild m_RmlView.Document() here if a theme or
     // font switch was requested (see m_bPendingThemeSwitch's own comment), and to resize the window for a new
-    // UI scale (m_bPendingUIScaleApply's own comment).
+    // UI scale (m_bPendingUIScaleApply's own comment) or to reopen the fonts at a new text size.
     ApplyPendingThemeSwitch();
     ApplyPendingFont();
     ApplyPendingUIScale();
+    ApplyPendingTextScale();
     SyncRmlModel();
     ScrollOpenDropdownToSelection();
     return true;
@@ -929,6 +964,7 @@ void mu::ui::window::COptionWindow::OpenningProcess()
 
     RefreshThemeChoices();
     m_iUIScaleIndex = FindCurrentUIScaleIndex();
+    m_iTextScaleIndex = FindCurrentTextScaleIndex();
     RefreshTexturePackChoices();
 }
 
@@ -938,9 +974,10 @@ void mu::ui::window::COptionWindow::ClosingProcess()
 
 void mu::ui::window::COptionWindow::RmlClickSelectTab(int nTab)
 {
-    if (nTab < 0 || nTab > 4)
+    if (nTab < 0 || nTab > ControlsTab)
         return;
     m_iActiveTab = nTab;
+    m_iCapturingKeyAction = -1;
     PlayBuffer(SOUND_CLICK01);
 }
 
@@ -1006,6 +1043,9 @@ void mu::ui::window::COptionWindow::RmlDropdownOptionClick(int dropdownId, int o
         break;
     case DropdownUIScale:
         RmlUIScaleChanged(optionIndex);
+        break;
+    case DropdownTextScale:
+        RmlTextScaleChanged(optionIndex);
         break;
     case DropdownAntialiasing:
         RmlAntialiasingChanged(optionIndex);
@@ -1320,14 +1360,6 @@ void mu::ui::window::COptionWindow::RmlToggleEnhancedMovement()
     config.SetEnhancedMovement(!config.GetEnhancedMovement());
     config.Save();
     Engine::Characters::SetEnhancedMovementEnabled(config.GetEnhancedMovement());
-}
-
-void mu::ui::window::COptionWindow::RmlToggleWasdMovement()
-{
-    GameConfig& config = GameConfig::GetInstance();
-    config.SetWasdMovement(!config.GetWasdMovement());
-    config.Save();
-    Engine::Characters::SetWasdMovementEnabled(config.GetWasdMovement());
 }
 
 void mu::ui::window::COptionWindow::RmlToggleEdgeSmoothing()
@@ -1707,6 +1739,35 @@ void mu::ui::window::COptionWindow::ApplyPendingUIScale()
     m_iUIScaleIndex = FindCurrentUIScaleIndex();
 }
 
+void mu::ui::window::COptionWindow::RmlTextScaleChanged(int index)
+{
+    // See RmlResolutionChanged's own comment -- same settle-frame guard applies here.
+    if (m_rmlSyncCount < kRmlSelectSettleFrames)
+        return;
+    const auto& choices = UI::Options::TextScalePercentChoices();
+    if (index < 0 || index >= static_cast<int>(choices.size()) || index == m_iTextScaleIndex)
+        return;
+
+    m_iTextScaleIndex = index;
+    // Deferred to Update() -- see m_bPendingTextScaleApply's own comment (OptionWindow.h).
+    m_iPendingTextScalePercent = choices[index];
+    m_bPendingTextScaleApply = true;
+}
+
+void mu::ui::window::COptionWindow::ApplyPendingTextScale()
+{
+    if (!m_bPendingTextScaleApply)
+        return;
+    m_bPendingTextScaleApply = false;
+
+    GameConfig::GetInstance().SetTextScalePercent(m_iPendingTextScalePercent);
+    GameConfig::GetInstance().Save();
+    // The fonts open at the text size, so they are reopened and every window laid out around its
+    // text again, as after a change of the display's content scale.
+    RefreshScaledText();
+    m_iTextScaleIndex = FindCurrentTextScaleIndex();
+}
+
 void mu::ui::window::COptionWindow::RmlClickClose()
 {
     g_pNewUISystem->Hide(mu::ui::window::INTERFACE_OPTION);
@@ -1928,6 +1989,11 @@ int mu::ui::window::COptionWindow::FindCurrentUIScaleIndex()
     return UI::Options::FindClosestUIScaleIndex(GameConfig::GetInstance().GetUIScalePercent());
 }
 
+int mu::ui::window::COptionWindow::FindCurrentTextScaleIndex()
+{
+    return UI::Options::FindClosestTextScaleIndex(GameConfig::GetInstance().GetTextScalePercent());
+}
+
 void mu::ui::window::COptionWindow::ApplyResolution()
 {
     if (m_iResolutionIndex < 0 || m_iResolutionIndex >= static_cast<int>(m_resolutions.size()))
@@ -2025,6 +2091,21 @@ void mu::ui::window::COptionWindow::SyncLabel(Rml::String& field, const char* fi
         field = narrow;
         m_RmlView.MarkDirty(fieldName);
     }
+}
+
+void mu::ui::window::COptionWindow::SyncPercentLabels(std::vector<Rml::String>& labels, const char* labelsName,
+                                                      const std::vector<int>& choices)
+{
+    // Built once -- unlike the font/fps-cap/theme lists, no entry is a localized word, so a live
+    // language switch can't change these labels. The space before the sign is deliberate
+    // ("100 %"), matching the "60 FPS" spacing of the FPS Limit row.
+    if (!labels.empty())
+        return;
+
+    labels.reserve(choices.size());
+    for (const int percent : choices)
+        labels.push_back(StringUtils::WideToNarrow((std::to_wstring(percent) + L" %").c_str()));
+    m_RmlView.MarkDirty(labelsName);
 }
 
 void mu::ui::window::COptionWindow::SyncRenderOptionLabels(OptionRmlModel& model)
@@ -2157,6 +2238,7 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
     SyncLabel(model.tabDisplayLabel, "tab_display_label", I18N::Game::Display);
     SyncLabel(model.tabGraphicsLabel, "tab_graphics_label", I18N::Game::Graphics);
     SyncLabel(model.tabInterfaceLabel, "tab_interface_label", I18N::Game::Interface);
+    SyncKeyBindingModel(model);
     SyncLabel(model.sectionQualityLabel, "section_quality_label", I18N::Game::Quality);
     SyncLabel(model.sectionEffectsLabel, "section_effects_label", I18N::Game::Effects);
     SyncLabel(model.sectionShadowsLabel, "section_shadows_label", I18N::Game::Shadows);
@@ -2191,7 +2273,6 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
     SyncLabel(model.lookLightMoodLabel, "look_light_mood_label", I18N::Game::LightMood);
     SyncLabel(model.lookPostProcessingLabel, "look_post_processing_label", I18N::Game::BloomAndColourGrading);
     SyncLabel(model.enhancedMovementLabel, "enhanced_movement_label", I18N::Game::EnhancedMovement);
-    SyncLabel(model.wasdMovementLabel, "wasd_movement_label", I18N::Game::WASDMovement);
     SyncLabel(model.edgeSmoothingLabel, "edge_smoothing_label", I18N::Game::EdgeSmoothing);
     SyncLabel(model.edgeSmoothingTooltip, "edge_smoothing_tooltip", I18N::Game::EdgeSmoothingTooltip);
     SyncLabel(model.bloomLabel, "bloom_label", I18N::Game::Bloom);
@@ -2219,6 +2300,8 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
     SyncLabel(model.themeRowLabel, "theme_row_label", I18N::Game::UITheme);
     SyncLabel(model.uiScaleRowLabel, "ui_scale_row_label", I18N::Game::UIScale);
     SyncLabel(model.uiScaleTooltip, "ui_scale_tooltip", I18N::Game::UIScaleTooltip);
+    SyncLabel(model.textScaleRowLabel, "text_scale_row_label", I18N::Game::TextSize);
+    SyncLabel(model.textScaleTooltip, "text_scale_tooltip", I18N::Game::TextSizeTooltip);
 
     // positioned/root_x/root_y stay at their model defaults (false/0/0, see OptionRmlModel's own
     // comment): window_shell's `.center-both` CSS places the window, a drag moves it.
@@ -2366,7 +2449,6 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
         syncFlag(model.lookFeaturesLocked, "look_features_locked", !enhancedGraphics);
         syncFlag(model.lookDynamicLightsLocked, "look_dynamic_lights_locked", !enhancedGraphics || !lighting);
         syncFlag(model.enhancedMovement, "enhanced_movement", Engine::Characters::EnhancedMovementEnabled());
-        syncFlag(model.wasdMovement, "wasd_movement", Engine::Characters::WasdMovementEnabled());
         syncFlag(model.edgeSmoothing, "edge_smoothing", GameConfig::GetInstance().GetEdgeSmoothing());
         syncFlag(model.bloom, "bloom", GameConfig::GetInstance().GetBloom());
         syncFlag(model.ambientOcclusion, "ambient_occlusion", GameConfig::GetInstance().GetAmbientOcclusion());
@@ -2385,23 +2467,21 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
     if (model.themeIndex != m_iThemeIndex) { model.themeIndex = m_iThemeIndex; m_RmlView.MarkDirty("theme_index"); }
     syncDropdownValue(model.themeValueLabel, "theme_value_label", model.themeLabels, model.themeIndex);
 
-    // Built once -- unlike the font/fps-cap/theme lists, no entry is a localized word, so a live
-    // language switch can't change any of these labels. The space before the sign is deliberate
-    // ("100 %"), matching the "60 FPS" spacing of the FPS Limit row above.
-    if (model.uiScaleLabels.empty())
-    {
-        const auto& choices = UI::Options::UIScalePercentChoices();
-        model.uiScaleLabels.reserve(choices.size());
-        for (const int percent : choices)
-            model.uiScaleLabels.push_back(StringUtils::WideToNarrow((std::to_wstring(percent) + L" %").c_str()));
-        m_RmlView.MarkDirty("ui_scale_labels");
-    }
+    SyncPercentLabels(model.uiScaleLabels, "ui_scale_labels", UI::Options::UIScalePercentChoices());
     if (model.uiScaleIndex != m_iUIScaleIndex)
     {
         model.uiScaleIndex = m_iUIScaleIndex;
         m_RmlView.MarkDirty("ui_scale_index");
     }
     syncDropdownValue(model.uiScaleValueLabel, "ui_scale_value_label", model.uiScaleLabels, model.uiScaleIndex);
+
+    SyncPercentLabels(model.textScaleLabels, "text_scale_labels", UI::Options::TextScalePercentChoices());
+    if (model.textScaleIndex != m_iTextScaleIndex)
+    {
+        model.textScaleIndex = m_iTextScaleIndex;
+        m_RmlView.MarkDirty("text_scale_index");
+    }
+    syncDropdownValue(model.textScaleValueLabel, "text_scale_value_label", model.textScaleLabels, model.textScaleIndex);
 
     SyncLabel(model.s6PlayerModelsLabel, "s6_player_models_label", I18N::Game::S6PlayerModels);
     SyncLabel(model.s6PlayerModelsTooltip, "s6_player_models_tooltip", I18N::Game::S6PlayerModelsTooltip);

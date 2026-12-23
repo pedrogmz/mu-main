@@ -5,8 +5,11 @@
 
 #include <array>
 #include <cstdint>
+#include <map>
 #include <optional>
 #include <string>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 class BMD;
@@ -16,7 +19,8 @@ class BMD;
 // and meshes, so code that reads bones and vertices keeps working:
 //  - joints: the BMD's bones by name, in the BMD's order, then the file's extra
 //    joints (parents first); the BMD bone index of a joint is its index here;
-//  - clips: an action's pose comes from its clip, sampled by phase on the
+//  - clips: an action's pose comes from its clip: a clip converted from a BMD
+//    at the MU keys the playback rule picks, any other by phase on the
 //    action's MU timeline (SampleJoint);
 //  - skin: every vertex of the BMD's meshes with up to four joints and weights
 //    (SkinPosition, SkinNormal).
@@ -75,6 +79,17 @@ struct Clip
     float cycle = 0.f;
     // Per joint; a joint without a channel keeps its rest value.
     std::vector<JointTrack> joints;
+    // A clip converted from a BMD (extras source_keys): the clip key of each MU key, -1 where the clip has none.
+    // Empty for a clip made elsewhere, which is sampled by time.
+    std::vector<int> clipKeyOfMuKey;
+};
+
+// The MU keys the playback rule picked for a pose: key0 blended into key1 by fraction.
+struct MuKeys
+{
+    int key0 = 0;
+    int key1 = 0;
+    float fraction = 0.f;
 };
 
 // A vertex of a BMD mesh of the model: up to four joints with weights that sum
@@ -96,13 +111,18 @@ struct SkinnedVertex
     std::array<float, 4> bindTangent{};
 };
 
-// An image the file carries (a material's base colour texture), still encoded.
-struct EmbeddedImage
+// An image a material uses: one the file carries, still encoded, or one it links to (glTF images[].uri).
+struct ModelImage
 {
     // The image's name in the file, else "image<index>".
     std::string name;
     std::string mimeType;
+    // The bytes of an image the file carries.
     std::vector<std::uint8_t> bytes;
+    // For a linked image: the texture it names as the game asks for it, a path from the content root with the
+    // ".jpg"/".tga" extension (Render::Textures::AskedNameOf), e.g. "Data\Item\x.tga" for a link to "x.png" next to
+    // "Data\Item\Sword34.glb". It loads like any texture of that name: a texture pack or Override may replace it.
+    std::wstring file;
 };
 
 // A mesh's normal map, as SkinnedModel and LodMesh keep it: the image
@@ -122,6 +142,24 @@ struct NormalMapTexture
     float scale = 0.f;
 };
 
+// The images of a mesh's material: base colour (index into
+// SkinnedModel::images, -1: none) and normal map.
+struct MeshMaterial
+{
+    int image = -1;
+    NormalMap normalMap;
+};
+
+// A material variant of the file (glTF KHR_materials_variants): its name, and
+// the material it gives each mesh it changes, by LOD (0: the BMD meshes, k: a
+// mesh of lods[k - 1]) and mesh index. Its materials' images load as the
+// default materials' do; the meshes keep their texture names.
+struct MaterialVariant
+{
+    std::string name;
+    std::map<std::pair<int, int>, MeshMaterial> meshes;
+};
+
 // A mesh of a coarser LOD (extras.lod 1 or 2), on the
 // same skin as the BMD's meshes (LOD 0): drawn in place of the BMD mesh of the
 // same index in a draw at that LOD (MeshDraw::lod).
@@ -132,7 +170,8 @@ struct LodMesh
     std::vector<std::array<float, 2>> texCoords;
     // Vertex indices of each triangle.
     std::vector<std::array<int, 3>> triangles;
-    // The material's extras.texture (the BMD texture it stands for), may be empty.
+    // The material's extras.texture (the BMD texture it stands for), else the name of its linked base colour
+    // image; may be empty.
     std::string texture;
     // Index into SkinnedModel::images of the base colour image, -1 for none.
     int image = -1;
@@ -166,9 +205,9 @@ public:
     std::vector<std::optional<float>> actionCrossfades;
     // Per BMD mesh, per vertex (the mesh's vertex and normal i are vertex i here).
     std::vector<std::vector<SkinnedVertex>> meshVertices;
-    // The images the meshes' materials use as base colour texture.
-    std::vector<EmbeddedImage> images;
-    // Per BMD mesh: index into `images`, -1 when its material has no embedded
+    // The images the meshes' materials use: base colour and normal maps.
+    std::vector<ModelImage> images;
+    // Per BMD mesh: index into `images`, -1 when its material has no base colour
     // image (the mesh's texture is then looked up by its name, as for a BMD).
     std::vector<int> meshImages;
     // Per BMD mesh: its material's normal map (Enhanced lighting only).
@@ -178,6 +217,12 @@ public:
     // with the other textures (OpenEmbeddedTextures).
     mutable std::vector<unsigned int> meshNormalTextures;
     mutable std::vector<std::vector<unsigned int>> lodNormalTextures;
+    // The file's material variants, in its order.
+    std::vector<MaterialVariant> variants;
+    // Index into `variants` of the one whose materials the meshes have
+    // (SelectMaterialVariant), -1 for the file's default materials; chosen
+    // before the textures are opened, like them it is drawing state.
+    mutable int selectedVariant = -1;
     // The coarser LODs: lods[k] holds LOD k + 1, each with at most as many
     // meshes as the BMD has (LOD 0).
     std::vector<std::vector<LodMesh>> lods;
@@ -186,6 +231,8 @@ public:
     mutable std::vector<std::vector<unsigned int>> lodTextures;
     // When the LODs are drawn (Data/Models/ModelFiles.json "lod").
     Data::Models::LodSettings lodSettings;
+    // The model's own file (LoadGlbAsModel), which a model file table entry may still replace as it would its BMD.
+    bool ownFile = false;
     // Per LOD, per BMD mesh: its GPU vertices and triangle indices as a
     // GPU-skinned draw sends them (Render::Models::PackedWeightedMeshOf),
     // packed on the mesh's first draw at that LOD and unchanged after that.
@@ -212,6 +259,17 @@ public:
     // mesh has no usable map.
     [[nodiscard]] NormalMapTexture NormalMapTextureFor(int lod, int mesh) const;
 
+    // The material of mesh `mesh` of LOD `lod` (0: the BMD meshes, k: the
+    // meshes of lods[k - 1]): the selected variant's when it changes that mesh,
+    // else the file's default; an empty one for a mesh the model has not.
+    [[nodiscard]] MeshMaterial MaterialOf(int lod, int mesh) const;
+
+    // Selects the variant named `name` (case matters) for the textures opened
+    // next (OpenEmbeddedTextures) and the draws after; an empty name selects
+    // the default materials. False, with the defaults selected, for a name the
+    // file has no variant of.
+    bool SelectMaterialVariant(std::string_view name) const;
+
     // The box around LOD 0 in rest pose, in MU model space (unscaled): the
     // bounds whose screen height picks the LOD. Set by ComputeRestBounds.
     Vector3 restBoundsMin{};
@@ -234,7 +292,9 @@ public:
     // (BMD bone conventions: root joints in MU model space, others relative to
     // their parent). Rotations are interpolated with QuaternionNLERP, positions
     // linearly.
-    void SampleJoint(int joint, int action, float keyTime, int keyIntervals, JointPose& pose) const;
+    // muKeys: the playback rule's keys; a clip of MU keys is sampled at them, any other clip by time.
+    void SampleJoint(int joint, int action, float keyTime, int keyIntervals, JointPose& pose,
+                     const MuKeys* muKeys = nullptr) const;
 
     // `pose` of the head bone turned by the game's head angles (radians), as
     // BMD::Animation turns a BMD key: its Euler angles x and z minus angleX and

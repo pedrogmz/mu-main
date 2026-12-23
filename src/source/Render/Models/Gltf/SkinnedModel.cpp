@@ -50,12 +50,8 @@ void FindSegment(const std::vector<float>& times, float time, size_t& key0, size
     fraction = span > 0.f ? (time - times[key0]) / span : 0.f;
 }
 
-void SampleTranslation(const Channel& channel, float time, Vector3& out)
+void BlendTranslation(const Channel& channel, size_t key0, size_t key1, float fraction, Vector3& out)
 {
-    size_t key0 = 0;
-    size_t key1 = 0;
-    float fraction = 0.f;
-    FindSegment(channel.times, time, key0, key1, fraction);
     const float* a = &channel.values[key0 * 3];
     const float* b = &channel.values[key1 * 3];
     for (int i = 0; i < 3; ++i)
@@ -64,12 +60,8 @@ void SampleTranslation(const Channel& channel, float time, Vector3& out)
     }
 }
 
-void SampleRotation(const Channel& channel, float time, Quaternion& out)
+void BlendRotation(const Channel& channel, size_t key0, size_t key1, float fraction, Quaternion& out)
 {
-    size_t key0 = 0;
-    size_t key1 = 0;
-    float fraction = 0.f;
-    FindSegment(channel.times, time, key0, key1, fraction);
     const float* a = &channel.values[key0 * 4];
     const float* b = &channel.values[key1 * 4];
     const vec4_t negatedB = {-b[0], -b[1], -b[2], -b[3]};
@@ -82,6 +74,24 @@ void SampleRotation(const Channel& channel, float time, Quaternion& out)
         return;
     }
     QuaternionNLERP(a, b, fraction, out.data());
+}
+
+void SampleTranslation(const Channel& channel, float time, Vector3& out)
+{
+    size_t key0 = 0;
+    size_t key1 = 0;
+    float fraction = 0.f;
+    FindSegment(channel.times, time, key0, key1, fraction);
+    BlendTranslation(channel, key0, key1, fraction, out);
+}
+
+void SampleRotation(const Channel& channel, float time, Quaternion& out)
+{
+    size_t key0 = 0;
+    size_t key1 = 0;
+    float fraction = 0.f;
+    FindSegment(channel.times, time, key0, key1, fraction);
+    BlendRotation(channel, key0, key1, fraction, out);
 }
 
 void Transform(const float (*matrix)[4], const Vector3& v, float out[3])
@@ -143,7 +153,8 @@ float SkinnedModel::ClipTime(float keyTime, int keyIntervals, float cycle)
     return time < cycle ? time : cycle;
 }
 
-void SkinnedModel::SampleJoint(int joint, int action, float keyTime, int keyIntervals, JointPose& pose) const
+void SkinnedModel::SampleJoint(int joint, int action, float keyTime, int keyIntervals, JointPose& pose,
+                               const MuKeys* muKeys) const
 {
     const Joint& j = joints[joint];
     pose = j.rest;
@@ -152,14 +163,35 @@ void SkinnedModel::SampleJoint(int joint, int action, float keyTime, int keyInte
     {
         const Clip& clip = clips[clipIndex];
         const JointTrack& track = clip.joints[joint];
-        const float time = ClipTime(keyTime, keyIntervals, clip.cycle);
-        if (!track.translation.Empty())
+        const int keyCount = static_cast<int>(clip.clipKeyOfMuKey.size());
+        const bool byKey = muKeys != nullptr && muKeys->key0 >= 0 && muKeys->key1 >= 0 && muKeys->key0 < keyCount &&
+                           muKeys->key1 < keyCount && clip.clipKeyOfMuKey[muKeys->key0] >= 0 &&
+                           clip.clipKeyOfMuKey[muKeys->key1] >= 0;
+        if (byKey)
         {
-            SampleTranslation(track.translation, time, pose.position);
+            // A clip of MU keys: the keys the playback rule picked, blended as BMD::Animation blends them.
+            const auto key0 = static_cast<size_t>(clip.clipKeyOfMuKey[muKeys->key0]);
+            const auto key1 = static_cast<size_t>(clip.clipKeyOfMuKey[muKeys->key1]);
+            if (!track.translation.Empty())
+            {
+                BlendTranslation(track.translation, key0, key1, muKeys->fraction, pose.position);
+            }
+            if (!track.rotation.Empty())
+            {
+                BlendRotation(track.rotation, key0, key1, muKeys->fraction, pose.rotation);
+            }
         }
-        if (!track.rotation.Empty())
+        else
         {
-            SampleRotation(track.rotation, time, pose.rotation);
+            const float time = ClipTime(keyTime, keyIntervals, clip.cycle);
+            if (!track.translation.Empty())
+            {
+                SampleTranslation(track.translation, time, pose.position);
+            }
+            if (!track.rotation.Empty())
+            {
+                SampleRotation(track.rotation, time, pose.rotation);
+            }
         }
     }
     if (j.parent < 0)
@@ -242,18 +274,64 @@ NormalMapTexture SkinnedModel::NormalMapTextureFor(int lod, int mesh) const
     if (lodMesh)
     {
         texture = lodNormalTextures[static_cast<size_t>(lod - 1)][static_cast<size_t>(mesh)];
-        scale = lodMesh->normalMap.scale;
+        scale = MaterialOf(lod, mesh).normalMap.scale;
     }
     else if (!absent && mesh >= 0 && mesh < static_cast<int>(meshNormalTextures.size()))
     {
         texture = meshNormalTextures[static_cast<size_t>(mesh)];
-        scale = meshNormalMaps[static_cast<size_t>(mesh)].scale;
+        scale = MaterialOf(0, mesh).normalMap.scale;
     }
     if (texture == BITMAP_UNKNOWN)
     {
         return {};
     }
     return {texture, scale};
+}
+
+MeshMaterial SkinnedModel::MaterialOf(int lod, int mesh) const
+{
+    if (selectedVariant >= 0 && selectedVariant < static_cast<int>(variants.size()))
+    {
+        const auto& changed = variants[static_cast<size_t>(selectedVariant)].meshes;
+        if (const auto found = changed.find({lod, mesh}); found != changed.end())
+        {
+            return found->second;
+        }
+    }
+    if (lod == 0)
+    {
+        if (mesh < 0 || mesh >= static_cast<int>(meshImages.size()))
+        {
+            return {};
+        }
+        const auto index = static_cast<size_t>(mesh);
+        return {meshImages[index], index < meshNormalMaps.size() ? meshNormalMaps[index] : NormalMap{}};
+    }
+    if (lod < 0 || lod > static_cast<int>(lods.size()) || mesh < 0 ||
+        mesh >= static_cast<int>(lods[static_cast<size_t>(lod - 1)].size()))
+    {
+        return {};
+    }
+    const LodMesh& lodMesh = lods[static_cast<size_t>(lod - 1)][static_cast<size_t>(mesh)];
+    return {lodMesh.image, lodMesh.normalMap};
+}
+
+bool SkinnedModel::SelectMaterialVariant(std::string_view name) const
+{
+    selectedVariant = -1;
+    if (name.empty())
+    {
+        return true;
+    }
+    for (size_t i = 0; i < variants.size(); ++i)
+    {
+        if (variants[i].name == name)
+        {
+            selectedVariant = static_cast<int>(i);
+            return true;
+        }
+    }
+    return false;
 }
 
 void SkinnedModel::ComputeRestBounds()

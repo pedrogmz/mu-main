@@ -5,6 +5,7 @@
 #include <exception>
 #include "Core/Text/Utf8.h"
 #include "Guild/GuildTypes.h"
+#include "Core/Input/KeyBindings.h"
 #include "Core/Input/KeyState.h"
 #include "Core/Platform/Imm.h"
 #include "UI/Core/UIManager.h"
@@ -341,8 +342,6 @@ void RenderInputText(int x, int y, int Index, int Gold)
     }
 }
 
-extern int  AlphaBlendType;
-
 void RenderTipText(int sx, int sy, const wchar_t* Text)
 {
     g_pRenderText->SetFont(g_hFont);
@@ -558,7 +557,9 @@ bool CheckAttack_Fenrir(CHARACTER* c)
     }
     else if (::IsStrifeMap(gMapManager.WorldActive) && c != Hero && c->m_byGensInfluence != Hero->m_byGensInfluence)
     {
-        if (((wcscmp(GuildMark[Hero->GuildMarkIndex].GuildName, GuildMark[c->GuildMarkIndex].GuildName) == 0) || (g_pPartyManager->IsPartyMember(SelectedCharacter))) && (Core::Input::IsKeyDown(VK_CONTROL)))
+        if (((wcscmp(GuildMark[Hero->GuildMarkIndex].GuildName, GuildMark[c->GuildMarkIndex].GuildName) == 0) ||
+             (g_pPartyManager->IsPartyMember(SelectedCharacter))) &&
+            (Core::Input::IsActionDown(Core::Input::KeyAction::ForceAttack)))
         {
             return true;
         }
@@ -685,7 +686,8 @@ bool CheckAttack_Fenrir(CHARACTER* c)
                 return false;
             }
         }
-        else if (c->PK >= PVP_MURDERER2 || (Core::Input::IsKeyDown(VK_CONTROL) && c != Hero))
+        else if (c->PK >= PVP_MURDERER2 ||
+                 (Core::Input::IsActionDown(Core::Input::KeyAction::ForceAttack) && c != Hero))
         {
             return true;
         }
@@ -740,12 +742,12 @@ bool CheckAttack()
         {
             return false;
         }
-        if (Core::Input::IsKeyDown(VK_MENU))
+        if (Core::Input::IsActionDown(Core::Input::KeyAction::ItemNames))
         {
             return false;
         }
 
-        if (Core::Input::IsKeyDown(VK_CONTROL))
+        if (Core::Input::IsActionDown(Core::Input::KeyAction::ForceAttack))
         {
             if (EnableGuildWar)
             {
@@ -924,7 +926,8 @@ bool CheckAttack()
                 return false;
             }
         }
-        else if (c->PK >= PVP_MURDERER2 || (Core::Input::IsKeyDown(VK_CONTROL) && c != Hero))
+        else if (c->PK >= PVP_MURDERER2 ||
+                 (Core::Input::IsActionDown(Core::Input::KeyAction::ForceAttack) && c != Hero))
         {
             return true;
         }
@@ -999,7 +1002,8 @@ int	getTargetCharacterKey(CHARACTER* c, int selected)
         return -1;
     }
 
-    if (::IsStrifeMap(gMapManager.WorldActive) && sc != Hero && sc->m_byGensInfluence != Hero->m_byGensInfluence && !Core::Input::IsKeyDown(VK_MENU))
+    if (::IsStrifeMap(gMapManager.WorldActive) && sc != Hero && sc->m_byGensInfluence != Hero->m_byGensInfluence &&
+        !Core::Input::IsActionDown(Core::Input::KeyAction::ItemNames))
     {
         if (sc->GuildRelationShip == GR_NONE && !g_pPartyManager->IsPartyMember(SelectedCharacter))
         {
@@ -1009,7 +1013,7 @@ int	getTargetCharacterKey(CHARACTER* c, int selected)
         if ((wcscmp(GuildMark[Hero->GuildMarkIndex].GuildName, GuildMark[c->GuildMarkIndex].GuildName) == 0) ||
             g_pPartyManager->IsPartyMember(SelectedCharacter))
         {
-            if (Core::Input::IsKeyDown(VK_CONTROL))
+            if (Core::Input::IsActionDown(Core::Input::KeyAction::ForceAttack))
             {
                 return sc->Key;
             }
@@ -1018,7 +1022,8 @@ int	getTargetCharacterKey(CHARACTER* c, int selected)
         }
     }
 
-    if ((sc->PK >= PVP_MURDERER2 && sc->Object.Kind == KIND_PLAYER) || (Core::Input::IsKeyDown(VK_CONTROL) && sc != Hero))
+    if ((sc->PK >= PVP_MURDERER2 && sc->Object.Kind == KIND_PLAYER) ||
+        (Core::Input::IsActionDown(Core::Input::KeyAction::ForceAttack) && sc != Hero))
     {
         return sc->Key;
     }
@@ -3439,7 +3444,7 @@ void MoveHero()
                     c->MovementType = MOVEMENT_MOVE;
                 }
             }
-            else if (!Core::Input::IsKeyDown(VK_SHIFT))
+            else if (!Core::Input::IsActionDown(Core::Input::KeyAction::StandAndAttack))
             {
                 RenderTerrain(true);
 
@@ -3524,7 +3529,7 @@ static void UseBattleMasterSkill(void)
 
     if (Hero->GuildMasterKillCount >= MaxKillCount)
     {
-        if (Core::Input::IsKeyDown(VK_SHIFT))
+        if (Core::Input::IsActionDown(Core::Input::KeyAction::GuildSkill))
         {
             if (Hero->BackupCurrentSkill == 255)
             {
@@ -3608,18 +3613,17 @@ void MoveInterface()
     {
         if (gMapManager.InChaosCastle() == false)
         {
-            if (Core::Input::IsKeyDown(VK_MENU))
+            constexpr std::array<Core::Input::KeyAction, 10> macros{
+                Core::Input::KeyAction::ChatMacro1, Core::Input::KeyAction::ChatMacro2,
+                Core::Input::KeyAction::ChatMacro3, Core::Input::KeyAction::ChatMacro4,
+                Core::Input::KeyAction::ChatMacro5, Core::Input::KeyAction::ChatMacro6,
+                Core::Input::KeyAction::ChatMacro7, Core::Input::KeyAction::ChatMacro8,
+                Core::Input::KeyAction::ChatMacro9, Core::Input::KeyAction::ChatMacro10};
+            for (std::size_t i = 0; i < macros.size(); ++i)
             {
-                for (int i = 0; i < 9; i++)
+                if (Core::Input::IsActionDown(macros[i]))
                 {
-                    if (Core::Input::IsKeyDown('1' + i))
-                    {
-                        SendMacroChat(MacroText[i]);
-                    }
-                }
-                if (Core::Input::IsKeyDown('0'))
-                {
-                    SendMacroChat(MacroText[9]);
+                    SendMacroChat(MacroText[i]);
                 }
             }
         }

@@ -32,12 +32,14 @@
 
 #include <spdlog/sinks/ringbuffer_sink.h>
 #include <SDL3/SDL_surface.h>
+#include <turbojpeg.h>
 
 #include <algorithm>
 #include <atomic>
 #include <cmath>
 #include <cstdio>
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -59,7 +61,8 @@ using Render::Models::Gltf::SkinnedModelOf;
 constexpr int YetiBones = 51;
 constexpr int YetiActions = 7;
 
-const std::filesystem::path MonsterDirectory = std::filesystem::path(MU_TEST_DATA_DIR) / "Monster";
+// The BMDs the exported monsters were made from; the game's Data holds only their glTF binaries.
+const std::filesystem::path MonsterDirectory = std::filesystem::path(MU_TEST_GLB_DIR);
 const std::filesystem::path YetiGlb = std::filesystem::path(MU_TEST_GLB_DIR) / "Monster14.glb";
 const std::map<int, Data::Models::ActionClip> NoActionClips;
 
@@ -322,7 +325,7 @@ TEST_CASE("glb_model: the exported Elite Yeti's mesh is the BMD's, corner by cor
     CHECK(std::string(glb->Textures[0].FileName) == std::string(bmd->Textures[0].FileName));
     const Mesh_t& original = bmd->Meshs[0];
     const Mesh_t& mesh = glb->Meshs[0];
-    // The exporter writes every triangle corner as a vertex of its own.
+    // This file holds every triangle corner as a vertex of its own.
     REQUIRE(mesh.NumTriangles == original.NumTriangles);
     CHECK(mesh.NumVertices == 3 * original.NumTriangles);
     const std::vector<Matrix34> bmdPose = BmdKeyPose(*bmd, 0, 0);
@@ -376,7 +379,7 @@ TEST_CASE("glb_model: extra joints are appended after the BMD's bones, parents f
     CHECK_FALSE(model->Bones[YetiBones].Dummy);
 }
 
-TEST_CASE("glb_model: swapping model slots moves the skin and refreshes each bone lookup")
+TEST_CASE("glb_model: swapping model slots moves the skin, the part names and each bone lookup")
 {
     Glb fileModel = Glb::Read(YetiGlb);
     fileModel.AddSkinJoint(fileModel.AddNode("Extra", fileModel.NodeNamed("Bip01 Spine")));
@@ -389,9 +392,18 @@ TEST_CASE("glb_model: swapping model slots moves the skin and refreshes each bon
     REQUIRE(skin != nullptr);
     REQUIRE(bmd->FindBone("Extra") == -1);
     REQUIRE(glb->FindBone("Extra") == YetiBones);
+    bmd->SetPartNames({"body"});
+    glb->SetPartNames({"glow"});
+    const std::uint32_t bmdNames = bmd->NamesId;
+    const std::uint32_t glbNames = glb->NamesId;
 
     bmd->SwapData(*glb);
     CHECK(bmd->GltfModel == skin);
+    // The part names, and the id the name caches key on, go with the meshes they name.
+    CHECK(bmd->PartNames == std::vector<std::string>{"glow"});
+    CHECK(glb->PartNames == std::vector<std::string>{"body"});
+    CHECK(bmd->NamesId == glbNames);
+    CHECK(glb->NamesId == bmdNames);
     CHECK(glb->GltfModel == nullptr);
     CHECK(bmd->NumBones == YetiBones + 1);
     CHECK(glb->NumBones == YetiBones);
@@ -412,6 +424,109 @@ TEST_CASE("glb_model: a file without a bone of the BMD is refused and the BMD st
     RequireRefused(file.Path(), "lacks the bone \"Box03\"");
 }
 
+TEST_CASE("glb_model: a model opened from its own file is replaced once by a model file, as its BMD is")
+{
+    auto model = std::make_unique<BMD>();
+    std::string reason;
+    REQUIRE(Render::Models::Gltf::LoadGlbAsModel(*model, YetiGlb, reason));
+    REQUIRE(SkinnedModelOf(*model)->ownFile);
+    const bool replaced = LoadGlbIntoBmd(*model, YetiGlb, NoActionClips, reason);
+    INFO(reason);
+    REQUIRE(replaced);
+    CHECK_FALSE(SkinnedModelOf(*model)->ownFile);
+    CHECK_FALSE(LoadGlbIntoBmd(*model, YetiGlb, NoActionClips, reason));
+    CHECK(reason.find("not yet replaced") != std::string::npos);
+}
+
+TEST_CASE("glb_model: a part's default name is its texture's stem, made unique in the model")
+{
+    const std::vector<std::string> textures{"Deye.jpg", "Deye.jpg", "a.b.tga", "", "Deye_2.jpg", "x"};
+    CHECK(DefaultPartNames(textures) == std::vector<std::string>{"Deye", "Deye_2", "a.b", "part", "Deye_2_2", "x"});
+}
+
+TEST_CASE("glb_model: a model names its parts: a BMD by its textures, a glTF file by its materials")
+{
+    const auto bmd = OpenYetiBmd();
+    REQUIRE(bmd->PartNames == std::vector<std::string>{"snowman02"});
+    CHECK(bmd->MeshesOfPart("snowman02") == std::vector<int>{0});
+    CHECK(bmd->MeshesOfPart("snowman02.jpg").empty());
+
+    Glb glb = Glb::Read(YetiGlb);
+    glb.json["materials"][0]["name"] = "body";
+    TemporaryFile file;
+    glb.Write(file.Path());
+    auto model = std::make_unique<BMD>();
+    std::string reason;
+    REQUIRE(Render::Models::Gltf::LoadGlbAsModel(*model, file.Path(), reason));
+    CHECK(model->PartNames == std::vector<std::string>{"body"});
+    CHECK(model->MeshesOfPart("body") == std::vector<int>{0});
+    // Code naming the mesh it draws: a part the model lacks is no mesh, which draws nothing.
+    CHECK(model->FindMesh("body") == 0);
+    CHECK(model->FindMesh("wing") == -1);
+    // Data's mesh references: a number as it is, a part as its meshes; a part the model lacks is none.
+    CHECK(model->MeshOf(Data::MeshRef("body")) == 0);
+    CHECK(model->MeshOf(Data::MeshRef(3)) == 3);
+    CHECK(model->MeshOf(Data::MeshRef("wing")) == Data::NoSuchMesh);
+    const std::vector<Data::MeshRef> listed{Data::MeshRef("wing"), Data::MeshRef("body"), 2};
+    CHECK(model->MeshesOf(listed) == std::vector<int>{0, 2});
+
+    // Without a material name the part takes the default, as its BMD would.
+    glb.json["materials"][0].erase("name");
+    glb.Write(file.Path());
+    auto unnamed = std::make_unique<BMD>();
+    REQUIRE(Render::Models::Gltf::LoadGlbAsModel(*unnamed, file.Path(), reason));
+    CHECK(unnamed->PartNames == std::vector<std::string>{"snowman02"});
+
+    // A slot sharing the model's data shares its part names.
+    BMD shared;
+    shared.ShareFrom(*model);
+    CHECK(shared.PartNames == model->PartNames);
+}
+
+TEST_CASE("glb_model: an attach.<role> node below a joint names the bone the role hangs from")
+{
+    Glb glb = Glb::Read(YetiGlb);
+    auto& nodes = glb.json["nodes"];
+    auto nodeNamed = [&](std::string_view name)
+    {
+        for (size_t i = 0; i < nodes.size(); ++i)
+        {
+            if (nodes[i].value("name", "") == name)
+            {
+                return static_cast<int>(i);
+            }
+        }
+        return -1;
+    };
+    auto attach = [&](int parent, nlohmann::json node)
+    {
+        nodes.push_back(std::move(node));
+        nodes[parent]["children"].push_back(static_cast<int>(nodes.size()) - 1);
+    };
+    const int head = nodeNamed("Bip01 Head");
+    REQUIRE(head >= 0);
+    attach(head, {{"name", "attach.head"}});
+    // An offset isn't read yet: that node is left out rather than placed wrong.
+    attach(nodeNamed("Box03"), {{"name", "attach.breath"}, {"translation", {0.0, 5.0, 0.0}}});
+    // Not below a joint: no bone to hang from.
+    attach(0, {{"name", "attach.loose"}});
+    TemporaryFile file;
+    glb.Write(file.Path());
+    auto model = std::make_unique<BMD>();
+    std::string reason;
+    REQUIRE(Render::Models::Gltf::LoadGlbAsModel(*model, file.Path(), reason));
+    CHECK(model->FindAttachment("head") == model->FindBone("Bip01 Head"));
+    CHECK(model->FindAttachment("breath") == -1);
+    CHECK(model->FindAttachment("loose") == -1);
+    CHECK(model->FindAttachment("weapon.right") == -1);
+
+    // A slot sharing the model's data shares its roles; a BMD has none.
+    BMD shared;
+    shared.ShareFrom(*model);
+    CHECK(shared.FindAttachment("head") == model->FindAttachment("head"));
+    CHECK(OpenYetiBmd()->FindAttachment("head") == -1);
+}
+
 TEST_CASE("glb_model: a file with more than MAX_BONES joints is refused")
 {
     Glb glb = Glb::Read(YetiGlb);
@@ -421,7 +536,7 @@ TEST_CASE("glb_model: a file with more than MAX_BONES joints is refused")
     REQUIRE(glb.json["skins"][0]["joints"].size() == MAX_BONES + 1);
     TemporaryFile file;
     glb.Write(file.Path());
-    RequireRefused(file.Path(), "201 joints, at most 200");
+    RequireRefused(file.Path(), std::to_string(MAX_BONES + 1) + " joints, at most " + std::to_string(MAX_BONES));
 }
 
 TEST_CASE("glb_model: refusals name their reason")
@@ -659,6 +774,72 @@ TEST_CASE("glb_model: the exported Elite Yeti's bone matrices equal the BMD's at
         }
         // A held pose (prior key = current key).
         CheckPose(*bmd, *glb, {action, 1.5f, action, 1.2f}, turned, largest);
+    }
+    MESSAGE("largest difference: rotation " << largest.rotation << ", translation " << largest.translation);
+}
+
+TEST_CASE("glb_model: a clip made elsewhere is timed by its length, whatever rate it was sampled at")
+{
+    using Render::Models::Gltf::ClipKeysOfLength;
+    // One key per 0.04 s; a locked or held clip has one more, as MU wraps or stops it a key early.
+    CHECK(ClipKeysOfLength(0.8f, false, false) == 20);
+    CHECK(ClipKeysOfLength(0.8f, false, true) == 21);
+    CHECK(ClipKeysOfLength(0.24f, true, false) == 7);
+    CHECK(ClipKeysOfLength(0.f, false, false) == 1);
+    // Sampled at 30 fps or 60 fps, a one-second clip is 25 keys long.
+    CHECK(ClipKeysOfLength(30.f / 30.f, false, false) == 25);
+    CHECK(ClipKeysOfLength(60.f / 60.f, false, false) == 25);
+}
+
+TEST_CASE("glb_model: the Elite Yeti without its MU keys plays the BMD's poses at the BMD's times")
+{
+    // The exported clips with bmd_keys and source_keys removed are clips made elsewhere: timed by their length, each
+    // action keeps the BMD's key count and every pose of ordinary playback is the BMD's. The locked action gets its
+    // root offsets, as the shipped files carry them (this older test file lacks them).
+    auto bmd = OpenYetiBmd();
+    Glb glb = Glb::Read(YetiGlb);
+    for (auto& animation : glb.json["animations"])
+    {
+        auto& extras = animation["extras"];
+        const Action_t& action = bmd->Actions[extras["bmd_action"].get<int>()];
+        if (action.LockPositions)
+        {
+            extras["bmd_positions"] = nlohmann::json::array();
+            for (int key = 0; key < action.NumAnimationKeys; ++key)
+                extras["bmd_positions"].push_back(
+                    {action.Positions[key][0], action.Positions[key][1], action.Positions[key][2]});
+        }
+        extras.erase("bmd_keys");
+        extras.erase("source_keys");
+    }
+    TemporaryFile file;
+    glb.Write(file.Path());
+    auto timed = std::make_unique<BMD>();
+    std::string reason;
+    REQUIRE(Render::Models::Gltf::LoadGlbAsModel(*timed, file.Path(), reason));
+    REQUIRE(timed->NumActions == bmd->NumActions);
+    for (int action = 0; action < YetiActions; ++action)
+    {
+        CAPTURE(action);
+        CHECK(timed->Actions[action].NumAnimationKeys == bmd->Actions[action].NumAnimationKeys);
+        CHECK(timed->Actions[action].LockPositions == bmd->Actions[action].LockPositions);
+    }
+    PrepareLikeTheGame(*bmd);
+    PrepareLikeTheGame(*timed);
+    const vec3_t still = {0.f, 0.f, 0.f};
+    Difference largest;
+    for (unsigned short action = 0; action < YetiActions; ++action)
+    {
+        const Action_t& timeline = bmd->Actions[action];
+        const float period =
+            static_cast<float>(timeline.LockPositions ? timeline.NumAnimationKeys - 1 : timeline.NumAnimationKeys);
+        for (float frame = 0.f; frame < FrameLimit(timeline); frame += 0.13f)
+        {
+            float prior = frame - timeline.PlaySpeed;
+            if (prior < 0.f)
+                prior = timeline.Loop ? 0.f : prior + period;
+            CheckPose(*bmd, *timed, {action, frame, action, prior}, still, largest);
+        }
     }
     MESSAGE("largest difference: rotation " << largest.rotation << ", translation " << largest.translation);
 }
@@ -1320,12 +1501,36 @@ TEST_CASE("glb_model: the image a model file carries is the mesh's texture and d
     CHECK_FALSE(decoded.hasAlpha);
     CHECK(decoded.rgba.size() == 4u * 4u * 4u);
 
-    Render::Models::Gltf::EmbeddedImage jpeg = skinned->images[0];
+    // A JPEG, as a viewer or Blender writes one, decodes as an OZJ texture does: opaque RGBA.
+    tjhandle compressor = tjInitCompress();
+    REQUIRE(compressor != nullptr);
+    const std::vector<unsigned char> rgb(6u * 2u * 3u, 200);
+    unsigned char* compressed = nullptr;
+    unsigned long length = 0;
+    REQUIRE(tjCompress2(compressor, rgb.data(), 6, 0, 2, TJPF_RGB, &compressed, &length, TJSAMP_444, 95, 0) == 0);
+    Render::Models::Gltf::ModelImage jpeg;
     jpeg.mimeType = "image/jpeg";
+    jpeg.bytes.assign(compressed, compressed + length);
+    tjFree(compressed);
+    tjDestroy(compressor);
+    const bool jpegOk = Render::Models::Gltf::DecodeEmbeddedImage(jpeg, decoded, reason);
+    INFO(reason);
+    REQUIRE(jpegOk);
+    CHECK(decoded.width == 6);
+    CHECK(decoded.height == 2);
+    CHECK_FALSE(decoded.hasAlpha);
+    CHECK(decoded.rgba.size() == 6u * 2u * 4u);
+    CHECK(decoded.rgba[3] == 255);
+    CHECK(std::abs(static_cast<int>(decoded.rgba[0]) - 200) <= 2);
+    jpeg.bytes.resize(8);
     CHECK_FALSE(Render::Models::Gltf::DecodeEmbeddedImage(jpeg, decoded, reason));
-    CHECK(reason.find("image/jpeg") != std::string::npos);
+    CHECK(reason.find("JPEG") != std::string::npos);
+    Render::Models::Gltf::ModelImage webp = skinned->images[0];
+    webp.mimeType = "image/webp";
+    CHECK_FALSE(Render::Models::Gltf::DecodeEmbeddedImage(webp, decoded, reason));
+    CHECK(reason.find("image/webp") != std::string::npos);
 
-    Render::Models::Gltf::EmbeddedImage garbage = skinned->images[0];
+    Render::Models::Gltf::ModelImage garbage = skinned->images[0];
     garbage.bytes.resize(8);
     CHECK_FALSE(Render::Models::Gltf::DecodeEmbeddedImage(garbage, decoded, reason));
     CHECK(reason.find("PNG") != std::string::npos);
@@ -1334,7 +1539,7 @@ TEST_CASE("glb_model: the image a model file carries is the mesh's texture and d
 namespace
 {
 // An embedded PNG image of `width` x `height` opaque texels.
-Render::Models::Gltf::EmbeddedImage EmbeddedPng(int width, int height)
+Render::Models::Gltf::ModelImage EmbeddedPng(int width, int height)
 {
     SDL_Surface* surface = SDL_CreateSurface(width, height, SDL_PIXELFORMAT_RGB24);
     REQUIRE(surface != nullptr);
@@ -1343,7 +1548,7 @@ Render::Models::Gltf::EmbeddedImage EmbeddedPng(int width, int height)
     const bool saved = SDL_SavePNG(surface, path.string().c_str());
     SDL_DestroySurface(surface);
     REQUIRE(saved);
-    Render::Models::Gltf::EmbeddedImage image;
+    Render::Models::Gltf::ModelImage image;
     image.name = path.filename().string();
     image.mimeType = "image/png";
     image.bytes = ReadBytes(path);
@@ -2811,4 +3016,424 @@ TEST_CASE("glb_model: a buffer with a URI is refused before it is read")
     }
     glb.Write(file.Path());
     RequireRefused(file.Path(), "buffer 0 names a URI");
+}
+
+// ---------------------------------------------------------------- every converted BMD
+
+namespace
+{
+// One converted BMD against its BMD, both opened as the game opens them (BMD::Open2, LoadGlbAsModel).
+struct SweepResult
+{
+    std::string problem;
+    float rotation = 0.f;
+    float translation = 0.f;
+    float corner = 0.f;
+    float uv = 0.f;
+    float normal = 0.f;
+    float keyRotation = 0.f;
+    float keyPosition = 0.f;
+    int poses = 0;
+};
+
+std::string StructureProblem(const BMD& bmd, const BMD& glb)
+{
+    // A BMD file holds 32 bytes of model name, not always ended by a zero.
+    if (std::strncmp(bmd.Name, glb.Name, 32) != 0)
+        return "model name differs";
+    if (glb.NumBones != bmd.NumBones)
+        return "bones " + std::to_string(glb.NumBones) + " vs " + std::to_string(bmd.NumBones);
+    for (int i = 0; i < bmd.NumBones; ++i)
+    {
+        const Bone_t& a = bmd.Bones[i];
+        const Bone_t& b = glb.Bones[i];
+        if (a.Dummy != b.Dummy ||
+            (!a.Dummy && (a.Parent != b.Parent || std::strncmp(a.Name, b.Name, sizeof(a.Name)) != 0)))
+            return "bone " + std::to_string(i) + " differs: " +
+                   (a.Dummy != b.Dummy     ? "dummy"
+                    : a.Parent != b.Parent ? "parent"
+                                           : "name") +
+                   " [" + a.Name + "|" + std::to_string(a.Parent) + "|" + std::to_string(a.Dummy) + "] vs [" + b.Name +
+                   "|" + std::to_string(b.Parent) + "|" + std::to_string(b.Dummy) + "]";
+    }
+    // The bones found by name when the model loads (BMD::FindNamedBones).
+    if (!std::equal(std::begin(bmd.HeadTurnBones), std::end(bmd.HeadTurnBones), std::begin(glb.HeadTurnBones)) ||
+        bmd.PonytailBone != glb.PonytailBone)
+        return "head turn or ponytail bones differ";
+    if (glb.NumActions != bmd.NumActions)
+        return "actions " + std::to_string(glb.NumActions) + " vs " + std::to_string(bmd.NumActions);
+    for (int a = 0; a < bmd.NumActions; ++a)
+    {
+        if (glb.Actions[a].NumAnimationKeys != bmd.Actions[a].NumAnimationKeys ||
+            glb.Actions[a].LockPositions != bmd.Actions[a].LockPositions)
+            return "action " + std::to_string(a) + " keys or lock differ";
+    }
+    if (glb.NumMeshs != bmd.NumMeshs)
+        return "meshes " + std::to_string(glb.NumMeshs) + " vs " + std::to_string(bmd.NumMeshs);
+    for (int m = 0; m < bmd.NumMeshs; ++m)
+    {
+        if (glb.Meshs[m].NumTriangles != bmd.Meshs[m].NumTriangles)
+            return "mesh " + std::to_string(m) + " triangles differ";
+        if (std::strcmp(glb.Textures[m].FileName, bmd.Textures[m].FileName) != 0)
+            return "mesh " + std::to_string(m) + " texture differs";
+    }
+    return {};
+}
+
+void CompareCorners(const BMD& bmd, const BMD& glb, SweepResult& result)
+{
+    std::vector<Matrix34> bmdPose;
+    if (bmd.NumActions > 0 && bmd.Actions[0].NumAnimationKeys > 0)
+        bmdPose = BmdKeyPose(bmd, 0, 0);
+    else
+        bmdPose.assign(static_cast<size_t>(bmd.NumBones), Matrix34{{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}}});
+    const std::vector<Matrix34> glbPose = SkinnedModelOf(glb)->RestPose();
+    for (int m = 0; m < bmd.NumMeshs; ++m)
+    {
+        const Mesh_t& original = bmd.Meshs[m];
+        const Mesh_t& mesh = glb.Meshs[m];
+        for (int t = 0; t < original.NumTriangles; ++t)
+        {
+            for (int c = 0; c < 3; ++c)
+            {
+                const Vertex_t& a = original.Vertices[original.Triangles[t].VertexIndex[c]];
+                const Vertex_t& b = mesh.Vertices[mesh.Triangles[t].VertexIndex[c]];
+                if (a.Node < 0 || a.Node >= static_cast<int>(bmdPose.size()) || b.Node < 0 ||
+                    b.Node >= static_cast<int>(glbPose.size()))
+                {
+                    result.problem = "mesh " + std::to_string(m) + " vertex bone out of range";
+                    return;
+                }
+                float pa[3], pb[3];
+                Apply(bmdPose[a.Node], a.Position, pa);
+                Apply(glbPose[b.Node], b.Position, pb);
+                for (int k = 0; k < 3; ++k)
+                    result.corner = std::max(result.corner, std::fabs(pa[k] - pb[k]));
+                const TexCoord_t& ua = original.TexCoords[original.Triangles[t].TexCoordIndex[c]];
+                const TexCoord_t& ub = mesh.TexCoords[mesh.Triangles[t].TexCoordIndex[c]];
+                result.uv = std::max(
+                    {result.uv, std::fabs(ua.TexCoordU - ub.TexCoordU), std::fabs(ua.TexCoordV - ub.TexCoordV)});
+                const Normal_t& na = original.Normals[original.Triangles[t].NormalIndex[c]];
+                const Normal_t& nb = mesh.Normals[mesh.Triangles[t].NormalIndex[c]];
+                if (na.Node < 0 || na.Node >= static_cast<int>(bmdPose.size()) || nb.Node < 0 ||
+                    nb.Node >= static_cast<int>(glbPose.size()))
+                {
+                    result.problem = "mesh " + std::to_string(m) + " normal bone out of range";
+                    return;
+                }
+                for (int r = 0; r < 3; ++r)
+                {
+                    const Matrix34& ma = bmdPose[na.Node];
+                    const Matrix34& mb = glbPose[nb.Node];
+                    const float ra = ma[r][0] * na.Normal[0] + ma[r][1] * na.Normal[1] + ma[r][2] * na.Normal[2];
+                    const float rb = mb[r][0] * nb.Normal[0] + mb[r][1] * nb.Normal[1] + mb[r][2] * nb.Normal[2];
+                    result.normal = std::max(result.normal, std::fabs(ra - rb));
+                }
+            }
+        }
+    }
+}
+
+// Every key and every half key of every action, repeating and held (Action_t::Loop): the pose held (prior frame =
+// frame) and in playback (prior frame one step back, the wrap included).
+void ComparePoses(BMD& bmd, BMD& glb, SweepResult& result)
+{
+    for (BMD* model : {&bmd, &glb})
+    {
+        model->BoneHead = -1;
+        model->BodyScale = 1.f;
+        Vector(0.f, 0.f, 0.f, model->BodyOrigin);
+        model->BodyHeight = 0.f;
+    }
+    const vec3_t still = {0.f, 0.f, 0.f};
+    for (const bool held : {false, true})
+    {
+        for (BMD* model : {&bmd, &glb})
+        {
+            for (int a = 0; a < model->NumActions; ++a)
+            {
+                model->Actions[a].PlaySpeed = 0.25f;
+                model->Actions[a].Loop = held;
+            }
+        }
+        for (unsigned short action = 0; action < bmd.NumActions; ++action)
+        {
+            const Action_t& timeline = bmd.Actions[action];
+            const float period =
+                static_cast<float>(timeline.LockPositions ? timeline.NumAnimationKeys - 1 : timeline.NumAnimationKeys);
+            for (int half = 0; half < 2 * timeline.NumAnimationKeys; ++half)
+            {
+                const float frame = 0.5f * static_cast<float>(half);
+                if (frame >= FrameLimit(timeline))
+                    break;
+                float prior = frame - timeline.PlaySpeed;
+                if (prior < 0.f)
+                    prior = held ? 0.f : prior + period;
+                for (const PoseCase& pose :
+                     {PoseCase{action, frame, action, frame}, PoseCase{action, frame, action, prior}})
+                {
+                    const Difference d = Compare(bmd, glb, pose, still);
+                    result.rotation = std::max(result.rotation, d.rotation);
+                    result.translation = std::max(result.translation, d.translation);
+                    ++result.poses;
+                }
+            }
+        }
+    }
+}
+
+// The keys a bone holds (BoneMatrixes), read directly by code such as Wings.cpp: every key of every action.
+void CompareKeys(const BMD& bmd, const BMD& glb, SweepResult& result)
+{
+    for (int i = 0; i < bmd.NumBones; ++i)
+    {
+        const Bone_t& a = bmd.Bones[i];
+        const Bone_t& b = glb.Bones[i];
+        if (a.Dummy || !a.BoneMatrixes || !b.BoneMatrixes)
+            continue;
+        for (int action = 0; action < bmd.NumActions; ++action)
+        {
+            const Action_t& timeline = bmd.Actions[action];
+            const BoneMatrix_t& ka = a.BoneMatrixes[action];
+            const BoneMatrix_t& kb = b.BoneMatrixes[action];
+            if (!ka.Quaternion || !kb.Quaternion)
+                continue;
+            const int keys = timeline.NumAnimationKeys;
+            for (int k = 0; k < keys; ++k)
+            {
+                const float dot = ka.Quaternion[k][0] * kb.Quaternion[k][0] +
+                                  ka.Quaternion[k][1] * kb.Quaternion[k][1] +
+                                  ka.Quaternion[k][2] * kb.Quaternion[k][2] + ka.Quaternion[k][3] * kb.Quaternion[k][3];
+                const float sign = dot >= 0.f ? 1.f : -1.f;
+                for (int c = 0; c < 4; ++c)
+                    if (std::isfinite(ka.Quaternion[k][c]))
+                        result.keyRotation =
+                            std::max(result.keyRotation, std::fabs(ka.Quaternion[k][c] - sign * kb.Quaternion[k][c]));
+                for (int c = 0; c < 3; ++c)
+                    if (std::isfinite(ka.Position[k][c]))
+                        result.keyPosition =
+                            std::max(result.keyPosition, std::fabs(ka.Position[k][c] - kb.Position[k][c]));
+            }
+        }
+    }
+}
+
+SweepResult SweepOne(const std::filesystem::path& bmdFile, const std::filesystem::path& glbFile)
+{
+    SweepResult result;
+    auto bmd = std::make_unique<BMD>();
+    const std::wstring folder = bmdFile.parent_path().wstring() + L"/";
+    if (!bmd->Open2(folder.c_str(), bmdFile.filename().wstring().c_str()))
+    {
+        result.problem = "the BMD does not open";
+        return result;
+    }
+    auto glb = std::make_unique<BMD>();
+    std::string reason;
+    if (!Render::Models::Gltf::LoadGlbAsModel(*glb, glbFile, reason))
+    {
+        result.problem = "refused: " + reason;
+        return result;
+    }
+    result.problem = StructureProblem(*bmd, *glb);
+    if (!result.problem.empty())
+        return result;
+    CompareCorners(*bmd, *glb, result);
+    if (!result.problem.empty())
+        return result;
+    ComparePoses(*bmd, *glb, result);
+    // Eight float steps of the model's largest key position, at least TranslationTolerance (a logo's bones sit
+    // ~78000 units out, where one step is 0.008).
+    float reach = 0.f;
+    for (int i = 0; i < bmd->NumBones; ++i)
+    {
+        const Bone_t& bone = bmd->Bones[i];
+        for (int a = 0; !bone.Dummy && bone.BoneMatrixes && a < bmd->NumActions; ++a)
+            for (int k = 0; bone.BoneMatrixes[a].Position && k < bmd->Actions[a].NumAnimationKeys; ++k)
+                for (int c = 0; c < 3; ++c)
+                    if (std::isfinite(bone.BoneMatrixes[a].Position[k][c]))
+                        reach = std::max(reach, std::fabs(bone.BoneMatrixes[a].Position[k][c]));
+    }
+    const float translationTolerance =
+        std::max(TranslationTolerance, 8.f * reach * std::numeric_limits<float>::epsilon());
+    if (result.rotation >= RotationTolerance || result.translation >= translationTolerance)
+        result.problem = "pose differs";
+    else if (result.corner >= translationTolerance || result.uv >= 1e-5f)
+        result.problem = "rest corners differ";
+    else if (result.normal >= 1e-4f)
+        result.problem = "rest normals differ";
+    CompareKeys(*bmd, *glb, result);
+    if (result.problem.empty() && (result.keyRotation >= 1e-5f || result.keyPosition >= translationTolerance))
+        result.problem = "bone keys differ";
+    return result;
+}
+} // namespace
+
+// A BMD converted by tools/BmdToGlb opens without its BMD as the BMD opens: bones, actions, keys, meshes and the
+// pose of every action, held and repeating.
+TEST_CASE("glb_model: a converted BMD opens without its BMD like its BMD")
+{
+    const SweepResult result = SweepOne(MonsterDirectory / "Monster21.bmd",
+                                        std::filesystem::path(MU_TEST_GLB_DIR) / "Monster21_converted.glb");
+    INFO(result.problem);
+    CHECK(result.problem.empty());
+    CHECK(result.poses > 0);
+}
+
+// The round-trip gate of the move to glTF: MU_GLB_SWEEP_DIR names the output of tools/BmdToGlb/sweep.py
+// (<dir>/Data/**/*.glb beside the game's Data/**/*.bmd). Writes <dir>/report.json; without the variable it
+// does nothing.
+TEST_CASE("glb_model: every converted BMD opens like its BMD")
+{
+    const char* sweep = std::getenv("MU_GLB_SWEEP_DIR");
+    if (sweep == nullptr || *sweep == '\0')
+        return;
+    const std::filesystem::path root = std::filesystem::path(sweep) / "Data";
+    REQUIRE(std::filesystem::is_directory(root));
+    nlohmann::json report = nlohmann::json::object();
+    std::map<std::string, int> problems;
+    int checked = 0;
+    for (const auto& entry : std::filesystem::recursive_directory_iterator(root))
+    {
+        if (!entry.is_regular_file() || entry.path().extension() != ".glb")
+            continue;
+        const std::filesystem::path relative = std::filesystem::relative(entry.path(), root);
+        const std::u8string key = relative.generic_u8string();
+        if (std::ranges::any_of(key, [](char8_t c) { return c >= 0x80; }))
+        {
+            // The game opens models by ASCII names; the loader's narrow paths throw on others.
+            ++problems["skipped: name not ASCII"];
+            continue;
+        }
+        std::filesystem::path bmdFile = std::filesystem::path(MU_TEST_DATA_DIR) / relative;
+        bmdFile.replace_extension(".bmd");
+        const SweepResult result = SweepOne(bmdFile, entry.path());
+        ++checked;
+        const std::string kind = result.problem.empty() ? "ok" : result.problem.substr(0, result.problem.find(':'));
+        ++problems[kind.rfind("refused", 0) == 0 ? "refused" : kind];
+        report[std::string(key.begin(), key.end())] = {{"problem", result.problem},
+                                                       {"rotation", result.rotation},
+                                                       {"translation", result.translation},
+                                                       {"corner", result.corner},
+                                                       {"uv", result.uv},
+                                                       {"normal", result.normal},
+                                                       {"keyRotation", result.keyRotation},
+                                                       {"keyPosition", result.keyPosition},
+                                                       {"poses", result.poses}};
+    }
+    std::ofstream(std::filesystem::path(sweep) / "report.json")
+        << report.dump(1, ' ', false, nlohmann::json::error_handler_t::replace);
+    for (const auto& [kind, count] : problems)
+        MESSAGE(kind << ": " << count);
+    CHECK(checked > 0);
+}
+
+TEST_CASE("glb_model: a linked image names the texture the game asks for, from the model file's folder")
+{
+    using Render::Models::Gltf::LinkedTextureOf;
+    std::string reason;
+    CHECK(LinkedTextureOf("Data\\Item\\Sword34.glb", "x.png", reason) == std::wstring(L"Data\\Item\\x.tga"));
+    CHECK(LinkedTextureOf("Data/Item/Sword34.glb", "x.jpg", reason) == std::wstring(L"Data\\Item\\x.jpg"));
+    CHECK(LinkedTextureOf("Data\\Item\\Sword34.glb", "../Texture/Shared%20Skin.OZT", reason) ==
+          std::wstring(L"Data\\Texture\\Shared Skin.tga"));
+    CHECK(LinkedTextureOf("Data\\Item\\Sword34.glb", "sub\\x.OZJ", reason) == std::wstring(L"Data\\Item\\sub\\x.jpg"));
+
+    for (const char* refused : {"data:image/png;base64,iVBORw0KGgo=", "https://example.com/x.png", "/x.png", "C:/x.png",
+                                "../../../x.png", "x.webp", ""})
+    {
+        reason.clear();
+        INFO(refused);
+        CHECK_FALSE(LinkedTextureOf("Data\\Item\\Sword34.glb", refused, reason).has_value());
+        CHECK_FALSE(reason.empty());
+    }
+}
+
+namespace
+{
+// The Yeti with its base colour image replaced by a link to `uri`, and without the texture names its extras give.
+Glb YetiLinking(const std::string& uri)
+{
+    Glb glb = Glb::Read(YetiGlb);
+    auto& image = glb.json["images"][0];
+    image.erase("bufferView");
+    image.erase("mimeType");
+    image["uri"] = uri;
+    for (auto& mesh : glb.json["meshes"])
+        for (auto& primitive : mesh["primitives"])
+            if (primitive.contains("extras"))
+                primitive["extras"].erase("texture");
+    for (auto& material : glb.json["materials"])
+        if (material.contains("extras"))
+            material["extras"].erase("texture");
+    return glb;
+}
+} // namespace
+
+TEST_CASE("glb_model: a material's linked image is kept as the texture it names, and names the mesh's texture")
+{
+    Glb glb = YetiLinking("../Skin/snow%20man.png");
+    TemporaryFile file;
+    glb.Write(file.Path());
+    const auto model = OpenYetiGlb(file.Path());
+    const auto* skinned = SkinnedModelOf(*model);
+    REQUIRE(skinned->images.size() == 1);
+    CHECK(skinned->meshImages[0] == 0);
+    CHECK(skinned->images[0].bytes.empty());
+    std::wstring expected = (file.Path().parent_path().parent_path() / "Skin" / "snow man.tga").wstring();
+    std::replace(expected.begin(), expected.end(), L'/', L'\\');
+    CHECK(skinned->images[0].file == expected);
+    // Without extras.texture the mesh is named by the texture the link stands for.
+    CHECK(std::string(model->Textures[0].FileName) == "snow man.tga");
+}
+
+TEST_CASE("glb_model: a link to no texture is not used, and the mesh keeps its texture name")
+{
+    Glb glb = YetiLinking("snow.webp");
+    TemporaryFile file;
+    glb.Write(file.Path());
+    const auto model = OpenYetiGlb(file.Path());
+    const auto* skinned = SkinnedModelOf(*model);
+    CHECK(skinned->images.empty());
+    CHECK(skinned->meshImages[0] == -1);
+    CHECK(std::string(model->Textures[0].FileName).empty());
+}
+
+TEST_CASE("glb_model: a material variant gives a mesh its material while it is selected")
+{
+    Glb glb = YetiLinking("snow.png");
+    auto& json = glb.json;
+    json["images"].push_back({{"name", "snow_npc"}, {"uri", "../NPC/snow.png"}});
+    json["textures"].push_back({{"source", json["images"].size() - 1}});
+    auto& primitive = json["meshes"][0]["primitives"][0];
+    nlohmann::json variantMaterial = json["materials"][primitive.value("material", 0)];
+    variantMaterial["pbrMetallicRoughness"]["baseColorTexture"] = {{"index", json["textures"].size() - 1}};
+    json["materials"].push_back(variantMaterial);
+    primitive["extensions"]["KHR_materials_variants"]["mappings"] =
+        nlohmann::json::array({{{"material", json["materials"].size() - 1}, {"variants", {0}}}});
+    json["extensions"]["KHR_materials_variants"]["variants"] = nlohmann::json::array({{{"name", "chaosCastle"}}});
+    json["extensionsUsed"] = nlohmann::json::array({"KHR_materials_variants"});
+    TemporaryFile file;
+    glb.Write(file.Path());
+    const auto model = OpenYetiGlb(file.Path());
+    const auto* skinned = SkinnedModelOf(*model);
+    REQUIRE(skinned->variants.size() == 1);
+    CHECK(skinned->variants[0].name == "chaosCastle");
+
+    const auto fileOf = [&](int image) { return skinned->images[static_cast<size_t>(image)].file; };
+    const auto endsWith = [](const std::wstring& text, const std::wstring& tail)
+    { return text.size() >= tail.size() && text.compare(text.size() - tail.size(), tail.size(), tail) == 0; };
+    REQUIRE(skinned->MaterialOf(0, 0).image >= 0);
+    CHECK(endsWith(fileOf(skinned->MaterialOf(0, 0).image), L"\\snow.tga"));
+
+    CHECK(skinned->SelectMaterialVariant("chaosCastle"));
+    REQUIRE(skinned->MaterialOf(0, 0).image >= 0);
+    CHECK(endsWith(fileOf(skinned->MaterialOf(0, 0).image), L"\\NPC\\snow.tga"));
+    // The default material stays the file's.
+    CHECK(endsWith(fileOf(skinned->meshImages[0]), L"\\snow.tga"));
+
+    CHECK_FALSE(skinned->SelectMaterialVariant("bloodCastle"));
+    CHECK(skinned->selectedVariant == -1);
+    CHECK_FALSE(endsWith(fileOf(skinned->MaterialOf(0, 0).image), L"\\NPC\\snow.tga"));
+    CHECK(skinned->SelectMaterialVariant(""));
+    CHECK(skinned->selectedVariant == -1);
 }

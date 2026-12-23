@@ -1,4 +1,8 @@
 <rml>
+<!-- rml-contract-optional-callback: skill_cell_press: a mouse binds a skill with Ctrl and a digit over its cell; the held press is for a pointer without a right button -->
+<!-- rml-contract-optional-callback: skill_assign_click: the digit buttons are for a pointer without a right button; a mouse has Ctrl and a digit -->
+<!-- rml-contract-optional-callback: skill_set_flip: the bar shows both hotkey sets through the keyboard; the button is for a HUD with room for one row -->
+<!-- rml-contract-optional-callback: item_hotkey_click: a mouse uses a slot's item with the right button -->
 	<!-- bound-geometry: the health/mana/SD/AG gauges, the experience bar and every cooldown wipe are
 	     fractions -->
 <head>
@@ -97,8 +101,8 @@
 
 	<!-- The hero's map coordinates, in the box at the bar's left end. -->
 	<div id="coords" class="hud-part">
-		<span id="coord_x" class="coord">{{coord_x}}</span>
-		<span id="coord_y" class="coord">{{coord_y}}</span>
+		<span id="coord_x" class="coord text-fit">{{coord_x}}</span>
+		<span id="coord_y" class="coord text-fit">{{coord_y}}</span>
 	</div>
 
 	<!-- EXP bar, with the original art's bottom strip behind it (.exp-frame). exp_fraction is

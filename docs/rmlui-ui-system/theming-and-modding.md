@@ -31,6 +31,19 @@ the omission. Unused model fields need a `// rml-contract-unused: name: reason` 
 owning source. Exceptions fail when their names disappear from the discovered contract or become
 used again; repair required controls instead of exempting them.
 
+A theme kept outside the shipped set (a mod's, for example) says so in its `theme.ini`:
+
+```ini
+[Meta]
+Shipped=0
+```
+
+The guard checks it like any other theme, but its markup reading a field does not make that
+field's `rml-contract-unused` exception stale: the field stays unused by the shipped themes. Its
+reading still counts as a use, so a field only that theme reads needs no exception while the theme
+is in the tree. Only the value `0` counts, and the key is the theme's own: a theme based on it is
+shipped unless it says `Shipped=0` too.
+
 The guard checks literal source contracts, not actual visibility, class styling, model-name
 correctness or interactions. Dynamic ids, selectors, struct members and arbitrary registration
 helpers require manual review and running-client checks.
@@ -111,6 +124,9 @@ Base=legacy
 DisplayName=Classic
 ```
 
+`[Meta]` may also say `Shipped=0` for a theme kept outside the shipped set; see the contract guard
+above.
+
 Resolution is **child → declared ancestors**, with shared markup as the final document fallback.
 RML, templates, RCSS and theme-local images use the first matching whole file. An overridden
 stylesheet replaces its ancestor's file; rules are not automatically combined. Paths to common
@@ -157,7 +173,7 @@ warning still appears at its original readable size on eligible battle maps.
 The pieces are in `Data/Interface/MapNameOrnament`, cut out of the original images by
 `tools/MapNameFont/ornament.py`:
 
-- `SwirlLeft.OZT`, `SwirlRight.OZT` and one icon per original image (`lorencia.OZT`, ...).
+- `SwirlLeft.png`, `SwirlRight.png` and one icon per original image (`lorencia.png`, ...).
 - `Layout.json`: where each piece sat in the 166 x 90 image, in its pixels; the banner places
   each map's icon there.
 - `MapIcons.json`: which icon each map shows, by map number. Give a new map an icon by adding
@@ -259,13 +275,12 @@ themes/<your-theme-name>/
 }
 ```
 
-**Only this engine's proprietary OZT/OZJ containers are actually read, not plain PNG/JPG/BMP.**
-`CGlobalBitmap::LoadImage` only recognizes two extensions, `.jpg`/`.tga` — and **both internally
-swap the extension to `.OZJ`/`.OZT` before opening.** Concretely: if your RCSS references
-`panel_bg.tga`, the file that actually needs to exist on disk is `panel_bg.OZT`, not a real
-`.tga`. `tools/MapNameFont/ozt.py` writes an RGBA image as `.OZT` (`write_ozt`),
-so a theme can bring its own art: the `modern` theme's icons are white outlines tinted per
-state with `image-color`.
+**Images are referenced by a `.jpg` or `.tga` name and stored as standard files.**
+`CGlobalBitmap::LoadImage` recognizes the two names the game uses, `.jpg`/`.tga`, and reads the
+file stored for them (`Render/Textures/TextureForms.h`): `panel_bg.tga` is read from `panel_bg.png`
+(or MU's older `panel_bg.OZT`), `panel_bg.jpg` from `panel_bg.jpg` (or `panel_bg.OZJ`). A plain
+`.tga` file is not read. So a theme brings its own art as PNG or JPEG files from any image
+editor: the `modern` theme's icons are white outlines tinted per state with `image-color`.
 
 **RmlUi file images load at their original dimensions**, including non-power-of-two images.
 Use `@spritesheet` when selecting a rectangle from an atlas, or when a named sprite makes the
@@ -440,7 +455,8 @@ in `dp` uses the context's ratio, which combines viewport fit, OS content scale 
 setting. A `px` length bypasses that ratio but still follows any ancestor transform. Use `dp`
 for directly laid-out scalable content, reference `px` inside transformed panels, and
 counter-scaled physical text where the native typography policy applies. Raster assets follow
-their element's drawn size; choose their scaling deliberately.
+their element's drawn size; choose their scaling deliberately. A font size in `dp` or `px` multiplies
+by `var(--text-scale, 1)`, so the text size setting (`[UI] TextScalePercent`) reaches it.
 
 ### Panel position vs. element layout vs. draggability — three different owners
 
@@ -477,9 +493,9 @@ their element's drawn size; choose their scaling deliberately.
   every open window's document in place, but doesn't persist to `config.ini` — a relaunch still
   uses whatever's saved there. The model survives the rebuild, so a window needs no resync of its
   own; what it sized or placed from the old theme's metrics goes in its view's `afterReload`.
-- **Custom theme images require the engine's proprietary OZT/OZJ format, not plain PNG/JPG** —
-  see [Bringing your own images to a theme](#bringing-your-own-images-to-a-theme) above. No
-  converter tool exists in this repo, and a missing/wrong-format image fails silently.
+- **Custom theme images are named `.tga`/`.jpg` and stored as `.png`/`.jpg`** — see
+  [Bringing your own images to a theme](#bringing-your-own-images-to-a-theme) above. A missing
+  image fails silently.
 - **Every themed document belongs to a `ThemedView`**, so `$theme` covers all of them; a new
   window declares one.
 - **Theme identity must never drive C++ branching** — `architecture-principles.md` §30. Where a
@@ -489,6 +505,10 @@ their element's drawn size; choose their scaling deliberately.
   bar a place of its own. Prefer removing the need: the main frame's `ProvidesOwnIconChrome`
   existed only so C++ could skip drawing legacy chrome for the modern theme, and went away once that
   chrome was RCSS in the legacy theme's own stylesheet.
+- **`FitsWornItems`** draws a worn item that would run out of its equipment slot's item box in the
+  inventory smaller, keeping its shape; every other worn item keeps its own size, so they stay one
+  size among themselves. `modern` sets it: its slots are smaller than the original's, so wings and
+  bows ran out of them. `legacy` and `classic` keep the original's sizes.
 - **RmlUi renders last in the frame**, so native content that must sit *in* a window's stacking
   goes into a `UI::RmlBridge::RenderTarget` the document shows: live 3D and a window's remaining
   native 2D alike, so every document is in the one RmlUi context.

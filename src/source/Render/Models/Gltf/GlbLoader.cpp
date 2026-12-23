@@ -5,8 +5,10 @@
 #include "Core/Content/ContentStore.h"
 #include "Core/Math/ZzzMathLib.h"
 #include "Core/Utilities/Log/MuLogger.h"
+#include "Core/Text/Utf8.h"
 #include "Render/Models/Gltf/SkinnedModel.h"
 #include "Render/Models/ZzzBMD.h"
+#include "Render/Textures/TextureForms.h"
 
 #include "cgltf/cgltf.h"
 #include "json.hpp"
@@ -17,6 +19,7 @@
 #include <cstdio>
 #include <cstdint>
 #include <cstring>
+#include <filesystem>
 #include <memory>
 #include <optional>
 #include <unordered_map>
@@ -176,6 +179,29 @@ void QuaternionAngles(const Quaternion& rotation, vec3_t angles)
     }
 }
 
+// A name the converter wrote from a BMD's bytes, each byte one code point below 256 (tools/BmdToGlb/FORMAT.md),
+// back to those bytes in place; a name with another code point stays UTF-8.
+void ToBmdBytes(char* name)
+{
+    std::string bytes;
+    for (const auto* p = reinterpret_cast<const unsigned char*>(name); *p != 0;)
+    {
+        if (*p < 0x80)
+        {
+            bytes.push_back(static_cast<char>(*p++));
+            continue;
+        }
+        if ((p[0] & 0xE0) != 0xC0 || (p[1] & 0xC0) != 0x80)
+            return;
+        const unsigned codePoint = ((p[0] & 0x1Fu) << 6) | (p[1] & 0x3Fu);
+        if (codePoint > 0xFF)
+            return;
+        bytes.push_back(static_cast<char>(codePoint));
+        p += 2;
+    }
+    std::memcpy(name, bytes.c_str(), bytes.size() + 1);
+}
+
 std::string NodeName(const cgltf_node* node)
 {
     return node && node->name ? node->name : "";
@@ -226,6 +252,40 @@ int LodOf(const cgltf_data* data, const cgltf_node* node)
     return lod != extras->end() && lod->is_number_integer() ? lod->get<int>() : 0;
 }
 
+// A primitive's part name: its material's name, empty without one.
+std::string_view MaterialNameOf(const cgltf_primitive& primitive)
+{
+    return primitive.material && primitive.material->name ? std::string_view(primitive.material->name)
+                                                          : std::string_view();
+}
+
+// An image a material can use: one the file carries (a buffer view) or one it links to (a uri).
+const cgltf_image* UsableImage(const cgltf_texture* texture)
+{
+    return texture && texture->image && (texture->image->buffer_view || texture->image->uri) ? texture->image : nullptr;
+}
+
+// The image of a material's base colour texture, nullptr without one (or without a material).
+const cgltf_image* BaseColorImageOf(const cgltf_material* material)
+{
+    if (!material || !material->has_pbr_metallic_roughness)
+    {
+        return nullptr;
+    }
+    return UsableImage(material->pbr_metallic_roughness.base_color_texture.texture);
+}
+
+// An image's uri with its %-escapes decoded (glTF uris are URI references).
+std::string DecodedUri(const char* uri)
+{
+    std::string decoded = uri;
+    cgltf_decode_uri(decoded.data());
+    decoded.resize(std::strlen(decoded.c_str()));
+    return decoded;
+}
+
+// The texture name of a mesh: its extras.texture (as a BMD names it), else the name the game asks for its linked
+// base colour image (x.png: "x.tga").
 std::string TextureNameOf(const cgltf_data* data, const cgltf_primitive& primitive)
 {
     for (const cgltf_extras* extras :
@@ -245,46 +305,33 @@ std::string TextureNameOf(const cgltf_data* data, const cgltf_primitive& primiti
             }
         }
     }
-    return {};
+    const cgltf_image* image = BaseColorImageOf(primitive.material);
+    if (!image || image->buffer_view || !image->uri)
+    {
+        return {};
+    }
+    const std::string uri = DecodedUri(image->uri);
+    const std::size_t slash = uri.find_last_of("/\\");
+    const std::string file = slash == std::string::npos ? uri : uri.substr(slash + 1);
+    const std::optional<std::wstring> asked = Render::Textures::AskedNameOf(Core::Text::FromUtf8(file));
+    return asked ? Core::Text::ToUtf8(asked->c_str()) : std::string();
 }
 
-// The image of a primitive's base colour texture when the file carries it
-// (a buffer view, not an external file), else nullptr.
-const cgltf_image* EmbeddedBaseColorImageOf(const cgltf_primitive& primitive)
-{
-    const cgltf_material* material = primitive.material;
-    if (!material || !material->has_pbr_metallic_roughness)
-    {
-        return nullptr;
-    }
-    const cgltf_texture* texture = material->pbr_metallic_roughness.base_color_texture.texture;
-    if (!texture || !texture->image || !texture->image->buffer_view)
-    {
-        return nullptr;
-    }
-    return texture->image;
-}
-
-// The material's embedded normal map and its scale; image nullptr when it has none.
-struct EmbeddedNormalMap
+// The material's normal map and its scale; image nullptr when it has none.
+struct NormalMapImage
 {
     const cgltf_image* image = nullptr;
     float scale = 1.f;
 };
 
-EmbeddedNormalMap EmbeddedNormalMapOf(const cgltf_primitive& primitive)
+NormalMapImage NormalMapImageOf(const cgltf_material* material)
 {
-    const cgltf_material* material = primitive.material;
     if (!material)
     {
         return {};
     }
-    const cgltf_texture* texture = material->normal_texture.texture;
-    if (!texture || !texture->image || !texture->image->buffer_view)
-    {
-        return {};
-    }
-    return {texture->image, material->normal_texture.scale};
+    const cgltf_image* image = UsableImage(material->normal_texture.texture);
+    return image ? NormalMapImage{image, material->normal_texture.scale} : NormalMapImage{};
 }
 
 // Every component of an accessor as floats (sparse data applied, normalised
@@ -327,6 +374,26 @@ struct MeshPart
     std::vector<std::array<int, 3>> triangles; // mesh vertices
 };
 
+// The part name of each mesh: its primitive's material name, else the default from its texture (DefaultPartNames).
+std::vector<std::string> PartNamesOf(const std::vector<MeshPart>& parts)
+{
+    std::vector<std::string> textures;
+    textures.reserve(parts.size());
+    for (const MeshPart& part : parts)
+    {
+        textures.push_back(part.texture);
+    }
+    std::vector<std::string> names = DefaultPartNames(textures);
+    for (std::size_t i = 0; i < parts.size(); ++i)
+    {
+        if (const std::string_view material = MaterialNameOf(*parts[i].primitive); !material.empty())
+        {
+            names[i] = material;
+        }
+    }
+    return names;
+}
+
 // A primitive's vertex data, read once.
 struct PrimitiveData
 {
@@ -344,10 +411,11 @@ class Loader
 {
 public:
     Loader(BMD& model, const std::filesystem::path& file, const std::map<int, Data::Models::ActionClip>& actions,
-           const Data::Models::LodSettings& lod)
+           const Data::Models::LodSettings& lod, bool ownFile)
         : model_(model), file_(file), actions_(actions)
     {
         skinned_->lodSettings = lod;
+        skinned_->ownFile = ownFile;
     }
 
     bool Load(std::string& reason)
@@ -392,6 +460,24 @@ private:
             return false;
         }
         data_.reset(data);
+        // cgltf leaves JSON escapes in names; a BMD bone name may hold a backslash or a tab.
+        for (cgltf_size i = 0; i < data->nodes_count; ++i)
+        {
+            if (data->nodes[i].name)
+            {
+                cgltf_decode_string(data->nodes[i].name);
+                ToBmdBytes(data->nodes[i].name);
+            }
+        }
+        // Material names are part names, held as texture names are.
+        for (cgltf_size i = 0; i < data->materials_count; ++i)
+        {
+            if (data->materials[i].name)
+            {
+                cgltf_decode_string(data->materials[i].name);
+                ToBmdBytes(data->materials[i].name);
+            }
+        }
         // The file is self-contained: no buffer is read from another file or a data URI.
         for (cgltf_size i = 0; i < data->buffers_count; ++i)
         {
@@ -490,7 +576,10 @@ private:
         for (size_t i = 0; i < jointCount; ++i)
         {
             const cgltf_node* node = skin_->joints[i];
-            if (!skinJoints.emplace(node, i).second || !skinJointOfName.emplace(NodeName(node), i).second)
+            // Joints are matched to a BMD's bones by name; without a BMD, names may repeat as in a BMD
+            // (FindBone takes the first).
+            if (!skinJoints.emplace(node, i).second ||
+                (!skinJointOfName.emplace(NodeName(node), i).second && model_.NumBones > 0))
             {
                 reason = "joint name \"" + NodeName(node) + "\" occurs more than once";
                 return false;
@@ -696,6 +785,37 @@ private:
         }
     }
 
+    // A clip converted from a BMD names the MU key of each of its keys (extras source_keys, bmd_keys); every channel
+    // must then have one key per entry, or the clip is sampled by time.
+    void ReadMuKeys(const cgltf_animation& animation, Clip& clip) const
+    {
+        const auto extras = Extras(data_.get(), animation.extras);
+        if (!extras || !extras->contains("source_keys") || !(*extras)["source_keys"].is_array())
+            return;
+        const auto& sourceKeys = (*extras)["source_keys"];
+        const int muKeyCount = extras->value("bmd_keys", 0);
+        if (muKeyCount <= 0)
+            return;
+        for (const JointTrack& track : clip.joints)
+        {
+            for (const Channel* channel : {&track.translation, &track.rotation})
+            {
+                if (!channel->Empty() && channel->times.size() != sourceKeys.size())
+                    return;
+            }
+        }
+        std::vector<int> clipKeyOfMuKey(static_cast<size_t>(muKeyCount), -1);
+        for (size_t clipKey = 0; clipKey < sourceKeys.size(); ++clipKey)
+        {
+            if (!sourceKeys[clipKey].is_number_integer())
+                return;
+            const int muKey = sourceKeys[clipKey].get<int>();
+            if (muKey >= 0 && muKey < muKeyCount && clipKeyOfMuKey[static_cast<size_t>(muKey)] < 0)
+                clipKeyOfMuKey[static_cast<size_t>(muKey)] = static_cast<int>(clipKey);
+        }
+        clip.clipKeyOfMuKey = std::move(clipKeyOfMuKey);
+    }
+
     bool ReadClips(std::string& reason)
     {
         const size_t jointCount = skinned_->joints.size();
@@ -712,6 +832,7 @@ private:
                     return false;
                 }
             }
+            ReadMuKeys(animation, clip);
             skinned_->clips.push_back(std::move(clip));
         }
 
@@ -805,7 +926,13 @@ private:
             reason = "a mesh has a negative weight";
             return false;
         }
-        if (EmbeddedNormalMapOf(primitive).image && !ReadTangents(primitive, vertexCount, out, reason))
+        // A normal map, of the default material or of a variant's, needs the tangents.
+        bool normalMapped = NormalMapImageOf(primitive.material).image != nullptr;
+        for (cgltf_size m = 0; m < primitive.mappings_count; ++m)
+        {
+            normalMapped = normalMapped || NormalMapImageOf(primitive.mappings[m].material).image != nullptr;
+        }
+        if (normalMapped && !ReadTangents(primitive, vertexCount, out, reason))
         {
             return false;
         }
@@ -909,6 +1036,34 @@ private:
         finishPart();
     }
 
+    // The file's attachment points: a node "attach.<role>" whose parent is a joint names the bone the role hangs
+    // from. An offset on the node isn't read yet, so such a node is left out rather than placed wrong.
+    std::vector<std::pair<std::string, short>> AttachmentsOf() const
+    {
+        constexpr std::string_view prefix = "attach.";
+        std::vector<std::pair<std::string, short>> roles;
+        for (cgltf_size n = 0; n < data_->nodes_count; ++n)
+        {
+            const cgltf_node& node = data_->nodes[n];
+            const std::string name = NodeName(&node);
+            if (!name.starts_with(prefix) || name.size() == prefix.size() || jointOfNode_.contains(&node))
+            {
+                continue;
+            }
+            const auto joint = jointOfNode_.find(node.parent);
+            if (joint == jointOfNode_.end() || node.has_translation || node.has_rotation || node.has_scale ||
+                node.has_matrix || node.mesh)
+            {
+                MU_LOG_WARN(mu::log::Get("render"),
+                            "Model file {}: \"{}\" is left out; an attachment point is a plain node below a joint.",
+                            file_.generic_string(), name);
+                continue;
+            }
+            roles.emplace_back(name.substr(prefix.size()), static_cast<short>(joint->second));
+        }
+        return roles;
+    }
+
     // The primitives of the mesh nodes of LOD `lod`; false when a node breaks the conventions.
     bool LodPrimitives(int lod, std::vector<const cgltf_primitive*>& primitives, std::string& reason) const
     {
@@ -1002,6 +1157,11 @@ private:
         {
             return false;
         }
+        // A BMD may hold bones only (effects read their positions); a model without a BMD may too.
+        if (primitives.empty() && model_.NumBones == 0)
+        {
+            return true;
+        }
         if (primitives.empty())
         {
             reason = "it has no LOD 0 mesh";
@@ -1084,8 +1244,9 @@ private:
         return out;
     }
 
-    // The index in SkinnedModel::images of an embedded image, copied there on first use.
-    int EmbeddedImageIndex(const cgltf_image* image, std::unordered_map<const cgltf_image*, int>& indices) const
+    // The index in SkinnedModel::images of an image, copied there on first use; -1 for none, or for a link that
+    // leads to no texture (logged once, its meshes keep the texture they have).
+    int ImageIndex(const cgltf_image* image, std::unordered_map<const cgltf_image*, int>& indices) const
     {
         if (!image)
         {
@@ -1096,28 +1257,59 @@ private:
         {
             return found->second;
         }
-        const cgltf_buffer_view* view = image->buffer_view;
-        const auto* bytes = view->data           ? static_cast<const std::uint8_t*>(view->data)
-                            : view->buffer->data ? static_cast<const std::uint8_t*>(view->buffer->data) + view->offset
-                                                 : nullptr;
-        EmbeddedImage embedded;
-        embedded.name = image->name ? image->name : "image" + std::to_string(image - data_->images);
-        embedded.mimeType = image->mime_type ? image->mime_type : "";
-        if (bytes)
+        ModelImage copied;
+        copied.name = image->name ? image->name : "image" + std::to_string(image - data_->images);
+        copied.mimeType = image->mime_type ? image->mime_type : "";
+        if (const cgltf_buffer_view* view = image->buffer_view)
         {
-            embedded.bytes.assign(bytes, bytes + view->size);
+            const auto* bytes = view->data ? static_cast<const std::uint8_t*>(view->data)
+                                : view->buffer->data
+                                    ? static_cast<const std::uint8_t*>(view->buffer->data) + view->offset
+                                    : nullptr;
+            if (bytes)
+            {
+                copied.bytes.assign(bytes, bytes + view->size);
+            }
+        }
+        else
+        {
+            std::string reason;
+            std::optional<std::wstring> file = LinkedTextureOf(file_, image->uri, reason);
+            if (!file)
+            {
+                MU_LOG_WARN(mu::log::Get("render"), "Image {} of {} is not used, {} ({}).", copied.name,
+                            file_.generic_string(), reason, image->uri);
+                indices.emplace(image, -1);
+                return -1;
+            }
+            copied.file = std::move(*file);
         }
         const int index = static_cast<int>(skinned_->images.size());
-        skinned_->images.push_back(std::move(embedded));
+        skinned_->images.push_back(std::move(copied));
         indices.emplace(image, index);
         return index;
     }
 
-    // A primitive's normal map, its image copied into SkinnedModel::images on first use.
-    NormalMap NormalMapOf(const cgltf_primitive& primitive, std::unordered_map<const cgltf_image*, int>& indices) const
+    // A material's images, copied into SkinnedModel::images on first use.
+    MeshMaterial MaterialOf(const cgltf_material* material, std::unordered_map<const cgltf_image*, int>& indices) const
     {
-        const EmbeddedNormalMap map = EmbeddedNormalMapOf(primitive);
-        return {EmbeddedImageIndex(map.image, indices), map.scale};
+        const NormalMapImage normal = NormalMapImageOf(material);
+        return {ImageIndex(BaseColorImageOf(material), indices), {ImageIndex(normal.image, indices), normal.scale}};
+    }
+
+    // Records the materials the file's variants give mesh `mesh` of LOD `lod` (MaterialVariant), from its
+    // primitive's KHR_materials_variants mappings.
+    void AddVariantMaterials(const cgltf_primitive& primitive, int lod, int mesh,
+                             std::unordered_map<const cgltf_image*, int>& indices) const
+    {
+        for (cgltf_size m = 0; m < primitive.mappings_count; ++m)
+        {
+            const cgltf_material_mapping& mapping = primitive.mappings[m];
+            if (mapping.variant < skinned_->variants.size())
+            {
+                skinned_->variants[mapping.variant].meshes[{lod, mesh}] = MaterialOf(mapping.material, indices);
+            }
+        }
     }
 
     // The coarser LODs' meshes into SkinnedModel::lods.
@@ -1147,8 +1339,10 @@ private:
                 }
                 mesh.triangles = part.triangles;
                 mesh.texture = part.texture;
-                mesh.image = EmbeddedImageIndex(EmbeddedBaseColorImageOf(*part.primitive), imageIndices);
-                mesh.normalMap = NormalMapOf(*part.primitive, imageIndices);
+                const MeshMaterial material = MaterialOf(part.primitive->material, imageIndices);
+                mesh.image = material.image;
+                mesh.normalMap = material.normalMap;
+                AddVariantMaterials(*part.primitive, static_cast<int>(lod) + 1, static_cast<int>(i), imageIndices);
             }
         }
     }
@@ -1174,13 +1368,27 @@ private:
                 }
                 continue;
             }
-            std::snprintf(bone.Name, sizeof(bone.Name), "%s", source.name.c_str());
             bone.Parent = static_cast<short>(source.parent);
-            bone.Dummy = 0;
-            // Keys like a BMD bone's, all the rest pose, for code that reads a
-            // bone's keys (the pose itself comes from the clips).
+            // A model without a BMD: joint i named dummy<i> at the root is BMD bone i's dummy (FORMAT.md).
+            bone.Dummy = muBones == 0 && source.parent < 0 && source.name == "dummy" + std::to_string(joint);
+            if (bone.Dummy)
+            {
+                // No keys, as BMD::Release frees a dummy's array but not its keys.
+                bone.BoneMatrixes = new BoneMatrix_t[std::max<short>(model_.NumActions, 1)]();
+                continue;
+            }
+            std::snprintf(bone.Name, sizeof(bone.Name), "%s", source.name.c_str());
+            // Keys like a BMD bone's for code that reads a bone's keys (the pose itself comes from the clips): a clip
+            // of MU keys gives each key; otherwise, or for a joint without a channel, the rest value.
             vec3_t restAngles;
             QuaternionAngles(source.rest.rotation, restAngles);
+            const auto channelKey = [](const Clip& clip, const Channel& channel, int key, int width) -> const float*
+            {
+                if (channel.Empty() || key >= static_cast<int>(clip.clipKeyOfMuKey.size()) ||
+                    clip.clipKeyOfMuKey[static_cast<size_t>(key)] < 0)
+                    return nullptr;
+                return &channel.values[static_cast<size_t>(clip.clipKeyOfMuKey[static_cast<size_t>(key)] * width)];
+            };
             bone.BoneMatrixes = new BoneMatrix_t[std::max<short>(model_.NumActions, 1)]();
             for (int action = 0; action < model_.NumActions; ++action)
             {
@@ -1193,11 +1401,34 @@ private:
                 matrices.Position = new vec3_t[keys];
                 matrices.Rotation = new vec3_t[keys];
                 matrices.Quaternion = new vec4_t[keys];
+                const int clipIndex = action < static_cast<int>(skinned_->actionClips.size())
+                                          ? skinned_->actionClips[static_cast<size_t>(action)]
+                                          : -1;
+                const Clip* clip = clipIndex >= 0 ? &skinned_->clips[static_cast<size_t>(clipIndex)] : nullptr;
+                const JointTrack* track = clip ? &clip->joints[static_cast<size_t>(joint)] : nullptr;
                 for (int key = 0; key < keys; ++key)
                 {
-                    std::copy(source.rest.position.begin(), source.rest.position.end(), matrices.Position[key]);
-                    VectorCopy(restAngles, matrices.Rotation[key]);
-                    std::copy(source.rest.rotation.begin(), source.rest.rotation.end(), matrices.Quaternion[key]);
+                    const float* position = clip && track ? channelKey(*clip, track->translation, key, 3) : nullptr;
+                    const float* rotation = clip && track ? channelKey(*clip, track->rotation, key, 4) : nullptr;
+                    if (position)
+                    {
+                        VectorCopy(position, matrices.Position[key]);
+                    }
+                    else
+                    {
+                        std::copy(source.rest.position.begin(), source.rest.position.end(), matrices.Position[key]);
+                    }
+                    if (rotation)
+                    {
+                        const Quaternion keyRotation{rotation[0], rotation[1], rotation[2], rotation[3]};
+                        std::copy(keyRotation.begin(), keyRotation.end(), matrices.Quaternion[key]);
+                        QuaternionAngles(keyRotation, matrices.Rotation[key]);
+                    }
+                    else
+                    {
+                        VectorCopy(restAngles, matrices.Rotation[key]);
+                        std::copy(source.rest.rotation.begin(), source.rest.rotation.end(), matrices.Quaternion[key]);
+                    }
                 }
             }
         }
@@ -1211,6 +1442,13 @@ private:
         skinned_->meshNormalMaps.assign(meshCount, NormalMap{});
         skinned_->meshNormalTextures.assign(meshCount, BITMAP_UNKNOWN);
         std::unordered_map<const cgltf_image*, int> imageIndices;
+        // KHR_materials_variants: the variants by name (an unnamed one "variant<index>"); the meshes fill them.
+        skinned_->variants.resize(data_->variants_count);
+        for (cgltf_size v = 0; v < data_->variants_count; ++v)
+        {
+            skinned_->variants[v].name =
+                data_->variants[v].name ? data_->variants[v].name : "variant" + std::to_string(v);
+        }
         for (int i = 0; i < meshCount; ++i)
         {
             const MeshPart& part = parts_[i];
@@ -1263,8 +1501,10 @@ private:
             }
 
             std::snprintf(textures[i].FileName, sizeof(textures[i].FileName), "%s", part.texture.c_str());
-            skinned_->meshImages[i] = EmbeddedImageIndex(EmbeddedBaseColorImageOf(*part.primitive), imageIndices);
-            skinned_->meshNormalMaps[i] = NormalMapOf(*part.primitive, imageIndices);
+            const MeshMaterial material = MaterialOf(part.primitive->material, imageIndices);
+            skinned_->meshImages[i] = material.image;
+            skinned_->meshNormalMaps[i] = material.normalMap;
+            AddVariantMaterials(*part.primitive, 0, static_cast<int>(i), imageIndices);
             TextureScriptParsing script;
             mesh.m_csTScript = nullptr;
             if (script.parsingTScriptA(textures[i].FileName))
@@ -1295,27 +1535,30 @@ private:
         model_.Textures = textures;
         model_.IndexTexture = textureIndices;
         model_.NumMeshs = static_cast<short>(meshCount);
+        model_.SetPartNames(PartNamesOf(parts_));
+        model_.Attachments = AttachmentsOf();
         model_.CreateBoundingBox();
         ApplyCoarserLods(imageIndices);
         skinned_->ComputeRestBounds();
         model_.GltfModel = std::move(skinned_);
     }
 };
-} // namespace
 
-bool LoadGlbIntoBmd(BMD& model, const std::filesystem::path& file,
-                    const std::map<int, Data::Models::ActionClip>& actions, std::string& reason,
-                    const Data::Models::LodSettings& lod)
+bool LoadIntoBmd(BMD& model, const std::filesystem::path& file, const std::map<int, Data::Models::ActionClip>& actions,
+                 std::string& reason, const Data::Models::LodSettings& lod, bool ownFile)
 {
     reason.clear();
+    // A model opened from its own file is still the original: replaceable like its BMD, only once.
+    const SkinnedModel* skinned = SkinnedModelOf(model);
+    const bool replaced = model.GltfModel && (skinned == nullptr || !skinned->ownFile);
     if (!model.m_bCompletedAlloc || !model.Bones || !model.Actions || model.SharesData() ||
-        model.GetDataUserCount() > 1 || model.GltfModel)
+        model.GetDataUserCount() > 1 || replaced)
     {
         reason = "the model is not a BMD of its own, opened and not yet replaced";
     }
     else
     {
-        Loader loader(model, file, actions, lod);
+        Loader loader(model, file, actions, lod, ownFile);
         if (loader.Load(reason))
         {
             return true;
@@ -1324,4 +1567,158 @@ bool LoadGlbIntoBmd(BMD& model, const std::filesystem::path& file,
     MU_LOG_WARN(mu::log::Get("render"), "Model file {} is not used, {}; the BMD stays.", file.generic_string(), reason);
     return false;
 }
+} // namespace
+
+std::optional<std::wstring> LinkedTextureOf(const std::filesystem::path& modelFile, const char* uri,
+                                            std::string& reason)
+{
+    const std::string decoded = DecodedUri(uri);
+    if (decoded.empty() || decoded.find(':') != std::string::npos || decoded.front() == '/' || decoded.front() == '\\')
+    {
+        reason = "its uri is no relative path";
+        return std::nullopt;
+    }
+    std::string relative = decoded;
+    std::replace(relative.begin(), relative.end(), '\\', '/');
+    // Game paths name folders with '\', which is no separator outside Windows.
+    std::wstring model = modelFile.wstring();
+    std::replace(model.begin(), model.end(), L'\\', L'/');
+    const std::filesystem::path linked =
+        (std::filesystem::path(model).parent_path() /
+         std::filesystem::path(std::u8string(reinterpret_cast<const char8_t*>(relative.data()), relative.size())))
+            .lexically_normal();
+    if (modelFile.is_relative() && (linked.empty() || *linked.begin() == ".."))
+    {
+        reason = "its uri leads out of the game's files";
+        return std::nullopt;
+    }
+    std::wstring file = linked.wstring();
+    std::replace(file.begin(), file.end(), L'/', L'\\');
+    std::optional<std::wstring> asked = Render::Textures::AskedNameOf(file);
+    if (!asked)
+    {
+        reason = "it links a file that is no texture (.jpg, .png, .OZJ or .OZT)";
+    }
+    return asked;
+}
+
+bool LoadGlbIntoBmd(BMD& model, const std::filesystem::path& file,
+                    const std::map<int, Data::Models::ActionClip>& actions, std::string& reason,
+                    const Data::Models::LodSettings& lod)
+{
+    return LoadIntoBmd(model, file, actions, reason, lod, false);
+}
+int ClipKeysOfLength(float seconds, bool lockPositions, bool held)
+{
+    // One MU key per 25 fps reference frame, as the converter spaces them; the inverse of
+    // SkinnedModel::ClipKeyIntervals: a repeating clip spans all its keys, a locked or held one one key fewer.
+    constexpr float MuKeySeconds = 0.04f;
+    const int intervals = static_cast<int>(std::lround(seconds / MuKeySeconds));
+    return std::max(1, intervals + (lockPositions || held ? 1 : 0));
+}
+
+bool LoadGlbAsModel(BMD& model, const std::filesystem::path& file, std::string& reason)
+{
+    reason.clear();
+    // The clips say what the BMD's actions said: one clip "actionNN" per action, its key count and locked root
+    // in the clip's extras (bmd_keys, lock_positions, bmd_positions). A clip made elsewhere is timed by its length
+    // (ClipKeysOfLength), whatever rate it was sampled at.
+    const std::string bytes = Content::ReadFile(file).value_or(std::string());
+    cgltf_options options{};
+    cgltf_data* parsed = nullptr;
+    if (cgltf_parse(&options, bytes.data(), bytes.size(), &parsed) != cgltf_result_success)
+    {
+        reason = "it is no glTF file that can be read";
+        MU_LOG_WARN(mu::log::Get("render"), "Model file {} is not used, {}.", file.generic_string(), reason);
+        return false;
+    }
+    const std::unique_ptr<cgltf_data, CgltfDeleter> data(parsed);
+    struct ClipFacts
+    {
+        int keys = 0;
+        bool locked = false;
+        std::vector<std::array<float, 3>> positions;
+    };
+    std::map<int, ClipFacts> clips;
+    for (cgltf_size i = 0; i < data->animations_count; ++i)
+    {
+        const cgltf_animation& animation = data->animations[i];
+        int action = -1;
+        if (!animation.name || std::sscanf(animation.name, "action%d", &action) != 1 || action < 0 || action >= 1000)
+            continue;
+        ClipFacts facts;
+        // The clip's length: glTF gives every sampler's input its largest time (the buffers aren't read yet).
+        float length = 0.f;
+        for (cgltf_size s = 0; s < animation.samplers_count; ++s)
+        {
+            const cgltf_accessor* input = animation.samplers[s].input;
+            if (input && input->has_max)
+                length = std::max(length, input->max[0]);
+        }
+        const auto extras = Extras(data.get(), animation.extras);
+        facts.locked = extras && extras->value("lock_positions", false);
+        facts.keys = ClipKeysOfLength(length, facts.locked, extras && !extras->value("loops", true));
+        if (extras)
+        {
+            facts.keys = extras->value("bmd_keys", facts.keys);
+            if (const auto positions = extras->find("bmd_positions");
+                positions != extras->end() && positions->is_array())
+                for (const auto& p : *positions)
+                    if (p.is_array() && p.size() == 3)
+                        facts.positions.push_back({p[0].get<float>(), p[1].get<float>(), p[2].get<float>()});
+        }
+        clips[action] = std::move(facts);
+    }
+    if (clips.empty())
+    {
+        reason = "it has no clip named actionNN";
+        MU_LOG_WARN(mu::log::Get("render"), "Model file {} is not used, {}.", file.generic_string(), reason);
+        return false;
+    }
+
+    // A model of no bones and no meshes, whose actions come from the clips; the joints and meshes follow.
+    model.Release();
+    const short actions = static_cast<short>(clips.rbegin()->first + 1);
+    model.Actions = new Action_t[actions]();
+    model.NumActions = actions;
+    for (const auto& [action, facts] : clips)
+    {
+        Action_t& a = model.Actions[action];
+        a.NumAnimationKeys = static_cast<short>(facts.keys);
+        a.LockPositions = facts.locked && static_cast<int>(facts.positions.size()) == facts.keys && facts.keys > 0;
+        if (a.LockPositions)
+        {
+            a.Positions = new vec3_t[facts.keys];
+            for (int key = 0; key < facts.keys; ++key)
+                VectorCopy(facts.positions[key].data(), a.Positions[key]);
+        }
+    }
+    model.Bones = new Bone_t[1]();
+    model.NumBones = 0;
+    model.Meshs = new Mesh_t[1]();
+    model.NumMeshs = 0;
+    model.Textures = new Texture_t[1]();
+    model.IndexTexture = new GLuint[1]();
+    std::snprintf(model.Name, sizeof(model.Name), "%s", file.stem().string().c_str());
+    // The BMD's own model name, when the converter kept it.
+    if (const auto extras = Extras(data.get(), data->asset.extras);
+        extras && extras->contains("mu") && (*extras)["mu"].value("name", "").size() > 0)
+    {
+        std::string name = (*extras)["mu"].value("name", "");
+        ToBmdBytes(name.data());
+        std::snprintf(model.Name, sizeof(model.Name), "%s", name.c_str());
+    }
+    // As BMD::Open2 ends: no head bone or stream mesh unless the model entry names one.
+    model.Init(false);
+    model.m_bCompletedAlloc = true;
+    if (LoadIntoBmd(model, file, {}, reason, {}, true))
+    {
+        // The bones Open2 finds by name once a BMD's bones are read.
+        model.FindNamedBones();
+        return true;
+    }
+    model.Release();
+    return false;
+}
+
 } // namespace Render::Models::Gltf

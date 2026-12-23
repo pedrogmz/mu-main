@@ -48,6 +48,7 @@
 #include "GameLogic/Items/TransformationRing.h"
 #include "Render/Items/ItemDisplay.h"
 #include "Render/Items/LookDrawing.h"
+#include "Render/Items/ScopedItemDrawScale.h"
 #include <chrono>
 #include <cstring>
 #include "Data/GameData/ItemData/ItemModelSlots.h"
@@ -763,11 +764,11 @@ bool CanEquipItemInfoRow(const int (&row)[_COLUMN_TYPE_COUNT], const ItemInfoHer
 ItemInfoHeroStats GetItemInfoHeroStats()
 {
     return {static_cast<WORD>(gCharacterManager.GetHeroTotalLevel()),
-            static_cast<WORD>(CharacterAttribute->Strength + CharacterAttribute->AddStrength),
-            static_cast<WORD>(CharacterAttribute->Dexterity + CharacterAttribute->AddDexterity),
-            static_cast<WORD>(CharacterAttribute->Energy + CharacterAttribute->AddEnergy),
-            static_cast<WORD>(CharacterAttribute->Vitality + CharacterAttribute->AddVitality),
-            static_cast<WORD>(CharacterAttribute->Charisma + CharacterAttribute->AddCharisma)};
+            CharacterAttribute->Strength + CharacterAttribute->AddStrength,
+            CharacterAttribute->Dexterity + CharacterAttribute->AddDexterity,
+            CharacterAttribute->Energy + CharacterAttribute->AddEnergy,
+            CharacterAttribute->Vitality + CharacterAttribute->AddVitality,
+            CharacterAttribute->Charisma + CharacterAttribute->AddCharisma};
 }
 
 // Not cached per item: the levels the hero can equip follow the hero's level and stats, and the
@@ -3241,6 +3242,13 @@ namespace
 // Degrees per millisecond of WorldTime.
 constexpr float GambleItemTurnSpeed = 0.2f;
 constexpr float SelectedItemTurnSpeed = 0.45f;
+
+// The item's display offset at the item draw scale (Render::Items::ScopedItemDrawScale): an item drawn larger or
+// smaller keeps its place on its anchor.
+std::array<float, 3> ScaledDisplayOffset(const std::array<float, 3>& offset, float drawScale)
+{
+    return {offset[0] * drawScale, offset[1] * drawScale, offset[2] * drawScale};
+}
 } // namespace
 
 void RenderObjectScreen(int Type, int ItemLevel, int excellentFlags, int ancientDiscriminator, vec3_t Target,
@@ -3283,7 +3291,10 @@ void RenderObjectScreen(int Type, int ItemLevel, int excellentFlags, int ancient
         ItemLevel = 0;
     }
 
-    VectorAdd(Position, display.offset.data(), Position);
+    const float drawScale = Render::Items::ItemDrawScale();
+    Scale *= drawScale;
+    const std::array<float, 3> offset = ScaledDisplayOffset(display.offset, drawScale);
+    VectorAdd(Position, offset.data(), Position);
 
     const vec3_t headAngle = {0.f, 0.f, 0.f};
     b->Animation(BoneTransform, 0.f, 0.f, 0, angle, headAngle, false, false);

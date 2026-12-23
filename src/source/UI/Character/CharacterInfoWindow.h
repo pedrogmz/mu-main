@@ -1,6 +1,5 @@
 #pragma once
 
-#include <cstdint>
 #include <vector>
 
 #include "UI/Core/WindowObject.h"
@@ -128,7 +127,6 @@ namespace mu::ui::window
         void BuildSubjectTexts();
         void BuildTableTexts();
         void BuildAttributeLines();
-        std::uint16_t GetBaseStatValue(int stat) const;
         // The critical damage rate's line under the strength's lines and the damage line's colour while the hero's
         // own Increase Critical Damage is on.
         void BuildCriticalHits();

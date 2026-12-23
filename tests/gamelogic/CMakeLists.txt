@@ -1,10 +1,4 @@
 mu_add_test(
-    NAME test_character_stat_caps
-    SOURCES
-        test_character_stat_caps.cpp
-)
-
-mu_add_test(
     NAME test_boid_steering
     SOURCES
         test_boid_steering.cpp
@@ -304,6 +298,15 @@ mu_add_test(
     NAME mix_preview_tests
     SOURCES
         test_mix_preview.cpp
+    LINK_LIBS
+        MuClient
+)
+
+mu_add_test(
+    NAME test_hero_base_stats
+    SOURCES
+        test_hero_base_stats.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
     LINK_LIBS
         MuClient
 )

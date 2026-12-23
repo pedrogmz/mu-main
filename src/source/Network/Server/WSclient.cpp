@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "Core/Platform/Quit.h"
 #include "Core/Utilities/Random.h"
+#include "UI/Core/UiExtension.h"
 #include "GameLogic/Buffs/PartyBuffs.h"
 #include "App/Control/ControlTaps.h"
 #include "Audio/SkillCastSounds.h"
@@ -59,7 +60,6 @@
 
 #include "Audio/DSPlaySound.h"
 
-#include "GameLogic/Character/CharacterStatCaps.h"
 #include "GameLogic/Events/MatchEvent.h"
 #include "GameLogic/Monsters/MonsterAttackPlay.h"
 #include "GameLogic/Monsters/MonsterFacing.h"
@@ -154,8 +154,7 @@ using namespace mu::ui::window;
 #include "Data/GameData/ItemData/ItemModelSlots.h"
 #include "GameLogic/Skills/SkillHotkeyConfiguration.h"
 #include "Network/RoundTripMeter.h"
-
-namespace StatCaps = GameLogic::Character;
+#include "Render/Effects/Systems/GameSystems.h"
 
 #define MAX_DEBUG_MAX 10
 
@@ -1555,6 +1554,7 @@ static void FinishJoinMapServer(CHARACTER* c, BYTE posX, BYTE posY, BYTE angle, 
     // the queue while the map loaded), so its settings are saved a moment after
     // this, too.
     SetJoinedMapServer();
+    UI::Options::ReportKeysMovedAtLoad();
 
     g_ConsoleDebug->Write(MCD_RECEIVE, L"0x03 [ReceiveJoinMapServer]");
 }
@@ -1776,6 +1776,7 @@ void ReceiveMagicList(const BYTE* ReceiveBuffer)
         auto Data2 = (LPPRECEIVE_MAGIC_LIST)(ReceiveBuffer + Offset);
         CharacterAttribute->Skill[Data2->Index] = (ActionSkillType)Data2->Type;
         CharacterAttribute->SkillLevel[Data2->Index] = Data2->Level;
+        mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::SkillAdded});
     }
     else if (Data->ListType == 0x02)
     {
@@ -3354,7 +3355,11 @@ void ReceiveCreateMonsterViewport(const BYTE* ReceiveBuffer)
             c->Movement = false;
         }
 
-        Offset += (sizeof(PCREATE_MONSTER) - (sizeof(BYTE) * (MAX_BUFF_SLOT_INDEX - Data2->s_BuffCount)));
+        const std::size_t entryLength =
+            sizeof(PCREATE_MONSTER) - (sizeof(BYTE) * (MAX_BUFF_SLOT_INDEX - Data2->s_BuffCount));
+        RespawnFromEntry<PCREATE_MONSTER>(Key, ReceiveBuffer, Offset, entryLength, [](const std::vector<BYTE>& packet)
+                                          { ReceiveCreateMonsterViewport(packet.data()); });
+        Offset += static_cast<int>(entryLength);
     }
 }
 
@@ -4594,6 +4599,7 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
 
         sc->SkillSuccess = (Success != 0);
         sc->Skill = MagicNumber;
+        Render::Effects::Systems::PlaySkillCue(MagicNumber, Data::Effects::Cues::CuePhase::Cast, so, to);
     }
     switch (MagicNumber)
     {
@@ -5615,6 +5621,7 @@ BOOL ReceiveMagicContinue(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
         const vec3_t aimedAt{aimedX, aimedY, RequestTerrainHeight(aimedX, aimedY)};
         Render::SkillVisuals::Play(MagicNumber, sc, nullptr, aimedAt);
     }
+    Render::Effects::Systems::PlaySkillCue(MagicNumber, Data::Effects::Cues::CuePhase::Cast, so, nullptr);
 
     if (so->Type == MODEL_PLAYER)
     {
@@ -7234,6 +7241,7 @@ void ReceiveRepair(const BYTE* ReceiveBuffer)
         CharacterMachine->CalculateAll();
         if (GameLogic::Items::HeroPendingRepair().TakeZenAnswer())
             PlayBuffer(SOUND_REPAIR);
+        mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::RepairAnswered});
     }
 
     g_ConsoleDebug->Write(MCD_RECEIVE, L"0x34 [ReceiveRepair(%d)]", Data->Gold);
@@ -7317,21 +7325,21 @@ void ReceiveAddPoint(const BYTE* ReceiveBuffer)
         switch (Data->Result & 0xf)
         {
         case 0:
-            CharacterAttribute->Strength = StatCaps::AddStatValue(CharacterAttribute->Strength, 1);
+            CharacterAttribute->Strength++;
             break;
         case 1:
-            CharacterAttribute->Dexterity = StatCaps::AddStatValue(CharacterAttribute->Dexterity, 1);
+            CharacterAttribute->Dexterity++;
             break;
         case 2:
-            CharacterAttribute->Vitality = StatCaps::AddStatValue(CharacterAttribute->Vitality, 1);
+            CharacterAttribute->Vitality++;
             CharacterAttribute->LifeMax = Data->Max;
             break;
         case 3:
-            CharacterAttribute->Energy = StatCaps::AddStatValue(CharacterAttribute->Energy, 1);
+            CharacterAttribute->Energy++;
             CharacterAttribute->ManaMax = Data->Max;
             break;
         case 4:
-            CharacterAttribute->Charisma = StatCaps::AddStatValue(CharacterAttribute->Charisma, 1);
+            CharacterAttribute->Charisma++;
             break;
         }
         CharacterAttribute->SkillManaMax = Data->SkillManaMax;
@@ -7352,19 +7360,19 @@ void ReceiveAddPointExtended(const BYTE* ReceiveBuffer)
     switch (Data->StatType)
     {
     case 0:
-        CharacterAttribute->Strength = StatCaps::AddStatValue(CharacterAttribute->Strength, Data->AddedAmount);
+        CharacterAttribute->Strength += Data->AddedAmount;
         break;
     case 1:
-        CharacterAttribute->Dexterity = StatCaps::AddStatValue(CharacterAttribute->Dexterity, Data->AddedAmount);
+        CharacterAttribute->Dexterity += Data->AddedAmount;
         break;
     case 2:
-        CharacterAttribute->Vitality = StatCaps::AddStatValue(CharacterAttribute->Vitality, Data->AddedAmount);
+        CharacterAttribute->Vitality += Data->AddedAmount;
         break;
     case 3:
-        CharacterAttribute->Energy = StatCaps::AddStatValue(CharacterAttribute->Energy, Data->AddedAmount);
+        CharacterAttribute->Energy += Data->AddedAmount;
         break;
     case 4:
-        CharacterAttribute->Charisma = StatCaps::AddStatValue(CharacterAttribute->Charisma, Data->AddedAmount);
+        CharacterAttribute->Charisma += Data->AddedAmount;
         break;
     }
 
@@ -7379,11 +7387,11 @@ void ReceiveAddPointExtended(const BYTE* ReceiveBuffer)
 void ReceiveSetPointsExtended(const BYTE* ReceiveBuffer)
 {
     auto Data = (LPPRECEIVE_SET_POINTS_EXTENDED)ReceiveBuffer;
-    CharacterAttribute->Strength = StatCaps::ClampStatValue(Data->Strength);
-    CharacterAttribute->Dexterity = StatCaps::ClampStatValue(Data->Dexterity);
-    CharacterAttribute->Vitality = StatCaps::ClampStatValue(Data->Vitality);
-    CharacterAttribute->Energy = StatCaps::ClampStatValue(Data->Energy);
-    CharacterAttribute->Charisma = StatCaps::ClampStatValue(Data->Charisma);
+    CharacterAttribute->Strength = Data->Strength;
+    CharacterAttribute->Dexterity = Data->Dexterity;
+    CharacterAttribute->Vitality = Data->Vitality;
+    CharacterAttribute->Energy = Data->Energy;
+    CharacterAttribute->Charisma = Data->Charisma;
 
     CharacterMachine->CalculateAll();
 
@@ -7424,6 +7432,7 @@ void ReceiveStatsExtended(const BYTE* ReceiveBuffer)
         // The server refused the use of an item (ItemConsumptionFailed). It answers the uses in the order they were
         // sent, so the refusal is the oldest one which waits for an answer.
         EnableUse = 0;
+        mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::ItemUseRefused});
         UI::Inventory::RefusePickedItemUse(GameLogic::Items::HeroPendingItemUses().TakeOldest());
         break;
     default:
@@ -7518,6 +7527,10 @@ void ReceiveDurability(const BYTE* ReceiveBuffer)
     if (pItem)
     {
         // OpenMU answers a repair with the new durability alone, without the zen answer (0x34) (#1304).
+        mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::DurabilityChanged,
+                                    .previousDurability = pItem->Durability,
+                                    .durability = Data->KeyH,
+                                    .causedByUse = Data->KeyL != 0});
         const bool raised = Data->KeyH > pItem->Durability;
         pItem->Durability = Data->KeyH;
         if (!Data->KeyL && raised &&
@@ -7601,7 +7614,7 @@ BOOL ReceiveTrade(const BYTE* ReceiveBuffer, BOOL bEncrypted)
 {
     auto Data = (LPPCHATING)ReceiveBuffer;
     wchar_t requester[MAX_USERNAME_SIZE + 1]{};
-    CMultiLanguage::ConvertFromUtf8(requester, Data->ID);
+    CMultiLanguage::ConvertFromUtf8(requester, Data->ID, MAX_USERNAME_SIZE);
     const bool asked = UI::Trade::RequestReceived(requester);
     App::Control::Events::RecordTradeRequested(Data->ID, asked);
 
@@ -11103,7 +11116,7 @@ namespace
 // The stat a fruit changes and the text which names it.
 struct FruitStat
 {
-    WORD* Value;
+    int* Value;
     const wchar_t* const* Name;
 };
 

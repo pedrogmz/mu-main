@@ -11,17 +11,18 @@
 	transform: scale(calc(1 / var(--root-scale, 1)));
 }
 .tab-row {
-	width: calc(166px * var(--root-scale, 1));
+	width: calc(172px * var(--root-scale, 1));
 	height: calc(22px * var(--root-scale, 1));
 }
 .tab-btn {
 	height: calc(22px * var(--root-scale, 1));
 	line-height: calc(22px * var(--root-scale, 1));
-	font-size: calc(12px * var(--root-scale, 1));
+	/* Modern's size: the two long labels fill their tabs at 11px. */
+	font-size: min(calc(11px * var(--root-scale, 1)), calc(10px * var(--root-scale, 1) * var(--text-scale, 1)));
 }
-.tab-btn-quest { left: 0; width: calc(48px * var(--root-scale, 1)); }
-.tab-btn-jobchange { left: calc(48px * var(--root-scale, 1)); width: calc(48px * var(--root-scale, 1)); }
-.tab-btn-castletemple { left: calc(96px * var(--root-scale, 1)); width: calc(72px * var(--root-scale, 1)); }
+.tab-btn-quest { left: 0; width: calc(34px * var(--root-scale, 1)); }
+.tab-btn-jobchange { left: calc(34px * var(--root-scale, 1)); width: calc(69px * var(--root-scale, 1)); }
+.tab-btn-castletemple { left: calc(103px * var(--root-scale, 1)); width: calc(69px * var(--root-scale, 1)); }
 
 .quest-tab,
 .jobchange-tab,

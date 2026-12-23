@@ -7,17 +7,22 @@
 .guild-name,
 .id-text,
 .level-text,
-.warning-label,
-.notice-line {
+.trade-notice {
 	transform-origin: left top;
 	transform: scale(calc(1 / var(--root-scale, 1)));
 }
 .guild-name { font-size: calc(9px * var(--root-scale, 1)); }
 .id-text-your,
 .id-text-my { font-size: calc(12px * var(--root-scale, 1)); }
+/* .text-fit fits the name to this box. */
+.id-text-your { width: calc(74px * var(--root-scale, 1)); }
 .level-text {
 	width: calc(69px * var(--root-scale, 1));
 	font-size: calc(11px * var(--root-scale, 1));
 }
-.warning-label,
-.notice-line { font-size: calc(7px * var(--root-scale, 1)); }
+/* The three notice lines stack inside it and take its size. */
+.trade-notice {
+	width: calc(140px * var(--root-scale, 1));
+	height: calc(44px * var(--root-scale, 1));
+	font-size: calc(7px * var(--root-scale, 1));
+}

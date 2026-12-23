@@ -36,10 +36,12 @@
 
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "UI/RmlBridge/RmlTheme.h"
+#include "UI/Scaling/UITransform.h"
 #include "Core/Utilities/StringUtils.h"
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/Event.h>
+#include <RmlUi/Core/Property.h>
 
 namespace
 {
@@ -104,6 +106,12 @@ namespace
     constexpr int kDefaultStatHeight = 80;
     constexpr const wchar_t* kDarkLordLeadershipStatValue = L"25";
 
+    // The dialog's size at the original's scale (char_make.rcss).
+    constexpr int kPanelWidth = 454;
+    constexpr int kPanelHeight = 406;
+    // A themed document with this class is laid out in rem, one rem per original pixel, and grows
+    // with the dialog's scale; a theme without it (classic) sizes itself.
+    constexpr const char* kSceneDialogScaleClass = "scene-dialog-scale";
     constexpr int kDescSpriteOffsetY = 355;
     constexpr int kStatSpriteOffsetY = 24;
     constexpr int kDescriptionTextOffsetX = 10;
@@ -251,7 +259,8 @@ void CCharMakeWin::BindRmlModel(Rml::DataModelConstructor& c, CharMakeRmlModel& 
 
 void CCharMakeWin::OnRmlReloaded()
 {
-    SetPosition(m_nOriginX, m_nOriginY);
+    // Another theme may size the dialog differently: centred again for its own size.
+    RefreshLayout();
     UpdateDisplay();
 }
 
@@ -288,6 +297,21 @@ void CCharMakeWin::Release()
     mu::ui::window::CObject::Show(false);
 }
 
+void CCharMakeWin::RefreshLayout()
+{
+    float scale = 1.0f;
+    Rml::ElementDocument* document = m_RmlView.Document();
+    if (document && document->IsClassSet(kSceneDialogScaleClass))
+    {
+        scale = UI::Scaling::SceneDialogScale(static_cast<int>(WindowWidth), static_cast<int>(WindowHeight),
+                                              static_cast<float>(kPanelWidth), static_cast<float>(kPanelHeight));
+        document->SetProperty(Rml::PropertyId::FontSize, Rml::Property(scale, Rml::Unit::PX));
+    }
+    const int width = static_cast<int>(std::lround(kPanelWidth * scale));
+    const int height = static_cast<int>(std::lround(kPanelHeight * scale));
+    SetPosition((static_cast<int>(WindowWidth) - width) / 2, (static_cast<int>(WindowHeight) - height) / 2);
+}
+
 void CCharMakeWin::SetPosition(int nXCoord, int nYCoord)
 {
     m_nOriginX = nXCoord;
@@ -301,8 +325,8 @@ void CCharMakeWin::SetPosition(int nXCoord, int nYCoord)
     // RmlUi panel: only its own screen origin is still pushed here (genuine placement, same
     // carve-out as every other migrated window) -- width/height and every static child position
     // (stat_panel/desc_panel/input_frame/btn_ok/btn_cancel) moved to char_make.rcss (both themes),
-    // since none of those five ever actually varies at runtime. #panel is still fixed px; the
-    // preview no longer depends on that, since its render target takes #preview's own size.
+    // since none of those five ever actually varies at runtime. Their size is rem, set by
+    // RefreshLayout(); the preview's render target takes #preview's own size.
     if (m_RmlView.Document())
     {
         if (Rml::Element* panel = m_RmlView.Document()->GetElementById("panel"))

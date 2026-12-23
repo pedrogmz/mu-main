@@ -244,7 +244,8 @@ static void GltfSample(const Render::Models::Gltf::SkinnedModel& gltf, const Act
     const Action_t& action = Actions[sample.action];
     const int intervals = Render::Models::Gltf::SkinnedModel::ClipKeyIntervals(action.NumAnimationKeys,
                                                                                action.LockPositions, action.Loop);
-    gltf.SampleJoint(joint, sample.action, sample.time, intervals, pose);
+    const Render::Models::Gltf::MuKeys keys{sample.key0, sample.key1, sample.fraction};
+    gltf.SampleJoint(joint, sample.action, sample.time, intervals, pose, &keys);
 }
 
 // The key time of the crossfade into `action` that the model file sets, or
@@ -337,9 +338,11 @@ void BMD::Animation(float (*BoneMatrix)[3][4], float AnimationFrame, float Prior
     // A model from a glTF binary samples its clips at the same points (see GltfSample).
     const auto* gltf = Render::Models::Gltf::SkinnedModelOf(*this);
 
-    // The pose faded out of (Blend) at its frame. A model from a glTF binary keeps its own crossfade.
-    const bool blending = !gltf && Blend != nullptr && Blend->Weight > 0.f && Blend->Action < NumActions &&
-                          Actions[Blend->Action].NumAnimationKeys > 0;
+    // The pose faded out of (Blend) at its frame. A model file that sets its own crossfade into the action keeps it; a
+    // glTF binary converted from a BMD sets none and fades as the BMD did.
+    const bool blending = Blend != nullptr && Blend->Weight > 0.f && Blend->Action < NumActions &&
+                          Actions[Blend->Action].NumAnimationKeys > 0 &&
+                          !(gltf && GltfCrossfadeKeyTime(*this, currentAction));
     Sampling::KeySample blendSample{};
     if (blending)
     {
@@ -349,6 +352,7 @@ void BMD::Animation(float (*BoneMatrix)[3][4], float AnimationFrame, float Prior
         blendSample.key0 = std::min(static_cast<int>(frame), keys - 1);
         blendSample.key1 = (blendSample.key0 + 1) % keys;
         blendSample.fraction = frame - static_cast<float>(blendSample.key0);
+        blendSample.time = frame;
     }
 
     // The head's turn (HeadAngle), worked into the sampled keys ONCE outside the loop. On a Biped skeleton (Bip01
@@ -505,12 +509,27 @@ void BMD::Animation(float (*BoneMatrix)[3][4], float AnimationFrame, float Prior
         // This bone's rotation in the pose faded out of (turned with the head where the bone is), while one fades.
         const float* blendRotation = nullptr;
         vec4_t blendScratch;
+        // A glTF model's position of this bone in that pose (its root's key 0 where the action locks its root).
+        const float* gltfBlendPosition = nullptr;
+        vec3_t gltfBlendScratch;
 
         if (gltf)
         {
-            Render::Models::Gltf::JointPose from, to;
+            Render::Models::Gltf::JointPose from, to, faded;
             GltfSample(*gltf, Actions, i, pose.from, from);
             GltfSample(*gltf, Actions, i, pose.to, to);
+            if (blending)
+            {
+                const bool lockedBlendRoot = i == 0 && Actions[Blend->Action].LockPositions;
+                GltfSample(*gltf, Actions, i, lockedBlendRoot ? Sampling::KeyAt(Blend->Action, 0) : blendSample, faded);
+                if (lockedBlendRoot)
+                {
+                    Render::Models::Gltf::JointPose moving;
+                    GltfSample(*gltf, Actions, i, blendSample, moving);
+                    faded.rotation = moving.rotation;
+                    faded.position[2] = moving.position[2];
+                }
+            }
             for (int t = 0; i >= turnedFirst && i <= turnedLast && t < turnedCount; ++t)
             {
                 if (turned[t].bone == i)
@@ -518,8 +537,17 @@ void BMD::Animation(float (*BoneMatrix)[3][4], float AnimationFrame, float Prior
                     const float nod = i == BoneHead ? HeadAngleY : 0.f;
                     Render::Models::Gltf::SkinnedModel::TurnHead(from.rotation, turned[t].share, nod);
                     Render::Models::Gltf::SkinnedModel::TurnHead(to.rotation, turned[t].share, nod);
+                    if (blending)
+                        Render::Models::Gltf::SkinnedModel::TurnHead(faded.rotation, turned[t].share, nod);
                     break;
                 }
+            }
+            if (blending)
+            {
+                QuaternionCopy(faded.rotation.data(), blendScratch);
+                blendRotation = blendScratch;
+                VectorCopy(faded.position.data(), gltfBlendScratch);
+                gltfBlendPosition = gltfBlendScratch;
             }
             QuaternionCopy(from.rotation.data(), rotationScratch1);
             QuaternionCopy(to.rotation.data(), rotationScratch2);
@@ -617,13 +645,16 @@ void BMD::Animation(float (*BoneMatrix)[3][4], float AnimationFrame, float Prior
             // body would lurch forward by the walk the keys hold.
             const bool lockedBlendRoot = i == 0 && Actions[Blend->Action].LockPositions;
             vec3_t blendPositionScratch;
-            const float* blendPosition = samplePosition(b, blendSample, blendPositionScratch);
+            const float* blendPosition =
+                gltfBlendPosition != nullptr ? gltfBlendPosition : samplePosition(b, blendSample, blendPositionScratch);
             for (int r = 0; r < 3; ++r)
             {
                 float blended = blendPosition[r];
                 if (lockedBlendRoot && r < 2)
                 {
-                    blended = b->BoneMatrixes[Blend->Action].Position[0][r];
+                    // A glTF model's faded root already holds key 0 there.
+                    if (gltfBlendPosition == nullptr)
+                        blended = b->BoneMatrixes[Blend->Action].Position[0][r];
                 }
                 else if (lockedBlendRoot)
                 {
@@ -3391,6 +3422,9 @@ void BMD::ShareFrom(BMD& owner)
     GltfModel = owner.GltfModel;
     std::copy(std::begin(owner.HeadTurnBones), std::end(owner.HeadTurnBones), std::begin(HeadTurnBones));
     PonytailBone = owner.PonytailBone;
+    PartNames = owner.PartNames;
+    Attachments = owner.Attachments;
+    NamesId = owner.NamesId;
     m_bSharedData = true;
     // What Init sets for this slot; the bounding boxes of the bones are the owner's.
     renderCount = 0;
@@ -3419,6 +3453,9 @@ void BMD::SwapData(BMD& other)
     std::swap(Textures, other.Textures);
     std::swap(IndexTexture, other.IndexTexture);
     std::swap(GltfModel, other.GltfModel);
+    std::swap(PartNames, other.PartNames);
+    std::swap(Attachments, other.Attachments);
+    std::swap(NamesId, other.NamesId);
     std::swap(HeadTurnBones, other.HeadTurnBones);
     std::swap(PonytailBone, other.PonytailBone);
     m_boneLookup.clear();
@@ -3474,6 +3511,9 @@ void BMD::Release()
         NumBones = 0;
         NumActions = 0;
         NumMeshs = 0;
+        PartNames.clear();
+        Attachments.clear();
+        NamesId = 0;
         m_bSharedData = false;
         m_bCompletedAlloc = false;
         return;
@@ -3563,6 +3603,9 @@ void BMD::Release()
     NumBones = 0;
     NumActions = 0;
     NumMeshs = 0;
+    PartNames.clear();
+    Attachments.clear();
+    NamesId = 0;
     m_bSharedData = false;
     m_bCompletedAlloc = false;
 }
@@ -3909,7 +3952,7 @@ bool BMD::Open2(const wchar_t* DirName, const wchar_t* ModelFileName, bool bReAl
     NumActions = *reinterpret_cast<short*>(data + ptr);
     ptr += sizeof(short);
 
-    assert(NumBones <= MAX_BONES && "Bones 200");
+    assert(NumBones <= MAX_BONES && "more bones than MAX_BONES");
     //// wprintf(L"[Open2] Model: %.32hs | Meshes: %d | Bones: %d | Actions: %d\n", Name, NumMeshs, NumBones, NumActions);
 
     const int meshCount = NumMeshs > 0 ? NumMeshs : 1;
@@ -4048,8 +4091,13 @@ bool BMD::Open2(const wchar_t* DirName, const wchar_t* ModelFileName, bool bReAl
         }
     }
 
-    FindHeadTurnBones(*this, HeadTurnBones);
-    PonytailBone = static_cast<short>(FindBone("Bip01 Ponytail1"));
+    FindNamedBones();
+    std::vector<std::string> textureNames;
+    for (int i = 0; i < NumMeshs; ++i)
+    {
+        textureNames.emplace_back(Textures[i].FileName, strnlen(Textures[i].FileName, sizeof(Textures[i].FileName)));
+    }
+    SetPartNames(DefaultPartNames(textureNames));
     Init(false);
 
     m_bCompletedAlloc = true;
@@ -4211,6 +4259,106 @@ int BMD::FindBoneOrRoot(std::string_view name) const
     return 0;
 }
 
+std::vector<int> BMD::MeshesOfPart(std::string_view name) const
+{
+    std::vector<int> meshes;
+    for (std::size_t i = 0; i < PartNames.size() && i < static_cast<std::size_t>(NumMeshs); ++i)
+    {
+        if (PartNames[i] == name)
+        {
+            meshes.push_back(static_cast<int>(i));
+        }
+    }
+    return meshes;
+}
+
+int BMD::FindAttachment(std::string_view role) const
+{
+    for (const auto& [name, bone] : Attachments)
+    {
+        if (name == role)
+        {
+            return bone;
+        }
+    }
+    return -1;
+}
+
+int BMD::AttachmentOr(std::string_view role, int fallback) const
+{
+    const int bone = FindAttachment(role);
+    return bone >= 0 ? bone : fallback;
+}
+
+int BMD::FindMesh(std::string_view name) const
+{
+    for (std::size_t i = 0; i < PartNames.size() && i < static_cast<std::size_t>(NumMeshs); ++i)
+    {
+        if (PartNames[i] == name)
+        {
+            return static_cast<int>(i);
+        }
+    }
+    return -1;
+}
+
+int BMD::MeshOf(const Data::MeshRef& mesh) const
+{
+    if (!mesh.IsPart())
+    {
+        return mesh.number;
+    }
+    const int found = FindMesh(mesh.part);
+    return found < 0 ? Data::NoSuchMesh : found;
+}
+
+std::vector<int> BMD::MeshesOf(std::span<const Data::MeshRef> meshes) const
+{
+    std::vector<int> numbers;
+    for (const Data::MeshRef& mesh : meshes)
+    {
+        if (!mesh.IsPart())
+        {
+            numbers.push_back(mesh.number);
+            continue;
+        }
+        const std::vector<int> part = MeshesOfPart(mesh.part);
+        numbers.insert(numbers.end(), part.begin(), part.end());
+    }
+    return numbers;
+}
+
+void BMD::SetPartNames(std::vector<std::string> names)
+{
+    static std::uint32_t s_lastId = 0;
+    PartNames = std::move(names);
+    NamesId = ++s_lastId;
+}
+
+std::vector<std::string> DefaultPartNames(std::span<const std::string> textures)
+{
+    std::vector<std::string> names;
+    names.reserve(textures.size());
+    std::set<std::string, std::less<>> taken;
+    for (const std::string& texture : textures)
+    {
+        const std::size_t dot = texture.rfind('.');
+        std::string stem = dot == std::string::npos ? texture : texture.substr(0, dot);
+        if (stem.empty())
+        {
+            stem = "part";
+        }
+        std::string name = stem;
+        for (int n = 2; taken.contains(name); ++n)
+        {
+            name = stem + "_" + std::to_string(n);
+        }
+        taken.insert(name);
+        names.push_back(std::move(name));
+    }
+    return names;
+}
+
 void BMD::CreateBoundingBox()
 {
     for (int i = 0; i < NumBones; i++)
@@ -4253,6 +4401,12 @@ void BMD::CreateBoundingBox()
         Vector(BoundingMin[i][0], BoundingMin[i][1], BoundingMax[i][2], b->BoundingVertices[6]);
         Vector(BoundingMin[i][0], BoundingMin[i][1], BoundingMin[i][2], b->BoundingVertices[7]);
     }
+}
+
+void BMD::FindNamedBones()
+{
+    FindHeadTurnBones(*this, HeadTurnBones);
+    PonytailBone = static_cast<short>(FindBone("Bip01 Ponytail1"));
 }
 
 BMD::~BMD()

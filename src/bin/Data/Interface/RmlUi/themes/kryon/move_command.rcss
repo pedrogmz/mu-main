@@ -99,7 +99,10 @@
 	white-space: nowrap;
 	transform: translateX(-50%);
 }
-.col-strife { left: 8.654%; }
+/* The first column is centred so close to the row's left edge that a wider text ran out of the
+   window: it is a box from the edge, twice as wide as its centre is far (the same centre), and
+   .text-fit (move_command.rml) fits its text to that box. */
+.col-strife { left: 0; width: 17.308%; transform: none; text-align: center; }
 .col-map    { left: 28.846%; }
 .col-level  { left: 56.250%; }
 .col-zen    { left: 75.481%; }
@@ -112,7 +115,7 @@
 
 /* An unmet requirement is called out on the cell that is unmet, and only on a row that is already
    unreachable -- a reachable row has no unmet cell to report. */
-.mc-row .col.unmet { color: token(semantic-danger); }
+.mc-row .col.unmet { color: token(text-danger); }
 .mc-row.can-move .col.unmet { color: token(text-primary); }
 
 /* The only action this window offers, so it takes the crimson hero treatment -- which also keeps

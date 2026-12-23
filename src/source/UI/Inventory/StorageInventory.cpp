@@ -6,6 +6,7 @@
 #include "UI/Inventory/StorageInventory.h"
 #include "I18N/All.h"
 
+#include "Core/Input/KeyBindings.h"
 #include "Audio/DSPlaySound.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/RmlBridge/RmlPointer.h"
@@ -236,6 +237,8 @@ void CStorageInventory::BindRmlModel(Rml::DataModelConstructor& c, StorageRmlMod
 
     c.Bind("expand_visible", &model.expandVisible);
     c.Bind("expand_tooltip", &model.expandTooltip);
+    c.Bind("tab_vault", &model.tabVault);
+    c.Bind("tab_extension", &model.tabExtension);
 
     c.Bind("storage_locked", &model.storageLocked);
 
@@ -442,7 +445,8 @@ bool CStorageInventory::UpdateKeyEvent()
         return false;
     }
 
-    if (CharacterAttribute->IsVaultExtended > 0 && IsPress('H'))
+    if (CharacterAttribute->IsVaultExtended > 0 &&
+        Core::Input::IsActionPressed(Core::Input::KeyAction::StorageExtension))
     {
         g_pNewUISystem->Toggle(INTERFACE_STORAGE_EXT);
         PlayBuffer(SOUND_CLICK01);
@@ -534,6 +538,8 @@ void CStorageInventory::SyncRmlModel()
 
     syncBool(&StorageRmlModel::expandVisible, "expand_visible", CharacterAttribute->IsVaultExtended > 0);
     syncWide(&StorageRmlModel::expandTooltip, "expand_tooltip", I18N::Game::OpeningAnExpandedVaultH);
+    syncWide(&StorageRmlModel::tabVault, "tab_vault", I18N::Game::Storage);
+    syncWide(&StorageRmlModel::tabExtension, "tab_extension", I18N::Game::ExpandedVault);
 
     syncBool(&StorageRmlModel::storageLocked, "storage_locked", m_bLock);
 

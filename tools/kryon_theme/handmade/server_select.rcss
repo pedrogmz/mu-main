@@ -1,6 +1,6 @@
 /* Kryon server select: the two columns sit on a Kryon card instead of the bare scene, the groups
-   and channels are the web's tabs (base.rcss), and the load bars are thin gold gauges. Sizes stay
-   modern's (px inside the scaled scene window). */
+   and channels are the web's tabs (base.rcss), and the load bars are thin gold gauges. Sizes are
+   modern's: dp, one per 1.6 of the px the list was first drawn in. */
 
 #panel {
 	background-color: token(kryon-card-bottom);
@@ -10,40 +10,40 @@
 	border-width: 1px;
 	border-color: token(kryon-card-border);
 	border-radius: token(radius-md)px;
-	padding: 16px;
+	padding: 10dp;
 	box-shadow:
-		0 0 0 3px token(kryon-ring-outer),
-		0 0 0 4px token(kryon-ring-gold),
-		0 16px 40px rgba(0, 0, 0, 187),
-		inset 0 0 0 5px token(kryon-ring-inner-dark),
-		inset 0 0 0 6px token(kryon-filete);
+		0 0 0 1.875dp token(kryon-ring-outer),
+		0 0 0 2.5dp token(kryon-ring-gold),
+		0 10dp 25dp rgba(0, 0, 0, 187),
+		inset 0 0 0 3.125dp token(kryon-ring-inner-dark),
+		inset 0 0 0 3.75dp token(kryon-filete);
 }
 
 .group-btn {
-	letter-spacing: 1px;
+	letter-spacing: 0.625dp;
 	text-transform: uppercase;
-	font-size: 11px;
+	font-size: 6.875dp;
 }
 #group_col {
-	margin-right: 10px;
-	padding-right: 10px;
+	margin-right: 6.25dp;
+	padding-right: 6.25dp;
 	border-right-width: 1px;
 	border-right-color: token(kryon-divider);
 }
 
 .server-gauge-segment {
 	background-color: token(kryon-scroll-track);
-	box-shadow: inset 0 1px 2px rgba(0, 0, 0, 199);
+	box-shadow: inset 0 0.625dp 1.25dp rgba(0, 0, 0, 199);
 }
 
 #pvp_notice,
 #desc_panel {
-	padding-top: 8px;
+	padding-top: 5dp;
 	border-top-width: 1px;
 	border-top-color: token(kryon-divider);
 	text-align: center;
 }
 #desc_panel {
 	color: token(text-secondary);
-	font-size: 11px;
+	font-size: 6.875dp;
 }

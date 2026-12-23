@@ -184,8 +184,6 @@
 	border-bottom-width: 2dp;
 }
 .trust-warning {
-	left: 30dp;
 	top: 257dp;
-	width: 280dp;
 	font-size: 10dp;
 }

@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "UI/HUD/ItemHotKey.h"
+#include "Render/Items/ScopedItemDrawScale.h"
 #include <algorithm>
 #include <vector>
 #include "I18N/All.h"
@@ -15,7 +16,6 @@
 #include "Engine/Object/ZzzObject.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzInterface.h"
-#include "Engine/Object/WasdMovement.h"
 #include "Engine/Object/ZzzInventory.h"
 
 #include "GameLogic/Items/CSItemOption.h"
@@ -50,6 +50,7 @@
 #include <RmlUi/Core/Event.h>
 #include "GameLogic/Quests/QuestMng.h"
 #include "UI/Social/FriendWindow.h"
+#include "Core/Input/KeyBindings.h"
 
 mu::ui::window::CItemHotKey::CItemHotKey()
 {
@@ -70,19 +71,19 @@ bool mu::ui::window::CItemHotKey::UpdateKeyEvent()
 {
     int iIndex = -1;
 
-    if (mu::ui::window::IsPress('Q') == true)
+    if (Core::Input::IsActionPressed(Core::Input::KeyAction::ItemHotKey1))
     {
         iIndex = GetHotKeyItemIndex(HOTKEY_Q);
     }
-    else if (Engine::Characters::WasdLetterHotkeyAllowedNow() && mu::ui::window::IsPress('W') == true)
+    else if (Core::Input::IsActionPressed(Core::Input::KeyAction::ItemHotKey2))
     {
         iIndex = GetHotKeyItemIndex(HOTKEY_W);
     }
-    else if (mu::ui::window::IsPress('E') == true)
+    else if (Core::Input::IsActionPressed(Core::Input::KeyAction::ItemHotKey3))
     {
         iIndex = GetHotKeyItemIndex(HOTKEY_E);
     }
-    else if (mu::ui::window::IsPress('R') == true)
+    else if (Core::Input::IsActionPressed(Core::Input::KeyAction::ItemHotKey4))
     {
         iIndex = GetHotKeyItemIndex(HOTKEY_R);
     }
@@ -318,6 +319,14 @@ ITEM* mu::ui::window::CItemHotKey::GetSlotItem(int iSlotIndex)
     return iIndex != -1 ? UI::Inventory::FindPlayerItem(iIndex) : nullptr;
 }
 
+float mu::ui::window::CItemHotKey::IconDrawScale(Rml::Element& icon)
+{
+    const Rml::Context* context = icon.GetContext();
+    const float dpRatio = context != nullptr ? context->GetDensityIndependentPixelRatio() : 1.f;
+    const float width = icon.GetBox().GetSize().x;
+    return width > 0.f && dpRatio > 0.f ? width / dpRatio / OriginalIconSize : 1.f;
+}
+
 void mu::ui::window::CItemHotKey::SyncSlotIcons(Rml::ElementDocument* document)
 {
     if (document == nullptr)
@@ -329,6 +338,7 @@ void mu::ui::window::CItemHotKey::SyncSlotIcons(Rml::ElementDocument* document)
             continue;
         const bool filled = GetSlotItem(i) != nullptr;
         icon->SetClass("hidden", !filled);
+        m_SlotDrawScale[i] = IconDrawScale(*icon);
         m_SlotTargets[i]->Sync(icon, m_bSlotIconsShown && filled);
     }
 }
@@ -344,6 +354,7 @@ void mu::ui::window::CItemHotKey::SetSlotIconsShown(bool shown)
 
 void mu::ui::window::CItemHotKey::RenderSlot(int iSlotIndex, const Rml::Vector2f& offset, const Rml::Vector2f& size)
 {
+    const Render::Items::ScopedItemDrawScale drawScale(m_SlotDrawScale[iSlotIndex]);
     if (const ITEM* pItem = GetSlotItem(iSlotIndex))
         RenderItem3DWithHover(offset.x, offset.y, size.x, size.y, pItem->Type, pItem->Level, 0, 0, m_iHoveredSlot == iSlotIndex);
 }

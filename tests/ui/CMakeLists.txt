@@ -12,6 +12,7 @@ mu_add_test(
         test_map_name.cpp
         test_map_name_ornament.cpp
         test_text_fit.cpp
+        test_text_size_fit.cpp
         ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
     LINK_LIBS MuClient Freetype::Freetype mu_test_rml_layout_fixture
 )
@@ -129,6 +130,15 @@ mu_add_test(
     SOURCES
         test_item_grid_geometry.cpp
         ${CMAKE_SOURCE_DIR}/src/source/UI/Inventory/ItemGridGeometry.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/UI/Inventory/SplitGrid.cpp
+)
+
+mu_add_test(
+    NAME worn_item_fit_tests
+    SOURCES
+        test_worn_item_fit.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/UI/Inventory/WornItemFit.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Render/Items/ScopedItemDrawScale.cpp
 )
 
 mu_add_test(
@@ -205,6 +215,8 @@ mu_add_test(
         test_ui_extension.cpp
         ${CMAKE_SOURCE_DIR}/src/source/UI/Core/UiExtension.cpp
         ${CMAKE_SOURCE_DIR}/src/source/UI/RmlBridge/RmlStackingOrder.cpp
+    # A real context for the hooks that take one.
+    LINK_LIBS RmlUi::Core
 )
 
 mu_add_test(
@@ -386,6 +398,22 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME theme_grid_layout_tests
+    SOURCES
+        test_theme_grid_layout.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
+    LINK_LIBS MuClient
+)
+
+mu_add_test(
+    NAME item_view_box_tests
+    SOURCES
+        test_item_view_box.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
+    LINK_LIBS MuClient
+)
+
+mu_add_test(
     NAME rml_scale_inputs_tests
     SOURCES
         test_rml_scale_inputs.cpp
@@ -504,3 +532,22 @@ mu_add_test(
     LINK_LIBS MuClient
 )
 target_compile_definitions(inventory_drop_rules_tests PRIVATE MU_TEST_DATA_DIR="${CMAKE_SOURCE_DIR}/src/bin/Data")
+
+# The skill list's hotkey binding by a held press and the button that shows the other hotkey set.
+mu_add_test(
+    NAME skill_hotkey_tests
+    SOURCES
+        test_skill_hotkey_assign.cpp
+        test_hotkey_set_flip.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/UI/HUD/Skills/SkillHotkeyAssign.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/UI/HUD/Skills/HotkeySetFlip.cpp
+)
+
+# The notice ticker at the top of the screen: which line shows, where it starts and how fast it scrolls.
+mu_add_test(
+    NAME slide_ticker_tests
+    SOURCES
+        test_slide_ticker.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
+    LINK_LIBS MuClient mu_test_rml_layout_fixture
+)
