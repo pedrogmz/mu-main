@@ -2158,8 +2158,11 @@ static bool WEBGPU_INTERNAL_WaitForFences(WebGPURenderer *renderer, bool waitAll
             if (WEBGPU_INTERNAL_QueryFence(renderer, fences[i])) {
                 triggeredFenceCount++;
             }
+        }
 
-            // Spin to appease Emscripten.
+        // Only while a fence is pending: the delay yields to the browser, which then destroys the canvas texture of a frame
+        // still being recorded.
+        if (triggeredFenceCount < triggeredFenceThreshold) {
             SDL_DelayNS(100);
         }
     }

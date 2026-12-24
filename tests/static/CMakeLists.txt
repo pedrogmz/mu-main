@@ -91,6 +91,9 @@ add_test(NAME platform_services_only_in_adapters
     COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/check_platform_services.py" "${MU_REPO_ROOT}")
 add_test(NAME platform_services_check_fixtures
     COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/test_check_platform_services.py")
+# A browser frame that waits on the GPU loses its canvas texture, so the web target's adapter answers that it may not.
+add_test(NAME gpu_frame_waits_match_the_target
+    COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/check_gpu_frame_waits.py" "${MU_REPO_ROOT}")
 
 # The game quits and shows errors through Core/Platform/Quit.h and ErrorDialog, not Win32 messages and MessageBox.
 add_test(NAME quit_and_errors_through_core_platform
