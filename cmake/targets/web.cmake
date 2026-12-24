@@ -3,14 +3,15 @@
 
 set(MU_PLATFORM_SOURCES "posix")
 # No saved logins, shop downloads or CPU usage in the browser; the log also goes to the devtools console. The user
-# folder lives in the page's memory and is kept in IndexedDB between visits (UserFilesIndexedDb.cpp and .js).
+# folder lives in the page's memory and is kept in IndexedDB between visits (UserFilesIndexedDb.cpp and .js). Its
+# frames never wait on the GPU (GpuDeviceBrowser.cpp).
 set(MU_TARGET_ADAPTERS
   "Core/Platform/Adapters/UserFolderSdl.cpp"
   "Core/Platform/Adapters/UserFilesIndexedDb.cpp"
   "Core/Platform/Adapters/CredentialsUnavailable.cpp"
   "GameShop/FileDownloader/Adapters/ShopDownloadUnavailable.cpp"
   "Core/Utilities/Adapters/CpuUsageUnavailable.cpp"
-  "Render/Renderer/Adapters/GpuDeviceSdlChoice.cpp"
+  "Render/Renderer/Adapters/GpuDeviceBrowser.cpp"
   "Core/Utilities/Log/Adapters/LogSinksConsole.cpp")
 # Emscripten's IndexedDB file system, and the script that mounts the user folder on it before main.
 set(MU_TARGET_LINK_FILES

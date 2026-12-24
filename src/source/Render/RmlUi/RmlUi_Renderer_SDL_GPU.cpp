@@ -2,6 +2,7 @@
 #include "RmlUi_SDL_GPU/compiled/ShadersCompiled.h"
 #include "RmlUi_Shaders_GLES.h"
 #include "RmlUi_Shaders_WGSL.h"
+#include "Render/Renderer/GpuDevice.h"
 #include <RmlUi/Core/Core.h>
 #include <RmlUi/Core/DecorationTypes.h>
 #include <RmlUi/Core/FileInterface.h>
@@ -977,7 +978,8 @@ void RenderInterface_SDL_GPU::Shutdown()
 	frame_active = false;
 
 	// Releasing resources still in flight is allowed, but waiting keeps shutdown ordering simple to reason about.
-	SDL_WaitForGPUIdle(device);
+	if (Render::TargetFramesMayWait())
+		SDL_WaitForGPUIdle(device);
 
 	ReleaseQuads();
 
@@ -1115,7 +1117,8 @@ void RenderInterface_SDL_GPU::EndFrame()
 		// Frames are counted in BeginFrame(), which a skipped frame never reaches, so a minimized window would never
 		// reclaim arena space at all. Count it here too; waiting for the device stands in for the frames in flight,
 		// since a skipped frame draws nothing and there is normally nothing left to wait for.
-		SDL_WaitForGPUIdle(device);
+		if (Render::TargetFramesMayWait())
+			SDL_WaitForGPUIdle(device);
 		frame_index += 1;
 		vertex_arena.BeginFrame(frame_index);
 		index_arena.BeginFrame(frame_index);
