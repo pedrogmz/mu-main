@@ -1,42 +1,134 @@
-/* Kryon HUD: modern's strip and layout with the Kryon materials -- a dark steel strip under a
-   double gold line, the bars and slots as recessed wells with bronze edges, gold hotkey letters
-   and a gold EXP bar. The bar colors (HP red, MP blue, AG, SD, poison green) are gameplay colors and
-   stay modern's. The bands stay translucent: the potion and skill icons draw behind them. */
+/* Kryon HUD: life and mana in two forged orbs at the ends of a dark steel strip, and the skill in use
+   in a large diamond at its centre. Each half mirrors the other around the diamond: four potions and
+   the SD bar on the left, four skills and the AG bar on the right, in wells with bronze edges, with a
+   gold EXP bar below. The colors (HP red, MP blue, AG, SD, poison green) are gameplay colors and stay
+   modern's. The orbs' and the diamond's art is make_hud_art.py's.
 
-/* The strip */
-#gauge_frame {
-	border-top: 1dp token(kryon-card-border);
-	box-shadow: 0 -2dp 0 0 token(kryon-ring-outer), 0 -3dp 0 0 token(kryon-ring-gold);
-}
-#gauge_fill_left,
+   The unit is 532 wide, not modern's 640, so an orb doesn't stand under the first docked window at
+   16:9. It stays 51 tall, the strip's height: the windows stand on the strip, and the orbs
+   rise 20 above it (workspace.rcss moves the chat clear of them). */
+
+/* ---- Places: margin-left is the distance from the HUD's centre ---- */
+#hud_layout   { width: 532dp; margin-left: -266dp; }
+#hud_strip    { margin-left: -232dp; bottom: 10dp; width: 464dp; height: 41dp; z-index: 0; }
+#gauges_left  { margin-left: -261dp; bottom: 5dp;  width: 58dp;  height: 58dp; }
+#gauges_right { margin-left: 203dp;  bottom: 5dp;  width: 58dp;  height: 58dp; }
+#item_slots   { margin-left: -190dp; bottom: 12dp; width: 156dp; height: 36dp; }
+#skill_slots  { margin-left: -20dp;  bottom: 10dp; width: 210dp; height: 48dp; }
+#skill_list   { margin-left: -16dp;  bottom: 72dp; }
+#exp          { margin-left: -206dp; bottom: 2dp;  width: 412dp; height: 6dp; z-index: -1; }
+
+/* ---- The strip: one plate; the orbs' frames and the skill's diamond use the original art's three pieces.
+   #hud_strip's z-index (above) keeps theirs inside it: over the plate, under the gauges and the skill. The EXP
+   bar's puts it under the diamond's lower tip. ---- */
 #gauge_fill_right,
 #item_band_fill,
 #skill_band_fill {
-	background-color: rgba(8, 10, 13, 170);
-	decorator: linear-gradient(180deg, rgba(20, 23, 27, 190) 0%, rgba(6, 9, 14, 210) 100%);
+	display: none;
 }
-#gauge_fill_left { border-radius: token(radius-md)dp 0 0 0; }
-#gauge_fill_right { border-radius: 0 token(radius-md)dp 0 0; }
+#gauge_fill_left {
+	width: 464dp;
+	border-radius: 0;
+	background-color: rgba(8, 10, 13, 210);
+	decorator: linear-gradient(180deg, rgba(20, 23, 27, 225) 0%, rgba(6, 9, 14, 235) 100%);
+}
+#gauge_frame {
+	width: 464dp;
+	border-top: 1dp token(kryon-card-border);
+	box-shadow: 0 -2dp 0 0 token(kryon-ring-outer), 0 -3dp 0 0 token(kryon-ring-gold);
+}
+.frame-art {
+	display: block;
+	position: absolute;
+	pointer-events: none;
+}
+#frame_left,
+#frame_right {
+	bottom: -16dp;
+	width: 80dp;
+	height: 80dp;
+	decorator: image(hud/orb_frame.tga contain);
+	z-index: 1;
+}
+#frame_left  { left: -40dp; }
+#frame_right { left: 424dp; }
+#frame_middle {
+	left: 198dp;
+	bottom: -10dp;
+	width: 68dp;
+	height: 68dp;
+	decorator: image(hud/skill_frame.tga contain);
+	z-index: 1;
+}
 
-/* Slots and bars: wells with a bronze edge */
+/* ---- Wells ---- */
 .slot-frame {
 	border: 1dp rgba(141, 116, 75, 120);
-	border-radius: token(radius-sm)dp;
-}
-.gauge-slot {
-	background-color: rgba(4, 6, 9, 210);
-	border-color: token(kryon-well-border);
-	box-shadow: inset 0 1dp 3dp #000000;
-}
-.gauge-fill-horizontal {
 	border-radius: token(radius-sm)dp;
 }
 .gauge-num {
 	font-family: "token(font-title)";
 }
 
-/* EXP: the web's golden progress bar */
+/* ---- Life and mana: the liquid's art keeps its size and is cropped from the top ---- */
+#bar_hp,
+#bar_mp {
+	left: 0dp;
+	top: 0dp;
+	width: 58dp;
+	height: 58dp;
+	border-width: 0;
+	border-radius: 29dp;
+	background-color: transparent;
+	decorator: image(hud/orb_empty.tga contain);
+}
+#bar_hp .gauge-fill-horizontal,
+#bar_mp .gauge-fill-horizontal {
+	display: none;
+}
+#bar_hp .gauge-fill-vertical,
+#bar_mp .gauge-fill-vertical {
+	display: block;
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	width: 100%;
+	background-color: transparent;
+}
+#bar_hp .gauge-fill-vertical { decorator: image(hud/orb_life.tga cover left bottom); }
+#bar_hp .gauge-fill-vertical.poisoned { decorator: image(hud/orb_poison.tga cover left bottom); }
+#bar_mp .gauge-fill-vertical { decorator: image(hud/orb_mana.tga cover left bottom); }
+/* The current value only: current/max doesn't fit across an orb, and the hint shows both. */
+#bar_hp .value-full,
+#bar_mp .value-full {
+	display: none;
+}
+#bar_hp .value-current,
+#bar_mp .value-current {
+	display: block;
+	font-size: calc(12dp * var(--text-scale, 1));
+}
+
+/* ---- SD and AG along the strip's top edge, clear of the diamond ---- */
+#bar_sd,
+#bar_ag {
+	top: 2dp;
+	width: 181dp;
+	height: 8dp;
+	background-color: rgba(4, 6, 9, 230);
+	border-color: token(kryon-tab-border);
+	box-shadow: inset 0 1dp 3dp #000000;
+}
+#bar_sd { left: 61dp; }
+#bar_ag { left: -186dp; }
+.gauge-fill-horizontal {
+	border-radius: token(radius-sm)dp;
+}
+
+/* ---- EXP: the web's golden progress bar ---- */
 #exp_track {
+	left: 0;
+	right: 0;
 	background-color: rgba(2, 4, 5, 220);
 	border-color: rgba(155, 125, 66, 200);
 }
@@ -50,7 +142,65 @@
 	color: token(kryon-btn-text);
 }
 
-/* Hotkey letters and the hovered / selected slot */
+/* ---- Potions and skills: four wells a side ---- */
+#item_slot_0, #item_slot_1, #item_slot_2, #item_slot_3,
+#skill_slot_0, #skill_slot_1, #skill_slot_2, #skill_slot_3,
+.skill-cell {
+	box-sizing: border-box;
+	border: 1dp rgba(141, 116, 75, 150);
+	border-radius: token(radius-sm)dp;
+	background-color: rgba(4, 6, 10, 200);
+}
+#item_slot_0, #item_slot_1, #item_slot_2, #item_slot_3,
+#skill_slot_0, #skill_slot_1, #skill_slot_2, #skill_slot_3 {
+	width: 36dp;
+	height: 36dp;
+}
+#item_slot_0, #item_slot_1, #item_slot_2, #item_slot_3 { top: 0dp; }
+#skill_slot_0, #skill_slot_1, #skill_slot_2, #skill_slot_3 { top: 10dp; }
+#item_slot_0 { left: 0dp; }
+#item_slot_1 { left: 40dp; }
+#item_slot_2 { left: 80dp; }
+#item_slot_3 { left: 120dp; }
+#skill_slot_0 { left: 54dp; }
+#skill_slot_1 { left: 94dp; }
+#skill_slot_2 { left: 134dp; }
+#skill_slot_3 { left: 174dp; }
+.item-icon { left: 7dp; top: 10dp; }
+#skill_slots .skill-icon,
+#skill_slots .selected .skill-icon { left: 7dp; top: 3dp; }
+/* Its hotkeys (5 and 0) still work, and the diamond shows their skill once it is in use. */
+#skill_slot_4 { display: none; }
+
+/* The skill in use, inside the diamond (#frame_middle). The clear border widens the click area; the
+   cooldown wipe stays inside it, so it covers the icon and not the diamond's edges. */
+#current_skill_slot {
+	box-sizing: border-box;
+	left: 0dp;
+	top: 0dp;
+	width: 40dp;
+	height: 48dp;
+	border: 9dp transparent;
+	border-radius: 0;
+	background-color: transparent;
+}
+#skill_slots #current_skill_slot .skill-icon { left: 1dp; top: 1dp; }
+#current_skill_slot .skill-hotkey-label {
+	left: 0dp;
+	top: 31dp;
+	width: 100%;
+	text-align: center;
+}
+
+/* The hotkey row's upper set: a gold rim around the four wells, which cover modern's wash. */
+#skill_list_highlight {
+	left: 52dp;
+	top: 8dp;
+	width: 160dp;
+	height: 40dp;
+	background-color: rgba(211, 174, 102, 110);
+}
+
 .slot-hotkey-label,
 .skill-hotkey-label {
 	color: token(kryon-btn-text);
@@ -58,10 +208,6 @@
 #item_slots .selected,
 #skill_slots .selected,
 .skill-cell.selected {
-	border: 1dp token(kryon-well-focus);
-	background-color: rgba(211, 174, 102, 30);
-}
-.skill-cell {
-	border: 1dp rgba(141, 116, 75, 120);
-	background-color: rgba(6, 9, 14, 200);
+	border: 1dp token(accent-gold-hover);
+	background-color: rgba(72, 54, 26, 210);
 }
