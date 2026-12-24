@@ -25,3 +25,10 @@
 	justify-content: center;
 	align-items: center;
 }
+
+/* The HUD's orbs rise 20 units above the strip everything stands on (main_frame.rcss). The chat, in
+   the corner beside the life orb, stands clear of them. The docked windows need no room: a second
+   one reaches over the mana orb, which only covers the empty margin under its buttons. */
+.chat-stack {
+	bottom: calc(20px * var(--hud-scale));
+}
