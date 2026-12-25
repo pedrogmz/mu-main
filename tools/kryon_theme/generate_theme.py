@@ -166,10 +166,13 @@ def write_theme_ini(data, base_dir, dest):
         % data["baseTheme"],
     ]
     base = read_ini_sections(base_dir / "theme.ini") if (base_dir / "theme.ini").is_file() else {}
+    base.setdefault("Capabilities", [])
+    own_capabilities = ["%s=%s" % (k, v) for k, v in data.get("capabilities", {}).items() if not k.startswith("_")]
     for section, entries in base.items():
         if section.lower() in ("theme", "meta", "fonts"):
             continue
-        lines += ["", "[%s]" % section] + entries
+        own = own_capabilities if section == "Capabilities" else []
+        lines += ["", "[%s]" % section] + entries + own
     own_fonts = data["typography"]["fontFiles"]
     lines += ["", "[Fonts]"] + [e for e in base.get("Fonts", []) if e.split("=", 1)[0] not in own_fonts]
     lines += ["%s=%s" % (k, v) for k, v in own_fonts.items()]

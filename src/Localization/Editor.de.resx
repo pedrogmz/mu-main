@@ -5008,6 +5008,9 @@
   <data name="No blood pool" xml:space="preserve">
     <value>Keine Blutlache</value>
   </data>
+  <data name="Boss" xml:space="preserve">
+    <value>Boss</value>
+  </data>
   <data name="Can be pointed at" xml:space="preserve">
     <value>Kann angezeigt werden</value>
   </data>

@@ -771,6 +771,8 @@ struct Reader
             WholeIn(value, name, 0, MaxMoveSpeed, setup.moveSpeed);
         else if (key == "noBloodPool")
             Bool(value, name, setup.noBloodPool);
+        else if (key == "boss")
+            Bool(value, name, setup.boss);
         else if (key == "stateVariants")
             StateVariants(value, name, setup.stateVariants);
         else if (key == "hooks")
@@ -1459,6 +1461,8 @@ OrderedJson WriteField(std::string_view key, const MonsterSetup& setup)
         return WriteOptional(setup.moveSpeed);
     if (key == "noBloodPool")
         return WriteOptional(setup.noBloodPool);
+    if (key == "boss")
+        return WriteOptional(setup.boss);
     if (key == "facing")
         return WriteOptional(setup.facing);
     if (key == "facingStep")

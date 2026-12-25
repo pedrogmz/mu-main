@@ -5287,6 +5287,9 @@
   <data name="No blood pool" xml:space="preserve">
     <value>No blood pool</value>
   </data>
+  <data name="Boss" xml:space="preserve">
+    <value>Boss</value>
+  </data>
   <data name="Can be pointed at" xml:space="preserve">
     <value>Can be pointed at</value>
   </data>

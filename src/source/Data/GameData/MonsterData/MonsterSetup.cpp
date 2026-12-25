@@ -92,6 +92,7 @@ const MonsterSetupField SetupFields[] = {
     MONSTER_SETUP_OPTIONAL(noTurnOnHit),
     MONSTER_SETUP_OPTIONAL(moveSpeed),
     MONSTER_SETUP_OPTIONAL(noBloodPool),
+    MONSTER_SETUP_OPTIONAL(boss),
     MONSTER_SETUP_OPTIONAL(facing),
     MONSTER_SETUP_OPTIONAL(facingStep),
     MONSTER_SETUP_LIST(facingByTile),

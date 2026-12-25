@@ -439,6 +439,7 @@
           }
         ]
       },
+      "boss": true,
       "numbers": [
         {"number": 18, "maps": [1, 9]}
       ]
@@ -536,6 +537,7 @@
           }
         ]
       },
+      "boss": true,
       "numbers": [
         {"number": 25, "maps": [2]}
       ]
@@ -782,6 +784,7 @@
           }
         ]
       },
+      "boss": true,
       "numbers": [
         {"number": 38, "maps": [4]}
       ]
@@ -852,6 +855,7 @@
           280
         ]
       },
+      "boss": true,
       "numbers": [
         {"number": 42}
       ]
@@ -878,6 +882,7 @@
           "renderStyle": "crywolfGreenChrome"
         }
       ],
+      "boss": true,
       "appear": {
         "action": "stop2",
         "fadeIn": false,
@@ -952,6 +957,7 @@
       "scale": 1,
       "glowMesh": "bbbb03",
       "glowLight": 0,
+      "boss": true,
       "numbers": [
         {"number": 49, "maps": [7, 9]}
       ]
@@ -1190,6 +1196,7 @@
           "scale": 30
         }
       ],
+      "boss": true,
       "numbers": [
         {"number": 59, "maps": [8]}
       ]
@@ -1297,6 +1304,7 @@
           "scale": 30
         }
       ],
+      "boss": true,
       "numbers": [
         {"number": 63, "maps": [8]}
       ]
@@ -1502,6 +1510,7 @@
       "soundSet": "Phoenix of Darkness",
       "scale": 1,
       "noTurnOnHit": true,
+      "boss": true,
       "numbers": [
         {"number": 77, "maps": [10]}
       ]
@@ -1532,6 +1541,7 @@
       "model": "MONSTER_MODEL_DRAGON",
       "soundSet": "Red Dragon",
       "renderStyle": "goldenChrome",
+      "boss": true,
       "numbers": [
         {"number": 79}
       ]
@@ -1907,6 +1917,7 @@
       "soundSet": "Cursed king",
       "scale": 1.7,
       "renderStyle": "whiteWizard",
+      "boss": true,
       "numbers": [
         {"number": 135}
       ]
@@ -2425,6 +2436,7 @@
           }
         ]
       },
+      "boss": true,
       "numbers": [
         {"number": 161, "maps": [24]},
         {"number": 181, "maps": [25]},
@@ -3455,6 +3467,7 @@
         ]
       },
       "deathEffect": 100,
+      "boss": true,
       "numbers": [
         {"number": 275, "maps": [36]}
       ]
@@ -3638,6 +3651,7 @@
       "model": "MONSTER_MODEL_EROHIM",
       "scale": 2,
       "spawnSound": "SOUND_BC_EROHIM_ENTER",
+      "boss": true,
       "numbers": [
         {"number": 295, "maps": [31]}
       ]
@@ -3835,6 +3849,7 @@
         "clearSkill": "always"
       },
       "scale": 1.8,
+      "boss": true,
       "numbers": [
         {"number": 309, "maps": [33]}
       ]
@@ -3955,6 +3970,7 @@
         "clearSkill": "always"
       },
       "scale": 1.5,
+      "boss": true,
       "appear": {
         "effects": [
           {
@@ -4145,6 +4161,7 @@
           "scale": 30
         }
       ],
+      "boss": true,
       "numbers": [
         {"number": 349, "maps": [34]}
       ]
@@ -4367,6 +4384,7 @@
           "scale": 10
         }
       ],
+      "boss": true,
       "teleport": {
         "sound": "SOUND_KANTURU_3RD_NIGHTMARE_TELE",
         "effects": [
@@ -4422,6 +4440,7 @@
           "scale": 15
         }
       ],
+      "boss": true,
       "appear": {
         "action": "appear",
         "blend": true
@@ -4467,6 +4486,7 @@
           "scale": 15
         }
       ],
+      "boss": true,
       "appear": {
         "action": "appear",
         "blend": true
@@ -4485,6 +4505,7 @@
       },
       "scale": 0.2,
       "hiddenMesh": -2,
+      "boss": true,
       "numbers": [
         {"number": 364, "maps": [39]}
       ]
@@ -5129,6 +5150,7 @@
           "count": 5
         }
       ],
+      "boss": true,
       "numbers": [
         {"number": 412, "maps": [42]}
       ]
@@ -5552,6 +5574,7 @@
         "clearSkill": "afterAttack"
       },
       "scale": 2,
+      "boss": true,
       "stateVariants": [
         {
           "state": "raklionBossWaiting",
@@ -6042,6 +6065,7 @@
       "soundSet": "Red Dragon",
       "scale": 0.88,
       "renderStyle": "goldenChrome",
+      "boss": true,
       "numbers": [
         {"number": 501}
       ]
@@ -6077,6 +6101,7 @@
         "clearSkill": "always"
       },
       "scale": 1.4,
+      "boss": true,
       "hooks": [
         {
           "hook": "EmpireGuardianRageReset",
@@ -6099,6 +6124,7 @@
       },
       "scale": 1.45,
       "renderStyle": "jerint",
+      "boss": true,
       "hooks": [
         {
           "hook": "EmpireGuardianRageReset",
@@ -6120,6 +6146,7 @@
         "clearSkill": "always"
       },
       "scale": 1.45,
+      "boss": true,
       "hooks": [
         {
           "hook": "EmpireGuardianRageReset",
@@ -6150,6 +6177,7 @@
         }
       ],
       "scale": 1.25,
+      "boss": true,
       "hooks": [
         {
           "hook": "EmpireGuardianRageReset",
@@ -6247,6 +6275,7 @@
           ]
         }
       ],
+      "boss": true,
       "hooks": [
         {
           "hook": "EmpireGuardianRageReset",
@@ -6268,6 +6297,7 @@
         "clearSkill": "always"
       },
       "scale": 1.3,
+      "boss": true,
       "hooks": [
         {
           "hook": "EmpireGuardianRageReset",
@@ -6289,6 +6319,7 @@
         "clearSkill": "always"
       },
       "scale": 1.35,
+      "boss": true,
       "hooks": [
         {
           "hook": "EmpireGuardianRageReset",
@@ -6310,6 +6341,7 @@
         "clearSkill": "always"
       },
       "scale": 1.35,
+      "boss": true,
       "hooks": [
         {
           "hook": "EmpireGuardianRageReset",
@@ -7085,6 +7117,7 @@
       },
       "scale": 1.5,
       "deathEffect": 100,
+      "boss": true,
       "numbers": [
         {"number": 561}
       ]

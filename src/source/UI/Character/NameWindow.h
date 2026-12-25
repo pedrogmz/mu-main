@@ -8,6 +8,7 @@
 #include "UI/Character/WorldLabelLayer.h"
 #include "UI/HUD/HudStatus.h"
 #include "UI/HUD/MatchStatus.h"
+#include "UI/HUD/TargetBar.h"
 
 namespace mu::ui::window
 {
@@ -54,6 +55,7 @@ namespace mu::ui::window
         UI::Character::WorldLabelLayer m_labelLayer;
         UI::Hud::StatusTexts m_statusTexts;
         UI::Hud::MatchStatus m_matchStatus;
+        UI::Hud::TargetBar m_targetBar;
 
         CManager* m_pNewUIMng;		// UI manager
 

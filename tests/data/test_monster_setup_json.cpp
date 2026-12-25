@@ -78,7 +78,7 @@ TEST_CASE("Monster data: reads and writes the setup fields of a monster (D63) [d
         "spawnBuffs": ["poison"], "spawnSound": "SOUND_BC_EROHIM_ENTER", "randomLook": [10, 11], "randomStart": true,
         "heightOffset": 140,
         "startAction": 0, "startFrame": 10, "deathEffect": 100, "live": false, "noTurnOnHit": true,
-        "moveSpeed": 15, "noBloodPool": true,
+        "moveSpeed": 15, "noBloodPool": true, "boss": true,
         "numbers": [{"number": 89}] })"));
 
     CHECK_MESSAGE(read.issues.empty(), Messages(read.issues));
@@ -127,6 +127,7 @@ TEST_CASE("Monster data: reads and writes the setup fields of a monster (D63) [d
     CHECK(setup.noTurnOnHit == true);
     CHECK(setup.moveSpeed == 15);
     CHECK(setup.noBloodPool == true);
+    CHECK(setup.boss == true);
 
     // Written back, it reads the same.
     const std::string text = Data::Monsters::WriteMonstersJson(std::span<const MonsterGroup>(read.monsters));

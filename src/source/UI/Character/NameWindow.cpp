@@ -34,6 +34,22 @@ using namespace mu::ui::window;
 namespace
 {
 
+// The monster under the cursor whose name and health show at the top of the screen; null for none, in Chaos Castle
+// (which hides who is who) and when an extension shows the target itself.
+const CHARACTER* FindSelectedMonster()
+{
+    if (SelectedNpc != -1 || SelectedCharacter == -1)
+        return nullptr;
+#ifndef GUILD_WAR_EVENT
+    if (gMapManager.InChaosCastle())
+        return nullptr;
+#endif // GUILD_WAR_EVENT
+    const CHARACTER* c = &CharactersClient[SelectedCharacter];
+    if (c->Object.Kind != KIND_MONSTER || !mu::ui::ShowsSelectedMonsterNameFor(mu::ui::UiExtensions()))
+        return nullptr;
+    return c;
+}
+
 // Draws a segmented monster HP bar centered on centerX/topY; steps sets segment count, scale compresses width.
 void DrawHealthBar(int centerX, int topY, float health, int steps, float scale)
 {
@@ -115,6 +131,7 @@ void mu::ui::window::CNameWindow::Release()
     m_labelLayer.Release();
     m_statusTexts.Release();
     m_matchStatus.Release();
+    m_targetBar.Release();
 
     if (m_pNewUIMng)
     {
@@ -208,6 +225,7 @@ void mu::ui::window::CNameWindow::Show(bool bShow)
         m_labelLayer.Hide();
         m_statusTexts.Hide();
         m_matchStatus.Hide();
+        m_targetBar.Hide();
     }
 }
 
@@ -215,6 +233,7 @@ void mu::ui::window::CNameWindow::PrepareFrame()
 {
     m_statusTexts.Sync(IsVisible(), g_Camera.TopViewEnable == false);
     m_matchStatus.Sync(IsVisible());
+    m_targetBar.Sync(IsVisible() ? FindSelectedMonster() : nullptr);
 
     // Recorded before the windows render, with this frame's camera and selection; the document
     // sits under every window, as the original's depth-1.0 window did.
@@ -278,8 +297,8 @@ void mu::ui::window::CNameWindow::RenderName()
     // The selected NPC's and player's names are chat tags (RefreshNameTags); a monster's is drawn here.
     if (SelectedNpc == -1 && SelectedCharacter != -1)
     {
-        const CHARACTER* c = &CharactersClient[SelectedCharacter];
-        if (c->Object.Kind == KIND_MONSTER && mu::ui::ShowsSelectedMonsterNameFor(mu::ui::UiExtensions()))
+        const CHARACTER* c = FindSelectedMonster();
+        if (c != nullptr && !m_targetBar.ReplacesOriginal())
         {
             g_pRenderText->SetTextColor(255, 230, 200, 255);
             g_pRenderText->SetBgColor(100, 0, 0, 255);
