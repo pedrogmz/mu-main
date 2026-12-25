@@ -919,6 +919,19 @@ TEST_CASE("character creation dialog grows only on a display with content scale 
     CHECK(UI::Scaling::SceneDialogScaleAt(1.0f, 1.35f, 1920, 1080, 454.0f, 406.0f) == doctest::Approx(1.0f));
 }
 
+TEST_CASE("the character stage's interface follows the window between readable limits [ui][scaling]")
+{
+    // The reference size, and the axis with less room.
+    CHECK(UI::Scaling::SceneStageScaleAt(1.0f, 1300, 890) == doctest::Approx(1.0f));
+    CHECK(UI::Scaling::SceneStageScaleAt(1.0f, 1920, 1080) == doctest::Approx(1080.0f / 890.0f));
+    CHECK(UI::Scaling::SceneStageScaleAt(1.0f, 1300, 1600) == doctest::Approx(1.0f));
+
+    CHECK(UI::Scaling::SceneStageScaleAt(1.0f, 844, 390) == doctest::Approx(0.8f));
+    CHECK(UI::Scaling::SceneStageScaleAt(1.0f, 3840, 2160) == doctest::Approx(1.6f));
+    // On a display with content scale both limits grow with it.
+    CHECK(UI::Scaling::SceneStageScaleAt(3.0f, 2532, 1170) == doctest::Approx(2.4f));
+}
+
 TEST_CASE("layout typography grows gradually and fits bounded controls [ui][scaling]")
 {
     const auto reference = UI::Scaling::PanelTransform(640, 480);

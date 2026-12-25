@@ -1,4 +1,7 @@
 <rml>
+<!-- rml-contract-optional-callback: charsel_select_slot: only a theme with a character stage (theme.ini CharacterStage) lists the characters -->
+<!-- rml-contract-optional-callback: charsel_enter_slot: only a theme with a character stage (theme.ini CharacterStage) lists the characters -->
+<!-- rml-contract-optional-callback: charsel_turn: only a theme with a character stage (theme.ini CharacterStage) turns the character -->
 <head>
 	<title>Character Select Bar</title>
 	<link type="text/rcss" href="base.rcss"/>

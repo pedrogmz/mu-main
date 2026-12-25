@@ -8,6 +8,8 @@
 #include "UI/Core/SceneUICoordinator.h"
 #include "UI/Windows/SysMenuWin.h"
 #include "Character/CharMakeWin.h"
+#include "Character/CharacterManager.h"
+#include "Character/ClassKeys.h"
 #include "Render/Models/ZzzBMD.h"
 #include "Engine/Object/ZzzInfomation.h"
 #include "Engine/Object/ZzzObject.h"
@@ -23,10 +25,12 @@
 #include <algorithm>
 #include <utility>
 
+#include "Scenes/CharacterStage.h"
 #include "Scenes/SceneCommon.h"
 
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "UI/RmlBridge/RmlClickSounds.h"
+#include "UI/RmlBridge/RmlPointer.h"
 #include "UI/RmlBridge/RmlTheme.h"
 #include "Core/Utilities/StringUtils.h"
 #include <RmlUi/Core/ElementDocument.h>
@@ -36,7 +40,7 @@ extern unsigned int WindowWidth, WindowHeight;
 
 namespace
 {
-    constexpr int kCharacterSlotCount = 5;
+    constexpr int kCharacterSlotCount = MAX_CHARACTERS_PER_ACCOUNT;
     constexpr int kWindowAlpha = 143;
 
     template <typename Predicate>
@@ -153,6 +157,22 @@ void CCharSelMainWin::Create()
 
 void CCharSelMainWin::BindRmlModel(Rml::DataModelConstructor& c, CharSelMainRmlModel& model)
 {
+    model.slots.resize(kCharacterSlotCount);
+
+    auto slot = c.RegisterStruct<SlotEntry>();
+    slot.RegisterMember("empty", &SlotEntry::empty);
+    slot.RegisterMember("selected", &SlotEntry::selected);
+    slot.RegisterMember("portrait", &SlotEntry::portrait);
+    slot.RegisterMember("name", &SlotEntry::name);
+    slot.RegisterMember("level", &SlotEntry::level);
+    slot.RegisterMember("detail", &SlotEntry::detail);
+    c.RegisterArray<std::vector<SlotEntry>>();
+
+    c.Bind("slots", &model.slots);
+    c.Bind("creating", &model.creating);
+    c.Bind("turn_hidden", &model.turnHidden);
+    c.Bind("list_title", &model.listTitle);
+    c.Bind("enter_label", &model.enterLabel);
     c.Bind("create_label", &model.createLabel);
     c.Bind("menu_label", &model.menuLabel);
     c.Bind("connect_label", &model.connectLabel);
@@ -172,6 +192,46 @@ void CCharSelMainWin::BindRmlModel(Rml::DataModelConstructor& c, CharSelMainRmlM
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlClickConnect(); });
     c.BindEventCallback("charsel_delete_click",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlClickDelete(); });
+    c.BindEventCallback("charsel_select_slot",
+        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
+        {
+            if (arguments.size() == 1)
+                RmlSelectSlot(arguments[0].Get<int>(-1));
+        });
+    c.BindEventCallback("charsel_enter_slot",
+        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
+        {
+            if (arguments.size() == 1)
+                RmlEnterWithSlot(arguments[0].Get<int>(-1));
+        });
+    c.BindEventCallback("charsel_turn",
+        [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
+        {
+            if (arguments.size() == 1)
+                Scenes::CharacterStage::Turn(arguments[0].Get<int>(0));
+        });
+}
+
+void CCharSelMainWin::RmlSelectSlot(int slot)
+{
+    if (slot < 0 || slot >= kCharacterSlotCount)
+        return;
+
+    if (CharactersClient[slot].Object.Live)
+    {
+        SelectedHero = slot;
+        UpdateDisplay();
+    }
+    else
+        RmlClickCreate();
+}
+
+void CCharSelMainWin::RmlEnterWithSlot(int slot)
+{
+    if (slot != SelectedHero)
+        return;
+
+    RmlClickConnect();
 }
 
 void CCharSelMainWin::PlayButtonClick(const char* id)
@@ -182,6 +242,8 @@ void CCharSelMainWin::PlayButtonClick(const char* id)
 
 void CCharSelMainWin::OnRmlReloaded()
 {
+    // A theme with a character stage always has a character selected.
+    UpdateDisplay();
     RefreshLayout();
 }
 
@@ -266,6 +328,9 @@ void CCharSelMainWin::Show(bool bShow)
 
 void CCharSelMainWin::UpdateDisplay()
 {
+    if (Scenes::CharacterStage::IsActive())
+        Scenes::CharacterStage::SelectAnyCharacter();
+
     m_bCreateEnabled = HasEmptyCharacterSlot();
 
     const bool hasSelection = (SelectedHero > -1);
@@ -282,6 +347,9 @@ bool CCharSelMainWin::UpdateMouseEvent()
 {
     if (!IsVisible())
         return true;
+
+    if (Scenes::CharacterStage::IsActive())
+        return !UI::RmlBridge::IsPointerOver(m_RmlView.Document());
 
     // Was CWin::CursorInWin(WA_ALL) -- ported directly (see CServerSelWin's identical pattern).
     RECT rc;
@@ -341,6 +409,10 @@ void CCharSelMainWin::SyncRmlModel()
 {
     if (!m_RmlView.Document()) return;
 
+    // A character list that arrives while the scene is shown leaves no character selected.
+    if (Scenes::CharacterStage::IsActive() && Scenes::CharacterStage::ShownSlot() < 0 && HasLiveCharacter())
+        UpdateDisplay();
+
     auto syncBool = [this](bool CharSelMainRmlModel::* field, const char* boundName, bool value)
     {
         if (m_RmlView.GetModel().*field != value)
@@ -354,7 +426,48 @@ void CCharSelMainWin::SyncRmlModel()
     syncBool(&CharSelMainRmlModel::deleteDisabled, "delete_disabled", !m_bDeleteEnabled);
     syncBool(&CharSelMainRmlModel::accountBlockHidden, "account_block_hidden", !m_bAccountBlockItem);
 
+    syncBool(&CharSelMainRmlModel::creating, "creating", g_CharMakeWin.IsVisible());
+    syncBool(&CharSelMainRmlModel::turnHidden, "turn_hidden", Scenes::CharacterStage::ShownSlot() < 0);
+
     SyncRmlLabels();
+    if (Scenes::CharacterStage::IsActive())
+        SyncSlots();
+}
+
+CCharSelMainWin::SlotEntry CCharSelMainWin::DescribeSlot(int slot)
+{
+    const CHARACTER& character = CharactersClient[slot];
+    SlotEntry entry;
+    entry.empty = character.Object.Live == 0;
+    if (entry.empty)
+    {
+        entry.name = StringUtils::WideToNarrow(I18N::Game::CharacterStageCreate);
+        entry.detail = StringUtils::WideToNarrow(I18N::Game::CharacterStageEmptySlot);
+        return entry;
+    }
+
+    entry.selected = slot == SelectedHero;
+    entry.portrait = UI::CharacterCreation::ClassKey(gCharacterManager.GetBaseClass(character.Class));
+    entry.name = StringUtils::WideToNarrow(character.ID);
+    entry.level = StringUtils::WideToNarrow(I18N::Game::Level) + " " + std::to_string(character.Level);
+    entry.detail = StringUtils::WideToNarrow(gCharacterManager.GetCharacterClassText(character.Class));
+    return entry;
+}
+
+void CCharSelMainWin::SyncSlots()
+{
+    auto& slots = m_RmlView.GetModel().slots;
+    bool isDirty = false;
+    for (int slot = 0; slot < kCharacterSlotCount; ++slot)
+    {
+        SlotEntry entry = DescribeSlot(slot);
+        if (slots[slot] == entry)
+            continue;
+        slots[slot] = std::move(entry);
+        isDirty = true;
+    }
+    if (isDirty)
+        m_RmlView.MarkDirty("slots");
 }
 
 void CCharSelMainWin::SyncRmlLabels()
@@ -368,6 +481,8 @@ void CCharSelMainWin::SyncRmlLabels()
             m_RmlView.MarkDirty(boundName);
         }
     };
+    syncLabel(&CharSelMainRmlModel::listTitle, "list_title", I18N::Game::CharacterStageTitle);
+    syncLabel(&CharSelMainRmlModel::enterLabel, "enter_label", I18N::Game::CharacterStageEnter);
     syncLabel(&CharSelMainRmlModel::createLabel, "create_label", I18N::Game::Create);
     syncLabel(&CharSelMainRmlModel::menuLabel, "menu_label", I18N::Game::Menu);
     syncLabel(&CharSelMainRmlModel::connectLabel, "connect_label", I18N::Game::Connect);

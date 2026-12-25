@@ -74,6 +74,7 @@
 #include "GameLogic/NPCs/npcBreeder.h"
 #include "GameLogic/Pets/GIPetManager.h"
 #include "GameLogic/Pets/w_PetProcess.h"
+#include "Network/Server/CharacterListLayout.h"
 #include "Network/Server/CSMapServer.h"
 #include "Network/Server/IllusionTempleResult.h"
 #include "Network/Server/MasterSkillList.h"
@@ -131,6 +132,7 @@ using namespace mu::ui::window;
 #include "GameLogic/Social/GambleSystem.h"
 #include "GameLogic/Quests/DialogStructure.h"
 #include "GameLogic/Quests/QuestMng.h"
+#include "Scenes/CharacterSlotPlaces.h"
 #include "Scenes/SceneCommon.h"
 #ifdef PBG_ADD_SECRETBUFF
 #include "FatigueTimeSystem.h"
@@ -824,9 +826,12 @@ void ReceiveCharacterListExtended(const BYTE* ReceiveBuffer)
     SelectedCharacter = -1;
     SelectedHero = -1;
 
-    auto Data = (LPPHEADER_DEFAULT_CHARACTER_LIST)ReceiveBuffer;
+    const auto layout = Network::Server::ReadCharacterListLayout(
+        ReceiveBuffer, sizeof(PHEADER_DEFAULT_CHARACTER_LIST), offsetof(PHEADER_DEFAULT_CHARACTER_LIST, CharacterCount));
+    // Only for the fields behind the packet's size: a two-byte size moves them, but not the ones before.
+    auto Data = (LPPHEADER_DEFAULT_CHARACTER_LIST)(ReceiveBuffer + layout.headerShift);
 
-    int Offset = sizeof(PHEADER_DEFAULT_CHARACTER_LIST);
+    int Offset = layout.firstEntry;
 
 #ifdef _DEBUG
     g_ConsoleDebug->Write(MCD_RECEIVE, L"[ReceiveList Count %d Unlock flags %d]", Data->CharacterCount,
@@ -838,16 +843,14 @@ void ReceiveCharacterListExtended(const BYTE* ReceiveBuffer)
     // The list carries the account's unlock flags as well; the server sends them again (0xDE 0x00) only when some
     // are set, so an account without any must not keep the ones of the account before.
     g_CharCardEnable.unlockFlags = Data->UnlockFlags;
+    // They follow the list, if the server sends them at all.
+    g_CharCardEnable.creatableClasses.reset();
 
-    const int totalSize = ReceiveBuffer[1];
-    const int entrySize = (Data->CharacterCount > 0)
-        ? ((totalSize - Offset) / Data->CharacterCount)
-        : 34;
+    const int entrySize = layout.entrySize;
 
     CharacterAttribute->IsVaultExtended = Data->IsVaultExtended;
     for (int i = 0; i < Data->CharacterCount; i++)
     {
-        float fPos[2], fAngle = 0.0f;
         BYTE index = 0;
         WORD level = 0;
         BYTE ctlCode = 0;
@@ -855,7 +858,7 @@ void ReceiveCharacterListExtended(const BYTE* ReceiveBuffer)
         CLASS_TYPE iClass = CLASS_KNIGHT;
         const char* charId = nullptr;
 
-        if (entrySize <= 34)
+        if (entrySize <= Network::Server::kOriginalCharacterEntrySize)
         {
             auto Data2 = (LPPRECEIVE_CHARACTER_LIST)(ReceiveBuffer + Offset);
             index = Data2->Index;
@@ -876,39 +879,15 @@ void ReceiveCharacterListExtended(const BYTE* ReceiveBuffer)
             iClass = gCharacterManager.ChangeServerClassTypeToClientClassType(Data2->Class);
         }
 
-        switch (index)
+        if (index >= MAX_CHARACTERS_PER_ACCOUNT)
         {
-        case 0:
-            fPos[0] = 8008.0f;
-            fPos[1] = 18885.0f;
-            fAngle = 115.0f;
-            break;
-        case 1:
-            fPos[0] = 7986.0f;
-            fPos[1] = 19145.0f;
-            fAngle = 90.0f;
-            break;
-        case 2:
-            fPos[0] = 8046.0f;
-            fPos[1] = 19400.0f;
-            fAngle = 75.0f;
-            break;
-        case 3:
-            fPos[0] = 8133.0f;
-            fPos[1] = 19645.0f;
-            fAngle = 60.0f;
-            break;
-        case 4:
-            fPos[0] = 8282.0f;
-            fPos[1] = 19845.0f;
-            fAngle = 35.0f;
-            break;
-        default:
             Offset += entrySize;
             continue;
         }
 
-        CHARACTER* c = CreateHero(index, iClass, 0, fPos[0], fPos[1], fAngle);
+        const Scenes::CharacterSlotPlace place = Scenes::PlaceOfCharacterSlot(index);
+
+        CHARACTER* c = CreateHero(index, iClass, 0, place.x, place.y, place.facingDegrees);
 
         c->Level = level;
         c->CtlCode = ctlCode;
@@ -916,7 +895,7 @@ void ReceiveCharacterListExtended(const BYTE* ReceiveBuffer)
         memset(c->ID, 0, sizeof(c->ID));
         CMultiLanguage::ConvertFromUtf8(c->ID, charId, MAX_USERNAME_SIZE);
 
-        if (entrySize <= 34)
+        if (entrySize <= Network::Server::kOriginalCharacterEntrySize)
         {
             // For standard 34-byte packet, Appearance starts at offset 15 (18 bytes)
             ChangeCharacterExt(index, const_cast<BYTE*>(ReceiveBuffer + Offset + 15));
@@ -951,42 +930,18 @@ void ReceiveCreateCharacter(const BYTE* ReceiveBuffer)
                                   Data->Index, static_cast<int>(Data->Class), Data->Level);
     if (Data->Result == 1)
     {
-        float fPos[2] = {0.0f, 0.0f}, fAngle = 0.0f;
-
-        switch (Data->Index)
+        if (Data->Index >= MAX_CHARACTERS_PER_ACCOUNT)
         {
-        case 0:
-            fPos[0] = 8008.0f;
-            fPos[1] = 18885.0f;
-            fAngle = 115.0f;
-            break;
-        case 1:
-            fPos[0] = 7986.0f;
-            fPos[1] = 19145.0f;
-            fAngle = 90.0f;
-            break;
-        case 2:
-            fPos[0] = 8046.0f;
-            fPos[1] = 19400.0f;
-            fAngle = 75.0f;
-            break;
-        case 3:
-            fPos[0] = 8133.0f;
-            fPos[1] = 19645.0f;
-            fAngle = 60.0f;
-            break;
-        case 4:
-            fPos[0] = 8282.0f;
-            fPos[1] = 19845.0f;
-            fAngle = 35.0f;
-            break;
+            mu::log::Get("network")->error("[CreateCharacter] slot {} is out of range", Data->Index);
+            return;
         }
+        const Scenes::CharacterSlotPlace place = Scenes::PlaceOfCharacterSlot(Data->Index);
 
         INT iCharacterKey;
         iCharacterKey = Data->Index;
         DeleteCharacter(iCharacterKey);
 
-        CreateHero(Data->Index, CharacterView.Class, CharacterView.Skin, fPos[0], fPos[1], fAngle);
+        CreateHero(Data->Index, CharacterView.Class, CharacterView.Skin, place.x, place.y, place.facingDegrees);
         CharactersClient[Data->Index].Level = Data->Level;
         auto serverClass = Data->Class;
         auto iClass = gCharacterManager.ChangeServerClassTypeToClientClassType(serverClass);
@@ -998,7 +953,7 @@ void ReceiveCreateCharacter(const BYTE* ReceiveBuffer)
         CMultiLanguage::ConvertFromUtf8(CharactersClient[Data->Index].ID, Data->ID, MAX_USERNAME_SIZE);
         CharactersClient[Data->Index].ID[MAX_USERNAME_SIZE] = L'\0';
         CurrentProtocolState = RECEIVE_CREATE_CHARACTER_SUCCESS;
-        UI::LoginScene::CharacterCreated();
+        UI::LoginScene::CharacterCreated(Data->Index);
     }
     else if (Data->Result == 0)
         UI::LoginScene::ShowMessage(RECEIVE_CREATE_CHARACTER_FAIL);
@@ -14469,6 +14424,18 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
             else
             {
                 g_ConsoleDebug->Write(MCD_RECEIVE, L"Recv [0xF5][0x0B] (too short: %d bytes)", Size);
+            }
+        }
+        else if (subcode == 0x11 && !bIsC1C3)
+        {
+            // The classes which can be created, right after the character list.
+            if (auto classes = GameLogic::CharacterCreation::ReadCreatableClasses(ReceiveBuffer, Size))
+            {
+                g_CharCardEnable.creatableClasses = std::move(classes);
+            }
+            else
+            {
+                g_ConsoleDebug->Write(MCD_RECEIVE, L"Recv [0xF5][0x11] (too short: %d bytes)", Size);
             }
         }
         else if (subcode == 0x0F && !bIsC1C3)

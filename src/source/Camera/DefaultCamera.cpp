@@ -13,6 +13,7 @@
 #include "CameraManager.h"
 #include "CameraProjection.h"
 #include "Data/GameData/CameraData/PlayerZoom.h"
+#include "Scenes/CharacterStage.h"
 #include "Scenes/SceneCore.h"
 #include "Engine/Object/ZzzInterface.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
@@ -669,12 +670,15 @@ void DefaultCamera::SetCameraAngle()
     }
     else if (SceneFlag == CHARACTER_SCENE)
     {
-        m_State.Angle[0] = -84.5f;
-        m_State.Angle[1] = 0.0f;
-        m_State.Angle[2] = -75.0f;
-        m_State.Position[0] = 9758.93f;
-        m_State.Position[1] = 18913.11f;
-        m_State.Position[2] = 675.5f;
+        if (!Scenes::CharacterStage::GetCamera(m_State.Position, m_State.Angle))
+        {
+            m_State.Angle[0] = CharacterSceneCamera::ANGLE_PITCH;
+            m_State.Angle[1] = 0.0f;
+            m_State.Angle[2] = CharacterSceneCamera::ANGLE_ROLL;
+            m_State.Position[0] = CharacterSceneCamera::POSITION_X;
+            m_State.Position[1] = CharacterSceneCamera::POSITION_Y;
+            m_State.Position[2] = CharacterSceneCamera::POSITION_Z;
+        }
     }
     else
     {

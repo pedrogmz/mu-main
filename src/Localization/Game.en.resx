@@ -10080,4 +10080,31 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="WarpWindowFloor" xml:space="preserve">
     <value>Floor</value>
   </data>
+  <data name="CharacterStageTitle" xml:space="preserve">
+    <value>Character selection</value>
+  </data>
+  <data name="CharacterStageCreate" xml:space="preserve">
+    <value>Create character</value>
+  </data>
+  <data name="CharacterStageEmptySlot" xml:space="preserve">
+    <value>Empty slot</value>
+  </data>
+  <data name="CharacterStageEnter" xml:space="preserve">
+    <value>Enter World</value>
+  </data>
+  <data name="CharacterStageChooseClass" xml:space="preserve">
+    <value>Choose a class</value>
+  </data>
+  <data name="CharacterStageName" xml:space="preserve">
+    <value>Character name</value>
+  </data>
+  <data name="CharacterStageNameHint" xml:space="preserve">
+    <value>4 to 10 letters or numbers</value>
+  </data>
+  <data name="CharacterStageRequiresLevel" xml:space="preserve">
+    <value>Requires level %d</value>
+  </data>
+  <data name="CharacterStageUnavailable" xml:space="preserve">
+    <value>Not available</value>
+  </data>
 </root>

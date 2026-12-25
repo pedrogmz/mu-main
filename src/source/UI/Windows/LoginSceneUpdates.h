@@ -25,5 +25,5 @@ bool IsShowingMessage(int messageCode);
 void AddServerMessage(std::wstring_view text);
 
 // Refreshes the character list after a character was created.
-void CharacterCreated();
+void CharacterCreated(int slot);
 }

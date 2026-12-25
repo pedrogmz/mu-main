@@ -102,6 +102,13 @@ dialog's sizes in `rem` under `body.scene-dialog-scale { font-size: 1px; }`: the
 font size to the dialog's scale, so one `rem` is one original pixel. Sprite sheet coordinates stay
 `px`. A theme without the class (classic) sizes the dialog itself.
 
+Documents over a theme's character stage (`CharacterStage` in
+[theming-and-modding.md](theming-and-modding.md)) use `class="scene-stage-scale"` on `<body>`, in the
+same way: one `rem` is one pixel of a 1300x890 window, and follows the window between 0.8 and 1.6
+times the content scale (`SceneStageScale()`). Below that size the document gives up room instead:
+`<body>` also has the class `narrow` or `short` while the window, in `rem`, is less than 1150 wide or
+620 high.
+
 ## Units and placement
 
 Choose a space before choosing lengths or converting geometry:

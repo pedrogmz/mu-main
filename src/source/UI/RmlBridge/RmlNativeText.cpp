@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "RmlNativeText.h"
 #include "RmlTheme.h"
+#include "Scenes/CharacterStageFraming.h"
 #include "UI/Scaling/UITransform.h"
 
 #include <RmlUi/Core/Context.h>
@@ -14,6 +15,21 @@ namespace
 constexpr const char* kNativeTextClass = "native-text";
 constexpr const char* kSceneWindowScaleClass = "scene-window-scale";
 constexpr const char* kSceneBarScaleClass = "scene-bar-scale";
+constexpr const char* kSceneStageScaleClass = "scene-stage-scale";
+constexpr const char* kNarrowClass = "narrow";
+constexpr const char* kShortClass = "short";
+// In the stage's reference pixels: below it the side panels leave no room for the character between them.
+constexpr float kNarrowWindowWidth = 1150.0f;
+
+void ApplyStageScale(Rml::ElementDocument* document)
+{
+    const Rml::Vector2i window = document->GetContext()->GetDimensions();
+    const float scale = UI::Scaling::SceneStageScale(window.x, window.y);
+    document->SetProperty(Rml::PropertyId::FontSize, Rml::Property(scale, Rml::Unit::PX));
+    document->SetClass(kNarrowClass, static_cast<float>(window.x) / scale < kNarrowWindowWidth);
+    document->SetClass(kShortClass,
+                       static_cast<float>(window.y) / scale < Scenes::CharacterStage::kShortWindowHeight);
+}
 } // namespace
 
 float SceneWindowRatio(int windowWidth, int windowHeight)
@@ -29,7 +45,16 @@ float SceneWindowPixelRatio(int windowWidth, int windowHeight)
 
 void ApplyNativeTextSize(Rml::ElementDocument* document)
 {
-    if (!ThemeUsesNativeTextSize() || !document || !document->GetContext())
+    if (!document || !document->GetContext())
+        return;
+
+    if (document->IsClassSet(kSceneStageScaleClass))
+    {
+        ApplyStageScale(document);
+        return;
+    }
+
+    if (!ThemeUsesNativeTextSize())
         return;
 
     const Rml::Vector2i window = document->GetContext()->GetDimensions();

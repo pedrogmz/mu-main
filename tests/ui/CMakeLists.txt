@@ -233,6 +233,12 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME character_stage_tests
+    SOURCES
+        test_character_stage.cpp
+)
+
+mu_add_test(
     NAME party_list_layout_tests
     SOURCES
         test_party_list_layout.cpp

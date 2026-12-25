@@ -1,0 +1,50 @@
+<rml>
+<!-- rml-contract-optional-callback: charsel_create_click: a click on an empty row creates a character -->
+<head>
+	<title>Character Select</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="char_stage.rcss"/>
+	<link type="text/rcss" href="char_sel_main.rcss"/>
+</head>
+<body class="scene-stage-scale" data-model="char_sel_main">
+	<!-- Kryon's own character selection, for its character stage (theme.ini's CharacterStage): the account's
+	     characters in a list, and the selected one alone in the scene behind this document. A click on an empty
+	     row opens char_make.rml, which takes this document's place. Keep the ids of the buttons and the event
+	     callbacks in step with ../../char_sel_main.rml. -->
+	<div class="character-stage" data-class-hidden="creating">
+		<div class="stage-side">
+			<div class="stage-card stage-list-card">
+				<div class="stage-diamond"></div>
+				<div class="stage-title"><span class="text-fit">{{list_title}}</span></div>
+				<div class="stage-list scroll-pane" data-class-many="slots.size &gt; 5">
+					<div class="stage-row" data-for="slot : slots"
+					     data-class-selected="slot.selected" data-class-empty="slot.empty"
+					     data-event-click="charsel_select_slot(it_index)"
+					     data-event-dblclick="charsel_enter_slot(it_index)">
+						<div class="stage-portrait" data-attr-portrait="slot.portrait"></div>
+						<span class="stage-name">{{slot.name}}</span>
+						<span class="stage-level">{{slot.level}}</span>
+						<span class="stage-detail">{{slot.detail}}</span>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="stage-turn" data-class-hidden="turn_hidden">
+			<div class="stage-turn-btn" data-event-click="charsel_turn(-1)"><div class="stage-arrow icon-left"></div></div>
+			<span class="stage-turn-label">360°</span>
+			<div class="stage-turn-btn right" data-event-click="charsel_turn(1)"><div class="stage-arrow icon-right"></div></div>
+		</div>
+
+		<div id="btn_menu" class="stage-btn" data-event-click="charsel_menu_click"><span class="text-fit">{{menu_label}}</span></div>
+		<div id="btn_connect" class="stage-primary" data-class-disabled="connect_disabled" data-event-click="charsel_connect_click"><span class="text-fit">{{enter_label}}</span></div>
+		<div id="btn_delete" class="stage-btn danger" data-class-disabled="delete_disabled" data-event-click="charsel_delete_click"><span class="text-fit">{{delete_label}}</span></div>
+	</div>
+
+	<!-- Rarely shown: the account has an item-blocked character. -->
+	<div id="account_block_message" data-class-hidden="account_block_hidden || creating">
+		<div>{{account_block_line1}}</div>
+		<div>{{account_block_line2}}</div>
+	</div>
+</body>
+</rml>

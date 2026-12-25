@@ -409,6 +409,22 @@ float UI::Scaling::SceneBarScale(int windowWidth, int windowHeight)
     return std::max(originalScale, SceneWindowScale(windowWidth, windowHeight));
 }
 
+float UI::Scaling::SceneStageScale(int windowWidth, int windowHeight)
+{
+    return SceneStageScaleAt(GetWindowContentScale(), windowWidth, windowHeight);
+}
+
+float UI::Scaling::SceneStageScaleAt(float contentScale, int windowWidth, int windowHeight)
+{
+    constexpr float kReferenceWidth = 1300.0f;
+    constexpr float kReferenceHeight = 890.0f;
+    constexpr float kSmallest = 0.8f;
+    constexpr float kLargest = 1.6f;
+    const float fit = std::min(static_cast<float>(windowWidth) / kReferenceWidth,
+                               static_cast<float>(windowHeight) / kReferenceHeight);
+    return std::clamp(fit, kSmallest * contentScale, kLargest * contentScale);
+}
+
 float UI::Scaling::SceneDialogScale(int windowWidth, int windowHeight, float dialogWidth, float dialogHeight)
 {
     return SceneDialogScaleAt(GetWindowContentScale(), SceneWindowScale(windowWidth, windowHeight), windowWidth,

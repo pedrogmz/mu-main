@@ -52,6 +52,9 @@ Lancer as the elf, the Rune Wizard as the summoner, the Illusion Knight as the d
 third classes as the stand-in's). The stand-in also still gives the size. The bodies share the Season 6 action set
 for their movement: the Season 22 player file adds the actions of the later skills, not actions of the bodies.
 
+Their portraits in the Kryon theme's character lists come from that folder too
+(`Interface/RmlUi/themes/kryon/portraits/`), as they are pictures of those models.
+
 ## Skills and items
 
 The attack skills of the classes are entries of `Data/Skills/Skills.json`, with their class
