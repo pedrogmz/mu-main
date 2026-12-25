@@ -62,6 +62,7 @@ constexpr const char* NativeTextSizeCapability = "NativeTextSize";
 constexpr const char* KeepsHelperBarCapability = "KeepsHelperBar";
 constexpr const char* FitsWornItemsCapability = "FitsWornItems";
 constexpr const char* TargetBarCapability = "TargetBar";
+constexpr const char* ChatPlateCapability = "ChatPlate";
 
 bool ReadCapability(const std::string& themeName, const char* key)
 {
@@ -92,6 +93,12 @@ bool& HasTargetBarStorage()
 {
     static bool hasTargetBar = ReadCapability(ActiveThemeNameStorage(), TargetBarCapability);
     return hasTargetBar;
+}
+
+bool& HasChatPlateStorage()
+{
+    static bool hasChatPlate = ReadCapability(ActiveThemeNameStorage(), ChatPlateCapability);
+    return hasChatPlate;
 }
 
 // The active theme's chain, for its [Stacking] entries: read once per theme, not on every
@@ -168,6 +175,11 @@ bool ThemeHasTargetBar()
     return HasTargetBarStorage();
 }
 
+bool ThemeHasChatPlate()
+{
+    return HasChatPlateStorage();
+}
+
 void SetActiveThemeName(const std::string& themeName)
 {
     ActiveThemeNameStorage() = ToLower(themeName);
@@ -175,6 +187,7 @@ void SetActiveThemeName(const std::string& themeName)
     KeepsHelperBarStorage() = ReadCapability(ActiveThemeNameStorage(), KeepsHelperBarCapability);
     FitsWornItemsStorage() = ReadCapability(ActiveThemeNameStorage(), FitsWornItemsCapability);
     HasTargetBarStorage() = ReadCapability(ActiveThemeNameStorage(), TargetBarCapability);
+    HasChatPlateStorage() = ReadCapability(ActiveThemeNameStorage(), ChatPlateCapability);
     ActiveThemeInheritanceStorage().reset();
 
     // Both themes deliberately reuse the same <template name="..."> for a shared concept

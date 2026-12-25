@@ -226,3 +226,62 @@ TEST_CASE("a large reorder keeps every label and its duplicates on their element
 
     layer.Release();
 }
+
+// A name tag turning into a speech bubble, or its element taken by an ordinary label, must not keep
+// anything of what it showed.
+TEST_CASE("a plate and its lines leave nothing on the elements they used [ui][world-labels]")
+{
+    Fixture fixture;
+    UI::Character::WorldLabelLayer layer;
+    REQUIRE(layer.Create());
+
+    Render::Renderer::RecordedPlate plate;
+    plate.x = 20.0f;
+    plate.y = 30.0f;
+    plate.width = 100.0f;
+    plate.height = 50.0f;
+    plate.dividerY = 20.0f;
+    plate.tailSize = 8.0f;
+    plate.accentColor = 0xFF0000FFu;
+    const auto findPlate = [&]() -> Rml::Element*
+    {
+        fixture.context->Update();
+        return LabelDocument(fixture.context)->QuerySelector(".plate");
+    };
+
+    layer.BeginFrame();
+    layer.BeginPlate(plate);
+    layer.RecordText(Label("Alpha", 25.0f));
+    layer.EndPlate();
+    layer.RecordText(Label("Bravo", 200.0f));
+    layer.EndFrame();
+    Rml::Element* bubble = findPlate();
+    REQUIRE(bubble != nullptr);
+    CHECK(bubble->QuerySelector(".plate-tail")->GetComputedValues().background_color() == Rml::Colourb(255, 0, 0));
+    CHECK(bubble->QuerySelector(".plate-divider")->GetComputedValues().display() != Rml::Style::Display::None);
+    REQUIRE(Showing(fixture.context, "Alpha") != nullptr);
+    CHECK(Showing(fixture.context, "Alpha")->IsClassSet("plate-text"));
+    CHECK(ZIndex(bubble) < ZIndex(Showing(fixture.context, "Alpha")));
+    CHECK_FALSE(Showing(fixture.context, "Bravo")->IsClassSet("plate-text"));
+
+    // The tag alone: no tail nor divider, the accent on the border.
+    plate.dividerY = 0.0f;
+    plate.tailSize = 0.0f;
+    layer.BeginFrame();
+    layer.BeginPlate(plate);
+    layer.EndPlate();
+    layer.EndFrame();
+    Rml::Element* tag = findPlate();
+    REQUIRE(tag != nullptr);
+    CHECK(tag->QuerySelector(".plate-tail")->GetComputedValues().display() == Rml::Style::Display::None);
+    CHECK(tag->QuerySelector(".plate-divider")->GetComputedValues().display() == Rml::Style::Display::None);
+    CHECK(tag->QuerySelector(".plate-frame")->GetComputedValues().border_top_color() == Rml::Colourb(255, 0, 0));
+
+    // Enough ordinary labels to take every element the plates used.
+    DrawFrame(layer, {"One", "Two", "Three", "Four", "Five"});
+    CHECK(findPlate() == nullptr);
+    for (const auto& [utf8, box] : ShownLabels(fixture.context))
+        CHECK_FALSE(box->IsClassSet("plate-text"));
+
+    layer.Release();
+}

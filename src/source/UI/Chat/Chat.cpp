@@ -1,6 +1,8 @@
 #include "stdafx.h"
 #include "Core/Text/TextLineWrap.h"
 #include "UI/Chat/Chat.h"
+#include "UI/Chat/ChatBalloon.h"
+#include "UI/Chat/ChatPlate.h"
 #include "Character/CharacterManager.h" // gCharacterManager
 #include "Camera/CameraProjection.h" // CameraProjection
 
@@ -52,34 +54,35 @@
 
 namespace UI::Chat
 {
-typedef struct
-{
-    wchar_t   ID[MAX_MONSTER_NAME + 1];
-    wchar_t      Union[30];
-    wchar_t      Guild[30];
-    wchar_t      szShopTitle[16];
-    char      Color;
-    char      GuildColor;
-    float       IDLifeTime;
-    wchar_t   Text[2][256];
-    float       LifeTime[2];
-    CHARACTER* Owner;
-    int       x, y;
-    int       Width;
-    int       Height;
-    int       LineHeight;
-    vec3_t    Position;
-} CHAT;
-
 #define MAX_CHAT 120
 
 CHAT Chat[MAX_CHAT];
 
+bool IsGameMaster(const CHARACTER& owner)
+{
+    return g_isCharacterBuff((&owner.Object), eBuff_GMEffect) || owner.CtlCode == CTLCODE_20OPERATOR
+        || owner.CtlCode == CTLCODE_08OPERATOR;
+}
+
+// Whether the cursor is on another character's balloon in a safe zone.
+bool IsHovered(const CHAT* c)
+{
+    return c->x <= MouseX && MouseX < c->x + c->Width &&
+        c->y <= MouseY && MouseY < c->y + c->Height &&
+        InputEnable && Hero->SafeZone && wcscmp(c->ID, Hero->ID) != 0;
+}
+
 void SetBooleanPosition(CHAT* c)
 {
+    if (Plate::IsActive())
+    {
+        Plate::Measure(*c, IsGameMaster(*c->Owner));
+        return;
+    }
+
     SIZE Size[5]{};
 
-    if (g_isCharacterBuff((&c->Owner->Object), eBuff_GMEffect) || (c->Owner->CtlCode == CTLCODE_20OPERATOR) || (c->Owner->CtlCode == CTLCODE_08OPERATOR))
+    if (IsGameMaster(*c->Owner))
     {
         g_pRenderText->SetFont(g_hFontBold);
         Size[0] = g_pRenderText->MeasureText(c->ID, lstrlen(c->ID));
@@ -148,6 +151,33 @@ void SetPlayerColor(BYTE PK)
 
 const int ciSystemColor = 240;
 
+void RenderShopLine(const CHAT* c, int x, int y)
+{
+    SIZE storeSize;
+    g_pRenderText->SetFont(g_hFontBold);
+    g_pRenderText->SetBgColor(GetShopBGColor(c->Owner));
+
+    g_pRenderText->SetTextColor(GetShopTextColor(c->Owner));
+    g_pRenderText->RenderText(x, y, I18N::Game::Store, 0, c->LineHeight, RT3_SORT_LEFT, &storeSize);
+
+    g_pRenderText->SetTextColor(GetShopText2Color(c->Owner));
+    g_pRenderText->RenderText(x + storeSize.cx, y, c->szShopTitle, c->Width - storeSize.cx, c->LineHeight, RT3_SORT_LEFT);
+    g_pRenderText->SetFont(g_hFont);
+}
+
+// The mark of a player's Gens, left of x and centered between top and bottom.
+void RenderGensMark(const CHAT* c, int x, int top, int bottom)
+{
+    if (KIND_PLAYER != c->Owner->Object.Kind || MODEL_PLAYER != c->Owner->Object.Type)
+        return;
+
+    const BYTE influence = c->Owner->m_byGensInfluence;
+    if (influence != 1 && influence != 2)
+        return;
+    g_pNewUIGensRanking->RanderMark(x, top, (mu::ui::window::CGensRanking::GENS_TYPE)influence, c->Owner->GensRanking,
+                                    mu::ui::window::CGensRanking::MARK_BOOLEAN, (float)bottom);
+}
+
 void RenderBoolean(int x, int y, CHAT* c)
 {
     if (g_isCharacterBuff((&c->Owner->Object), eBuff_CrywolfNPCHide))
@@ -195,20 +225,11 @@ void RenderBoolean(int x, int y, CHAT* c)
 
     if (IsShopInViewport(c->Owner))
     {
-        SIZE TextSize;
-        g_pRenderText->SetFont(g_hFontBold);
-        g_pRenderText->SetBgColor(GetShopBGColor(c->Owner));
-
-        g_pRenderText->SetTextColor(GetShopTextColor(c->Owner));
-        g_pRenderText->RenderText(RenderPos.x, RenderPos.y, I18N::Game::Store, 0, iLineHeight, RT3_SORT_LEFT, &TextSize);
-        RenderPos.x += TextSize.cx;
-
-        g_pRenderText->SetTextColor(GetShopText2Color(c->Owner));
-        g_pRenderText->RenderText(RenderPos.x, RenderPos.y, c->szShopTitle, RenderBoxSize.cx - TextSize.cx, iLineHeight, RT3_SORT_LEFT, &TextSize);
-        g_pRenderText->SetFont(g_hFont);
-
-        RenderPos.x = x;
-        RenderPos.y += iLineHeight;
+        if (!Plate::IsActive())
+        {
+            RenderShopLine(c, RenderPos.x, RenderPos.y);
+            RenderPos.y += iLineHeight;
+        }
     }
     else if (::IsStrifeMap(gMapManager.WorldActive) && Hero->m_byGensInfluence != c->Owner->m_byGensInfluence && !::IsGMCharacter())
     {
@@ -232,9 +253,16 @@ void RenderBoolean(int x, int y, CHAT* c)
         }
     }
 
+    if (Plate::IsActive())
+    {
+        const Plate::HeaderSpan names = Plate::Render(*c, IsGameMaster(*c->Owner), IsHovered(c));
+        RenderGensMark(c, x, names.top, names.bottom);
+        return;
+    }
+
     bool bGmMode = false;
 
-    if (g_isCharacterBuff((&c->Owner->Object), eBuff_GMEffect) || (c->Owner->CtlCode == CTLCODE_20OPERATOR) || (c->Owner->CtlCode == CTLCODE_08OPERATOR))
+    if (IsGameMaster(*c->Owner))
     {
         bGmMode = true;
         g_pRenderText->SetBgColor(30, 30, 30, 200);
@@ -277,9 +305,7 @@ void RenderBoolean(int x, int y, CHAT* c)
         SetPlayerColor(c->Color);
     }
 
-    if (c->x <= MouseX && MouseX < c->x + c->Width &&
-        c->y <= MouseY && MouseY < c->y + c->Height &&
-        InputEnable && Hero->SafeZone && wcscmp(c->ID, Hero->ID) != 0 &&
+    if (IsHovered(c) &&
         (DWORD)WorldTime % 24 < 12)
     {
         unsigned int Temp = g_pRenderText->GetBgColor();
@@ -342,19 +368,9 @@ void RenderBoolean(int x, int y, CHAT* c)
         g_pRenderText->RenderText(RenderPos.x, RenderPos.y, c->Text[0], RenderBoxSize.cx, iLineHeight);
     }
 
-    if (KIND_PLAYER == c->Owner->Object.Kind && MODEL_PLAYER == c->Owner->Object.Type)
-    {
-        const int nGensMarkHeight = 18;
-        int nGensMarkPosY = (RenderPos.y - y - nGensMarkHeight) / 2 + y;
-
-        if (c->LifeTime[1] > 0)
-            RenderPos.y -= iLineHeight;
-
-        if (1 == c->Owner->m_byGensInfluence)
-            g_pNewUIGensRanking->RanderMark(x, y, (mu::ui::window::CGensRanking::GENS_TYPE)c->Owner->m_byGensInfluence, c->Owner->GensRanking, mu::ui::window::CGensRanking::MARK_BOOLEAN, (float)RenderPos.y);
-        else if (2 == c->Owner->m_byGensInfluence)
-            g_pNewUIGensRanking->RanderMark(x, y, (mu::ui::window::CGensRanking::GENS_TYPE)c->Owner->m_byGensInfluence, c->Owner->GensRanking, mu::ui::window::CGensRanking::MARK_BOOLEAN, (float)RenderPos.y);
-    }
+    if (c->LifeTime[1] > 0)
+        RenderPos.y -= iLineHeight;
+    RenderGensMark(c, x, y, RenderPos.y);
 }
 void AddChat(CHAT* c, const wchar_t* chat_text, int flag)
 {
