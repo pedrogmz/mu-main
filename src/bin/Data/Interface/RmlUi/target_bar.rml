@@ -1,0 +1,27 @@
+<rml>
+	<!-- bound-geometry: the health and its trail are gauge lengths, the fraction of the health left -->
+<head>
+	<title>Target Bar</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="target_bar.rcss"/>
+</head>
+<body data-model="target_bar">
+	<!-- The monster under the cursor (UI::Hud::TargetBar): its name, the health left and, for a moment,
+	     the health just lost. Only a theme with TargetBar=1 in its theme.ini loads this document, and that
+	     theme's target_bar.rcss draws it; .boss is the look of a boss. Pointer input passes through. -->
+	<div id="target" data-class-boss="boss">
+		<div id="track">
+			<div id="trail" data-style-width="trail + '%'"></div>
+			<div id="health" data-style-width="health + '%'"></div>
+			<div class="quarter" id="quarter_1"></div>
+			<div class="quarter" id="half_top"></div>
+			<div class="quarter" id="half_bottom"></div>
+			<div class="quarter" id="quarter_3"></div>
+		</div>
+		<div class="tip" id="tip_left"></div>
+		<div class="tip" id="tip_right"></div>
+		<div id="name"><span class="text-fit">{{name}}</span></div>
+		<div id="percent">{{percent}}%</div>
+	</div>
+</body>
+</rml>

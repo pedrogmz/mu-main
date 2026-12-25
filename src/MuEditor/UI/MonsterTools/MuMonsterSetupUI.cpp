@@ -94,6 +94,7 @@ MonsterSetup MakeStartValues()
     setup.moveSpeed = 10;
     setup.noTurnOnHit = true;
     setup.noBloodPool = true;
+    setup.boss = true;
     setup.selectable = false;
     setup.live = false;
     setup.deathEffect = 100;
@@ -258,6 +259,8 @@ std::string Describe(std::string_view key, const MonsterSetup& setup)
         return YesNo(*setup.noTurnOnHit);
     if (key == "noBloodPool")
         return YesNo(*setup.noBloodPool);
+    if (key == "boss")
+        return YesNo(*setup.boss);
     if (key == "selectable")
         return YesNo(*setup.selectable);
     if (key == "live")
@@ -1285,6 +1288,8 @@ bool MuMonsterSetupUI::RenderValue(std::string_view key, MonsterSetup& setup, co
         return boolField(setup.noTurnOnHit);
     if (key == "noBloodPool")
         return boolField(setup.noBloodPool);
+    if (key == "boss")
+        return boolField(setup.boss);
     if (key == "selectable")
         return boolField(setup.selectable);
     if (key == "live")

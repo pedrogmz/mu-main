@@ -1,0 +1,77 @@
+/* The monster under the cursor (target_bar.rml), at the top of the screen: the HUD's bronze frame with a
+   small diamond at each end. A monster has its name and percentage inside the bar; a boss has a wider bar
+   with a mark at each quarter, its name above and the percentage inside. */
+body { pointer-events: none; }
+
+#target {
+	position: absolute;
+	left: 50%;
+	top: 26dp;
+	width: 200dp;
+	height: 16dp;
+	margin-left: -100dp;
+	font-family: "token(font-title)";
+	font-weight: bold;
+	color: token(kryon-btn-text);
+}
+#target.boss {
+	top: 42dp;
+	width: 300dp;
+	margin-left: -150dp;
+}
+
+#track {
+	position: absolute;
+	left: 0; top: 0; right: 0; bottom: 0;
+	overflow: hidden;
+	border: 1dp token(border-frame);
+	background-color: rgba(8, 10, 13, 235);
+	box-shadow: 0 0 0 1dp token(kryon-ring-outer);
+}
+#trail, #health { position: absolute; left: 0; top: 0; height: 100%; }
+#trail { background-color: #b8893c; }
+#health { decorator: linear-gradient(180deg, #e0524a 0%, #a32022 50%, #7a1416 100%); }
+
+.quarter { display: none; position: absolute; top: 0; width: 1dp; height: 100%; background-color: #d3ae66; }
+#quarter_1 { left: 25%; }
+/* Two notches, so the mark at the half leaves the percentage clear. */
+#half_top, #half_bottom { left: 50%; height: 2dp; }
+#half_bottom { top: auto; bottom: 0; }
+#quarter_3 { left: 75%; }
+.boss .quarter { display: block; }
+
+.tip {
+	position: absolute;
+	top: 50%;
+	width: 7dp;
+	height: 7dp;
+	margin-top: -4.5dp;
+	border: 1dp #af8b4c;
+	background-color: #14171b;
+	transform: rotate(45deg);
+}
+#tip_left { left: -4.5dp; }
+#tip_right { right: -4.5dp; }
+.boss .tip { width: 11dp; height: 11dp; margin-top: -6.5dp; }
+.boss #tip_left { left: -6.5dp; }
+.boss #tip_right { right: -6.5dp; }
+
+#name, #percent {
+	position: absolute;
+	top: 0;
+	height: 16dp;
+	line-height: 16dp;
+	white-space: nowrap;
+	font-size: calc(9dp * var(--text-scale, 1));
+	font-effect: outline(1dp #000000);
+}
+#name { left: 10dp; right: 42dp; letter-spacing: 1dp; text-transform: uppercase; }
+#name .text-fit { display: inline-block; width: 100%; }
+#percent { right: 10dp; }
+.boss #name {
+	left: 0; right: 0; top: -20dp;
+	text-align: center;
+	font-size: calc(12dp * var(--text-scale, 1));
+	letter-spacing: 2dp;
+}
+.boss #percent { left: 0; right: 0; text-align: center; }

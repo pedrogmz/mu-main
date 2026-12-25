@@ -405,6 +405,8 @@ struct MonsterSetup
     std::optional<int> moveSpeed;
     // CHARACTER::Blood: the blood pool of its death is done already.
     std::optional<bool> noBloodPool;
+    // A boss: a theme with a target bar shows it in the boss look (UI::Hud::TargetBar).
+    std::optional<bool> boss;
     // How a monster the server sends (0x13) faces (Q-MN38a/b): a fixed
     // angle, whatever the direction the server sends (the Little Santas'
     // 90); else the direction times its step, 45 when it has none, or the

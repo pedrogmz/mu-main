@@ -521,6 +521,23 @@ TEST_CASE("a theme fits worn items to their slots through FitsWornItems, inherit
     CHECK_FALSE(bundledFits("classic"));
 }
 
+TEST_CASE("a theme shows its own target bar through TargetBar, inherited like any capability [ui][rml-theme]")
+{
+    Fixture fixture;
+    fixture.Write(fixture.Theme("barred") / "base.rcss", "");
+    fixture.Write(fixture.Theme("barred") / "theme.ini", "[Capabilities]\nTargetBar=1\n");
+    fixture.Write(fixture.Theme("inherits") / "theme.ini", "[Theme]\nBase=barred\n");
+    fixture.Write(fixture.Theme("plain") / "base.rcss", "");
+    fixture.ActivateRoot();
+
+    UI::RmlBridge::SetActiveThemeName("barred");
+    CHECK(UI::RmlBridge::ThemeHasTargetBar());
+    UI::RmlBridge::SetActiveThemeName("inherits");
+    CHECK(UI::RmlBridge::ThemeHasTargetBar());
+    UI::RmlBridge::SetActiveThemeName("plain");
+    CHECK_FALSE(UI::RmlBridge::ThemeHasTargetBar());
+}
+
 TEST_CASE("system font paths expand environment variables and missing files remain optional [ui][rml-theme]")
 {
     Fixture fixture;

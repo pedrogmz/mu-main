@@ -60,6 +60,7 @@ constexpr std::array Fields{
     Field{"moveSpeed", &I18N::Editor::MoveSpeed, Behaviour, AtOnce},
     Field{"noTurnOnHit", &I18N::Editor::NoTurnOnAMagicHit, Behaviour, AtOnce},
     Field{"noBloodPool", &I18N::Editor::NoBloodPool, Behaviour, AtOnce},
+    Field{"boss", &I18N::Editor::Boss, Behaviour, AtOnce},
     Field{"selectable", &I18N::Editor::CanBePointedAt, Behaviour, AtOnce},
     Field{"live", &I18N::Editor::Shown, Behaviour, NextSpawn},
     Field{"deathEffect", &I18N::Editor::DeathEffect, Behaviour, NextSpawn},

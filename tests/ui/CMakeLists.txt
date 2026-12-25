@@ -257,6 +257,7 @@ mu_add_test(
     NAME monster_health_bar_tests
     SOURCES
         test_monster_health_bar.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/UI/Combat/HealthTrail.cpp
         ${CMAKE_SOURCE_DIR}/src/source/UI/Combat/MonsterHealthBar.cpp
 )
 

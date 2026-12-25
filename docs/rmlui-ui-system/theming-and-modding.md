@@ -509,6 +509,9 @@ by `var(--text-scale, 1)`, so the text size setting (`[UI] TextScalePercent`) re
   inventory smaller, keeping its shape; every other worn item keeps its own size, so they stay one
   size among themselves. `modern` sets it: its slots are smaller than the original's, so wings and
   bows ran out of them. `legacy` and `classic` keep the original's sizes.
+- **`TargetBar`** shows the monster under the cursor in `target_bar.rml`, drawn by the theme's own
+  `target_bar.rcss`, instead of the original's name and segmented bar. A monster marked `boss` in
+  `Monsters.json` gets the `.boss` class. `kryon` sets it; it is the only theme with that stylesheet.
 - **RmlUi renders last in the frame**, so native content that must sit *in* a window's stacking
   goes into a `UI::RmlBridge::RenderTarget` the document shows: live 3D and a window's remaining
   native 2D alike, so every document is in the one RmlUi context.
