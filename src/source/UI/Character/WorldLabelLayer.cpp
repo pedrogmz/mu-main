@@ -70,10 +70,18 @@ std::size_t CombineKey(std::size_t key, std::size_t value)
     return key ^ (value + 0x9e3779b97f4a7c15ull + (key << 6) + (key >> 2));
 }
 
-std::size_t TextKey(const Render::Renderer::RecordedText& text)
+std::size_t TextKey(const Render::Renderer::RecordedText& text, bool onPlate)
 {
     const std::size_t key = CombineKey(std::hash<std::string_view>{}(text.utf8), std::hash<float>{}(text.textPixelSize));
-    return CombineKey(key, text.bold ? 1u : 0u);
+    return CombineKey(key, (text.bold ? 1u : 0u) | (onPlate ? 2u : 0u));
+}
+
+std::size_t PlateKey(const Render::Renderer::RecordedPlate& plate)
+{
+    std::size_t key = 0;
+    for (const float value : {plate.width, plate.height, plate.dividerY, plate.tailSize})
+        key = CombineKey(key, std::hash<float>{}(value));
+    return key;
 }
 
 std::size_t BitmapKey(const Render::Renderer::RecordedBitmap& bitmap)
@@ -129,6 +137,7 @@ void UI::Character::WorldLabelLayer::Hide()
 void UI::Character::WorldLabelLayer::BeginFrame()
 {
     m_drawn = 0;
+    m_onPlate = false;
     m_shownByContent.clear();
     m_hiddenSlots.clear();
     for (std::size_t i = 0; i < m_slots.size(); ++i)
@@ -219,11 +228,21 @@ void UI::Character::WorldLabelLayer::SetKind(Slot& slot, SlotKind kind)
         slot.image = slot.box->AppendChild(std::move(image));
     }
 
+    if (kind == SlotKind::Plate && slot.plateFrame == nullptr)
+        AddPlateParts(slot);
+
     SetDisplay(slot.box, kind != SlotKind::Hidden);
     if (slot.text != nullptr)
         SetDisplay(slot.text, kind == SlotKind::Text);
     if (slot.image != nullptr)
         SetDisplay(slot.image, kind == SlotKind::Bitmap);
+    if (slot.plateFrame != nullptr)
+    {
+        slot.box->SetClass("plate", kind == SlotKind::Plate);
+        SetDisplay(slot.plateFrame, kind == SlotKind::Plate);
+        SetDisplay(slot.plateDivider, kind == SlotKind::Plate && slot.dividerY > 0.0f);
+        SetDisplay(slot.plateTail, kind == SlotKind::Plate && slot.tailSize > 0.0f);
+    }
     if (kind != SlotKind::Hidden)
     {
         // A box turns transparent for a bitmap and is set again by the next text or quad.
@@ -232,12 +251,17 @@ void UI::Character::WorldLabelLayer::SetKind(Slot& slot, SlotKind kind)
     slot.kind = kind;
 }
 
-void UI::Character::WorldLabelLayer::SetBox(Slot& slot, const Rect& rect, std::uint32_t abgr)
+void UI::Character::WorldLabelLayer::SetRect(Slot& slot, const Rect& rect)
 {
     SetPx(slot.box, Rml::PropertyId::Left, slot.x, rect.x);
     SetPx(slot.box, Rml::PropertyId::Top, slot.y, rect.y);
     SetPx(slot.box, Rml::PropertyId::Width, slot.width, rect.width);
     SetPx(slot.box, Rml::PropertyId::Height, slot.height, rect.height);
+}
+
+void UI::Character::WorldLabelLayer::SetBox(Slot& slot, const Rect& rect, std::uint32_t abgr)
+{
+    SetRect(slot, rect);
     if (slot.boxColor != abgr)
     {
         slot.boxColor = abgr;
@@ -247,14 +271,15 @@ void UI::Character::WorldLabelLayer::SetBox(Slot& slot, const Rect& rect, std::u
 
 void UI::Character::WorldLabelLayer::RecordText(const Render::Renderer::RecordedText& text)
 {
-    Slot& slot = NextSlot(SlotKind::Text, TextKey(text), [&](const Slot& candidate)
+    Slot& slot = NextSlot(SlotKind::Text, TextKey(text, m_onPlate), [&](const Slot& candidate)
     {
-        return candidate.utf8 == text.utf8 && candidate.textPixelSize == text.textPixelSize && candidate.bold == text.bold;
+        return candidate.utf8 == text.utf8 && candidate.textPixelSize == text.textPixelSize && candidate.bold == text.bold &&
+               candidate.onPlate == m_onPlate;
     });
     const bool textChanged =
         slot.utf8 != text.utf8 || slot.textPixelSize != text.textPixelSize || slot.bold != text.bold;
     const float textOffset = text.textX - text.boxX;
-    SetPx(slot.text, Rml::PropertyId::Left, slot.textOffset, textOffset);
+    SetTextPlacement(slot, textOffset);
     SetPx(slot.text, Rml::PropertyId::FontSize, slot.textPixelSize, text.textPixelSize);
     SetPx(slot.text, Rml::PropertyId::LineHeight, slot.lineHeight, text.lineHeight);
     if (slot.bold != text.bold)
@@ -278,6 +303,14 @@ void UI::Character::WorldLabelLayer::RecordText(const Render::Renderer::Recorded
         slot.drawnTextWidth =
             DrawnTextWidth(m_view.Document()->GetComputedValues(), text.bold, text.textPixelSize, slot.utf8);
 
+    // A plate's line is centered in the width the plate gives it.
+    if (m_onPlate)
+    {
+        SetBox(slot, {text.boxX, text.boxY, text.boxWidth, text.boxHeight}, 0u);
+        SetAdditive(slot, false, 0u);
+        return;
+    }
+
     // The native renderer draws no box for a fully transparent background colour; a box keeps the
     // blend state it was drawn under (opaque after the F8 health bars' DisableAlphaBlend()). The box
     // never ends before the text RmlUi draws in it.
@@ -292,6 +325,20 @@ void UI::Character::WorldLabelLayer::RecordText(const Render::Renderer::Recorded
     {
         SetFill(slot, box, text.backColor, text.backBlend);
     }
+}
+
+// A plate's line has no left of its own: the stylesheet centers it.
+void UI::Character::WorldLabelLayer::SetTextPlacement(Slot& slot, float textOffset)
+{
+    if (slot.onPlate != m_onPlate)
+    {
+        slot.onPlate = m_onPlate;
+        slot.box->SetClass("plate-text", m_onPlate);
+        slot.text->RemoveProperty(Rml::PropertyId::Left);
+        slot.textOffset = -1.0f;
+    }
+    if (!m_onPlate)
+        SetPx(slot.text, Rml::PropertyId::Left, slot.textOffset, textOffset);
 }
 
 void UI::Character::WorldLabelLayer::RecordQuad(const Render::Renderer::RecordedQuad& quad)
@@ -368,4 +415,84 @@ void UI::Character::WorldLabelLayer::RecordBitmap(const Render::Renderer::Record
         slot.imageAlpha = bitmap.alpha;
         slot.image->SetProperty(Rml::PropertyId::Opacity, Rml::Property(bitmap.alpha, Rml::Unit::NUMBER));
     }
+}
+
+void UI::Character::WorldLabelLayer::BeginPlate(const Render::Renderer::RecordedPlate& plate)
+{
+    m_onPlate = true;
+    Slot& slot = NextSlot(SlotKind::Plate, PlateKey(plate), [&](const Slot& candidate)
+    {
+        return candidate.width == plate.width && candidate.height == plate.height &&
+               candidate.dividerY == plate.dividerY && candidate.tailSize == plate.tailSize;
+    });
+    SetRect(slot, {plate.x, plate.y, plate.width, plate.height});
+    // The fill is the stylesheet's.
+    slot.box->RemoveProperty(Rml::PropertyId::BackgroundColor);
+    SetAdditive(slot, false, 0u);
+    SetPlateParts(slot, plate);
+}
+
+void UI::Character::WorldLabelLayer::EndPlate()
+{
+    m_onPlate = false;
+}
+
+void UI::Character::WorldLabelLayer::AddPlateParts(Slot& slot)
+{
+    const auto addPart = [&](const char* className)
+    {
+        Rml::ElementPtr part = m_view.Document()->CreateElement("div");
+        part->SetClass(className, true);
+        return slot.box->AppendChild(std::move(part));
+    };
+    slot.plateFrame = addPart("plate-frame");
+    slot.plateDivider = addPart("plate-divider");
+    slot.plateTail = addPart("plate-tail");
+}
+
+void UI::Character::WorldLabelLayer::SetPlateParts(Slot& slot, const Render::Renderer::RecordedPlate& plate)
+{
+    if (slot.dividerY != plate.dividerY)
+    {
+        SetPx(slot.plateDivider, Rml::PropertyId::Top, slot.dividerY, plate.dividerY);
+        SetDisplay(slot.plateDivider, plate.dividerY > 0.0f);
+    }
+    if (slot.tailSize != plate.tailSize)
+    {
+        slot.tailSize = plate.tailSize;
+        slot.plateTail->SetProperty(Rml::PropertyId::Width, Rml::Property(plate.tailSize, Rml::Unit::PX));
+        slot.plateTail->SetProperty(Rml::PropertyId::Height, Rml::Property(plate.tailSize, Rml::Unit::PX));
+        // Centered on the bottom edge; the stylesheet puts its corner at the middle of it.
+        slot.plateTail->SetProperty(Rml::PropertyId::MarginLeft, Rml::Property(-plate.tailSize / 2.0f, Rml::Unit::PX));
+        slot.plateTail->SetProperty(Rml::PropertyId::MarginBottom,
+                                    Rml::Property(-plate.tailSize / 2.0f, Rml::Unit::PX));
+        SetDisplay(slot.plateTail, plate.tailSize > 0.0f);
+        slot.accentColor = 0;
+        slot.plateTail->RemoveProperty(Rml::PropertyId::BackgroundColor);
+        slot.plateFrame->RemoveProperty("border-color");
+    }
+    SetPlateAccent(slot, plate.accentColor, plate.tailSize > 0.0f);
+    if (slot.highlighted != plate.highlighted)
+    {
+        slot.highlighted = plate.highlighted;
+        slot.box->SetClass("highlighted", plate.highlighted);
+    }
+}
+
+// On the tail, or on the frame of a plate without one.
+void UI::Character::WorldLabelLayer::SetPlateAccent(Slot& slot, std::uint32_t abgr, bool hasTail)
+{
+    if (slot.accentColor == abgr)
+        return;
+    slot.accentColor = abgr;
+    Rml::Element* part = hasTail ? slot.plateTail : slot.plateFrame;
+    const char* property = hasTail ? "background-color" : "border-color";
+    if ((abgr >> 24) == 0)
+    {
+        part->RemoveProperty(property);
+        return;
+    }
+    char color[8];
+    std::snprintf(color, sizeof(color), "#%02x%02x%02x", abgr & 0xFFu, (abgr >> 8) & 0xFFu, (abgr >> 16) & 0xFFu);
+    part->SetProperty(property, color);
 }

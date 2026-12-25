@@ -89,6 +89,9 @@ namespace UI::RmlBridge
     // Whether the active theme shows the monster under the cursor in its own bar (TargetBar=1; UI/HUD/TargetBar.h)
     // instead of the original's name and segmented health bar.
     bool ThemeHasTargetBar();
+    // Whether the active theme draws each name tag and speech bubble as one framed plate (ChatPlate=1;
+    // UI/Chat/ChatPlate.h) instead of the original's coloured strips.
+    bool ThemeHasChatPlate();
 
     // Builds the virtual source URL a themed document should be loaded against, e.g.
     // "Data/Interface/RmlUi/themes/modern/login.rml" -- this path need not exist on disk (the RML

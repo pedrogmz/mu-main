@@ -27,3 +27,44 @@ body {
 	width: 100%;
 	height: 100%;
 }
+
+/* ---- handmade/world_labels.rcss: the Kryon look, appended so it wins by source order. ---- */
+/* Name tags and speech bubbles (ChatPlate=1, UI/Chat/ChatPlate.h): a dark steel plate with a gold border
+   inside a dark ring, the names over a thin divider and a diamond pointing at who speaks. The code sets
+   each part's size and place, and the colour of the side the character is on: on the diamond, or on the
+   border of a plate without one. */
+.plate {
+	box-sizing: border-box;
+	border: 2px token(kryon-ring-outer);
+	background-color: rgba(10, 13, 17, 235);
+}
+.plate-frame {
+	position: absolute;
+	left: 0; top: 0; right: 0; bottom: 0;
+	border: 1px token(kryon-card-border);
+}
+.highlighted .plate-frame {
+	border-color: token(kryon-btn-border-hover);
+}
+.plate-divider {
+	position: absolute;
+	left: 12px;
+	right: 12px;
+	height: 1px;
+	background-color: token(kryon-divider);
+}
+.plate-tail {
+	position: absolute;
+	left: 50%;
+	bottom: 0;
+	box-sizing: border-box;
+	border: 1px token(kryon-corner);
+	background-color: token(kryon-card-top);
+	transform: rotate(45deg);
+}
+.plate-text .label-text {
+	left: 0;
+	right: 0;
+	text-align: center;
+	font-family: "token(font-body)";
+}

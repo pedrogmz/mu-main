@@ -44,6 +44,8 @@ public:
     void RecordText(const Render::Renderer::RecordedText& text) override;
     void RecordQuad(const Render::Renderer::RecordedQuad& quad) override;
     void RecordBitmap(const Render::Renderer::RecordedBitmap& bitmap) override;
+    void BeginPlate(const Render::Renderer::RecordedPlate& plate) override;
+    void EndPlate() override;
 
 private:
     enum class SlotKind
@@ -52,9 +54,11 @@ private:
         Text,
         Quad,
         Bitmap,
+        Plate,
     };
 
-    // One pooled label: a box (text background or solid quad), its text, or an image. The cached
+    // One pooled label: a box (text background or solid quad), its text, an image,
+    // or a plate. The cached
     // values mirror what was last written to the elements.
     struct Slot
     {
@@ -79,6 +83,14 @@ private:
         const wchar_t* imageFile = nullptr; // the recorded file name the src was built from
         float sourceX = -1.0f, sourceY = -1.0f, sourceWidth = -1.0f, sourceHeight = -1.0f;
         float imageAlpha = -1.0f;
+
+        bool onPlate = false; // a plate's line: the theme's font, centered by its stylesheet
+        Rml::Element* plateFrame = nullptr;
+        Rml::Element* plateDivider = nullptr;
+        Rml::Element* plateTail = nullptr;
+        float dividerY = 0.0f, tailSize = 0.0f;
+        std::uint32_t accentColor = 0;
+        bool highlighted = false;
     };
 
     void OnBuilt();
@@ -92,7 +104,12 @@ private:
         float width;
         float height;
     };
+    void SetRect(Slot& slot, const Rect& rect);
     void SetBox(Slot& slot, const Rect& rect, std::uint32_t abgr);
+    void SetTextPlacement(Slot& slot, float textOffset);
+    void AddPlateParts(Slot& slot);
+    void SetPlateParts(Slot& slot, const Render::Renderer::RecordedPlate& plate);
+    void SetPlateAccent(Slot& slot, std::uint32_t abgr, bool hasTail);
     void SetFill(Slot& slot, const Rect& rect, std::uint32_t abgr, Render::Renderer::RecordedBlend blend);
     void SetAdditive(Slot& slot, bool additive, std::uint32_t abgr);
 
@@ -101,6 +118,7 @@ private:
     std::unordered_multimap<std::size_t, std::size_t> m_shownByContent;
     std::vector<std::size_t> m_hiddenSlots;
     std::size_t m_drawn = 0;
+    bool m_onPlate = false; // between BeginPlate() and EndPlate()
     // The labels draw under every window.
     UI::RmlBridge::ThemedView<> m_view{{{"Data/Interface/RmlUi/world_labels.rml"}},
                                        {.stacking = UI::RmlBridge::ThemedStacking::Back,

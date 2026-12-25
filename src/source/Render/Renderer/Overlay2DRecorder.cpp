@@ -20,3 +20,13 @@ Render::Renderer::Overlay2DRecordScope::~Overlay2DRecordScope()
 {
     g_activeRecorder = m_previous;
 }
+
+Render::Renderer::RecordedPlateScope::RecordedPlateScope(const RecordedPlate& plate) : m_recorder(g_activeRecorder)
+{
+    m_recorder->BeginPlate(plate);
+}
+
+Render::Renderer::RecordedPlateScope::~RecordedPlateScope()
+{
+    m_recorder->EndPlate();
+}

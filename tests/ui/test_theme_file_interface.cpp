@@ -538,6 +538,23 @@ TEST_CASE("a theme shows its own target bar through TargetBar, inherited like an
     CHECK_FALSE(UI::RmlBridge::ThemeHasTargetBar());
 }
 
+TEST_CASE("a theme draws the name tags as plates through ChatPlate, inherited like any capability [ui][rml-theme]")
+{
+    Fixture fixture;
+    fixture.Write(fixture.Theme("plated") / "base.rcss", "");
+    fixture.Write(fixture.Theme("plated") / "theme.ini", "[Capabilities]\nChatPlate=1\n");
+    fixture.Write(fixture.Theme("inherits") / "theme.ini", "[Theme]\nBase=plated\n");
+    fixture.Write(fixture.Theme("plain") / "base.rcss", "");
+    fixture.ActivateRoot();
+
+    UI::RmlBridge::SetActiveThemeName("plated");
+    CHECK(UI::RmlBridge::ThemeHasChatPlate());
+    UI::RmlBridge::SetActiveThemeName("inherits");
+    CHECK(UI::RmlBridge::ThemeHasChatPlate());
+    UI::RmlBridge::SetActiveThemeName("plain");
+    CHECK_FALSE(UI::RmlBridge::ThemeHasChatPlate());
+}
+
 TEST_CASE("system font paths expand environment variables and missing files remain optional [ui][rml-theme]")
 {
     Fixture fixture;

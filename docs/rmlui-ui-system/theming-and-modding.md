@@ -512,6 +512,12 @@ by `var(--text-scale, 1)`, so the text size setting (`[UI] TextScalePercent`) re
 - **`TargetBar`** shows the monster under the cursor in `target_bar.rml`, drawn by the theme's own
   `target_bar.rcss`, instead of the original's name and segmented bar. A monster marked `boss` in
   `Monsters.json` gets the `.boss` class. `kryon` sets it; it is the only theme with that stylesheet.
+- **`ChatPlate`** draws each name tag and speech bubble over a character as one framed plate, with the
+  names over the message and a diamond pointing at the speaker, instead of the original's coloured
+  strips. The look is the `.plate` rules of the theme's `world_labels.rcss`. The diamond (or the border
+  of a name tag, which has none) takes the colour of the character's side: gold for the player's own,
+  green for the same guild and its allies, red for rivals, and the team's colour in a guild war.
+  `kryon` sets it; it is the only theme with those rules.
 - **RmlUi renders last in the frame**, so native content that must sit *in* a window's stacking
   goes into a `UI::RmlBridge::RenderTarget` the document shows: live 3D and a window's remaining
   native 2D alike, so every document is in the one RmlUi context.

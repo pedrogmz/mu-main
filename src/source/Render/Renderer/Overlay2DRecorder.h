@@ -61,6 +61,19 @@ struct RecordedBitmap
     float alpha = 1.0f;
 };
 
+// A framed plate the active theme draws (its .plate rules); the texts recorded until EndPlate() are its lines.
+struct RecordedPlate
+{
+    float x = 0.0f;
+    float y = 0.0f;
+    float width = 0.0f;
+    float height = 0.0f;
+    float dividerY = 0.0f;         // the line between two groups of texts, from the plate's top; 0 for none
+    float tailSize = 0.0f;         // the side of the diamond on the bottom edge; 0 for none
+    std::uint32_t accentColor = 0; // ABGR, of the tail or else the frame; alpha 0 leaves the theme's own
+    bool highlighted = false;
+};
+
 class IOverlay2DRecorder
 {
 public:
@@ -68,6 +81,8 @@ public:
     virtual void RecordText(const RecordedText& text) = 0;
     virtual void RecordQuad(const RecordedQuad& quad) = 0;
     virtual void RecordBitmap(const RecordedBitmap& bitmap) = 0;
+    virtual void BeginPlate(const RecordedPlate& plate) = 0;
+    virtual void EndPlate() = 0;
 };
 
 // The recorder the primitives report to, or nullptr (draw normally).
@@ -83,5 +98,18 @@ public:
 
 private:
     IOverlay2DRecorder* m_previous;
+};
+
+// Records a plate and takes the texts drawn during its lifetime as the plate's lines. Needs an active recorder.
+class RecordedPlateScope
+{
+public:
+    explicit RecordedPlateScope(const RecordedPlate& plate);
+    ~RecordedPlateScope();
+    RecordedPlateScope(const RecordedPlateScope&) = delete;
+    RecordedPlateScope& operator=(const RecordedPlateScope&) = delete;
+
+private:
+    IOverlay2DRecorder* m_recorder;
 };
 } // namespace Render::Renderer
