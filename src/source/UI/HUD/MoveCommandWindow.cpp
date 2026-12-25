@@ -1,11 +1,13 @@
 ﻿
 #include "stdafx.h"
 #include "UI/HUD/MoveCommandWindow.h"
+#include "UI/HUD/MoveCommandZones.h"
 #include "UI/Core/WindowSystem.h"
 #include "Data/GameData/MapData/WarpDatabase.h"
 #include "GameLogic/Warps/WarpRules.h"
 #include "Core/Utilities/KeyGenerator.h"
 #include "Network/Server/ServerListManager.h"
+#include "Engine/Object/ZzzInventory.h"
 #include "Engine/Object/ZzzOpenData.h"
 #include "World/MapInfra/MapManager.h"
 #include "Character/CharacterManager.h"
@@ -32,6 +34,13 @@ namespace
 // level or resets takes two lines, so fewer of those fit; the list scrolls, and a minimum measured from the
 // rows would change the slot with the server's list (no warp of the data file sets them).
 constexpr float kFillMinimumHeight = 102.f;
+
+Rml::String GroupedZen(int zen)
+{
+    wchar_t text[32];
+    ConvertGold(zen, text);
+    return StringUtils::WideToNarrow(text);
+}
 };
 
 CMoveCommandWindow::CMoveCommandWindow()
@@ -277,6 +286,10 @@ void mu::ui::window::CMoveCommandWindow::BindRmlModel(Rml::DataModelConstructor&
     model.headLevel = StringUtils::WideToNarrow(I18N::Game::MinLevel);
     model.headZen = StringUtils::WideToNarrow(I18N::Game::Cost);
     model.closeText = StringUtils::WideToNarrow(I18N::Game::Close388);
+    model.shortTitleText = StringUtils::WideToNarrow(I18N::Game::WarpWindowShortTitle);
+    model.headFloor = StringUtils::WideToNarrow(I18N::Game::WarpWindowFloor);
+    model.gensText = StringUtils::WideToNarrow(I18N::Game::Gens);
+    model.zenLabel = StringUtils::WideToNarrow(I18N::Game::Zen);
 }
 
 void mu::ui::window::CMoveCommandWindow::OnRmlBuilt()
@@ -361,6 +374,7 @@ void mu::ui::window::CMoveCommandWindow::RebuildRowModel()
             StringUtils::WideToNarrow(GameLogic::Warps::GetMasterLevelAndResetsText(moveInfo->_ReqInfo).c_str());
         _itow(moveInfo->_ReqInfo.iReqZen, szText, 10);
         entry.reqZen = StringUtils::WideToNarrow(szText);
+        entry.reqZenGrouped = GroupedZen(moveInfo->_ReqInfo.iReqZen);
         entry.canMove = moveInfo->_bCanMove;
         entry.levelUnmet = iReqLevel > iLevel;
         entry.masterLevelOrResetsUnmet =
@@ -369,6 +383,12 @@ void mu::ui::window::CMoveCommandWindow::RebuildRowModel()
         entry.index = index++;
 
         rows.push_back(std::move(entry));
+    }
+
+    if (Rml::String heroZen = GroupedZen(static_cast<int>(iZen)); heroZen != model.heroZenText)
+    {
+        model.heroZenText = std::move(heroZen);
+        m_RmlView.MarkDirty("hero_zen");
     }
 
     // Only publish a genuine change. Marking the array dirty re-runs every row's text binding, and
@@ -389,7 +409,9 @@ void mu::ui::window::CMoveCommandWindow::RebuildRowModel()
         return;
 
     model.rows = std::move(rows);
+    model.zones = UI::MoveCommand::GroupByZone(model.rows);
     m_RmlView.MarkDirty("rows");
+    m_RmlView.MarkDirty("zones");
 }
 
 void mu::ui::window::CMoveCommandWindow::OpenningProcess()

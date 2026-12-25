@@ -9447,4 +9447,10 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="Key category system" xml:space="preserve">
     <value>Sistema</value>
   </data>
+  <data name="WarpWindowShortTitle" xml:space="preserve">
+    <value>Viajar</value>
+  </data>
+  <data name="WarpWindowFloor" xml:space="preserve">
+    <value>Piso</value>
+  </data>
 </root>

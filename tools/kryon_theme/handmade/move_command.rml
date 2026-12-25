@@ -1,0 +1,68 @@
+<rml>
+<head>
+	<title>Warp List</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="move_command.rcss"/>
+</head>
+<body>
+	<!-- Kryon's own warp list: one row per zone with a button per floor, instead of ../../move_command.rml's
+	     row per warp. The level and cost of the row are the first floor's, or the ones of the floor under
+	     the pointer, whose cells (.wz-info) cover them. A click on the row warps to the first floor.
+
+	     As in the shared document, the workspace places and scales #panel, and #head, #list and #foot
+	     cancel that scale and size their contents in reference px times the panel's root-scale. Keep the ids,
+	     the data-model and the event callbacks in step with it. -->
+	<div id="panel" data-model="move_command" data-style---text-px="text_px + 'px'">
+		<div class="modern-header-rail-px">
+			<div class="modern-joint-px"></div>
+			<span class="sharp-text sharp-centre sharp-middle modern-header-title-px">{{short_title}}</span>
+		</div>
+		<div id="btn_close" class="modern-icon-btn-px" data-event-click="movecommand_close">
+			<span class="modern-icon-btn-icon-px icon-close"></span>
+		</div>
+
+		<div id="head" class="counter-scaled">
+			<span class="wz-cell wz-name">{{head_map}}</span>
+			<span class="wz-cell wz-head-floor">{{head_floor}}</span>
+			<span class="wz-cell wz-level">{{head_level}}</span>
+			<span class="wz-cell wz-zen">{{head_zen}}</span>
+		</div>
+
+		<div id="list_box">
+			<div id="list" class="scroll-pane counter-scaled" data-event-mousescroll="movecommand_wheel">
+				<div class="wz-row" data-for="zone : zones"
+				     data-class-can-move="zone.can_move"
+				     data-class-two-lines="zone.has_second_line">
+					<div class="wz-hit" data-event-click="movecommand_warp(zone.floors[0].index)"></div>
+					<span class="wz-cell wz-name text-fit">{{zone.name}}</span>
+					<span class="wz-gens" data-if="!zone.has_floors &amp;&amp; zone.floors[0].strife_text != ''">{{gens_text}}</span>
+					<!-- Before the row's own cells, which hide while a floor is under the pointer. -->
+					<div class="wz-floors" data-if="zone.has_floors">
+						<div class="wz-floor" data-for="floor : zone.floors"
+						     data-class-can-move="floor.can_move"
+						     data-class-gens="floor.strife_text != ''"
+						     data-event-click="movecommand_warp(floor.index)">
+							<span class="wz-floor-number">{{floor.floor_text}}</span>
+							<div class="wz-info">
+								<span class="wz-cell wz-level" data-class-unmet="floor.level_unmet">{{floor.req_level}}</span>
+								<span class="wz-cell wz-zen" data-class-unmet="floor.zen_unmet">{{floor.req_zen_grouped}}</span>
+								<span class="wz-cell wz-second" data-class-unmet="floor.ml_resets_unmet">{{floor.req_ml_resets}}</span>
+							</div>
+						</div>
+					</div>
+					<div class="wz-info wz-first">
+						<span class="wz-cell wz-level" data-class-unmet="zone.floors[0].level_unmet">{{zone.floors[0].req_level}}</span>
+						<span class="wz-cell wz-zen" data-class-unmet="zone.floors[0].zen_unmet">{{zone.floors[0].req_zen_grouped}}</span>
+						<span class="wz-cell wz-second" data-class-unmet="zone.floors[0].ml_resets_unmet">{{zone.floors[0].req_ml_resets}}</span>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div id="foot" class="counter-scaled">
+			<span class="wz-cell wz-name">{{zen_label}}</span>
+			<span class="wz-cell wz-zen wz-hero-zen">{{hero_zen}}</span>
+		</div>
+	</div>
+</body>
+</rml>

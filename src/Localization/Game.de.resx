@@ -9500,4 +9500,10 @@ Vollbild stellt den Monitor auf die gewählte Auflösung um.</value>
   <data name="Key category system" xml:space="preserve">
     <value>System</value>
   </data>
+  <data name="WarpWindowShortTitle" xml:space="preserve">
+    <value>Reisen</value>
+  </data>
+  <data name="WarpWindowFloor" xml:space="preserve">
+    <value>Ebene</value>
+  </data>
 </root>
