@@ -490,6 +490,7 @@ mu_add_test(
     NAME rml_styling_regression_tests
     SOURCES
         test_rml_styling_regressions.cpp
+        test_move_command_zones.cpp
         test_rml_in_game_shop_hits.cpp
         test_rml_pet_info_hits.cpp
         ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp

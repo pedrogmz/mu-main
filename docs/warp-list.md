@@ -54,6 +54,16 @@ below), a warp the server only has keeps the server's name.
 The game holds up to 31 characters of a name; a longer one is cut, with a
 warning.
 
+### Zones in the Kryon theme
+
+The Kryon theme shows one row per map, with a button per floor. Neighbouring
+warps whose names differ only in the number at their end are one zone:
+"Devias", "Devias2" and "Devias3" are the floors 1 to 3 of Devias (a name
+without a number is floor 1). A warp without such neighbours keeps its whole
+name. So the floors of a new map belong together in `warps`, one after the
+other. The row shows the level and cost of the first floor, or of the floor
+under the pointer; a click on the row warps to the first floor.
+
 ### Level and the class level discount
 
 `classLevelDiscount` lists the classes that need less level, for every warp.

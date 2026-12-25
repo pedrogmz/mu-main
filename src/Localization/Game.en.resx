@@ -10074,4 +10074,10 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="SkillAssignTo" xml:space="preserve">
     <value>Assign to:</value>
   </data>
+  <data name="WarpWindowShortTitle" xml:space="preserve">
+    <value>Warp</value>
+  </data>
+  <data name="WarpWindowFloor" xml:space="preserve">
+    <value>Floor</value>
+  </data>
 </root>

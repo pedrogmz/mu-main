@@ -1,0 +1,193 @@
+/* Kryon warp list: one row per zone (move_command.rml beside this file). Lengths on #panel's own children are
+   reference px; inside #head, #list and #foot, which cancel the panel's scale, they are reference px times
+   --root-scale, so the text is rasterised at its size on screen and grows with the panel. */
+
+/* The rings around the card, clear of the screen's edge. */
+#panel {
+	width: 260px;
+}
+
+/* ---- Title and close button ---- */
+
+.modern-header-rail-px {
+	left: 9px;
+	right: 9px;
+	top: 6px;
+	height: 27px;
+}
+.modern-header-title-px {
+	position: absolute;
+	white-space: nowrap;
+}
+#btn_close {
+	right: 10px;
+	top: 9px;
+	bottom: auto;
+	width: 19px;
+	height: 19px;
+}
+#btn_close .modern-icon-btn-icon-px {
+	width: 11px;
+	height: 11px;
+	margin-left: -5.5px;
+	margin-top: -5.5px;
+}
+
+/* ---- The three layers ---- */
+
+#head, #foot {
+	position: absolute;
+	left: 9px;
+	transform-origin: left top;
+	width: calc(240px * var(--root-scale));
+	height: calc(16px * var(--root-scale));
+	color: token(kryon-label);
+	font-size: calc(8.5px * var(--root-scale));
+}
+#head { top: 35px; }
+#foot {
+	top: 404px;
+	height: calc(18px * var(--root-scale));
+	border-top-width: 1px;
+	border-top-color: token(kryon-divider);
+}
+/* Wider than the rows: the scrollbar has the spare lane on the right to itself. */
+#list_box {
+	left: 9px;
+	right: 2px;
+	top: 52px;
+	bottom: 28px;
+}
+#list {
+	font-size: calc(9.5px * var(--root-scale));
+}
+
+/* Every row fits: no scrollbar to use. */
+#list.no-scroll scrollbarvertical slidertrack,
+#list.no-scroll scrollbarvertical sliderbar {
+	background-color: transparent;
+}
+
+/* ---- Cells: the same columns in the head, the rows and the foot ---- */
+
+.wz-cell {
+	position: absolute;
+	top: 0;
+	white-space: nowrap;
+	line-height: calc(19px * var(--root-scale));
+	pointer-events: none;
+}
+#head .wz-cell { line-height: calc(16px * var(--root-scale)); }
+.wz-name { left: calc(4px * var(--root-scale)); width: calc(68px * var(--root-scale)); }
+.wz-head-floor { left: calc(74px * var(--root-scale)); }
+.wz-level, .wz-second { left: 0; width: calc(197px * var(--root-scale)); text-align: right; }
+.wz-zen { left: 0; width: calc(237px * var(--root-scale)); text-align: right; }
+.wz-second { top: calc(11px * var(--root-scale)); width: calc(237px * var(--root-scale)); }
+.wz-hero-zen { color: token(kryon-btn-text); }
+
+/* ---- Rows ---- */
+
+.wz-row {
+	position: relative;
+	display: block;
+	width: calc(240px * var(--root-scale));
+	height: calc(19px * var(--root-scale));
+	box-sizing: border-box;
+	border-bottom-width: 1px;
+	border-bottom-color: token(kryon-row-divider);
+	color: token(text-disabled);
+}
+.wz-row.two-lines { height: calc(30px * var(--root-scale)); }
+.wz-row.can-move { color: token(text-primary); }
+.wz-row.can-move:hover {
+	background-color: rgba(196, 156, 61, 34);
+	color: token(kryon-btn-text-hover);
+}
+.wz-hit {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: auto;
+}
+.wz-row.can-move .wz-hit { cursor: pointer; }
+
+/* The level and cost: the first floor's, hidden while another floor's cover them. */
+.wz-info {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+.wz-floor .wz-info { display: none; }
+.wz-floor:hover .wz-info { display: block; }
+.wz-floors:hover ~ .wz-first { display: none; }
+.wz-info .unmet { color: token(text-danger); }
+
+/* ---- Floors ---- */
+
+/* The whole row, so that a floor's .wz-info has the row's columns; only its buttons take the pointer. */
+.wz-floors {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	box-sizing: border-box;
+	padding-left: calc(74px * var(--root-scale));
+	padding-top: calc(2px * var(--root-scale));
+	display: flex;
+	flex-direction: row;
+	align-items: flex-start;
+	pointer-events: none;
+}
+.wz-floor {
+	display: block;
+	flex: 0 0 auto;
+	box-sizing: border-box;
+	width: calc(14px * var(--root-scale));
+	height: calc(14px * var(--root-scale));
+	margin-right: calc(0.6px * var(--root-scale));
+	border-width: 1px;
+	border-color: token(border-inner);
+	background-color: token(kryon-tab-idle);
+	color: token(text-disabled);
+	pointer-events: auto;
+}
+.wz-floor-number {
+	display: block;
+	width: 100%;
+	text-align: center;
+	font-size: calc(8.5px * var(--root-scale));
+	line-height: calc(12.5px * var(--root-scale));
+	pointer-events: none;
+}
+.wz-floor.can-move {
+	border-color: token(kryon-tab-border);
+	decorator: linear-gradient(180deg, token(kryon-card-top) 0%, token(kryon-tab-idle) 100%);
+	color: token(kryon-tab-text);
+	cursor: pointer;
+}
+.wz-floor.can-move:hover {
+	border-color: token(kryon-btn-border-hover);
+	decorator: linear-gradient(180deg, token(kryon-btn-1) 0%, token(kryon-btn-2) 48%, token(kryon-btn-3) 52%, token(kryon-btn-4) 100%);
+	color: token(kryon-btn-text-hover);
+}
+
+/* A warp for Gens members only. */
+.wz-gens {
+	position: absolute;
+	left: calc(74px * var(--root-scale));
+	top: calc(3px * var(--root-scale));
+	padding: 0 calc(4px * var(--root-scale));
+	border-width: 1px;
+	border-color: rgba(157, 78, 221, 136);
+	color: #c79bee;
+	font-size: calc(7.5px * var(--root-scale));
+	line-height: calc(11px * var(--root-scale));
+	pointer-events: none;
+}
+.wz-floor.gens { border-color: rgba(157, 78, 221, 136); }
