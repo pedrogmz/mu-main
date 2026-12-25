@@ -74,6 +74,8 @@ public:
     void RefreshLayout();
     void Show(bool bShow) override;
     void UpdateDisplay();
+    // The server's classes can arrive while the window is open already (it opens by itself on an empty account).
+    void UpdateJobAvailability();
 
     // Invoked from the RmlUi document's data-event-click bindings (see Create()). Act
     // immediately here instead of setting a flag for UpdateWhileActive() to consume later -- see
@@ -122,6 +124,8 @@ protected:
 
 private:
     void OnRmlReloaded();
+    // Puts the selected class on the character stage of a theme that has one, or takes it off.
+    void SyncClassPreview();
     void ApplyNameLimit();
 
     struct JobButtonEntry
@@ -132,6 +136,8 @@ private:
         bool checked = false;
         bool disabled = false;
         Rml::String label;
+        // What unlocks a disabled class; empty for an enabled one.
+        Rml::String requirement;
     };
     struct CharMakeRmlModel
     {
@@ -155,6 +161,13 @@ private:
         // Same I18N::Game::OK/Cancel + {{ok_label}}/{{cancel_label}} pattern as LoginWin.cpp.
         Rml::String okLabel, cancelLabel;
         Rml::String nameLabel, classLabel, attributesLabel;
+
+        // Only for a theme with a character stage (Scenes/CharacterStage.h).
+        bool classLocked = false;
+        bool createDisabled = true;
+        Rml::String description;
+        Rml::String listTitle, nameTitle, nameHint;
+        Rml::String createLabel, backLabel, menuLabel;
 
         // The typed character name, two-way bound to char_make.rml's <input data-value="char_name">.
         // RmlUi owns the edit buffer/caret/selection/IME; this is only the committed value, copied
@@ -185,6 +198,12 @@ private:
     void SyncRmlModel();
     void SyncJobButtons();
     void SyncDescription();
+    void SyncStageTexts();
+
+    // Also true in the frame in which Esc closed the system menu or the options.
+    bool IsSystemMenuTakingKeys();
+    // Whether the options were open in the last Update(): they may close before this window's turn.
+    bool m_bOptionsOpen = false;
 };
 
 // Replaces CUIMng's old `CCharMakeWin m_CharMakeWin;` member, same convention as g_CreditWin.

@@ -1,0 +1,285 @@
+/* The character stage: what character selection (char_sel_main.rml) and creation (char_make.rml) share. Both lie
+   over the scene, which shows one character in the middle of the screen.
+
+   Lengths are rem: the documents' body is "scene-stage-scale", so one rem is one pixel of the stage's reference
+   size (UI::Scaling::SceneStageScale()). It stops shrinking in a small window; the lists scroll there. The body
+   is "narrow" or "short" (RmlNativeText.h) while the window is too small for the full layout. */
+
+body.scene-stage-scale {
+	font-size: 1px;
+	font-family: "token(font-title)";
+	color: token(text-primary);
+}
+.character-stage {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	font-size: 19rem;
+}
+.character-stage.hidden { display: none; }
+
+/* ---- Cards ---- */
+
+.stage-card {
+	position: relative;
+	display: block;
+	box-sizing: border-box;
+	pointer-events: auto;
+	background-color: token(kryon-card-bottom);
+	decorator:
+		radial-gradient(circle at 50% 0%, token(kryon-card-glow), transparent 55%),
+		linear-gradient(110deg, token(kryon-card-top) 0%, token(kryon-card-mid) 50%, token(kryon-card-bottom) 100%);
+	border-width: 1rem;
+	border-color: token(kryon-card-border);
+	box-shadow:
+		0 0 0 3rem token(kryon-ring-outer),
+		0 0 0 5rem token(kryon-ring-gold),
+		0 16rem 40rem rgba(0, 0, 0, 187),
+		inset 0 0 0 5rem token(kryon-ring-inner-dark),
+		inset 0 0 0 6rem token(kryon-filete);
+}
+.stage-diamond {
+	position: absolute;
+	left: 50%;
+	top: -14rem;
+	width: 22rem;
+	height: 22rem;
+	margin-left: -13rem;
+	background-color: token(kryon-card-bottom);
+	border-width: 2rem;
+	border-color: token(kryon-corner);
+	box-shadow: inset 0 0 0 4rem token(kryon-card-bottom), inset 0 0 0 7rem token(kryon-btn-1);
+	transform: rotate(45deg);
+	pointer-events: none;
+}
+.stage-title {
+	display: block;
+	flex: 0 0 auto;
+	height: 25rem;
+	line-height: 25rem;
+	padding: 25rem 0 10rem;
+	margin-bottom: 14rem;
+	border-bottom-width: 1rem;
+	border-bottom-color: token(kryon-divider);
+	text-align: center;
+	white-space: nowrap;
+	text-transform: uppercase;
+	letter-spacing: 2.5rem;
+	font-size: 20rem;
+	color: token(kryon-title);
+	font-effect: shadow(0px 1px #000000);
+}
+
+/* ---- The list at the left ---- */
+
+/* The room the list has: under the window's top edge, over the Menu button. */
+.stage-side {
+	position: absolute;
+	left: 28rem;
+	top: max(30rem, min(78rem, calc(100vh - 770rem)));
+	bottom: 108rem;
+	width: 326rem;
+	display: flex;
+	flex-direction: column;
+	pointer-events: none;
+}
+.stage-list-card {
+	flex: 0 1 auto;
+	min-height: 0;
+	max-height: 100%;
+	width: 326rem;
+	padding: 0 20rem 16rem;
+	display: flex;
+	flex-direction: column;
+}
+.stage-list {
+	display: block;
+	flex: 0 1 auto;
+	min-height: 0;
+}
+.stage-list scrollbarvertical { width: 8rem; }
+
+.stage-row {
+	position: relative;
+	display: block;
+	box-sizing: border-box;
+	height: 62rem;
+	margin-bottom: 9rem;
+	margin-right: 1rem;
+	border-width: 1rem;
+	border-color: token(kryon-well-border);
+	decorator: linear-gradient(180deg, token(kryon-card-top) 0%, token(kryon-tab-idle) 100%);
+	cursor: pointer;
+	pointer-events: auto;
+	click-sound: select;
+}
+.stage-row:last-child { margin-bottom: 0; }
+.stage-row:hover { border-color: token(kryon-btn-border-hover); }
+.stage-row.selected {
+	border-color: token(kryon-corner);
+	decorator: linear-gradient(180deg, #5b4527 0%, #2a2013 100%);
+	box-shadow: inset 0 0 0 2rem token(kryon-btn-ring);
+}
+.stage-portrait {
+	position: absolute;
+	left: 6rem;
+	top: 50%;
+	width: 48rem;
+	height: 48rem;
+	margin-top: -24rem;
+	pointer-events: none;
+}
+.stage-name, .stage-detail {
+	position: absolute;
+	left: 67rem;
+	right: 6rem;
+	white-space: nowrap;
+	overflow: hidden;
+	pointer-events: none;
+}
+.stage-name {
+	top: 7rem;
+	height: 25rem;
+	line-height: 25rem;
+	font-size: 20rem;
+	color: token(text-primary);
+}
+.stage-detail {
+	top: 32rem;
+	height: 20rem;
+	line-height: 20rem;
+	font-size: 15rem;
+	color: token(kryon-label);
+}
+.stage-row.selected .stage-name { color: #fff0c4; }
+.stage-row.selected .stage-detail { color: token(kryon-btn-border-hover); }
+
+.stage-portrait[portrait="wizard"] { decorator: image(portraits/wizard.tga contain); }
+.stage-portrait[portrait="knight"] { decorator: image(portraits/knight.tga contain); }
+.stage-portrait[portrait="elf"] { decorator: image(portraits/elf.tga contain); }
+.stage-portrait[portrait="dark"] { decorator: image(portraits/dark.tga contain); }
+.stage-portrait[portrait="dark-lord"] { decorator: image(portraits/dark-lord.tga contain); }
+.stage-portrait[portrait="summoner"] { decorator: image(portraits/summoner.tga contain); }
+.stage-portrait[portrait="rage-fighter"] { decorator: image(portraits/rage-fighter.tga contain); }
+/* These three come with the private data (docs/characters/new-season-classes.md), like their models. */
+.stage-portrait[portrait="grow-lancer"] { decorator: image(portraits/grow-lancer.tga contain); }
+.stage-portrait[portrait="rune-wizard"] { decorator: image(portraits/rune-wizard.tga contain); }
+.stage-portrait[portrait="illusion-knight"] { decorator: image(portraits/illusion-knight.tga contain); }
+
+/* ---- Turning the character ---- */
+
+.stage-turn {
+	position: absolute;
+	left: 50%;
+	bottom: 122rem;
+	width: 220rem;
+	height: 50rem;
+	margin-left: -110rem;
+	pointer-events: none;
+}
+.stage-turn.hidden { display: none; }
+.stage-turn-label {
+	display: block;
+	line-height: 50rem;
+	text-align: center;
+	font-size: 20rem;
+	color: token(kryon-btn-text);
+	font-effect: shadow(0px 1px #000000);
+}
+.stage-turn-btn {
+	position: absolute;
+	left: 0;
+	top: 2rem;
+	width: 42rem;
+	height: 42rem;
+	border-width: 2rem;
+	border-color: token(kryon-corner);
+	border-radius: 23rem;
+	background-color: rgba(10, 13, 17, 217);
+	box-shadow: 0 0 0 2rem token(kryon-ring-outer);
+	cursor: pointer;
+	pointer-events: auto;
+	click-sound: select;
+}
+.stage-turn-btn.right { left: auto; right: 0; }
+.stage-turn-btn:hover { background-color: token(kryon-tab-top); border-color: token(kryon-btn-border-hover); }
+.stage-arrow {
+	position: absolute;
+	left: 10rem;
+	top: 10rem;
+	width: 22rem;
+	height: 22rem;
+	pointer-events: none;
+}
+
+/* ---- Buttons ---- */
+
+.stage-btn, .stage-primary {
+	display: block;
+	box-sizing: border-box;
+	text-align: center;
+	white-space: nowrap;
+	text-transform: uppercase;
+	font-effect: shadow(0px 1px #000000);
+	cursor: pointer;
+	pointer-events: auto;
+}
+.stage-btn {
+	height: 46rem;
+	line-height: 44rem;
+	padding: 0 8rem;
+	letter-spacing: 1.6rem;
+	font-size: 17rem;
+	color: token(kryon-tab-text);
+	decorator: linear-gradient(180deg, #302b24 0%, #161719 100%);
+	border-width: 1rem;
+	border-color: token(kryon-tab-border);
+	box-shadow: inset 0 0 0 2rem rgba(7, 9, 11, 128), 0 2rem 6rem rgba(0, 0, 0, 136);
+	click-sound: menu;
+}
+.stage-btn:hover { color: token(kryon-btn-text-hover); border-color: token(kryon-btn-border-hover); }
+.stage-btn.danger { color: #e08a7c; border-color: #7a3a32; }
+.stage-btn.danger:hover { color: #ffc0b4; border-color: #d64545; }
+.stage-btn.disabled { opacity: 0.45; pointer-events: none; }
+
+.stage-primary {
+	position: absolute;
+	left: 50%;
+	bottom: 22rem;
+	width: 410rem;
+	height: 66rem;
+	margin-left: -205rem;
+	line-height: 64rem;
+	padding: 0 16rem;
+	letter-spacing: 4rem;
+	font-size: 26rem;
+	color: token(kryon-btn-text);
+	decorator: linear-gradient(180deg, token(kryon-btn-hover-1) 0%, token(kryon-btn-hover-2) 48%, token(kryon-btn-hover-3) 52%, token(kryon-btn-hover-4) 100%);
+	border-width: 1rem;
+	border-color: token(kryon-btn-border);
+	box-shadow:
+		0 0 0 4rem token(kryon-ring-outer),
+		0 0 0 5rem token(kryon-ring-gold),
+		0 8rem 24rem rgba(0, 0, 0, 187),
+		inset 0 0 0 2rem token(kryon-btn-ring),
+		inset 0 4rem 0 token(kryon-btn-shine);
+	click-sound: confirm;
+}
+.stage-primary:hover { color: token(kryon-btn-text-hover); border-color: token(kryon-btn-text); }
+/* Opaque: the character's feet are behind it. */
+.stage-primary.disabled {
+	color: #8a7a56;
+	border-color: #5b4726;
+	decorator: linear-gradient(180deg, #3a2f1e 0%, #241c11 48%, #19130c 52%, #2b2114 100%);
+	pointer-events: none;
+}
+
+/* ---- Small windows ---- */
+
+.narrow .stage-primary { width: 360rem; margin-left: -180rem; }
+.short .stage-primary { height: 56rem; line-height: 54rem; font-size: 23rem; }
+.short .stage-title { padding: 18rem 0 8rem; margin-bottom: 10rem; }
+.short .stage-turn { bottom: 115rem; }

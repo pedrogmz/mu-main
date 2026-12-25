@@ -34,7 +34,7 @@ namespace Rml { class ElementDocument; }
 class CCharInfoBalloonMng : public mu::ui::window::CObject
 {
 protected:
-    static constexpr std::size_t kBalloonCount = 5;
+    static constexpr std::size_t kBalloonCount = MAX_CHARACTERS_PER_ACCOUNT;
     std::array<CCharInfoBalloon, kBalloonCount> m_charInfoBalloons{};
     bool m_isInitialized{false};
 

@@ -16,7 +16,10 @@
 #include "Engine/Object/CharacterAttachments.h"
 #include "Audio/DSPlaySound.h"
 #include "Engine/AI/ZzzAI.h"
+#include "Scenes/CharacterStage.h"
 #include "Scenes/SceneCore.h"
+#include "UI/Core/WindowSystem.h"
+#include "UI/Windows/SysMenuWin.h"
 #include "I18N/All.h"
 #include "Core/Globals/_enum.h"
 
@@ -24,6 +27,7 @@
 #include "CharacterManager.h"
 #include "CharacterCreationUnlock.h"
 #include "ClassStartStats.h"
+#include "ClassKeys.h"
 #include "ClassStep.h"
 
 #include <algorithm>
@@ -50,24 +54,22 @@ namespace
     struct CreatableClass
     {
         CLASS_TYPE classType;
-        // Each theme's char_make.rcss places the button matching [job=<key>].
-        const char* key;
         const wchar_t* const* name;
         const wchar_t* const* description;
     };
 
     // The classes the window offers, in the order of its job buttons.
     const CreatableClass kCreatableClasses[] = {
-        {CLASS_WIZARD, "wizard", &I18N::Game::DarkWizard, &I18N::Game::KingdomOfWizardsDescendantOfArka},
-        {CLASS_KNIGHT, "knight", &I18N::Game::DarkKnight, &I18N::Game::KingdomOfKnightsDescendantOfLorencia},
-        {CLASS_ELF, "elf", &I18N::Game::Elf, &I18N::Game::KingdomOfElvesDescendantsOfNoria},
-        {CLASS_DARK, "dark", &I18N::Game::MagicGladiator, &I18N::Game::ComplexCharacterThatHasACharacteristics},
-        {CLASS_DARK_LORD, "dark-lord", &I18N::Game::DarkLord, &I18N::Game::CharismaticCharacterThatCanCommandThe},
-        {CLASS_SUMMONER, "summoner", &I18N::Game::Summoner, &I18N::Game::StrongMentalityAndExcellentInsightCreates},
-        {CLASS_RAGEFIGHTER, "rage-fighter", &I18N::Game::RageFighter, &I18N::Game::LegitimateBearersOfTheKarutanRoyal},
-        {CLASS_GROWLANCER, "grow-lancer", &I18N::Game::GrowLancer, &I18N::Game::GrowLancerDescription},
-        {CLASS_RUNEWIZARD, "rune-wizard", &I18N::Game::RuneWizard, &I18N::Game::RuneWizardDescription},
-        {CLASS_ILLUSIONKNIGHT, "illusion-knight", &I18N::Game::IllusionKnight, &I18N::Game::IllusionKnightDescription},
+        {CLASS_WIZARD, &I18N::Game::DarkWizard, &I18N::Game::KingdomOfWizardsDescendantOfArka},
+        {CLASS_KNIGHT, &I18N::Game::DarkKnight, &I18N::Game::KingdomOfKnightsDescendantOfLorencia},
+        {CLASS_ELF, &I18N::Game::Elf, &I18N::Game::KingdomOfElvesDescendantsOfNoria},
+        {CLASS_DARK, &I18N::Game::MagicGladiator, &I18N::Game::ComplexCharacterThatHasACharacteristics},
+        {CLASS_DARK_LORD, &I18N::Game::DarkLord, &I18N::Game::CharismaticCharacterThatCanCommandThe},
+        {CLASS_SUMMONER, &I18N::Game::Summoner, &I18N::Game::StrongMentalityAndExcellentInsightCreates},
+        {CLASS_RAGEFIGHTER, &I18N::Game::RageFighter, &I18N::Game::LegitimateBearersOfTheKarutanRoyal},
+        {CLASS_GROWLANCER, &I18N::Game::GrowLancer, &I18N::Game::GrowLancerDescription},
+        {CLASS_RUNEWIZARD, &I18N::Game::RuneWizard, &I18N::Game::RuneWizardDescription},
+        {CLASS_ILLUSIONKNIGHT, &I18N::Game::IllusionKnight, &I18N::Game::IllusionKnightDescription},
     };
     static_assert(sizeof(kCreatableClasses) / sizeof(kCreatableClasses[0]) == CCharMakeWin::kJobCount,
                   "one job button per creatable class");
@@ -96,6 +98,28 @@ namespace
     const wchar_t* GetJobDescription(CLASS_TYPE classType)
     {
         return *GetCreatableClass(classType).description;
+    }
+
+    GameLogic::CharacterCreation::ClassAvailability GetClassAvailability(CLASS_TYPE classType)
+    {
+        return GameLogic::CharacterCreation::GetAvailability(
+            classType, gCharacterManager.ChangeClientClassTypeToServerClassType(classType),
+            g_CharCardEnable.unlockFlags, g_CharCardEnable.creatableClasses);
+    }
+
+    // Why a class can't be created: "Requires level 220", or "Not available" for one the server has closed.
+    // A class that is locked without a known level has no other way to be unlocked that the client could name.
+    std::string GetRequirementText(CLASS_TYPE classType)
+    {
+        const auto availability = GetClassAvailability(classType);
+        if (availability.state == GameLogic::CharacterCreation::ClassState::Unavailable ||
+            availability.requiredLevel <= 0)
+            return StringUtils::WideToNarrow(I18N::Game::CharacterStageUnavailable);
+
+        constexpr std::size_t kMaxTextLength = 128;
+        wchar_t text[kMaxTextLength];
+        mu_swprintf_s(text, I18N::Game::CharacterStageRequiresLevel, availability.requiredLevel);
+        return StringUtils::WideToNarrow(text);
     }
 
     constexpr int kStatLineSpacing = 17;
@@ -208,7 +232,10 @@ void CCharMakeWin::BindRmlModel(Rml::DataModelConstructor& c, CharMakeRmlModel& 
 {
     model.jobs.resize(kJobCount);
     for (int i = 0; i < kJobCount; ++i)
-        model.jobs[i].key = kCreatableClasses[i].key;
+    {
+        // Each theme's char_make.rcss places the button matching [job=<key>].
+        model.jobs[i].key = UI::CharacterCreation::ClassKey(kCreatableClasses[i].classType);
+    }
 
     // RegisterStruct()/RegisterArray() run against this Create() call's own
     // Rml::DataTypeRegister (RmlModelBinder.h), not one shared across calls -- so this
@@ -220,6 +247,7 @@ void CCharMakeWin::BindRmlModel(Rml::DataModelConstructor& c, CharMakeRmlModel& 
     job.RegisterMember("checked", &JobButtonEntry::checked);
     job.RegisterMember("disabled", &JobButtonEntry::disabled);
     job.RegisterMember("label", &JobButtonEntry::label);
+    job.RegisterMember("requirement", &JobButtonEntry::requirement);
     c.RegisterArray<std::vector<JobButtonEntry>>();
 
     c.Bind("jobs", &model.jobs);
@@ -242,6 +270,15 @@ void CCharMakeWin::BindRmlModel(Rml::DataModelConstructor& c, CharMakeRmlModel& 
     c.Bind("cancel_label", &model.cancelLabel);
     c.Bind("char_name", &model.charName);
     c.Bind("name_label", &model.nameLabel);
+    c.Bind("description", &model.description);
+    c.Bind("class_locked", &model.classLocked);
+    c.Bind("create_disabled", &model.createDisabled);
+    c.Bind("list_title", &model.listTitle);
+    c.Bind("name_title", &model.nameTitle);
+    c.Bind("name_hint", &model.nameHint);
+    c.Bind("create_label", &model.createLabel);
+    c.Bind("back_label", &model.backLabel);
+    c.Bind("menu_label", &model.menuLabel);
     c.Bind("class_label", &model.classLabel);
     c.Bind("attributes_label", &model.attributesLabel);
 
@@ -255,12 +292,21 @@ void CCharMakeWin::BindRmlModel(Rml::DataModelConstructor& c, CharMakeRmlModel& 
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlClickOk(); });
     c.BindEventCallback("charmake_cancel_click",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlClickCancel(); });
+    c.BindEventCallback("charmake_menu_click",
+        [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { g_SysMenuWin.Show(true); });
+    c.BindEventCallback("charmake_turn",
+        [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
+        {
+            if (arguments.size() == 1)
+                Scenes::CharacterStage::Turn(arguments[0].Get<int>(0));
+        });
 }
 
 void CCharMakeWin::OnRmlReloaded()
 {
     // Another theme may size the dialog differently: centred again for its own size.
     RefreshLayout();
+    SyncClassPreview();
     UpdateDisplay();
 }
 
@@ -281,6 +327,7 @@ void CCharMakeWin::Release()
 
     // See CLoginMainWin::PreRelease()'s identical comment.
     m_RmlView.Hide();
+    Scenes::CharacterStage::HideClassPreview();
 
     // Base-class visibility reset, NOT the full CCharMakeWin::Show(false) override -- that override
     // touches this window's RmlUi model/document, which aren't guaranteed built the first time this
@@ -360,6 +407,7 @@ void CCharMakeWin::Show(bool bShow)
         m_RmlView.GetModel().charName.clear();
         m_RmlView.MarkDirty("char_name");
     }
+    SyncClassPreview();
 
     if (m_RmlView.Document())
     {
@@ -368,13 +416,18 @@ void CCharMakeWin::Show(bool bShow)
     }
 }
 
-void CCharMakeWin::UpdateDisplay()
+void CCharMakeWin::UpdateJobAvailability()
 {
     for (int jobIndex = 0; jobIndex < kJobCount; ++jobIndex)
     {
-        m_aJobState[jobIndex].enabled = GameLogic::CharacterCreation::IsClassUnlocked(
-            kCreatableClasses[jobIndex].classType, g_CharCardEnable.unlockFlags);
+        m_aJobState[jobIndex].enabled = GetClassAvailability(kCreatableClasses[jobIndex].classType).state ==
+                                        GameLogic::CharacterCreation::ClassState::Open;
     }
+}
+
+void CCharMakeWin::UpdateDisplay()
+{
+    UpdateJobAvailability();
 
     const bool isDarkLord = (m_nSelJob == CLASS_DARK_LORD);
     m_asprBack[CMW_SPR_STAT].SetSize(0, isDarkLord ? kDarkLordStatHeight : kDefaultStatHeight, Y);
@@ -384,11 +437,20 @@ void CCharMakeWin::UpdateDisplay()
     SelectCreateCharacter();
 }
 
+void CCharMakeWin::SyncClassPreview()
+{
+    if (IsVisible() && Scenes::CharacterStage::IsActive())
+        Scenes::CharacterStage::ShowClassPreview(m_nSelJob);
+    else
+        Scenes::CharacterStage::HideClassPreview();
+}
+
 void CCharMakeWin::RmlClickJob(int jobIndex)
 {
     if (jobIndex < 0 || jobIndex >= kJobCount)
         return;
-    if (!m_aJobState[jobIndex].enabled)
+    // On a character stage a locked class can be looked at; RequestCreateCharacter() refuses it.
+    if (!m_aJobState[jobIndex].enabled && !Scenes::CharacterStage::IsActive())
         return;
     SelectJob(jobIndex);
 }
@@ -404,6 +466,7 @@ void CCharMakeWin::SelectJob(int jobIndex)
     {
         m_nSelJob = classType;
         UpdateDisplay();
+        SyncClassPreview();
     }
 }
 
@@ -417,6 +480,14 @@ void CCharMakeWin::CloseDialog()
     Show(false);
 }
 
+bool CCharMakeWin::IsSystemMenuTakingKeys()
+{
+    const bool wereOptionsOpen = m_bOptionsOpen;
+    m_bOptionsOpen = g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_OPTION);
+    return g_SysMenuWin.IsVisible() || CSceneUICoordinator::Instance().WasSysMenuToggledByEscThisFrame() ||
+           m_bOptionsOpen || wereOptionsOpen;
+}
+
 bool CCharMakeWin::Update()
 {
     if (!IsVisible())
@@ -425,7 +496,9 @@ bool CCharMakeWin::Update()
     // A CMsgWin validation-error dialog (name too short/invalid/special) can be shown on top of
     // this one without hiding it first (see GetLayerDepth()'s own comment) -- skip this window's
     // own click/key consequences while that's up, same reasoning as CCharSelMainWin's modal gate.
-    if (!g_MsgWin.IsVisible())
+    // The system menu and its options open over this window on a character stage; the Esc that closes them is
+    // not for this window.
+    if (!g_MsgWin.IsVisible() && !IsSystemMenuTakingKeys())
     {
         if (CInput::Instance().IsKeyDown(VK_RETURN))
         {
@@ -446,6 +519,9 @@ bool CCharMakeWin::Update()
 
 void CCharMakeWin::RequestCreateCharacter()
 {
+    if (!m_aJobState[GetJobIndex(m_nSelJob)].enabled)
+        return;
+
     // Hand the RmlUi-owned value to the legacy buffer the validation/submit path below still reads,
     // so CheckSpecialText()/SendCreateCharacter() keep their existing contract.
     const std::wstring typedName = StringUtils::NarrowToWide(m_RmlView.GetModel().charName);
@@ -493,6 +569,7 @@ void CCharMakeWin::SyncRmlModel()
 {
     if (!m_RmlView.Document()) return;
 
+    UpdateJobAvailability();
     SyncJobButtons();
     SyncDescription();
 
@@ -534,11 +611,41 @@ void CCharMakeWin::SyncRmlModel()
     syncLabel(&CharMakeRmlModel::descLine1, "desc_line1", m_nDescLine > 0 ? m_aszJobDesc[0] : L"");
     syncLabel(&CharMakeRmlModel::descLine2, "desc_line2", m_nDescLine > 1 ? m_aszJobDesc[1] : L"");
 
+    SyncStageTexts();
+
     syncLabel(&CharMakeRmlModel::nameLabel, "name_label", I18N::Game::Name);
     syncLabel(&CharMakeRmlModel::classLabel, "class_label", I18N::Game::Class);
     syncLabel(&CharMakeRmlModel::attributesLabel, "attributes_label", I18N::Game::BaseAttributes);
     syncLabel(&CharMakeRmlModel::okLabel, "ok_label", I18N::Game::OK);
     syncLabel(&CharMakeRmlModel::cancelLabel, "cancel_label", I18N::Game::Cancel);
+}
+
+void CCharMakeWin::SyncStageTexts()
+{
+    if (!Scenes::CharacterStage::IsActive())
+        return;
+
+    auto& model = m_RmlView.GetModel();
+    auto sync = [this](auto& field, const char* boundName, auto value)
+    {
+        if (field == value)
+            return;
+        field = std::move(value);
+        m_RmlView.MarkDirty(boundName);
+    };
+    const bool isLocked = !m_aJobState[GetJobIndex(m_nSelJob)].enabled;
+    const bool isNameLongEnough = StringUtils::NarrowToWide(model.charName).length() >= kMinCharacterNameLength;
+    sync(model.classLocked, "class_locked", isLocked);
+    sync(model.createDisabled, "create_disabled", isLocked || !isNameLongEnough);
+
+    sync(model.description, "description", StringUtils::WideToNarrow(GetJobDescription(m_nSelJob)));
+    sync(model.nameHint, "name_hint",
+         isLocked ? GetRequirementText(m_nSelJob) : StringUtils::WideToNarrow(I18N::Game::CharacterStageNameHint));
+    sync(model.listTitle, "list_title", StringUtils::WideToNarrow(I18N::Game::CharacterStageChooseClass));
+    sync(model.nameTitle, "name_title", StringUtils::WideToNarrow(I18N::Game::CharacterStageName));
+    sync(model.createLabel, "create_label", StringUtils::WideToNarrow(I18N::Game::Create));
+    sync(model.backLabel, "back_label", StringUtils::WideToNarrow(I18N::Game::Back));
+    sync(model.menuLabel, "menu_label", StringUtils::WideToNarrow(I18N::Game::Menu));
 }
 
 void CCharMakeWin::SyncDescription()
@@ -573,6 +680,13 @@ void CCharMakeWin::SyncJobButtons()
             jobsDirty = true;
         }
         enabled[jobIndex] = !disabled;
+
+        Rml::String requirement = disabled ? GetRequirementText(kCreatableClasses[jobIndex].classType) : Rml::String();
+        if (entry.requirement != requirement)
+        {
+            entry.requirement = std::move(requirement);
+            jobsDirty = true;
+        }
 
         const std::string label = StringUtils::WideToNarrow(*kCreatableClasses[jobIndex].name);
         if (entry.label != label)

@@ -4,6 +4,7 @@
 
 #include "stdafx.h"
 #include "CharacterScene.h"
+#include "CharacterStage.h"
 #include "SceneCore.h"
 #include "Audio/SoundEventPlay.h"
 #include "Character/CharacterManager.h"
@@ -213,10 +214,27 @@ static void UpdateCharacterSceneView()
     CameraProjection::ScreenToWorldRay(g_Camera, MouseX, MouseY, MouseTarget);
 }
 
+// The character on a stage is turned with the pointer, not picked: a drag that starts beside the windows turns it.
+static void DragStagedCharacter()
+{
+    static bool isDragging = false;
+
+    CInput& input = CInput::Instance();
+    if (input.IsLBtnDn())
+        isDragging = !Core::Input::IsMouseOverUI() && !g_MsgWin.IsVisible() && !g_SysMenuWin.IsVisible();
+    else if (!input.IsLBtnHeldDn())
+        isDragging = false;
+
+    if (isDragging)
+        Scenes::CharacterStage::Drag(static_cast<int>(input.GetDX()));
+}
+
 static void MoveCharacterSceneState()
 {
     // Picks the character under the cursor in what the last frame drew, before anything resets the mouse state.
-    if (!CSceneUICoordinator::Instance().IsCursorOnUI() && !Core::Input::IsMouseOverUI())
+    if (Scenes::CharacterStage::IsActive())
+        SelectedCharacter = -1;
+    else if (!CSceneUICoordinator::Instance().IsCursorOnUI() && !Core::Input::IsMouseOverUI())
         Input::Selection::SelectObjects();
 
     MouseOnWindow = false;
@@ -229,6 +247,7 @@ static void MoveCharacterSceneState()
     MoveCamera();
     UpdateCharacterSceneView();
 
+    Scenes::CharacterStage::Update();
     // Now check character visibility with updated frustum
     MoveCharactersClient();
     MoveCharacterClient(&CharacterView);
@@ -274,6 +293,12 @@ static void MoveCharacterSceneState()
     }
     // ESC menu toggle is handled by CSceneUICoordinator::Update()
 
+    if (Scenes::CharacterStage::IsActive())
+    {
+        DragStagedCharacter();
+        return;
+    }
+
     // Core::Input::IsMouseOverUI() added as a 2nd gate -- IsCursorOnUI() alone runs on CCharSelMainWin's own
     // UpdateMouseEvent() rect (CalculateFixedAnchorLayout()'s hand-duplicated math), which has
     // already gone stale relative to the real RmlUi-rendered buttons once (see that function's
@@ -315,14 +340,16 @@ static void MoveCharacterSceneState()
 // Where the characters stand and how they are lit for the draw, once the input has chosen the selected one.
 static void PlaceCharactersForDraw()
 {
-    for (int i = 0; i < MAX_CHARACTERS_PER_ACCOUNT; i++)
+    // Up to the stage's class preview, in the slot after the account's own.
+    for (int i = 0; i <= MAX_CHARACTERS_PER_ACCOUNT; i++)
     {
         CharactersClient[i].Object.Position[2] = 163.0f;
         Vector(0.0f, 0.0f, 0.0f, CharactersClient[i].Object.Light);
     }
-    if (SelectedHero == -1)
+    const int litSlot = Scenes::CharacterStage::IsActive() ? Scenes::CharacterStage::ShownSlot() : SelectedHero;
+    if (litSlot == -1)
         return;
-    OBJECT* o = &CharactersClient[SelectedHero].Object;
+    OBJECT* o = &CharactersClient[litSlot].Object;
     if (!o->Live)
         return;
     vec3_t Light;
@@ -400,7 +427,8 @@ static void RenderCharacterScene3D()
  */
 static void RenderSelectedCharacterEffects()
 {
-    if (SelectedHero == -1)
+    // It tells the selected character from the others; on a stage it stands alone.
+    if (SelectedHero == -1 || Scenes::CharacterStage::IsActive())
         return;
 
     const OBJECT* o = &CharactersClient[SelectedHero].Object;
@@ -434,9 +462,12 @@ static void UpdateSelectedCharacterEffects()
     if (!o->Live)
         return;
 
-    Vector(0.15f, 0.15f, 0.15f, o->Light);
-    CreateParticleFpsChecked(BITMAP_EFFECT, o->Position, o->Angle, o->Light, 4);
-    CreateParticleFpsChecked(BITMAP_EFFECT, o->Position, o->Angle, o->Light, 5);
+    if (!Scenes::CharacterStage::IsActive())
+    {
+        Vector(0.15f, 0.15f, 0.15f, o->Light);
+        CreateParticleFpsChecked(BITMAP_EFFECT, o->Position, o->Angle, o->Light, 4);
+        CreateParticleFpsChecked(BITMAP_EFFECT, o->Position, o->Angle, o->Light, 5);
+    }
 
     g_csMapServer.SetHeroID((wchar_t*)CharactersClient[SelectedHero].ID);
 }

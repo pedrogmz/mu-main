@@ -555,6 +555,23 @@ TEST_CASE("a theme draws the name tags as plates through ChatPlate, inherited li
     CHECK_FALSE(UI::RmlBridge::ThemeHasChatPlate());
 }
 
+TEST_CASE("a theme sets characters on a stage through CharacterStage, inherited like any capability [ui][rml-theme]")
+{
+    Fixture fixture;
+    fixture.Write(fixture.Theme("staged") / "base.rcss", "");
+    fixture.Write(fixture.Theme("staged") / "theme.ini", "[Capabilities]\nCharacterStage=1\n");
+    fixture.Write(fixture.Theme("inherits") / "theme.ini", "[Theme]\nBase=staged\n");
+    fixture.Write(fixture.Theme("plain") / "base.rcss", "");
+    fixture.ActivateRoot();
+
+    UI::RmlBridge::SetActiveThemeName("staged");
+    CHECK(UI::RmlBridge::ThemeHasCharacterStage());
+    UI::RmlBridge::SetActiveThemeName("inherits");
+    CHECK(UI::RmlBridge::ThemeHasCharacterStage());
+    UI::RmlBridge::SetActiveThemeName("plain");
+    CHECK_FALSE(UI::RmlBridge::ThemeHasCharacterStage());
+}
+
 TEST_CASE("system font paths expand environment variables and missing files remain optional [ui][rml-theme]")
 {
     Fixture fixture;

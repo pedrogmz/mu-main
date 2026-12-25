@@ -92,6 +92,9 @@ namespace UI::RmlBridge
     // Whether the active theme draws each name tag and speech bubble as one framed plate (ChatPlate=1;
     // UI/Chat/ChatPlate.h) instead of the original's coloured strips.
     bool ThemeHasChatPlate();
+    // Whether the active theme shows one character at a time in the character scene, in the middle of the screen
+    // beside a list of all of them (CharacterStage=1; Scenes/CharacterStage.h), instead of the original's row.
+    bool ThemeHasCharacterStage();
 
     // Builds the virtual source URL a themed document should be loaded against, e.g.
     // "Data/Interface/RmlUi/themes/modern/login.rml" -- this path need not exist on disk (the RML

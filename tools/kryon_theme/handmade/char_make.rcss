@@ -1,0 +1,87 @@
+/* Kryon character creation (char_make.rml beside this file); the shared look is char_stage.rcss. */
+
+/* ---- The classes ---- */
+
+.classes .stage-row { height: 49rem; margin-bottom: 5rem; }
+.classes .stage-row:last-child { margin-bottom: 0; }
+.classes .stage-portrait { width: 42rem; height: 42rem; margin-top: -21rem; }
+.classes .stage-name { top: 11rem; }
+
+/* A class the account has not unlocked: greyed, with what it takes. */
+.classes .stage-row.locked { decorator: none; background-color: token(kryon-tab-idle); }
+.classes .locked .stage-portrait { image-color: #70706c; opacity: 0.6; }
+.classes .locked .stage-name { top: 2rem; font-size: 18rem; color: #8d8471; }
+.classes .locked .stage-detail { top: 24rem; color: #a08a5f; }
+.classes .stage-row.locked.selected {
+	decorator: linear-gradient(180deg, #2c2519 0%, #15110b 100%);
+	box-shadow: none;
+}
+
+#btn_cancel {
+	position: relative;
+	left: auto;
+	right: auto;
+	top: auto;
+	bottom: auto;
+	flex: 0 0 auto;
+	width: 100%;
+	margin-top: 9rem;
+}
+#btn_menu { position: absolute; left: 39rem; bottom: 22rem; width: 166rem; }
+/* Modern places this id beside its dialog. */
+#btn_ok { left: 50%; right: auto; top: auto; }
+
+/* ---- The selected class and the new character's name ---- */
+
+#class_info {
+	position: absolute;
+	right: 44rem;
+	top: 50%;
+	width: 400rem;
+	padding: 0 26rem 24rem;
+	transform: translateY(-55%);
+}
+.class-description {
+	display: block;
+	margin-bottom: 16rem;
+	font-size: 18rem;
+	line-height: 24rem;
+}
+.class-stats { display: block; margin-bottom: 18rem; }
+.class-stat {
+	position: relative;
+	display: block;
+	height: 28rem;
+	line-height: 28rem;
+	color: token(kryon-label);
+}
+.class-stat .value { position: absolute; right: 0; color: token(kryon-btn-text); }
+.class-name-title { display: block; line-height: 26rem; }
+#char_name {
+	position: relative;
+	left: auto;
+	top: auto;
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	height: 48rem;
+	line-height: 46rem;
+	padding: 0 12rem;
+	font-size: 20rem;
+	text-align: left;
+}
+.class-name-hint {
+	display: block;
+	margin-top: 5rem;
+	font-size: 15rem;
+	line-height: 19rem;
+	color: token(kryon-label);
+}
+.class-name-hint.locked { color: #f07a6c; }
+
+/* ---- Small windows ---- */
+
+.narrow #class_info { width: 330rem; right: 28rem; padding: 0 20rem 18rem; }
+.short .class-description { display: none; }
+.short .class-stats { margin-bottom: 12rem; }
+.short .class-stat { display: inline-block; width: 46%; margin-right: 4%; font-size: 17rem; }

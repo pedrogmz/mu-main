@@ -8,6 +8,7 @@
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlTheme.h"
+#include "Scenes/CharacterStage.h"
 #include "UI/Core/SceneUICoordinator.h"
 #include <RmlUi/Core/ElementDocument.h>
 
@@ -113,7 +114,8 @@ bool CCharInfoBalloonMng::Render()
     // character-creation dialog, a message window and the system menu covered them while the
     // balloons stayed visible around them. The stacking table (RmlStackingOrder.cpp) keeps that
     // order: the balloon document sits under the scene windows' documents.
-    UI::RmlBridge::SyncDocumentVisibility(m_RmlView.Document(), true);
+    // A character stage names its characters in its list instead.
+    UI::RmlBridge::SyncDocumentVisibility(m_RmlView.Document(), !Scenes::CharacterStage::IsActive());
 
     SyncRmlModel();
     return true;

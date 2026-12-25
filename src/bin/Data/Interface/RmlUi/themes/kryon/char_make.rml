@@ -1,0 +1,59 @@
+<rml>
+<!-- rml-contract-optional-id: panel: laid out by char_stage.rcss, not placed from C++ -->
+<!-- rml-contract-optional-id: preview: the class stands on the character stage in the scene -->
+<head>
+	<title>Character Creation</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="char_stage.rcss"/>
+	<link type="text/rcss" href="char_make.rcss"/>
+</head>
+<body class="scene-stage-scale" data-model="char_make">
+	<!-- Kryon's own character creation: it takes char_sel_main.rml's place on the character stage, and the chosen
+	     class stands alone in the scene behind this document, so there is no #preview. A locked class can be
+	     looked at, but not created. Keep the event callbacks in step with ../../char_make.rml. -->
+	<div class="character-stage">
+		<div class="stage-side">
+			<div class="stage-card stage-list-card">
+				<div class="stage-diamond"></div>
+				<div class="stage-title"><span class="text-fit">{{list_title}}</span></div>
+				<div class="stage-list classes scroll-pane">
+					<div class="stage-row" data-for="job : jobs"
+					     data-class-selected="job.checked" data-class-locked="job.disabled"
+					     data-event-click="charmake_select_job(it_index)">
+						<div class="stage-portrait" data-attr-portrait="job.key"></div>
+						<span class="stage-name">{{job.label}}</span>
+						<span class="stage-detail" data-if="job.disabled">{{job.requirement}}</span>
+					</div>
+				</div>
+				<div id="btn_cancel" class="stage-btn" data-event-click="charmake_cancel_click"><span class="text-fit">{{back_label}}</span></div>
+			</div>
+		</div>
+
+		<div id="class_info" class="stage-card">
+			<div class="stage-diamond"></div>
+			<div class="stage-title"><span class="text-fit">{{desc_title}}</span></div>
+			<div class="class-description">{{description}}</div>
+			<div class="class-stats">
+				<div class="class-stat"><span>{{stat_label0}}</span><span class="value">{{stat_value0}}</span></div>
+				<div class="class-stat"><span>{{stat_label1}}</span><span class="value">{{stat_value1}}</span></div>
+				<div class="class-stat"><span>{{stat_label2}}</span><span class="value">{{stat_value2}}</span></div>
+				<div class="class-stat"><span>{{stat_label3}}</span><span class="value">{{stat_value3}}</span></div>
+				<div class="class-stat" data-if="dark_lord_extra"><span>{{stat_label4}}</span><span class="value">25</span></div>
+			</div>
+			<div class="class-name-title">{{name_title}}</div>
+			<input id="char_name" type="text" class="text-field" data-value="char_name"
+			       data-attrif-disabled="class_locked" autofocus/>
+			<div class="class-name-hint" data-class-locked="class_locked">{{name_hint}}</div>
+		</div>
+
+		<div class="stage-turn">
+			<div class="stage-turn-btn" data-event-click="charmake_turn(-1)"><div class="stage-arrow icon-left"></div></div>
+			<span class="stage-turn-label">360°</span>
+			<div class="stage-turn-btn right" data-event-click="charmake_turn(1)"><div class="stage-arrow icon-right"></div></div>
+		</div>
+
+		<div id="btn_menu" class="stage-btn" data-event-click="charmake_menu_click"><span class="text-fit">{{menu_label}}</span></div>
+		<div id="btn_ok" class="stage-primary" data-class-disabled="create_disabled" data-event-click="charmake_ok_click"><span class="text-fit">{{create_label}}</span></div>
+	</div>
+</body>
+</rml>

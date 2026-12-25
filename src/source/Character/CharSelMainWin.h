@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <vector>
 
 #include "UI/Core/WindowObject.h"
 #include "Render/Sprites/Sprite.h"
@@ -223,6 +224,10 @@ public:
     void RmlClickConnect() { if (m_bConnectEnabled) m_bRmlConnectClicked = true; }
     void RmlClickDelete() { if (m_bDeleteEnabled) m_bRmlDeleteClicked = true; }
 
+    // The character list of a theme with a character stage (Scenes/CharacterStage.h).
+    void RmlSelectSlot(int slot);
+    void RmlEnterWithSlot(int slot);
+
     // Plays the click sound of a button (its element id, "btn_connect") for a key that stands
     // for it (Q-UI1).
     void PlayButtonClick(const char* id);
@@ -248,8 +253,25 @@ private:
     void ApplyLayout(const UI::CharacterSelection::Layout& layout);
     void OnRmlReloaded();
 
+    // One row of the character list: a character, or an empty slot to create one in.
+    struct SlotEntry
+    {
+        bool empty = true;
+        bool selected = false;
+        Rml::String portrait; // UI::CharacterCreation::ClassKey()
+        Rml::String name;
+        Rml::String level;
+        Rml::String detail;
+
+        bool operator==(const SlotEntry&) const = default;
+    };
     struct CharSelMainRmlModel
     {
+        std::vector<SlotEntry> slots;
+        // While the creation window is open, which a character stage shows in place of this one.
+        bool creating = false;
+        bool turnHidden = false;
+        Rml::String listTitle, enterLabel;
         bool createDisabled = false;
         bool connectDisabled = false;
         bool deleteDisabled = false;
@@ -275,6 +297,8 @@ private:
 
     void SyncRmlModel();
     void SyncRmlLabels();
+    void SyncSlots();
+    static SlotEntry DescribeSlot(int slot);
 };
 
 // Replaces CUIMng's old `CCharSelMainWin m_CharSelMainWin;` member, same convention as

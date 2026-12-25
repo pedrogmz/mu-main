@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "Character/CharacterCreationUnlock.h"
 #include "Dotnet/Connection.h"
 #include "Dotnet/PacketFunctions_ChatServer.h"
 #include "Dotnet/PacketFunctions_ClientToServer.h"
@@ -10,8 +11,10 @@
 #include "Network/IncomingPacketQueue.h"
 #include "Network/Server/CSMapServer.h"
 #include "UI/Combat/CastleSiegePhase.h"
+#include <optional>
 #include <span>
 #include <typeinfo>
+#include <vector>
 
 #define WM_ASYNCSELECTMSG (WM_USER+0)
 
@@ -208,6 +211,8 @@ typedef struct
 {
     // The account's CharacterCreationUnlockFlags; GameLogic::CharacterCreation::IsClassUnlocked reads them.
     BYTE unlockFlags;
+    // The classes the server lets players create; none from a server that doesn't send them.
+    std::optional<std::vector<GameLogic::CharacterCreation::CreatableClass>> creatableClasses;
 }CHARACTER_ENABLE, * LPCHARACTER_ENABLE;
 
 extern CHARACTER_ENABLE g_CharCardEnable;

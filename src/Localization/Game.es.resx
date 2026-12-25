@@ -9453,4 +9453,31 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="WarpWindowFloor" xml:space="preserve">
     <value>Piso</value>
   </data>
+  <data name="CharacterStageTitle" xml:space="preserve">
+    <value>Tus personajes</value>
+  </data>
+  <data name="CharacterStageCreate" xml:space="preserve">
+    <value>Crear personaje</value>
+  </data>
+  <data name="CharacterStageEmptySlot" xml:space="preserve">
+    <value>Espacio vacío</value>
+  </data>
+  <data name="CharacterStageEnter" xml:space="preserve">
+    <value>Entrar al mundo</value>
+  </data>
+  <data name="CharacterStageChooseClass" xml:space="preserve">
+    <value>Elige una clase</value>
+  </data>
+  <data name="CharacterStageName" xml:space="preserve">
+    <value>Nombre del personaje</value>
+  </data>
+  <data name="CharacterStageNameHint" xml:space="preserve">
+    <value>De 4 a 10 letras o números</value>
+  </data>
+  <data name="CharacterStageRequiresLevel" xml:space="preserve">
+    <value>Requiere nivel %d</value>
+  </data>
+  <data name="CharacterStageUnavailable" xml:space="preserve">
+    <value>No disponible</value>
+  </data>
 </root>

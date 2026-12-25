@@ -1,4 +1,6 @@
 <rml>
+<!-- rml-contract-optional-callback: charmake_menu_click: only a theme with a character stage (theme.ini CharacterStage) keeps its Menu button beside the creation window -->
+<!-- rml-contract-optional-callback: charmake_turn: only a theme with a character stage (theme.ini CharacterStage) turns the character -->
 <head>
 	<title>Character Creation</title>
 	<link type="text/rcss" href="base.rcss"/>

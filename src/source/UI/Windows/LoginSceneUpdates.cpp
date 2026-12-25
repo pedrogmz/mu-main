@@ -6,6 +6,7 @@
 #include "Character/CharSelMainWin.h"
 #include "Core/Utilities/Log/MuLogger.h"
 #include "Network/Server/ServerListManager.h"
+#include "Scenes/CharacterStage.h"
 #include "UI/Core/SceneUICoordinator.h"
 #include "UI/Windows/CreditWin.h"
 #include "UI/Windows/LoginMainWin.h"
@@ -92,9 +93,11 @@ void AddServerMessage(std::wstring_view text)
     CSceneUICoordinator::Instance().AddServerMsg(message.data());
 }
 
-void CharacterCreated()
+void CharacterCreated(int slot)
 {
     CSceneUICoordinator::Instance().CloseMsgWin();
+    if (Scenes::CharacterStage::IsActive())
+        Scenes::CharacterStage::SelectCharacter(slot);
     g_CharSelMainWin.UpdateDisplay();
     g_CharInfoBalloonMng.UpdateDisplay();
 }

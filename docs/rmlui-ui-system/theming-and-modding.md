@@ -518,6 +518,12 @@ by `var(--text-scale, 1)`, so the text size setting (`[UI] TextScalePercent`) re
   of a name tag, which has none) takes the colour of the character's side: gold for the player's own,
   green for the same guild and its allies, red for rivals, and the team's colour in a guild war.
   `kryon` sets it; it is the only theme with those rules.
+- **`CharacterStage`** shows only the selected character in the character scene, in the middle of the
+  screen, where the arrows beside it or a drag turn it, and stands the class chosen in the creation
+  window there too (`Scenes/CharacterStage.h`). The theme's `char_sel_main.rml` lists the account's
+  characters (`slots`, with an empty row for each free slot) and its `char_make.rml` takes that
+  document's place, so it needs no `#preview`; a locked class can be selected there and shows what it
+  requires, or that the server has closed it (`jobs[].requirement`). Both use `scene-stage-scale` ([layout-and-scaling.md](layout-and-scaling.md)). `kryon` sets it.
 - **RmlUi renders last in the frame**, so native content that must sit *in* a window's stacking
   goes into a `UI::RmlBridge::RenderTarget` the document shows: live 3D and a window's remaining
   native 2D alike, so every document is in the one RmlUi context.

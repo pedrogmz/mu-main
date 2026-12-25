@@ -9399,4 +9399,31 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="WarpWindowFloor" xml:space="preserve">
     <value>Piso</value>
   </data>
+  <data name="CharacterStageTitle" xml:space="preserve">
+    <value>Seus personagens</value>
+  </data>
+  <data name="CharacterStageCreate" xml:space="preserve">
+    <value>Criar personagem</value>
+  </data>
+  <data name="CharacterStageEmptySlot" xml:space="preserve">
+    <value>Espaço vazio</value>
+  </data>
+  <data name="CharacterStageEnter" xml:space="preserve">
+    <value>Entrar no mundo</value>
+  </data>
+  <data name="CharacterStageChooseClass" xml:space="preserve">
+    <value>Escolha uma classe</value>
+  </data>
+  <data name="CharacterStageName" xml:space="preserve">
+    <value>Nome do personagem</value>
+  </data>
+  <data name="CharacterStageNameHint" xml:space="preserve">
+    <value>De 4 a 10 letras ou números</value>
+  </data>
+  <data name="CharacterStageRequiresLevel" xml:space="preserve">
+    <value>Requer nível %d</value>
+  </data>
+  <data name="CharacterStageUnavailable" xml:space="preserve">
+    <value>Não disponível</value>
+  </data>
 </root>

@@ -24,6 +24,10 @@ class ElementDocument;
 // same with UI::Scaling::SceneBarScale(), the original's own scale of the character scene button
 // bar. In both, an element with class "native-text" gets the native text size as its font-size,
 // for the text it contains.
+//
+// `class="scene-stage-scale"` is for the character stage (Scenes/CharacterStage.h) and works in every theme:
+// 1rem is one pixel of the stage's reference size (UI::Scaling::SceneStageScale()). The <body> also gets the
+// class "narrow" or "short" while the window is too narrow or too low for the full layout.
 namespace UI::RmlBridge
 {
 // What the companion C++ of a "scene-window-scale" window (hit-test rects, pushed positions) multiplies

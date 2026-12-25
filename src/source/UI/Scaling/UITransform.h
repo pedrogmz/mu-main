@@ -171,6 +171,13 @@ namespace UI::Scaling
     // the bar grows with its text like the login windows. At content scale 1 the original's rule is
     // always the larger.
     float SceneBarScale(int windowWidth, int windowHeight);
+    // How a theme's character stage (UI::RmlBridge::ThemeHasCharacterStage()) grows: with the window, from
+    // its reference of 1300x890, between 0.8 and 1.6. It shrinks no further, so its text stays readable in
+    // a small window, where its lists scroll instead. The limits count from the display's content scale (a
+    // desktop at 200%, a phone).
+    float SceneStageScale(int windowWidth, int windowHeight);
+    // The rule behind SceneStageScale() for any content scale.
+    float SceneStageScaleAt(float contentScale, int windowWidth, int windowHeight);
     // How a dialog the original drew at fixed pixels in the middle of a scene (character creation)
     // grows: as SceneWindowScale() on a display with content scale (a desktop at 200%), so its text
     // and buttons stay as large as the login windows', and not at all without one (the original's
