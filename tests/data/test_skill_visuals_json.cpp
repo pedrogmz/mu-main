@@ -187,6 +187,21 @@ TEST_CASE("SkillVisuals.json: a particle or trail part can make them again and a
     CHECK(FatalField(ReadParts(R"({"trail": "pinLight", "spread": 5})").issues) == "visuals[0].parts[0].spread");
 }
 
+TEST_CASE("SkillVisuals.json: particles can start at the character's bones [data][skills]")
+{
+    const std::string flames = R"({"particle": "spark", "at": "target", "follow": true, "rate": 25, "atBones": true})";
+    const ReadResult result = ReadParts(flames + R"(, {"particle": "spark"})");
+    REQUIRE(result.issues.empty());
+    CHECK(result.data.visuals.front().parts[0].atBones);
+    CHECK_FALSE(result.data.visuals.front().parts[1].atBones);
+    const std::string text = Data::Skills::WriteSkillVisualsJson(result.data);
+    CHECK(text.find(flames) != std::string::npos);
+    CHECK(Read(text).data == result.data);
+
+    CHECK(FatalField(ReadParts(R"({"model": "ring", "atBones": true})").issues) == "visuals[0].parts[0].atBones");
+    CHECK(FatalField(ReadParts(R"({"particle": "spark", "atBones": 1})").issues) == "visuals[0].parts[0].atBones");
+}
+
 TEST_CASE("SkillVisuals.json: a wrong value is a fatal problem that leaves the visual out [data][skills]")
 {
     CHECK(FatalField(ReadParts(R"({"model": "none"})").issues) == "visuals[0].parts[0].model");

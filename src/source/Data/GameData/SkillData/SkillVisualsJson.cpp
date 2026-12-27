@@ -57,6 +57,7 @@ constexpr const char* SubType = "subType";
 constexpr const char* Rate = "rate";
 constexpr const char* Spread = "spread";
 constexpr const char* AngleSpread = "angleSpread";
+constexpr const char* AtBones = "atBones";
 } // namespace Keys
 
 constexpr const char* CasterName = "caster";
@@ -452,6 +453,21 @@ private:
         return true;
     }
 
+    // Whether a part's particles or trails start at its character's bones.
+    bool ReadAtBones(const OrderedJson& json, const std::string& field, VisualPart& part) const
+    {
+        if (!ReadBool(json, Keys::AtBones, field, part.atBones))
+        {
+            return false;
+        }
+        if (part.atBones && part.kind != VisualPartKind::Particle && part.kind != VisualPartKind::Trail)
+        {
+            Fatal(field + "." + Keys::AtBones, "is only for a particle or trail");
+            return false;
+        }
+        return true;
+    }
+
     // A number of 0 or more.
     bool ReadAmount(const OrderedJson& json, const char* key, const std::string& field, double& value) const
     {
@@ -503,13 +519,14 @@ private:
         ok = ReadRate(json, field, part) && ok;
         ok = ReadVector(json, Keys::Spread, field, part.spread) && ok;
         ok = ReadVector(json, Keys::AngleSpread, field, part.angleSpread) && ok;
+        ok = ReadAtBones(json, field, part) && ok;
         WarnAboutUnknownKeys(json, field,
                              {Keys::Model,   Keys::Sprite, Keys::Particle,       Keys::Ground, Keys::Sound,
                               Keys::At,      Keys::Follow, Keys::Travel,         Keys::Delay,  Keys::Duration,
                               Keys::Offset,  Keys::Angle,  Keys::Spin,           Keys::Scale,  Keys::Alpha,
                               Keys::Color,   Keys::Glow,   Keys::AnimationSpeed, Keys::Count,  Keys::SubType,
                               Keys::Trail,   Keys::Orbit,  Keys::Rate,           Keys::Spread, Keys::AngleSpread,
-                              Keys::Velocity});
+                              Keys::Velocity, Keys::AtBones});
         return ok;
     }
 
@@ -619,6 +636,10 @@ OrderedJson WritePart(const VisualPart& part)
     writeNumber(Keys::Rate, part.rate, DefaultPart.rate);
     writeVector(Keys::Spread, part.spread, DefaultPart.spread);
     writeVector(Keys::AngleSpread, part.angleSpread, DefaultPart.angleSpread);
+    if (part.atBones)
+    {
+        json[Keys::AtBones] = true;
+    }
     return json;
 }
 

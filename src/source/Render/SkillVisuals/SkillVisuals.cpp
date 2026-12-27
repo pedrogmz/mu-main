@@ -326,6 +326,24 @@ float RandomWithin(double most)
     return static_cast<float>(most * (2.0 * (Random::Rand() % (Steps + 1)) / Steps - 1.0));
 }
 
+// A bone of the part's character, taken at random, into `position`; false when the character is gone or not drawn yet.
+bool RandomBone(const Instance& instance, vec3_t position)
+{
+    CHARACTER* character = instance.anchor;
+    if (character == nullptr || !character->Object.Live || character->Key != instance.anchorKey ||
+        character->Object.BoneTransform == nullptr)
+    {
+        return false;
+    }
+    BMD& model = Models[character->Object.Type];
+    if (model.NumBones <= 0)
+    {
+        return false;
+    }
+    model.TransformByObjectBone(position, &character->Object, Random::Rand() % model.NumBones);
+    return true;
+}
+
 // Makes the part's particles or trails once, `age` seconds after its start and `t` of the way through its life.
 void MakeOnce(const Instance& instance, double age, double t)
 {
@@ -338,11 +356,16 @@ void MakeOnce(const Instance& instance, double age, double t)
                  static_cast<float>(part.color[2])};
     for (int i = 0; i < part.count; ++i)
     {
+        vec3_t start;
+        if (!part.atBones || !RandomBone(instance, start))
+        {
+            VectorCopy(place, start);
+        }
         vec3_t position;
         vec3_t angle;
         for (int axis = 0; axis < 3; ++axis)
         {
-            position[axis] = place[axis] + RandomWithin(part.spread[axis]);
+            position[axis] = start[axis] + RandomWithin(part.spread[axis]);
             angle[axis] = static_cast<float>(part.angle[axis]) + RandomWithin(part.angleSpread[axis]);
         }
         angle[2] += facing;

@@ -176,6 +176,7 @@ The other fields of a part are all optional:
 | `rate` | `0` | How many times per second a particle or trail part makes its `count` again, up to 100, for its `duration`. 0 makes them once. Only for particles and trails. |
 | `spread` | `[0, 0, 0]` | How far from the part's place each particle or trail may start: at random, up to this much either way on the map's x, y and z. |
 | `angleSpread` | `[0, 0, 0]` | How far from the `angle` each particle or trail may be turned: at random, up to this many degrees either way. |
+| `atBones` | `false` | Whether each particle or trail starts at a bone of the character the part stands at, picked at random, instead of at the part's place: flames all over a body. Only for particles and trails. |
 
 Each file entry and each part goes on a line of its own. A written file has the fields in the order above and leaves
 out a field with its default value.
@@ -187,7 +188,7 @@ These problems stop the game:
 - A ground part that is not in `textures`, or a sound that is not a `SOUND_` id.
 - A sprite that is neither a texture of the list nor a sprite type.
 - A particle that is not a particle type, or a trail that is not a joint type.
-- A `rate` on a part that is neither a particle nor a trail.
+- A `rate` or `atBones` on a part that is neither a particle nor a trail.
 - A value out of its field's range.
 - A part with `travel` that stands at the target.
 - A skill whose `castVisual` or `hitVisual` names no visual of the file.
