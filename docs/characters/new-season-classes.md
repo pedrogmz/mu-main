@@ -60,10 +60,11 @@ Their portraits in the Kryon theme's character lists come from that folder too
 The attack skills of the classes are entries of `Data/Skills/Skills.json`, with their class
 requirements in the `growLancer`, `runeWizard` and `illusionKnight` columns. Their `castType`
 tells the client how to send them: a direct skill goes to its target, an area skill to its tile, where
-the server spreads it. Until the Season 22 actions are wired, the body plays the closest Season 6
-action of the class (a spear swing, a staff cast or a sword swing). The set data only
-has columns for the seven Season 6 classes, so the new classes get no set mastery options. The
-item data has a column for each of them (`growLancer`, `runeWizard`, `illusionKnight` in
+the server spreads it. A master skill of these classes that is cast (`"useType": "masterTreeCast"`) takes the
+place of its base skill and is sent the same way, by its own `castType`. Until the Season 22 actions are
+wired, the body plays the closest Season 6 action of the class (a spear swing, a staff cast or a sword swing).
+The set data only has columns for the seven Season 6 classes, so the new classes get no set mastery options.
+The item data has a column for each of them (`growLancer`, `runeWizard`, `illusionKnight` in
 `classRequirements`, `MAX_ITEM_CLASS`); the `.bmd` item files keep seven.
 
 ### Skill sounds and effect files
@@ -76,18 +77,33 @@ sound of their own in the client data, so they play none. The sound files (`Data
 `Data/Sound/RuneMage`, `Data/Sound/IllusionKnight`) and the effect models and textures of the skills
 (`Data/Effect/GrowLancer`, `Data/Effect/RuneMage`, `Data/Effect/IllusionKnight`) are not in this
 repository: they come with the game data of these classes. Without them the skills are silent and
-show no effect. The hit sounds (`*_HIT`, `SOUND_GROWLANCER_MAGIC_PIN_EXPLODE`) are not used yet.
+show no effect. Two sounds come later than the cast, from a `sound` part of the visual: the impact of Spin Step
+(`SOUND_GROWLANCER_SPIN_STEP_HIT`) and the explosion of Magic Pin (`SOUND_GROWLANCER_MAGIC_PIN_EXPLODE`). The hit
+sounds of the other two classes are not used yet.
 
 The skills' effects are data: each skill names a visual in `castVisual`, and the visuals in
 `Data/Skills/SkillVisuals.json` say which models, sprites and particles show
-([skill-data.md](../skill-data.md#skill-visuals)). The Grow Lancer's ten skills have visuals: Spin Step,
-Obsidian, Magic Pin, Clash, Harsh Strike, Shining Peak, Wrath, Breche, Oversting and Wild Breath. So do the
-Rune Wizard's six: Magical Shot, Magic Arrow, Plasma Ball, Lightning Storm, Runic Spear and Rune Phrase. In
-Magical Shot, Magic Arrow, Plasma Ball and Runic Spear, a projectile flies to the target (`travel`). The
-Illusion Knight's five have visuals too: Charge Slash, Wind Glaive, Blade Storm, Illusion Avatar and Illusion
-Blade. Illusion Avatar shows the class's phantom (`Monster411.bmd`) behind the caster. They are
-built by hand from the class's effect files: the original client draws them in its own code, which is not
-data. So they look like the originals, not the same. The caster still plays a stand-in body animation.
+([skill-data.md](../skill-data.md#skill-visuals)). The Grow Lancer's eleven skills have visuals: Spin Step,
+Circle Shield, Obsidian, Magic Pin, Clash, Harsh Strike, Shining Peak, Wrath, Breche, Oversting and Wild
+Breath. So do the Rune Wizard's six: Magical Shot, Magic Arrow, Plasma Ball, Lightning Storm, Runic Spear and
+Rune Phrase. In Magical Shot, Magic Arrow, Plasma Ball and Runic Spear, a projectile flies to the target
+(`travel`). The Illusion Knight's five have visuals too: Charge Slash, Wind Glaive, Blade Storm, Illusion
+Avatar and Illusion Blade. Illusion Avatar shows the class's phantom (`Monster411.bmd`) behind the caster.
+They are built by hand from the class's effect files: the original client draws them in its own code, which is
+not data. So they look like the originals, not the same. The caster still plays a stand-in body animation.
+
+The Grow Lancer's visuals use the models, colours and sizes of the original client. These things differ:
+
+- The original plays the second phase of Spin Step and Magic Pin as skills of their own (280 and 281), which the
+  server doesn't have. Here it is parts with a `delay`.
+- An area skill reports the caster's own tile, so the impact of Spin Step, Shining Peak and Wild Breath shows a
+  fixed distance in front of the caster.
+- Breche and Wild Breath don't show at every character they hit.
+- Oversting's original effect is unknown: its visual is our own.
+
+The server reports a master skill by its own number, so the Grow Lancer's name the visual and the sound of their
+base skill: 540 and 543 (Spin Step), 541 and 544 (Harsh Strike), 545 (Obsidian), 546 (Magic Pin), 547 (Breche)
+and 556 (Wrath).
 
 ### Glowing meshes of the items
 

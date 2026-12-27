@@ -5991,7 +5991,10 @@
       "damage": 4,
       "mana": 12,
       "distance": 2,
-      "useType": "masterTreeCast"
+      "useType": "masterTreeCast",
+      "castType": "area",
+      "castSound": "SOUND_GROWLANCER_SPIN_STEP_CAST",
+      "castVisual": "glSpinStep"
     },
     {
       "number": 541,
@@ -6004,7 +6007,9 @@
       "damage": 4,
       "mana": 12,
       "distance": 3,
-      "useType": "masterTreeCast"
+      "useType": "masterTreeCast",
+      "castSound": "SOUND_GROWLANCER_HARSH_STRIKE",
+      "castVisual": "glHarshStrike"
     },
     {
       "number": 542,
@@ -6025,7 +6030,10 @@
       "damage": 1,
       "mana": 12,
       "distance": 2,
-      "useType": "masterTreeCast"
+      "useType": "masterTreeCast",
+      "castType": "area",
+      "castSound": "SOUND_GROWLANCER_SPIN_STEP_CAST",
+      "castVisual": "glSpinStep"
     },
     {
       "number": 544,
@@ -6038,7 +6046,9 @@
       "damage": 1,
       "mana": 12,
       "distance": 3,
-      "useType": "masterTreeCast"
+      "useType": "masterTreeCast",
+      "castSound": "SOUND_GROWLANCER_HARSH_STRIKE",
+      "castVisual": "glHarshStrike"
     },
     {
       "number": 545,
@@ -6054,7 +6064,9 @@
       "abilityGauge": 50,
       "buff": 170,
       "type": "buff",
-      "useType": "masterTreeCast"
+      "useType": "masterTreeCast",
+      "castSound": "SOUND_GROWLANCER_OBSIDIAN",
+      "castVisual": "glObsidian"
     },
     {
       "number": 546,
@@ -6068,7 +6080,9 @@
       "mana": 5,
       "abilityGauge": 3,
       "distance": 2,
-      "useType": "masterTreeCast"
+      "useType": "masterTreeCast",
+      "castSound": "SOUND_GROWLANCER_MAGIC_PIN",
+      "castVisual": "glMagicPin"
     },
     {
       "number": 547,
@@ -6082,7 +6096,10 @@
       "mana": 15,
       "abilityGauge": 6,
       "distance": 5,
-      "useType": "masterTreeCast"
+      "useType": "masterTreeCast",
+      "castType": "area",
+      "castSound": "SOUND_GROWLANCER_BRECHE",
+      "castVisual": "glBreche"
     },
     {
       "number": 548,
@@ -6189,7 +6206,9 @@
       "abilityGauge": 30,
       "buff": 171,
       "type": "buff",
-      "useType": "masterTreeCast"
+      "useType": "masterTreeCast",
+      "castSound": "SOUND_GROWLANCER_WRATH",
+      "castVisual": "glWrath"
     },
     {
       "number": 557,
@@ -6272,7 +6291,8 @@
       "damage": 4,
       "mana": 15,
       "distance": 7,
-      "useType": "masterTreeCast"
+      "useType": "masterTreeCast",
+      "castType": "area"
     },
     {
       "number": 562,
@@ -6490,7 +6510,8 @@
       "damage": 4,
       "mana": 6,
       "distance": 5,
-      "useType": "masterTreeCast"
+      "useType": "masterTreeCast",
+      "castType": "area"
     },
     {
       "number": 577,
@@ -6503,7 +6524,8 @@
       "damage": 1,
       "mana": 6,
       "distance": 5,
-      "useType": "masterTreeCast"
+      "useType": "masterTreeCast",
+      "castType": "area"
     },
     {
       "number": 578,
