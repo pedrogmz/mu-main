@@ -58,6 +58,36 @@ static constexpr int SKILL_SPARK_PIN_LIGHT = 5;
 static constexpr int COMBO_RAY_LIGHT = 0;
 static constexpr int VIOLET_RAY_LIGHT = 2;
 
+// The light streaks of Circle Shield: each starts a way off, on the side its angle points away from, and speeds up
+// towards the point it was made for.
+static constexpr int CONVERGING_FORCE_PILLAR = 2;
+
+static void StartConvergingForcePillar(JOINT* o)
+{
+    constexpr float StartDistance = 300.f;
+    o->LifeTime = 18;
+    o->MaxTails = 10;
+    o->m_byReverseUV = 2;
+    Vector(0.2f, 0.45f, 0.65f, o->Light);
+
+    float matrix[3][4];
+    AngleMatrix(o->Angle, matrix);
+    const vec3_t back{0.f, StartDistance, 0.f};
+    vec3_t away;
+    VectorRotate(back, matrix, away);
+    VectorAdd(o->Position, away, o->Position);
+    for (auto& corner : o->Tails[0])
+    {
+        VectorAdd(corner, away, corner);
+    }
+}
+
+static void MoveConvergingForcePillar(JOINT* o)
+{
+    constexpr float Acceleration = 2.f;
+    o->Velocity += Acceleration * FPS_ANIMATION_FACTOR;
+}
+
 static inline bool IsValidJointPosition(const vec3_t pos)
 {
     return (pos[0] != 0.f || pos[1] != 0.f || pos[2] != 0.f);
@@ -2794,6 +2824,12 @@ void CreateJoint(int Type, vec3_t Position, vec3_t TargetPosition, vec3_t Angle,
                 o->RenderType = RENDER_TYPE_ALPHA_BLEND;
                 o->RenderFace = RENDER_FACE_TWO;
                 o->Scale = Scale;
+                if (o->SubType == CONVERGING_FORCE_PILLAR)
+                {
+                    o->RenderFace = RENDER_FACE_ONE | RENDER_FACE_TWO;
+                    StartConvergingForcePillar(o);
+                    break;
+                }
                 o->LifeTime = 7;
                 o->MaxTails = 5;
                 o->m_bCreateTails = true;
@@ -6951,6 +6987,11 @@ static void MoveJoint(JOINT* o, int iIndex)
     break;
     case BITMAP_FORCEPILLAR:
     {
+        if (o->SubType == CONVERGING_FORCE_PILLAR)
+        {
+            MoveConvergingForcePillar(o);
+            break;
+        }
         if (!o->Target->Live || (o->Target->Type != MODEL_DOWN_ATTACK_DUMMY_L && o->Target->Type != MODEL_DOWN_ATTACK_DUMMY_R))
         {
             o->Live = false;

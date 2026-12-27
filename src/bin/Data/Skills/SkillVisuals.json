@@ -101,7 +101,21 @@
     {
       "name": "glCircleShield",
       "parts": [
-        {"model": "glCircleShields", "follow": true, "duration": 1.5, "offset": [0, 0, 110], "spin": [0, 0, 180], "scale": [0.6, 1], "alpha": [1, 0], "color": [0.7, 0.5, 1], "glow": true}
+        {"trail": "forcePillar", "offset": [0, 50, 120], "angle": [45, 0, 0], "scale": 20, "count": 20, "subType": 2, "angleSpread": [45, 0, 180]},
+        {"sprite": "glShiny04", "delay": 0.24, "duration": 0.2, "offset": [0, 60, 100], "scale": 3, "alpha": [0.2, 1], "color": [0.3, 0.7, 1]},
+        {"sprite": "glShiny04", "delay": 0.44, "duration": 0.4, "offset": [0, 60, 100], "scale": 3, "alpha": [1, 0], "color": [0.3, 0.7, 1]},
+        {"sprite": "glShiny04", "delay": 0.28, "duration": 0.2, "offset": [0, 60, 100], "angle": [0, 0, 72], "scale": 3, "alpha": [0.2, 1], "color": [0.3, 0.7, 1]},
+        {"sprite": "glShiny04", "delay": 0.48, "duration": 0.4, "offset": [0, 60, 100], "angle": [0, 0, 72], "scale": 3, "alpha": [1, 0], "color": [0.3, 0.7, 1]},
+        {"sprite": "glShiny04", "delay": 0.32, "duration": 0.2, "offset": [0, 60, 100], "angle": [0, 0, 144], "scale": 3, "alpha": [0.2, 1], "color": [0.3, 0.7, 1]},
+        {"sprite": "glShiny04", "delay": 0.52, "duration": 0.4, "offset": [0, 60, 100], "angle": [0, 0, 144], "scale": 3, "alpha": [1, 0], "color": [0.3, 0.7, 1]},
+        {"sprite": "glShiny04", "delay": 0.36, "duration": 0.2, "offset": [0, 60, 100], "angle": [0, 0, 216], "scale": 3, "alpha": [0.2, 1], "color": [0.3, 0.7, 1]},
+        {"sprite": "glShiny04", "delay": 0.56, "duration": 0.4, "offset": [0, 60, 100], "angle": [0, 0, 216], "scale": 3, "alpha": [1, 0], "color": [0.3, 0.7, 1]},
+        {"sprite": "glShiny04", "delay": 0.4, "duration": 0.2, "offset": [0, 60, 100], "angle": [0, 0, 288], "scale": 3, "alpha": [0.2, 1], "color": [0.3, 0.7, 1]},
+        {"sprite": "glShiny04", "delay": 0.6, "duration": 0.4, "offset": [0, 60, 100], "angle": [0, 0, 288], "scale": 3, "alpha": [1, 0], "color": [0.3, 0.7, 1]},
+        {"sprite": "light", "delay": 0.24, "duration": 0.2, "offset": [0, 50, 80], "scale": 10, "color": [0.25, 0.18, 1]},
+        {"model": "glCircleShields", "delay": 0.48, "duration": 0.4, "offset": [0, 50, 110], "velocity": [0, 75, 0], "angle": [0, 70, 0], "scale": [1, 0.5], "color": [0.45, 0.35, 1], "glow": true},
+        {"model": "glCircleShields", "delay": 0.6, "duration": 0.4, "offset": [0, 50, 110], "velocity": [0, 75, 0], "angle": [0, 70, 0], "scale": [1, 0.5], "color": [0.45, 0.35, 1], "glow": true},
+        {"model": "glCircleShields", "delay": 0.72, "duration": 0.4, "offset": [0, 50, 110], "velocity": [0, 75, 0], "angle": [0, 70, 0], "scale": [1, 0.5], "color": [0.45, 0.35, 1], "glow": true}
       ]
     },
     {
