@@ -28,6 +28,7 @@ constexpr const char* Textures = "textures";
 constexpr const char* Visuals = "visuals";
 constexpr const char* Name = "name";
 constexpr const char* File = "file";
+constexpr const char* HitDelay = "hitDelay";
 constexpr const char* Parts = "parts";
 constexpr const char* Model = "model";
 constexpr const char* Sprite = "sprite";
@@ -53,6 +54,7 @@ constexpr const char* SubType = "subType";
 
 constexpr const char* CasterName = "caster";
 constexpr const char* TargetName = "target";
+constexpr const char* PreviousName = "previous";
 constexpr const char* ModelExtension = ".bmd";
 
 // The longest delay and life of a part, in seconds, and the most particles of one part: more is a mistake.
@@ -146,6 +148,7 @@ public:
         bool ok = Items::Json::ReadNameField(json, Keys::Name, field, visual.name,
                                              [this](const std::string& at, const std::string& message)
                                              { Fatal(at, message); });
+        ok = ReadSeconds(json, Keys::HitDelay, field, false, visual.hitDelay) && ok;
         const auto parts = json.find(Keys::Parts);
         if (parts == json.end() || !parts->is_array() || parts->empty())
         {
@@ -167,7 +170,7 @@ public:
                 }
             }
         }
-        WarnAboutUnknownKeys(json, field, {Keys::Name, Keys::Parts});
+        WarnAboutUnknownKeys(json, field, {Keys::Name, Keys::HitDelay, Keys::Parts});
         return ok;
     }
 
@@ -386,7 +389,13 @@ private:
             value = VisualAnchor::Target;
             return true;
         }
-        Fatal(field + "." + Keys::At, std::string("must be \"") + CasterName + "\" or \"" + TargetName + "\"");
+        if (found->is_string() && *found == PreviousName)
+        {
+            value = VisualAnchor::Previous;
+            return true;
+        }
+        Fatal(field + "." + Keys::At,
+              std::string("must be \"") + CasterName + "\", \"" + TargetName + "\" or \"" + PreviousName + "\"");
         return false;
     }
 
@@ -420,7 +429,7 @@ private:
         ok = ReadBool(json, Keys::Travel, field, part.travel) && ok;
         if (part.travel && part.anchor == VisualAnchor::Target)
         {
-            Fatal(field + "." + Keys::Travel, "a part that travels starts at the caster: leave out \"at\"");
+            Fatal(field + "." + Keys::Travel, "a part that travels goes to the target: it can't start there");
             ok = false;
         }
         ok = ReadSeconds(json, Keys::Delay, field, false, part.delay) && ok;
@@ -482,6 +491,10 @@ OrderedJson WritePart(const VisualPart& part)
     if (part.anchor == VisualAnchor::Target)
     {
         json[Keys::At] = TargetName;
+    }
+    else if (part.anchor == VisualAnchor::Previous)
+    {
+        json[Keys::At] = PreviousName;
     }
     if (part.follow)
     {
@@ -596,6 +609,10 @@ std::string WriteSkillVisualsJson(const SkillVisualsData& data)
     {
         OrderedJson json = OrderedJson::object();
         json[Keys::Name] = visual.name;
+        if (visual.hitDelay != 0.0)
+        {
+            json[Keys::HitDelay] = Items::ModelJson::WriteNumber(visual.hitDelay);
+        }
         OrderedJson parts = OrderedJson::array();
         for (const VisualPart& part : visual.parts)
         {

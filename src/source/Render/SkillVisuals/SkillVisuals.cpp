@@ -37,7 +37,7 @@ using Data::Skills::VisualPart;
 using Data::Skills::VisualPartKind;
 
 // How many parts can show at once; a cast that finds no free place shows the parts that fit.
-constexpr size_t MaxInstances = 192;
+constexpr size_t MaxInstances = 384;
 constexpr double MillisecondsPerSecond = 1000.0;
 // The game frames per second the models' animation speeds count in.
 constexpr double AnimationFramesPerSecond = 25.0;
@@ -80,8 +80,11 @@ struct Instance
 
 // By visual, in the file's order: its resolved parts.
 std::vector<std::vector<ResolvedPart>> s_visuals;
-// By skill number: the visual its cast shows, or -1.
-std::vector<int> s_skillVisuals;
+// By visual: its hitDelay, in seconds.
+std::vector<double> s_hitDelays;
+// By skill number: the visual its cast shows, and the one each target it hit shows, or -1.
+std::vector<int> s_castVisuals;
+std::vector<int> s_hitVisuals;
 std::array<Instance, MaxInstances> s_instances;
 
 // "Effect/GrowLancer/gl_wratha01.bmd" -> the loader's folder "Data\Effect\GrowLancer\", the texture folder
@@ -198,22 +201,28 @@ int ResolveType(const VisualPart& part, const Data::Skills::SkillVisualsData& da
     }
 }
 
+// The visual's place in the file's list; -1 for no name or none of that name.
+int VisualIndex(const Data::Skills::SkillVisualsData& data, const std::string& name)
+{
+    const auto found = std::ranges::find(data.visuals, name, &SkillVisual::name);
+    return found != data.visuals.end() ? static_cast<int>(found - data.visuals.begin()) : -1;
+}
+
 void ResolveSkills(const Data::Skills::SkillVisualsData& data)
 {
-    s_skillVisuals.assign(static_cast<size_t>(std::max(g_SkillDatabase.Count(), 0)), -1);
+    s_castVisuals.clear();
+    s_hitVisuals.clear();
     for (int skill = 0; skill < g_SkillDatabase.Count(); ++skill)
     {
-        const std::string& name = g_SkillDatabase.CastVisual(skill);
-        if (name.empty())
-        {
-            continue;
-        }
-        const auto found = std::ranges::find(data.visuals, name, &SkillVisual::name);
-        if (found != data.visuals.end())
-        {
-            s_skillVisuals[skill] = static_cast<int>(found - data.visuals.begin());
-        }
+        s_castVisuals.push_back(VisualIndex(data, g_SkillDatabase.CastVisual(skill)));
+        s_hitVisuals.push_back(VisualIndex(data, g_SkillDatabase.HitVisual(skill)));
     }
+}
+
+// The visual a skill has in `visuals`, one of the lists by skill number; -1 for none.
+int VisualOf(const std::vector<int>& visuals, int skill)
+{
+    return skill >= 0 && skill < static_cast<int>(visuals.size()) ? visuals[static_cast<size_t>(skill)] : -1;
 }
 
 double Lerp(const Data::Skills::VisualRange& range, double t)
@@ -414,11 +423,22 @@ Instance* FreeInstance()
     return free != s_instances.end() ? &*free : nullptr;
 }
 
+// Who a visual plays for. `previous`: the target hit before, or nullptr; `target` and `targetPoint` as Play has them.
+struct Scene
+{
+    CHARACTER* caster = nullptr;
+    CHARACTER* previous = nullptr;
+    CHARACTER* target = nullptr;
+    const float* targetPoint = nullptr;
+};
+
 // The character and point a part stands at, and the ones it travels to: the target, else the point aimed at, else the
 // caster.
-void PickAnchor(const VisualPart& part, CHARACTER* caster, CHARACTER* target, const float* targetPoint,
-                Instance& instance)
+void PickAnchor(const VisualPart& part, const Scene& scene, Instance& instance)
 {
+    CHARACTER* caster = scene.caster;
+    CHARACTER* target = scene.target;
+    const float* targetPoint = scene.targetPoint;
     instance.goal = target;
     instance.goalKey = target != nullptr ? target->Key : 0;
     if (target != nullptr)
@@ -439,6 +459,10 @@ void PickAnchor(const VisualPart& part, CHARACTER* caster, CHARACTER* target, co
     {
         anchor = target;
     }
+    else if (part.anchor == VisualAnchor::Previous && scene.previous != nullptr)
+    {
+        anchor = scene.previous;
+    }
     instance.anchor = anchor;
     instance.anchorKey = anchor->Key;
     VectorCopy(anchor->Object.Position, instance.base);
@@ -446,6 +470,46 @@ void PickAnchor(const VisualPart& part, CHARACTER* caster, CHARACTER* target, co
     {
         instance.anchor = nullptr;
         VectorCopy(targetPoint, instance.base);
+    }
+}
+
+// The way the parts face: from the caster to the target, or to the point aimed at, when there is one; else the way the
+// caster faces.
+float SceneFacing(const Scene& scene)
+{
+    const OBJECT& caster = scene.caster->Object;
+    if (scene.target != nullptr && scene.target != scene.caster)
+    {
+        return FacingTowards(caster.Position, scene.target->Object.Position, caster.Angle[2]);
+    }
+    if (scene.targetPoint != nullptr)
+    {
+        return FacingTowards(caster.Position, scene.targetPoint, caster.Angle[2]);
+    }
+    return caster.Angle[2];
+}
+
+// Starts the visual's parts, `delay` seconds later than their own delays say.
+void StartVisual(int visual, const Scene& scene, double delay)
+{
+    const double now = WorldTime;
+    const float facing = SceneFacing(scene);
+    for (const ResolvedPart& resolved : s_visuals[static_cast<size_t>(visual)])
+    {
+        Instance* instance = resolved.type >= 0 ? FreeInstance() : nullptr;
+        if (instance == nullptr)
+        {
+            continue;
+        }
+        const VisualPart& part = *resolved.part;
+        instance->live = true;
+        instance->resolved = &resolved;
+        instance->facing = facing;
+        instance->start = now + (delay + part.delay) * MillisecondsPerSecond;
+        instance->end = instance->start + part.duration * MillisecondsPerSecond;
+        instance->object.Live = false;
+        instance->pictureReady = false;
+        PickAnchor(part, scene, *instance);
     }
 }
 
@@ -474,8 +538,10 @@ void LoadAssets()
     const std::vector<int> modelSlots = LoadModels(data.models);
     const std::vector<int> textureIndices = LoadTextures(data.textures);
     s_visuals.clear();
+    s_hitDelays.clear();
     for (const SkillVisual& visual : data.visuals)
     {
+        s_hitDelays.push_back(visual.hitDelay);
         std::vector<ResolvedPart>& parts = s_visuals.emplace_back();
         for (const VisualPart& part : visual.parts)
         {
@@ -487,38 +553,25 @@ void LoadAssets()
 
 void Play(int skill, CHARACTER* caster, CHARACTER* target, const float* targetPoint)
 {
-    if (caster == nullptr || skill < 0 || skill >= static_cast<int>(s_skillVisuals.size()) ||
-        s_skillVisuals[skill] < 0)
+    const int visual = VisualOf(s_castVisuals, skill);
+    if (caster != nullptr && visual >= 0)
     {
-        return;
+        StartVisual(visual, {.caster = caster, .target = target, .targetPoint = targetPoint}, 0.0);
     }
-    const double now = WorldTime;
-    // The parts face the target, or the point aimed at, when there is one; else the way the caster faces.
-    float facing = caster->Object.Angle[2];
-    if (target != nullptr && target != caster)
+}
+
+bool HasHitVisual(int skill)
+{
+    return VisualOf(s_hitVisuals, skill) >= 0;
+}
+
+void PlayHit(int skill, CHARACTER* caster, CHARACTER* previous, CHARACTER* target, int order)
+{
+    const int visual = VisualOf(s_hitVisuals, skill);
+    if (caster != nullptr && target != nullptr && visual >= 0)
     {
-        facing = FacingTowards(caster->Object.Position, target->Object.Position, facing);
-    }
-    else if (targetPoint != nullptr)
-    {
-        facing = FacingTowards(caster->Object.Position, targetPoint, facing);
-    }
-    for (const ResolvedPart& resolved : s_visuals[static_cast<size_t>(s_skillVisuals[skill])])
-    {
-        Instance* instance = resolved.type >= 0 ? FreeInstance() : nullptr;
-        if (instance == nullptr)
-        {
-            continue;
-        }
-        const VisualPart& part = *resolved.part;
-        instance->live = true;
-        instance->resolved = &resolved;
-        instance->facing = facing;
-        instance->start = now + part.delay * MillisecondsPerSecond;
-        instance->end = instance->start + part.duration * MillisecondsPerSecond;
-        instance->object.Live = false;
-        instance->pictureReady = false;
-        PickAnchor(part, caster, target, targetPoint, *instance);
+        StartVisual(visual, {.caster = caster, .previous = previous, .target = target},
+                    s_hitDelays[static_cast<size_t>(visual)] * order);
     }
 }
 

@@ -6,7 +6,7 @@
 
 // The visuals of the skills (Data/Skills/SkillVisuals.json, docs/skill-data.md "Skill visuals"): what a cast shows,
 // as a list of parts that each draw a model, a sprite, a picture on the ground or a burst of particles for a while, or
-// play a sound. A skill names its visual in Skills.json (castVisual).
+// play a sound. A skill names its visuals in Skills.json: castVisual for its cast, hitVisual for each target it hit.
 namespace Data::Skills
 {
 // What a part draws.
@@ -32,6 +32,9 @@ enum class VisualAnchor
     Caster,
     // At the skill's target: the character it was cast on, else the tile an area skill was aimed at, else the caster.
     Target,
+    // In a hit visual, at the target hit before this one, so an effect can jump from target to target; for the first
+    // target, and in a cast visual, at the caster.
+    Previous,
 };
 
 // A value that goes from `from` to `to` over a part's life, in a straight line; the same at both ends for a constant.
@@ -63,7 +66,7 @@ struct VisualPart
     // Whether it moves with its character; else it stays where it started.
     bool follow = false;
     // Whether it goes from the caster to the target over its duration, following the target (a projectile); only for
-    // a part at the caster.
+    // a part at the caster or at the target before.
     bool travel = false;
     // Seconds after the cast when it starts, and how many it lives (a particle or sound part has no life of its own).
     double delay = 0.0;
@@ -92,6 +95,8 @@ struct VisualPart
 struct SkillVisual
 {
     std::string name;
+    // In a hit visual, how many seconds later each target's parts start than those of the target before.
+    double hitDelay = 0.0;
     std::vector<VisualPart> parts;
 
     bool operator==(const SkillVisual&) const = default;

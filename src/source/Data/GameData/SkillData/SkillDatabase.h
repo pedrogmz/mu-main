@@ -66,6 +66,14 @@ public:
         return skill >= 0 && skill < Count() ? m_castVisuals[skill] : None;
     }
 
+    // The name of the visual that shows at each target the skill hit (Skills.json's hitVisual); empty past the table or
+    // for none.
+    const std::string& HitVisual(int skill) const
+    {
+        static const std::string None;
+        return skill >= 0 && skill < Count() ? m_hitVisuals[skill] : None;
+    }
+
     // Whether the number has a skill: a row with a name. A number below Count() without one reads as an empty row.
     bool Has(int skill) const
     {
@@ -106,6 +114,8 @@ private:
     std::vector<std::optional<ESound>> m_castSounds;
     // By skill number: the castVisual's name; empty for none.
     std::vector<std::string> m_castVisuals;
+    // By skill number: the hitVisual's name; empty for none.
+    std::vector<std::string> m_hitVisuals;
     // By skill number: the name in every language; empty for a number without a skill.
     std::vector<LocalizedString> m_names;
     // By skill number: the name other data uses (SkillDefinition::name); empty for none.

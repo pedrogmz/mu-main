@@ -20,6 +20,18 @@ constexpr const char* SkillVisualsFile = "Data/Skills/SkillVisuals.json";
 constexpr std::string_view SkillVisualsLabel = "Skill visuals";
 constexpr std::string_view SkillVisualsName = "skill visuals";
 constexpr const char* CastVisualKey = "castVisual";
+constexpr const char* HitVisualKey = "hitVisual";
+
+void ValidateVisualName(const std::string& visual, const std::string& field, const SkillVisualsData& data,
+                        const std::string& skillsSource, std::vector<Items::ItemDataIssue>& issues)
+{
+    if (!visual.empty() && FindSkillVisual(data, visual) == nullptr)
+    {
+        issues.push_back({Items::ItemDataIssueSeverity::Fatal, skillsSource, Items::ItemDataIssue::NoItem,
+                          Items::ItemDataIssue::NoItem, field,
+                          "\"" + visual + "\" is no visual of " + SkillVisualsFile});
+    }
+}
 } // namespace
 
 std::filesystem::path GetSkillVisualsFile()
@@ -46,25 +58,21 @@ SkillVisualsLoadResult LoadSkillVisualsFile(const std::filesystem::path& file)
     return result;
 }
 
-void ValidateSkillCastVisuals(std::span<const SkillDefinition> skills, const SkillVisualsData& data,
+void ValidateSkillVisualNames(std::span<const SkillDefinition> skills, const SkillVisualsData& data,
                               const std::string& skillsSource, std::vector<Items::ItemDataIssue>& issues)
 {
     for (size_t entry = 0; entry < skills.size(); ++entry)
     {
         const SkillDefinition& skill = skills[entry];
-        if (!skill.castVisual.empty() && FindSkillVisual(data, skill.castVisual) == nullptr)
-        {
-            issues.push_back({Items::ItemDataIssueSeverity::Fatal, skillsSource, Items::ItemDataIssue::NoItem,
-                              Items::ItemDataIssue::NoItem, SkillField(entry, CastVisualKey),
-                              "\"" + skill.castVisual + "\" is no visual of " + SkillVisualsFile});
-        }
+        ValidateVisualName(skill.castVisual, SkillField(entry, CastVisualKey), data, skillsSource, issues);
+        ValidateVisualName(skill.hitVisual, SkillField(entry, HitVisualKey), data, skillsSource, issues);
     }
 }
 
 bool LoadSkillVisuals(std::string& errorMessage)
 {
     SkillVisualsLoadResult result = LoadSkillVisualsFile(GetSkillVisualsFile());
-    ValidateSkillCastVisuals(g_SkillDatabase.GetDefinitions(), result.data, GetSkillsFile().generic_string(),
+    ValidateSkillVisualNames(g_SkillDatabase.GetDefinitions(), result.data, GetSkillsFile().generic_string(),
                              result.issues);
     LogDataIssues(SkillVisualsLabel, result.issues);
     if (Items::HasFatal(result.issues))

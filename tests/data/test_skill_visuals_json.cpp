@@ -203,17 +203,45 @@ TEST_CASE("SkillVisuals.json: sprites and particles name types of the effect cat
     CHECK(issues[1].field == "visuals[0].parts[4].particle");
 }
 
-TEST_CASE("SkillVisuals.json: a skill's castVisual names a visual of the file [data][skills]")
+TEST_CASE("SkillVisuals.json: a hit visual can wait for each target and start at the one before [data][skills]")
+{
+    const std::string head = R"({"formatVersion": 1, "visuals": [{"name": "v", )";
+    const ReadResult result = Read(head + R"("hitDelay": 0.12, "parts": [
+        {"sprite": "flare", "at": "previous", "travel": true}, {"sprite": "flare", "at": "target"}]}]})");
+    REQUIRE(result.issues.empty());
+    REQUIRE(result.data.visuals.size() == 1);
+    CHECK(result.data.visuals.front().hitDelay == doctest::Approx(0.12));
+    CHECK(result.data.visuals.front().parts[0].anchor == VisualAnchor::Previous);
+    CHECK(result.data.visuals.front().parts[0].travel);
+
+    const std::string text = Data::Skills::WriteSkillVisualsJson(result.data);
+    CHECK(text.find(R"("hitDelay": 0.12)") != std::string::npos);
+    CHECK(text.find(R"({"sprite": "flare", "at": "previous", "travel": true})") != std::string::npos);
+    CHECK(Read(text).data == result.data);
+
+    const ReadResult none = ReadParts(R"({"sprite": "flare"})");
+    CHECK(none.data.visuals.front().hitDelay == 0.0);
+    CHECK(Data::Skills::WriteSkillVisualsJson(none.data).find("hitDelay") == std::string::npos);
+
+    CHECK(FatalField(Read(head + R"("hitDelay": -1, "parts": [{"sprite": "flare"}]}]})").issues) ==
+          "visuals[0].hitDelay");
+}
+
+TEST_CASE("SkillVisuals.json: a skill's castVisual and hitVisual name visuals of the file [data][skills]")
 {
     const ReadResult result = ReadParts(R"({"particle": "spark"})");
-    std::vector<Data::Skills::SkillDefinition> skills(2);
+    std::vector<Data::Skills::SkillDefinition> skills(3);
     skills[0].castVisual = "v";
+    skills[0].hitVisual = "v";
     skills[1].castVisual = "missing";
+    skills[2].hitVisual = "missing";
     std::vector<ItemDataIssue> issues;
-    Data::Skills::ValidateSkillCastVisuals(skills, result.data, "Skills.json", issues);
-    REQUIRE(issues.size() == 1);
-    CHECK(issues.front().severity == ItemDataIssueSeverity::Fatal);
-    CHECK(issues.front().field == "skills[1].castVisual");
+    Data::Skills::ValidateSkillVisualNames(skills, result.data, "Skills.json", issues);
+    REQUIRE(issues.size() == 2);
+    CHECK(issues[0].severity == ItemDataIssueSeverity::Fatal);
+    CHECK(issues[0].field == "skills[1].castVisual");
+    CHECK(issues[1].severity == ItemDataIssueSeverity::Fatal);
+    CHECK(issues[1].field == "skills[2].hitVisual");
     CHECK(Data::Skills::FindSkillVisual(result.data, "v") != nullptr);
     CHECK(Data::Skills::FindSkillVisual(result.data, "missing") == nullptr);
 }

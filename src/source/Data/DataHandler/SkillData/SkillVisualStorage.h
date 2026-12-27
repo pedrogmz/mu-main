@@ -25,11 +25,11 @@ struct SkillVisualsLoadResult
 // (g_EffectTypeCatalogue) does not have.
 SkillVisualsLoadResult LoadSkillVisualsFile(const std::filesystem::path& file);
 
-// A skill whose castVisual names no visual of `data` is a fatal problem of the skill file `skillsSource`.
-void ValidateSkillCastVisuals(std::span<const SkillDefinition> skills, const SkillVisualsData& data,
+// A skill whose castVisual or hitVisual names no visual of `data` is a fatal problem of the skill file `skillsSource`.
+void ValidateSkillVisualNames(std::span<const SkillDefinition> skills, const SkillVisualsData& data,
                               const std::string& skillsSource, std::vector<Items::ItemDataIssue>& issues);
 
 // At start, after the skill table and the effect catalogue: the file into g_SkillVisualDatabase, its problems
-// and the skills' castVisual checked and logged. False, with `errorMessage`, on fatal ones.
+// and the skills' castVisual and hitVisual checked and logged. False, with `errorMessage`, on fatal ones.
 bool LoadSkillVisuals(std::string& errorMessage);
 } // namespace Data::Skills

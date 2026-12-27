@@ -36,6 +36,7 @@ constexpr const char* Level = "level";
 constexpr const char* CastType = "castType";
 constexpr const char* CastSound = "castSound";
 constexpr const char* CastVisual = "castVisual";
+constexpr const char* HitVisual = "hitVisual";
 constexpr const char* Icon = "icon";
 constexpr const char* Atlas = "atlas";
 constexpr const char* Column = "column";
@@ -135,9 +136,16 @@ template <typename TAttribute, typename TVisit> void VisitFieldsAfterClasses(TAt
 
 Items::Json::KeySet MakeEntryKeys()
 {
-    Items::Json::KeySet keys{Keys::Number,       Keys::Name,           Keys::DisplayName,
-                             Keys::Requirements, Keys::EnergyPerLevel, Keys::ClassRequirements,
-                             Keys::CastType,     Keys::CastSound,      Keys::CastVisual,
+    Items::Json::KeySet keys{Keys::Number,
+                             Keys::Name,
+                             Keys::DisplayName,
+                             Keys::Requirements,
+                             Keys::EnergyPerLevel,
+                             Keys::ClassRequirements,
+                             Keys::CastType,
+                             Keys::CastSound,
+                             Keys::CastVisual,
+                             Keys::HitVisual,
                              Keys::Icon};
     const SKILL_ATTRIBUTE skill{};
     const auto add = [&](const char* key, const auto&) { keys.insert(key); };
@@ -223,7 +231,8 @@ public:
         if (valid)
         {
             valid = ReadCastType(json, skill.castType) && ReadCastSound(json, skill.castSound) &&
-                    ReadCastVisual(json, skill.castVisual);
+                    ReadVisual(json, Keys::CastVisual, skill.castVisual) &&
+                    ReadVisual(json, Keys::HitVisual, skill.hitVisual);
         }
         return valid && ReadIcon(json, attribute) && WarnUnknown(json, EntryKeys(), "");
     }
@@ -374,11 +383,11 @@ private:
         return true;
     }
 
-    // "castVisual": the name of a visual of SkillVisuals.json, or none when left out. Whether the visual is there is
-    // checked against that file when both are loaded.
-    bool ReadCastVisual(const OrderedJson& json, std::string& value)
+    // "castVisual" and "hitVisual": the name of a visual of SkillVisuals.json, or none when left out. Whether the
+    // visual is there is checked against that file when both are loaded.
+    bool ReadVisual(const OrderedJson& json, const char* key, std::string& value)
     {
-        const auto found = json.find(Keys::CastVisual);
+        const auto found = json.find(key);
         if (found == json.end())
         {
             value.clear();
@@ -386,7 +395,7 @@ private:
         }
         if (!found->is_string() || !Items::Json::IsName(found->get_ref<const std::string&>()))
         {
-            return Fail(Keys::CastVisual, "must be the name of a visual, letters and digits");
+            return Fail(key, "must be the name of a visual, letters and digits");
         }
         value = found->get<std::string>();
         return true;
@@ -579,6 +588,10 @@ OrderedJson WriteEntry(const SkillDefinition& definition)
     if (!definition.castVisual.empty())
     {
         json[Keys::CastVisual] = definition.castVisual;
+    }
+    if (!definition.hitVisual.empty())
+    {
+        json[Keys::HitVisual] = definition.hitVisual;
     }
     if (skill.IconAtlas != SkillIconAtlas::None)
     {

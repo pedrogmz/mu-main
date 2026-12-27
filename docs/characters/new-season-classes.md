@@ -96,9 +96,10 @@ The Grow Lancer's visuals use the models, colours and sizes of the original clie
 
 - The original plays the second phase of Spin Step and Magic Pin as skills of their own (280 and 281), which the
   server doesn't have. Here it is parts with a `delay`.
-- An area skill reports the caster's own tile, so the impact of Spin Step, Shining Peak and Wild Breath shows a
+- An area skill reports the caster's own tile, so the impact of Spin Step and Shining Peak shows a
   fixed distance in front of the caster.
-- Breche and Wild Breath don't show at every character they hit.
+- Breche and Wild Breath also show at each target they hit (`hitVisual`), once the server has sent the targets (packet
+  BF 0A, at most 32). In Breche a chain of fire spikes jumps from target to target. Their size there is chosen by eye.
 - Oversting's original effect is unknown: its visual is our own.
 
 The server reports a master skill by its own number, so the Grow Lancer's name the visual and the sound of their

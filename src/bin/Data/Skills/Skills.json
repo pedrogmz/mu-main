@@ -2187,7 +2187,8 @@
       },
       "castType": "area",
       "castSound": "SOUND_GROWLANCER_BRECHE",
-      "castVisual": "glBreche"
+      "castVisual": "glBreche",
+      "hitVisual": "glBrecheHit"
     },
     {
       "number": 283,
@@ -2414,7 +2415,8 @@
         "growLancer": 3
       },
       "castType": "area",
-      "castVisual": "glWildBreath"
+      "castVisual": "glWildBreath",
+      "hitVisual": "glWildBreathHit"
     },
     {
       "number": 295,
@@ -6099,7 +6101,8 @@
       "useType": "masterTreeCast",
       "castType": "area",
       "castSound": "SOUND_GROWLANCER_BRECHE",
-      "castVisual": "glBreche"
+      "castVisual": "glBreche",
+      "hitVisual": "glBrecheHit"
     },
     {
       "number": 548,
