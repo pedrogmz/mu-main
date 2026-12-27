@@ -3,8 +3,8 @@
 class CHARACTER;
 
 // The skill visuals in the game (Data/Skills/SkillVisuals.json, docs/skill-data.md "Skill visuals"): what a skill's
-// cast shows, played when the server reports the cast, for any caster. Each part of a visual draws a model or a
-// sprite for a while, or makes particles once.
+// cast shows, played when the server reports the cast, for any caster. Each part of a visual draws a model, a sprite
+// or a picture on the ground for a while, or makes particles once.
 namespace Render::SkillVisuals
 {
 // Loads the models and textures of the visuals and finds the effect types their parts name. Once at start, after the

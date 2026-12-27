@@ -104,6 +104,7 @@ near the caster sees it, whoever casts the skill. The file has three lists:
       "parts": [
         {"model": "glWrathRing", "follow": true, "offset": [0, 0, 5], "spin": [0, 0, 120], "scale": [0.1, 0.4], "alpha": [1, 0], "glow": true},
         {"sprite": "glBrecheRing", "at": "target", "duration": 0.6, "scale": [0.5, 3]},
+        {"ground": "glBrecheRing", "follow": true, "spin": [0, 0, -360], "scale": 7.5, "alpha": [1, 0]},
         {"particle": "spark", "count": 10}
       ]
     }
@@ -116,13 +117,14 @@ folders. The game loads them at start. A file that is missing is logged, and the
 other parts still show. The game has room for 256 models.
 
 A visual is a list of parts. All parts start together when the cast arrives, unless a part has a `delay`. Each part
-has one of these three keys:
+has one of these four keys:
 
 - `model`: a model of the list. It shows for `duration` seconds.
 - `sprite`: a texture of the list, or a sprite type of the effect catalogue (`Data/Effects/SpriteTypes.json`). It shows
   for `duration` seconds and always faces the camera.
 - `particle`: a particle type of the effect catalogue (`Data/Effects/ParticleTypes.json`). The particles are made once,
   and then move on their own.
+- `ground`: a texture of the list, drawn flat on the ground for `duration` seconds. It follows the slopes and glows.
 
 The other fields of a part are all optional:
 
@@ -132,11 +134,11 @@ The other fields of a part are all optional:
 | `follow` | `false` | Whether the part moves with its character. Without it, the part stays where the character was when the cast arrived. |
 | `travel` | `false` | Whether the part goes from the caster to the target over its `duration`, like a projectile: it follows the target if it moves, keeps the height of its `offset`, and faces the way it goes. Only for a part at the caster. |
 | `delay` | `0` | Seconds before the part starts, from 0 to 60. |
-| `duration` | `1` | Seconds a model or sprite shows, above 0, up to 60. |
+| `duration` | `1` | Seconds a model, sprite or ground part shows, above 0, up to 60. |
 | `offset` | `[0, 0, 0]` | Right, forward and up from where the part stands. Right and forward turn with the way the parts face: towards the target, or the tile aimed at, when there is one; else the way the caster faces. |
-| `angle` | `[0, 0, 0]` | The turn of a model, in degrees around x, y and z. The z turn adds to the way the parts face. A sprite turns by z only. |
+| `angle` | `[0, 0, 0]` | The turn of a model, in degrees around x, y and z. The z turn adds to the way the parts face. A sprite turns by z only, and a ground part too, which also turns with the way the parts face. |
 | `spin` | `[0, 0, 0]` | Degrees per second the part keeps turning, around x, y and z. |
-| `scale` | `1` | The size: a number, or `[from, to]` over the part's duration. For a particle, the first value is used. |
+| `scale` | `1` | The size: a number, or `[from, to]` over the part's duration. For a particle, the first value is used. For a ground part, how many tiles wide it is. |
 | `alpha` | `1` | How opaque the part is, as a number or `[from, to]`. For a part with `glow`, this is its brightness. |
 | `color` | `[1, 1, 1]` | Red, green and blue, from 0 to 1 each. |
 | `glow` | `false` | Whether a model is drawn added to the scene, so it glows, rather than lit by the scene. |
@@ -151,6 +153,7 @@ These problems stop the game:
 
 - A name used twice in one list, or a name that isn't letters and digits.
 - A model that is not in `models`.
+- A ground part that is not in `textures`.
 - A sprite that is neither a texture of the list nor a sprite type.
 - A particle that is not a particle type.
 - A value out of its field's range.

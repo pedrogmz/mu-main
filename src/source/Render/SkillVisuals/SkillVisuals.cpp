@@ -10,6 +10,7 @@
 #include "Data/GameData/SkillData/SkillVisualDatabase.h"
 #include "Engine/AI/ZzzAI.h"
 #include "Engine/Object/ZzzObject.h"
+#include "Render/Effects/EffectDraw.h"
 #include "Render/Effects/ZzzEffect.h"
 #include "Render/Sprites/GlobalBitmap.h"
 #include "Render/Terrain/ZzzLodTerrain.h"
@@ -65,8 +66,8 @@ struct Instance
     float facing = 0.f;
     double start = 0.0;
     double end = 0.0;
-    // The values Move gives a sprite for Render, once it has moved.
-    bool spriteReady = false;
+    // The values Move gives a sprite or a ground part for Render, once it has moved.
+    bool pictureReady = false;
     vec3_t position{};
     vec3_t light{};
     float scale = 1.f;
@@ -161,6 +162,11 @@ int ResolveType(const VisualPart& part, const Data::Skills::SkillVisualsData& da
         const std::optional<size_t> model = indexOf(data.models);
         return model ? modelSlots[*model] : -1;
     }
+    case VisualPartKind::Ground:
+    {
+        const std::optional<size_t> texture = indexOf(data.textures);
+        return texture ? textureIndices[*texture] : -1;
+    }
     case VisualPartKind::Sprite:
     {
         if (const std::optional<size_t> texture = indexOf(data.textures))
@@ -216,7 +222,8 @@ void TrackCharacter(CHARACTER*& character, int key, vec3_t position)
 // The way from `from` to `to`, as a character's facing; `fallback` when they are on the same spot.
 float FacingTowards(const vec3_t from, const vec3_t to, float fallback)
 {
-    constexpr float SameSpot = 1.f;
+    // Within a tile: an area skill can be aimed at the caster's own tile, whose centre a walking caster is off.
+    constexpr float SameSpot = TERRAIN_SCALE * 0.6f;
     if (std::abs(to[0] - from[0]) < SameSpot && std::abs(to[1] - from[1]) < SameSpot)
     {
         return fallback;
@@ -310,7 +317,8 @@ void MoveModel(Instance& instance, double age, double t, const vec3_t position)
     o.Visible = TestFrustrum(o.Position, VisibleRange);
 }
 
-void MoveSprite(Instance& instance, double age, double t, const vec3_t position)
+// A sprite turns by its own angle; a ground part, like a model, on top of the way the parts face.
+void MovePicture(Instance& instance, double age, double t, const vec3_t position)
 {
     const VisualPart& part = *instance.resolved->part;
     const float alpha = static_cast<float>(Lerp(part.alpha, t));
@@ -321,7 +329,11 @@ void MoveSprite(Instance& instance, double age, double t, const vec3_t position)
     }
     instance.scale = static_cast<float>(Lerp(part.scale, t));
     instance.rotation = static_cast<float>(part.angle[2] + part.spin[2] * age);
-    instance.spriteReady = true;
+    if (part.kind == VisualPartKind::Ground)
+    {
+        instance.rotation += instance.facing;
+    }
+    instance.pictureReady = true;
 }
 
 // Moves one part; false once it has ended.
@@ -353,7 +365,7 @@ bool MoveInstance(Instance& instance, double now)
     }
     else
     {
-        MoveSprite(instance, age, t, position);
+        MovePicture(instance, age, t, position);
     }
     return true;
 }
@@ -397,6 +409,24 @@ void PickAnchor(const VisualPart& part, CHARACTER* caster, CHARACTER* target, co
         instance.anchor = nullptr;
         VectorCopy(targetPoint, instance.base);
     }
+}
+
+// Draws the part's texture flat on the ground, `scale` tiles wide, as far above it as the part's offset says.
+void RenderGround(const Instance& instance)
+{
+    using namespace Render::EffectDrawing;
+    // Above the ground's own faces, or they would show through.
+    constexpr float AboveGround = 5.f;
+    if (instance.scale <= 0.f || !TestFrustrum(instance.position, VisibleRange + instance.scale * TERRAIN_SCALE * 0.5f))
+    {
+        return;
+    }
+    const float height = AboveGround + static_cast<float>(instance.resolved->part->offset[2]);
+    EffectDrawer& out = ActiveEffectDrawer();
+    out.SetState({.blend = Blend::Glow});
+    out.DrawDecal(Decal(instance.resolved->type, instance.position[0], instance.position[1], instance.scale,
+                        instance.scale, instance.light, instance.rotation, 1.f, height));
+    out.SetState({.blend = Blend::Off});
 }
 } // namespace
 
@@ -449,7 +479,7 @@ void Play(int skill, CHARACTER* caster, CHARACTER* target, const float* targetPo
         instance->start = now + part.delay * MillisecondsPerSecond;
         instance->end = instance->start + part.duration * MillisecondsPerSecond;
         instance->object.Live = false;
-        instance->spriteReady = false;
+        instance->pictureReady = false;
         PickAnchor(part, caster, target, targetPoint, *instance);
     }
 }
@@ -480,7 +510,11 @@ void Render()
         {
             RenderObject(&instance.object);
         }
-        else if (kind == VisualPartKind::Sprite && instance.spriteReady)
+        else if (kind == VisualPartKind::Ground && instance.pictureReady)
+        {
+            RenderGround(instance);
+        }
+        else if (kind == VisualPartKind::Sprite && instance.pictureReady)
         {
             vec3_t position;
             vec3_t light;

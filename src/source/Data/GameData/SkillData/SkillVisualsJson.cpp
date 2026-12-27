@@ -31,6 +31,7 @@ constexpr const char* Parts = "parts";
 constexpr const char* Model = "model";
 constexpr const char* Sprite = "sprite";
 constexpr const char* Particle = "particle";
+constexpr const char* Ground = "ground";
 constexpr const char* At = "at";
 constexpr const char* Follow = "follow";
 constexpr const char* Travel = "travel";
@@ -199,14 +200,28 @@ private:
         return ok;
     }
 
-    // The one key of model, sprite and particle the part has.
+    // A name of the file's own lists that the part needs, a model's or a ground texture's, must be in its list.
+    bool CheckListed(const char* key, const std::string& field, const std::vector<VisualAsset>& assets,
+                     const VisualPart& part) const
+    {
+        if (std::ranges::find(assets, part.asset, &VisualAsset::name) != assets.end())
+        {
+            return true;
+        }
+        Fatal(field + "." + key, "\"" + part.asset + "\" is no " +
+                                     (part.kind == VisualPartKind::Model ? "model" : "texture") + " of the file");
+        return false;
+    }
+
+    // The one key of model, sprite, particle and ground the part has.
     bool ReadKind(const OrderedJson& json, const std::string& field, const SkillVisualsData& data,
                   VisualPart& part) const
     {
-        constexpr std::array<std::pair<const char*, VisualPartKind>, 3> kinds{{
+        constexpr std::array<std::pair<const char*, VisualPartKind>, 4> kinds{{
             {Keys::Model, VisualPartKind::Model},
             {Keys::Sprite, VisualPartKind::Sprite},
             {Keys::Particle, VisualPartKind::Particle},
+            {Keys::Ground, VisualPartKind::Ground},
         }};
         int found = 0;
         for (const auto& [key, kind] : kinds)
@@ -227,14 +242,16 @@ private:
         }
         if (found != 1)
         {
-            Fatal(field, "must have one of model, sprite and particle");
+            Fatal(field, "must have one of model, sprite, particle and ground");
             return false;
         }
-        if (part.kind == VisualPartKind::Model &&
-            std::ranges::find(data.models, part.asset, &VisualAsset::name) == data.models.end())
+        if (part.kind == VisualPartKind::Model)
         {
-            Fatal(field + "." + Keys::Model, "\"" + part.asset + "\" is no model of the file");
-            return false;
+            return CheckListed(Keys::Model, field, data.models, part);
+        }
+        if (part.kind == VisualPartKind::Ground)
+        {
+            return CheckListed(Keys::Ground, field, data.textures, part);
         }
         return true;
     }
@@ -409,10 +426,10 @@ private:
         ok = ReadWhole(json, Keys::Count, field, 1, MaxParticleCount, part.count) && ok;
         ok = ReadWhole(json, Keys::SubType, field, 0, MaxSubType, part.subType) && ok;
         WarnAboutUnknownKeys(json, field,
-                             {Keys::Model, Keys::Sprite, Keys::Particle, Keys::At, Keys::Follow, Keys::Travel,
-                              Keys::Delay,
-                              Keys::Duration, Keys::Offset, Keys::Angle, Keys::Spin, Keys::Scale, Keys::Alpha,
-                              Keys::Color, Keys::Glow, Keys::AnimationSpeed, Keys::Count, Keys::SubType});
+                             {Keys::Model, Keys::Sprite, Keys::Particle, Keys::Ground, Keys::At, Keys::Follow,
+                              Keys::Travel, Keys::Delay, Keys::Duration, Keys::Offset, Keys::Angle, Keys::Spin,
+                              Keys::Scale, Keys::Alpha, Keys::Color, Keys::Glow, Keys::AnimationSpeed, Keys::Count,
+                              Keys::SubType});
         return ok;
     }
 
@@ -428,6 +445,8 @@ const char* KindKey(VisualPartKind kind)
         return Keys::Sprite;
     case VisualPartKind::Particle:
         return Keys::Particle;
+    case VisualPartKind::Ground:
+        return Keys::Ground;
     case VisualPartKind::Model:
     default:
         return Keys::Model;

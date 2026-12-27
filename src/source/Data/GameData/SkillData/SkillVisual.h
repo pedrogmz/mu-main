@@ -5,8 +5,7 @@
 #include <vector>
 
 // The visuals of the skills (Data/Skills/SkillVisuals.json, docs/skill-data.md "Skill visuals"): what a cast shows,
-// as a list of parts that each draw a model, a sprite or a burst of particles for a while. A skill names its visual
-// in Skills.json (castVisual).
+// as a list of parts that each draw a model, a sprite, a picture on the ground or a burst of particles for a while. A skill names its visual in Skills.json (castVisual).
 namespace Data::Skills
 {
 // What a part draws.
@@ -19,6 +18,8 @@ enum class VisualPartKind
     Sprite,
     // Particles of a particle type of the effect catalogue, made once when the part starts.
     Particle,
+    // A texture of the file's "textures", drawn every frame flat on the ground, over its slopes.
+    Ground,
 };
 
 // Where a part stands.
@@ -70,10 +71,11 @@ struct VisualPart
     // second.
     std::array<double, 3> angle{};
     std::array<double, 3> spin{};
+    // The size of a model, sprite or particle; for a ground part, how many tiles it is wide.
     VisualRange scale;
     VisualRange alpha;
     std::array<double, 3> color{1.0, 1.0, 1.0};
-    // A model drawn glowing (its colors added to what is behind it); sprites and particles glow anyway.
+    // A model drawn glowing (its colors added to what is behind it); sprites, ground parts and particles glow anyway.
     bool glow = false;
     // A model's animation keys per game frame (25 per second); 0 shows its first key.
     double animationSpeed = 0.0;

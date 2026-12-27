@@ -37,10 +37,11 @@ ReadResult Read(std::string_view text)
     return result;
 }
 
-// A file with one model "ring" and one visual "v" of the given parts.
+// A file with one model "ring", one texture "floor" and one visual "v" of the given parts.
 ReadResult ReadParts(const std::string& parts)
 {
     return Read(R"({"formatVersion": 1, "models": [{"name": "ring", "file": "Effect/Ring.bmd"}],
+                    "textures": [{"name": "floor", "file": "Effect/Floor.jpg"}],
                     "visuals": [{"name": "v", "parts": [)" +
                 parts + "]}]}");
 }
@@ -119,6 +120,25 @@ TEST_CASE("SkillVisuals.json: what it writes reads back the same, with the defau
     CHECK(again.issues.empty());
     CHECK(again.data == result.data);
     CHECK(Data::Skills::WriteSkillVisualsJson(again.data) == text);
+}
+
+TEST_CASE("SkillVisuals.json: a ground part draws a texture of the file [data][skills]")
+{
+    const ReadResult result = ReadParts(R"({"ground": "floor", "follow": true, "scale": [2, 7.5], "alpha": [1, 0]})");
+    REQUIRE(result.issues.empty());
+    const std::vector<VisualPart>& parts = result.data.visuals.front().parts;
+    REQUIRE(parts.size() == 1);
+    CHECK(parts[0].kind == VisualPartKind::Ground);
+    CHECK(parts[0].asset == "floor");
+    CHECK(parts[0].scale.to == doctest::Approx(7.5));
+
+    const std::string text = Data::Skills::WriteSkillVisualsJson(result.data);
+    CHECK(text.find(R"({"ground": "floor", "follow": true, "scale": [2, 7.5], "alpha": [1, 0]})") != std::string::npos);
+    CHECK(Read(text).data == result.data);
+
+    // A ground texture must be of the file, as a model is.
+    CHECK(FatalField(ReadParts(R"({"ground": "flare"})").issues) == "visuals[0].parts[0].ground");
+    CHECK(FatalField(ReadParts(R"({"ground": "ring"})").issues) == "visuals[0].parts[0].ground");
 }
 
 TEST_CASE("SkillVisuals.json: a wrong value is a fatal problem that leaves the visual out [data][skills]")
