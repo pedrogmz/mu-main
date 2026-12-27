@@ -121,8 +121,9 @@
     {
       "name": "glObsidian",
       "parts": [
-        {"model": "glObsidiana", "follow": true, "duration": 1.5, "spin": [0, 0, 180], "scale": 0.6, "alpha": [1, 0], "glow": true},
-        {"model": "glObsidian", "follow": true, "duration": 1.2, "scale": [0.3, 0.5], "alpha": [1, 0], "color": [0.6, 0.5, 1], "glow": true}
+        {"model": "glObsidiana", "duration": 0.6, "offset": [0, 0, 20], "spin": [0, 0, 1500], "scale": 0.85, "alpha": [0, 0.9, 0], "color": [0.48, 1, 1], "glow": true},
+        {"model": "glObsidian", "duration": 0.8, "offset": [0, 0, 0.1], "scale": 0.7, "alpha": [0, 1, 0], "color": [0.34, 0.4, 1], "glow": true},
+        {"sprite": "energy", "duration": 0.6, "offset": [10, 0, 170], "scale": [2, 2.45], "alpha": [1, 0.32, 0.09], "color": [0.5, 0.95, 1]}
       ]
     },
     {
