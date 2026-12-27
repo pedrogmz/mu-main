@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -41,10 +42,12 @@ enum class VisualAnchor
 };
 
 // A value that goes from `from` to `to` over a part's life, in a straight line; the same at both ends for a constant.
+// With a `middle`, it goes to that by half of the life, and from there to `to`.
 struct VisualRange
 {
     double from = 1.0;
     double to = 1.0;
+    std::optional<double> middle;
 
     bool operator==(const VisualRange&) const = default;
 };
@@ -77,6 +80,8 @@ struct VisualPart
     double duration = 1.0;
     // Where it stands from its anchor, turned with the caster's facing: right, forward, up.
     std::array<double, 3> offset{};
+    // How fast it moves away from there, in units per second, turned the same way.
+    std::array<double, 3> velocity{};
     // How it is turned, in degrees, on top of the caster's facing (x, y, z), and how fast it turns, in degrees per
     // second.
     std::array<double, 3> angle{};
@@ -110,6 +115,9 @@ struct SkillVisual
     std::string name;
     // In a hit visual, how many seconds later each target's parts start than those of the target before.
     double hitDelay = 0.0;
+    // How much each point of the hero's attack speed shortens the parts' delays: they are divided by 1 plus the speed
+    // times this, as an attack animation gets faster.
+    double attackSpeedUp = 0.0;
     std::vector<VisualPart> parts;
 
     bool operator==(const SkillVisual&) const = default;

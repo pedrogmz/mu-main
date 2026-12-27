@@ -96,8 +96,12 @@ The Grow Lancer's visuals use the models, colours and sizes of the original clie
 
 - The original plays the second phase of Spin Step and Magic Pin as skills of their own (280 and 281), which the
   server doesn't have. Here it is parts with a `delay`.
-- An area skill reports the caster's own tile, so the impact of Spin Step and Shining Peak shows a
-  fixed distance in front of the caster.
+- An area skill reports the caster's own tile, so the impact of Spin Step shows a fixed distance in front of the
+  caster.
+- The times, places, sizes and fades of the models of Harsh Strike, Spin Step, Magic Pin, Clash, Shining Peak and Wrath
+  follow the official Season 22 client. The first three and Shining Peak wait for a key of its animation, so their
+  delays shorten with the attack speed (`attackSpeedUp`). The caster plays another animation here, so the effect and
+  the swing don't meet exactly. The sprites' sizes and lives, and the explosion at Magic Pin's target, are chosen by eye.
 - Breche, Oversting and Wild Breath also show at each target they hit (`hitVisual`), once the server has sent the
   targets (packet BF 0A, at most 32). In Oversting a chain of spikes jumps from target to target. The sizes of
   Breche and Wild Breath at the targets are chosen by eye.

@@ -120,7 +120,7 @@ other parts still show. The game has room for 256 models.
 
 A visual used as a `hitVisual` plays once for each target. Its optional `hitDelay` (seconds, from 0 to 60; 0 when left
 out) makes each target's parts start that much later than those of the target before, in the order the server sends
-them. With parts at `"previous"` that `travel`, an effect jumps from target to target, as in Breche:
+them. With parts at `"previous"` that `travel`, an effect jumps from target to target, as in Oversting:
 
 ```json
 {
@@ -132,6 +132,11 @@ them. With parts at `"previous"` that `travel`, an effect jumps from target to t
   ]
 }
 ```
+
+A visual's optional `attackSpeedUp` (0 or more; 0 when left out) shortens the `delay` of its parts as the hero's attack
+speed grows: each is divided by 1 + attack speed × `attackSpeedUp`. An attack animation that plays at 0.16 + 0.002 ×
+attack speed keys per game frame gets `0.0125` (0.002 / 0.16), and a part that starts at its key 5.2 a `delay` of 1.3
+seconds (5.2 / 0.16 / 25). As with the animations, the hero's speed counts for every player's casts.
 
 A visual is a list of parts. All parts start together when the cast arrives, unless a part has a `delay`. Each part
 has one of these six keys:
@@ -152,17 +157,18 @@ The other fields of a part are all optional:
 | Field | Default | Meaning |
 |---|---|---|
 | `at` | `"caster"` | Where the part stands: `"caster"`, `"target"` or `"previous"`. The target is the character the skill was cast on (0x19), or the tile it was aimed at (0x1E). With no target, the part stands at the caster. In a `hitVisual`, the target is the one that was hit, and `"previous"` is the target hit before it; for the first target, and in a `castVisual`, `"previous"` is the caster. |
-| `follow` | `false` | Whether the part moves with its character. Without it, the part stays where the character was when the cast arrived. |
+| `follow` | `false` | Whether the part moves with its character. Without it, the part stays where the character was when the part started. |
 | `travel` | `false` | Whether the part goes from where it stands to the target over its `duration`, like a projectile: it follows the target if it moves, keeps the height of its `offset`, and faces the way it goes. Not for a part at the target. |
 | `delay` | `0` | Seconds before the part starts, from 0 to 60. |
 | `duration` | `1` | Seconds a model, sprite or ground part shows, or a part with a `rate` keeps making particles or trails; above 0, up to 60. |
 | `offset` | `[0, 0, 0]` | Right, forward and up from where the part stands. Right and forward turn with the way the parts face: towards the target, or the tile aimed at, when there is one; else the way the caster faces. |
+| `velocity` | `[0, 0, 0]` | How fast the part moves away from its `offset`: right, forward and up, in units per second (a tile is 100). It turns as `offset` does. |
 | `angle` | `[0, 0, 0]` | The turn of a model, in degrees around x, y and z. The z turn adds to the way the parts face. A sprite turns by z only, and a ground part too, which also turns with the way the parts face. |
 | `spin` | `[0, 0, 0]` | Degrees per second the part keeps turning, around x, y and z. |
 | `orbit` | `0` | Degrees per second the `offset` keeps turning around the place the part stands at. The part's facing doesn't turn along, but the particles and trails it makes do. |
-| `scale` | `1` | The size: a number, or `[from, to]` over the part's duration. A particle or trail has the size of the moment it is made. For a ground part, how many tiles wide it is. |
-| `alpha` | `1` | How opaque the part is, as a number or `[from, to]`. For a part with `glow`, this is its brightness. |
-| `color` | `[1, 1, 1]` | Red, green and blue, from 0 to 1 each. |
+| `scale` | `1` | The size: a number, `[from, to]` over the part's duration, or `[from, middle, to]`, which reaches the middle value at half of it. A particle or trail has the size of the moment it is made. For a ground part, how many tiles wide it is. |
+| `alpha` | `1` | How opaque the part is, as a number, `[from, to]` or `[from, middle, to]`: `[0, 1, 0]` fades in and out. For a part with `glow`, this is its brightness. |
+| `color` | `[1, 1, 1]` | Red, green and blue, usually from 0 to 1 each; more is brighter. |
 | `glow` | `false` | Whether a model is drawn added to the scene, so it glows, rather than lit by the scene. |
 | `animationSpeed` | `0` | Animation keys of the model's first action per game frame (25 per second). 0 keeps the first key. |
 | `count` | `1` | How many particles or trails to make at a time, from 1 to 200. |

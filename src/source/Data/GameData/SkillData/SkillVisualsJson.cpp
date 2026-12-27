@@ -29,6 +29,7 @@ constexpr const char* Visuals = "visuals";
 constexpr const char* Name = "name";
 constexpr const char* File = "file";
 constexpr const char* HitDelay = "hitDelay";
+constexpr const char* AttackSpeedUp = "attackSpeedUp";
 constexpr const char* Parts = "parts";
 constexpr const char* Model = "model";
 constexpr const char* Sprite = "sprite";
@@ -42,6 +43,7 @@ constexpr const char* Travel = "travel";
 constexpr const char* Delay = "delay";
 constexpr const char* Duration = "duration";
 constexpr const char* Offset = "offset";
+constexpr const char* Velocity = "velocity";
 constexpr const char* Angle = "angle";
 constexpr const char* Spin = "spin";
 constexpr const char* Orbit = "orbit";
@@ -156,6 +158,7 @@ public:
                                              [this](const std::string& at, const std::string& message)
                                              { Fatal(at, message); });
         ok = ReadSeconds(json, Keys::HitDelay, field, false, visual.hitDelay) && ok;
+        ok = ReadAmount(json, Keys::AttackSpeedUp, field, visual.attackSpeedUp) && ok;
         const auto parts = json.find(Keys::Parts);
         if (parts == json.end() || !parts->is_array() || parts->empty())
         {
@@ -177,7 +180,7 @@ public:
                 }
             }
         }
-        WarnAboutUnknownKeys(json, field, {Keys::Name, Keys::HitDelay, Keys::Parts});
+        WarnAboutUnknownKeys(json, field, {Keys::Name, Keys::HitDelay, Keys::AttackSpeedUp, Keys::Parts});
         return ok;
     }
 
@@ -322,7 +325,7 @@ private:
         return true;
     }
 
-    // A number, or [from, to]; none below 0.
+    // A number, [from, to] or [from, middle, to]; none below 0.
     bool ReadRange(const OrderedJson& json, const char* key, const std::string& field, VisualRange& value) const
     {
         const auto found = json.find(key);
@@ -334,15 +337,20 @@ private:
         { return each.is_number() && std::isfinite(each.get<double>()) && each.get<double>() >= 0.0; };
         if (amount(*found))
         {
-            value = {found->get<double>(), found->get<double>()};
+            value = {.from = found->get<double>(), .to = found->get<double>()};
             return true;
         }
-        if (found->is_array() && found->size() == 2 && amount((*found)[0]) && amount((*found)[1]))
+        if (found->is_array() && (found->size() == 2 || found->size() == 3) &&
+            std::all_of(found->begin(), found->end(), amount))
         {
-            value = {(*found)[0].get<double>(), (*found)[1].get<double>()};
+            value = {.from = found->front().get<double>(), .to = found->back().get<double>()};
+            if (found->size() == 3)
+            {
+                value.middle = (*found)[1].get<double>();
+            }
             return true;
         }
-        Fatal(field + "." + key, "must be a number of 0 or more, or [from, to]");
+        Fatal(field + "." + key, "must be a number of 0 or more, [from, to] or [from, middle, to]");
         return false;
     }
 
@@ -444,16 +452,17 @@ private:
         return true;
     }
 
-    bool ReadAnimationSpeed(const OrderedJson& json, const std::string& field, double& value) const
+    // A number of 0 or more.
+    bool ReadAmount(const OrderedJson& json, const char* key, const std::string& field, double& value) const
     {
-        const auto found = json.find(Keys::AnimationSpeed);
+        const auto found = json.find(key);
         if (found == json.end())
         {
             return true;
         }
         if (!found->is_number() || !std::isfinite(found->get<double>()) || found->get<double>() < 0.0)
         {
-            Fatal(field + "." + Keys::AnimationSpeed, "must be a number of 0 or more");
+            Fatal(field + "." + key, "must be a number of 0 or more");
             return false;
         }
         value = found->get<double>();
@@ -480,6 +489,7 @@ private:
         ok = ReadSeconds(json, Keys::Delay, field, false, part.delay) && ok;
         ok = ReadSeconds(json, Keys::Duration, field, true, part.duration) && ok;
         ok = ReadVector(json, Keys::Offset, field, part.offset) && ok;
+        ok = ReadVector(json, Keys::Velocity, field, part.velocity) && ok;
         ok = ReadVector(json, Keys::Angle, field, part.angle) && ok;
         ok = ReadVector(json, Keys::Spin, field, part.spin) && ok;
         ok = ReadNumber(json, Keys::Orbit, field, part.orbit) && ok;
@@ -487,18 +497,19 @@ private:
         ok = ReadRange(json, Keys::Alpha, field, part.alpha) && ok;
         ok = ReadVector(json, Keys::Color, field, part.color) && ok;
         ok = ReadBool(json, Keys::Glow, field, part.glow) && ok;
-        ok = ReadAnimationSpeed(json, field, part.animationSpeed) && ok;
+        ok = ReadAmount(json, Keys::AnimationSpeed, field, part.animationSpeed) && ok;
         ok = ReadWhole(json, Keys::Count, field, 1, MaxParticleCount, part.count) && ok;
         ok = ReadWhole(json, Keys::SubType, field, 0, MaxSubType, part.subType) && ok;
         ok = ReadRate(json, field, part) && ok;
         ok = ReadVector(json, Keys::Spread, field, part.spread) && ok;
         ok = ReadVector(json, Keys::AngleSpread, field, part.angleSpread) && ok;
         WarnAboutUnknownKeys(json, field,
-                             {Keys::Model,  Keys::Sprite, Keys::Particle,       Keys::Ground, Keys::Sound,
-                              Keys::At,     Keys::Follow, Keys::Travel,         Keys::Delay,  Keys::Duration,
-                              Keys::Offset, Keys::Angle,  Keys::Spin,           Keys::Scale,  Keys::Alpha,
-                              Keys::Color,  Keys::Glow,   Keys::AnimationSpeed, Keys::Count,  Keys::SubType,
-                              Keys::Trail,  Keys::Orbit,  Keys::Rate,           Keys::Spread, Keys::AngleSpread});
+                             {Keys::Model,   Keys::Sprite, Keys::Particle,       Keys::Ground, Keys::Sound,
+                              Keys::At,      Keys::Follow, Keys::Travel,         Keys::Delay,  Keys::Duration,
+                              Keys::Offset,  Keys::Angle,  Keys::Spin,           Keys::Scale,  Keys::Alpha,
+                              Keys::Color,   Keys::Glow,   Keys::AnimationSpeed, Keys::Count,  Keys::SubType,
+                              Keys::Trail,   Keys::Orbit,  Keys::Rate,           Keys::Spread, Keys::AngleSpread,
+                              Keys::Velocity});
         return ok;
     }
 
@@ -528,6 +539,11 @@ const char* KindKey(VisualPartKind kind)
 
 OrderedJson WriteRange(const VisualRange& range)
 {
+    if (range.middle)
+    {
+        const std::array<double, 3> values{range.from, *range.middle, range.to};
+        return Items::ModelJson::WriteNumbers(values);
+    }
     if (range.from == range.to)
     {
         return Items::ModelJson::WriteNumber(range.from);
@@ -574,6 +590,7 @@ OrderedJson WritePart(const VisualPart& part)
     writeNumber(Keys::Delay, part.delay, DefaultPart.delay);
     writeNumber(Keys::Duration, part.duration, DefaultPart.duration);
     writeVector(Keys::Offset, part.offset, DefaultPart.offset);
+    writeVector(Keys::Velocity, part.velocity, DefaultPart.velocity);
     writeVector(Keys::Angle, part.angle, DefaultPart.angle);
     writeVector(Keys::Spin, part.spin, DefaultPart.spin);
     writeNumber(Keys::Orbit, part.orbit, DefaultPart.orbit);
@@ -668,6 +685,10 @@ std::string WriteSkillVisualsJson(const SkillVisualsData& data)
         if (visual.hitDelay != 0.0)
         {
             json[Keys::HitDelay] = Items::ModelJson::WriteNumber(visual.hitDelay);
+        }
+        if (visual.attackSpeedUp != 0.0)
+        {
+            json[Keys::AttackSpeedUp] = Items::ModelJson::WriteNumber(visual.attackSpeedUp);
         }
         OrderedJson parts = OrderedJson::array();
         for (const VisualPart& part : visual.parts)

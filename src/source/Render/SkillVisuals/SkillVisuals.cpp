@@ -14,6 +14,7 @@
 #include "Data/GameData/SkillData/SkillVisualDatabase.h"
 #include "Engine/AI/ZzzAI.h"
 #include "Engine/Object/ZzzCharacter.h"
+#include "Engine/Object/ZzzInfomation.h"
 #include "Engine/Object/ZzzObject.h"
 #include "Render/Effects/EffectDraw.h"
 #include "Render/Effects/ZzzEffect.h"
@@ -89,6 +90,8 @@ struct Instance
 std::vector<std::vector<ResolvedPart>> s_visuals;
 // By visual: its hitDelay, in seconds.
 std::vector<double> s_hitDelays;
+// By visual: its attackSpeedUp.
+std::vector<double> s_attackSpeedUps;
 // By skill number: the visual its cast shows, and the one each target it hit shows, or -1.
 std::vector<int> s_castVisuals;
 std::vector<int> s_hitVisuals;
@@ -237,7 +240,13 @@ int VisualOf(const std::vector<int>& visuals, int skill)
 
 double Lerp(const Data::Skills::VisualRange& range, double t)
 {
-    return range.from + (range.to - range.from) * t;
+    if (!range.middle)
+    {
+        return range.from + (range.to - range.from) * t;
+    }
+    constexpr double Half = 0.5;
+    return t < Half ? range.from + (*range.middle - range.from) * (t / Half)
+                    : *range.middle + (range.to - *range.middle) * ((t - Half) / Half);
 }
 
 // Takes the character's position into `position` while it is the one with `key`; else forgets the character.
@@ -283,13 +292,15 @@ void AnchorPosition(Instance& instance)
     }
 }
 
-// The part's offset (right, forward, up) turned with the facing and, `age` seconds after its start, by its orbit; the
-// characters face -y. A part that travels is `t` of the way to the goal, at the same height above it.
+// The part's offset (right, forward, up) and the way it has moved since, `age` seconds after its start, turned with the
+// facing and by its orbit; the characters face -y. A part that travels is `t` of the way to the goal, at the same
+// height above it.
 void PartPosition(const Instance& instance, double age, double t, vec3_t position)
 {
     const VisualPart& part = *instance.resolved->part;
-    const vec3_t local{-static_cast<float>(part.offset[0]), -static_cast<float>(part.offset[1]),
-                       static_cast<float>(part.offset[2])};
+    const auto moved = [&part, age](size_t axis)
+    { return static_cast<float>(part.offset[axis] + part.velocity[axis] * age); };
+    const vec3_t local{-moved(0), -moved(1), moved(2)};
     const vec3_t facing{0.f, 0.f, instance.facing + static_cast<float>(part.orbit * age)};
     float matrix[3][4];
     AngleMatrix(facing, matrix);
@@ -440,6 +451,7 @@ bool MoveInstance(Instance& instance, double now)
     if (now < instance.start)
     {
         instance.object.Live = false;
+        TrackCharacter(instance.anchor, instance.anchorKey, instance.base);
         return true;
     }
     const VisualPart& part = *instance.resolved->part;
@@ -544,11 +556,19 @@ float SceneFacing(const Scene& scene)
     return caster.Angle[2];
 }
 
+// What the visual's delays are divided by at the hero's attack speed, which every character's animations play at.
+double DelayDivisor(int visual)
+{
+    const double attackSpeed = CharacterAttribute != nullptr ? CharacterAttribute->AttackSpeed : 0.0;
+    return 1.0 + attackSpeed * s_attackSpeedUps[static_cast<size_t>(visual)];
+}
+
 // Starts the visual's parts, `delay` seconds later than their own delays say.
 void StartVisual(int visual, const Scene& scene, double delay)
 {
     const double now = WorldTime;
     const float facing = SceneFacing(scene);
+    const double divisor = DelayDivisor(visual);
     for (const ResolvedPart& resolved : s_visuals[static_cast<size_t>(visual)])
     {
         Instance* instance = resolved.type >= 0 ? FreeInstance() : nullptr;
@@ -560,7 +580,7 @@ void StartVisual(int visual, const Scene& scene, double delay)
         instance->live = true;
         instance->resolved = &resolved;
         instance->facing = facing;
-        instance->start = now + (delay + part.delay) * MillisecondsPerSecond;
+        instance->start = now + (delay + part.delay / divisor) * MillisecondsPerSecond;
         instance->end = instance->start + part.duration * MillisecondsPerSecond;
         instance->nextMake = instance->start;
         instance->object.Live = false;
@@ -595,9 +615,11 @@ void LoadAssets()
     const std::vector<int> textureIndices = LoadTextures(data.textures);
     s_visuals.clear();
     s_hitDelays.clear();
+    s_attackSpeedUps.clear();
     for (const SkillVisual& visual : data.visuals)
     {
         s_hitDelays.push_back(visual.hitDelay);
+        s_attackSpeedUps.push_back(visual.attackSpeedUp);
         std::vector<ResolvedPart>& parts = s_visuals.emplace_back();
         for (const VisualPart& part : visual.parts)
         {

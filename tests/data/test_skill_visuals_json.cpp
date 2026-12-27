@@ -198,7 +198,9 @@ TEST_CASE("SkillVisuals.json: a wrong value is a fatal problem that leaves the v
     CHECK(FatalField(ReadParts(R"({"model": "ring", "delay": 61})").issues) == "visuals[0].parts[0].delay");
     CHECK(FatalField(ReadParts(R"({"model": "ring", "offset": [1, 2]})").issues) == "visuals[0].parts[0].offset");
     CHECK(FatalField(ReadParts(R"({"model": "ring", "scale": [-1, 1]})").issues) == "visuals[0].parts[0].scale");
-    CHECK(FatalField(ReadParts(R"({"model": "ring", "alpha": [1, 0, 1]})").issues) == "visuals[0].parts[0].alpha");
+    CHECK(FatalField(ReadParts(R"({"model": "ring", "alpha": [1, 0, 1, 0]})").issues) == "visuals[0].parts[0].alpha");
+    CHECK(FatalField(ReadParts(R"({"model": "ring", "alpha": [1]})").issues) == "visuals[0].parts[0].alpha");
+    CHECK(FatalField(ReadParts(R"({"model": "ring", "velocity": 5})").issues) == "visuals[0].parts[0].velocity");
     CHECK(FatalField(ReadParts(R"({"model": "ring", "glow": 1})").issues) == "visuals[0].parts[0].glow");
     CHECK(FatalField(ReadParts(R"({"model": "ring", "travel": "yes"})").issues) == "visuals[0].parts[0].travel");
     CHECK(FatalField(ReadParts(R"({"model": "ring", "at": "target", "travel": true})").issues) ==
@@ -240,6 +242,37 @@ TEST_CASE("SkillVisuals.json: sprites, particles and trails name types of the ef
     CHECK(issues[0].field == "visuals[0].parts[3].sprite");
     CHECK(issues[1].field == "visuals[0].parts[4].particle");
     CHECK(issues[2].field == "visuals[0].parts[6].trail");
+}
+
+TEST_CASE("SkillVisuals.json: a part can move on its own and go through a middle value [data][skills]")
+{
+    const std::string part = R"({"model": "ring", "offset": [0, 10, 0], "velocity": [0, 1250, 0], )"
+                             R"("scale": [1, 2], "alpha": [0.2, 0.5, 0.2]})";
+    const ReadResult result = ReadParts(part);
+    REQUIRE(result.issues.empty());
+    const VisualPart& read = result.data.visuals.front().parts.front();
+    CHECK(read.velocity == std::array<double, 3>{0, 1250, 0});
+    CHECK_FALSE(read.scale.middle.has_value());
+    CHECK(read.alpha.from == doctest::Approx(0.2));
+    CHECK(read.alpha.middle.value_or(0) == doctest::Approx(0.5));
+    CHECK(read.alpha.to == doctest::Approx(0.2));
+    const std::string text = Data::Skills::WriteSkillVisualsJson(result.data);
+    CHECK(text.find(part) != std::string::npos);
+    CHECK(Read(text).data == result.data);
+}
+
+TEST_CASE("SkillVisuals.json: a visual's delays can shorten with the attack speed [data][skills]")
+{
+    const std::string head = R"({"formatVersion": 1, "visuals": [{"name": "v", )";
+    const std::string parts = R"("parts": [{"sprite": "flare"}]}]})";
+    const ReadResult result = Read(head + R"("attackSpeedUp": 0.0125, )" + parts);
+    REQUIRE(result.issues.empty());
+    CHECK(result.data.visuals.front().attackSpeedUp == doctest::Approx(0.0125));
+    const std::string text = Data::Skills::WriteSkillVisualsJson(result.data);
+    CHECK(text.find(R"("attackSpeedUp": 0.0125)") != std::string::npos);
+    CHECK(Read(text).data == result.data);
+    CHECK(Data::Skills::WriteSkillVisualsJson(Read(head + parts).data).find("attackSpeedUp") == std::string::npos);
+    CHECK(FatalField(Read(head + R"("attackSpeedUp": -1, )" + parts).issues) == "visuals[0].attackSpeedUp");
 }
 
 TEST_CASE("SkillVisuals.json: a hit visual can wait for each target and start at the one before [data][skills]")
