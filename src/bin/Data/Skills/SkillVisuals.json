@@ -1,14 +1,11 @@
 {
   "formatVersion": 1,
   "models": [
-    {"name": "glSpin04Cylinder", "file": "Effect/GrowLancer/gl_G_spin04_cylinder.bmd"},
-    {"name": "glWindSpin02", "file": "Effect/GrowLancer/gl_wind_spin02.bmd"},
     {"name": "glObsidian", "file": "Effect/GrowLancer/gl_obsidian.bmd"},
     {"name": "glObsidiana", "file": "Effect/GrowLancer/gl_obsidiana.bmd"},
     {"name": "glCircleShields", "file": "Effect/GrowLancer/gl_circle_shields.bmd"},
     {"name": "glMagicpin03New", "file": "Effect/GrowLancer/gl_magicpin03_new.bmd"},
     {"name": "glMagicpina01New", "file": "Effect/GrowLancer/gl_magicpina01_new.bmd"},
-    {"name": "glLightPin02", "file": "Effect/GrowLancer/gl_light_pin02.bmd"},
     {"name": "glCrasha01", "file": "Effect/GrowLancer/gl_crasha01.bmd"},
     {"name": "glCrasha02", "file": "Effect/GrowLancer/gl_crasha02.bmd"},
     {"name": "glHStrikeWind01", "file": "Effect/GrowLancer/gl_h_strike_wind01.bmd"},
@@ -24,6 +21,9 @@
     {"name": "glShork1", "file": "Effect/GrowLancer/grow_shork01.bmd"},
     {"name": "glShork3", "file": "Effect/GrowLancer/grow_shork03.bmd"},
     {"name": "glShork4", "file": "Effect/GrowLancer/grow_shork04.bmd"},
+    {"name": "glSpinCross", "file": "Effect/GrowLancer/gl_spin_cross.bmd"},
+    {"name": "glMagicpin01", "file": "Effect/GrowLancer/gl_magicpin01.bmd"},
+    {"name": "glShockwave01", "file": "Effect/GrowLancer/shockwave01.bmd"},
     {"name": "rwRuneSkillball", "file": "Effect/RuneMage/rune_skillball.bmd"},
     {"name": "rwShockwave02", "file": "Effect/RuneMage/shockwave02.bmd"},
     {"name": "rwKunduneArrow", "file": "Effect/RuneMage/Kundune_Arrow.bmd"},
@@ -55,6 +55,11 @@
     {"name": "glBrecheFireRing", "file": "Effect/GrowLancer/gl_breche_fire_ring.jpg"},
     {"name": "glBrecheLight", "file": "Effect/GrowLancer/gl_breche_light.jpg"},
     {"name": "glBrecheMark", "file": "Effect/GrowLancer/gl_breche_mark.jpg"},
+    {"name": "glWrathCombo", "file": "Effect/GrowLancer/gl_wrath_combo3.jpg"},
+    {"name": "glAlphaLight", "file": "Effect/GrowLancer/gl_alpha_light.tga"},
+    {"name": "glFlareBlue", "file": "Effect/GrowLancer/GLS20_flareBlue.jpg"},
+    {"name": "glShockwave2", "file": "Effect/GrowLancer/Shockwave2.jpg"},
+    {"name": "glClud64", "file": "Effect/GrowLancer/clud64.jpg"},
     {"name": "rwThunder01", "file": "Effect/RuneMage/Thunder01.jpg"},
     {"name": "rwRuneHMark", "file": "Effect/RuneMage/runeH_mark.jpg"},
     {"name": "rwRuneMMark", "file": "Effect/RuneMage/runeM_mark.jpg"},
@@ -68,66 +73,76 @@
     {
       "name": "glSpinStep",
       "parts": [
-        {"model": "glWindSpin02", "follow": true, "duration": 0.8, "offset": [0, 0, 40], "scale": 0.5, "alpha": [1, 0], "glow": true, "animationSpeed": 1},
-        {"model": "glSpin04Cylinder", "follow": true, "duration": 0.6, "offset": [0, 0, 100], "spin": [0, 0, 720], "scale": [0.25, 0.4], "alpha": [1, 0], "glow": true},
-        {"particle": "spark", "count": 10}
+        {"sprite": "glFlareBlue", "follow": true, "duration": 0.4, "offset": [0, 0, 80], "scale": [1, 3.5], "alpha": [1, 0]},
+        {"model": "glSpinCross", "delay": 0.35, "duration": 0.5, "offset": [0, 120, 0], "spin": [0, 0, 360], "scale": [8, 17], "alpha": [1, 0], "color": [0.2, 0.6, 1], "glow": true},
+        {"model": "glSpinCross", "delay": 0.4, "duration": 0.5, "offset": [0, 120, 0], "angle": [0, 0, 45], "spin": [0, 0, -360], "scale": [6, 12], "alpha": [1, 0], "color": [0.2, 0.6, 1], "glow": true},
+        {"sprite": "glFlareBlue", "delay": 0.35, "duration": 0.4, "offset": [0, 120, 60], "scale": [1.5, 3.5], "alpha": [1, 0]}
       ]
     },
     {
       "name": "glCircleShield",
       "parts": [
-        {"model": "glCircleShields", "follow": true, "duration": 1.5, "offset": [0, 0, 80], "spin": [0, 0, 180], "scale": [0.3, 0.5], "alpha": [1, 0], "glow": true},
-        {"particle": "spark", "count": 6}
+        {"model": "glCircleShields", "follow": true, "duration": 1.5, "offset": [0, 0, 110], "spin": [0, 0, 180], "scale": [0.6, 1], "alpha": [1, 0], "color": [0.7, 0.5, 1], "glow": true}
       ]
     },
     {
       "name": "glObsidian",
       "parts": [
-        {"model": "glObsidiana", "follow": true, "duration": 1.5, "offset": [0, 0, 100], "spin": [0, 0, 90], "scale": [0.4, 0.6], "alpha": [1, 0], "glow": true},
-        {"model": "glObsidian", "follow": true, "offset": [0, 0, 60], "scale": [0.2, 0.5], "alpha": [0.8, 0], "glow": true},
-        {"particle": "smoke", "count": 6}
+        {"model": "glObsidiana", "follow": true, "duration": 1.5, "spin": [0, 0, 180], "scale": 0.6, "alpha": [1, 0], "glow": true},
+        {"model": "glObsidian", "follow": true, "duration": 1.2, "scale": [0.3, 0.5], "alpha": [1, 0], "color": [0.6, 0.5, 1], "glow": true}
       ]
     },
     {
       "name": "glMagicPin",
       "parts": [
-        {"model": "glMagicpin03New", "at": "target", "duration": 0.6, "offset": [0, 0, 100], "scale": [0.5, 0.6], "alpha": [1, 0], "glow": true},
-        {"model": "glMagicpina01New", "at": "target", "duration": 0.8, "scale": [0.6, 1], "alpha": [1, 0], "glow": true},
-        {"model": "glLightPin02", "at": "target", "delay": 0.15, "duration": 0.5, "offset": [0, 0, 80], "scale": [0.3, 0.8], "alpha": [1, 0], "glow": true},
-        {"particle": "spark", "at": "target", "delay": 0.15, "offset": [0, 0, 80], "count": 15}
+        {"model": "glMagicpina01New", "follow": true, "duration": 0.5, "spin": [0, 0, 180], "scale": 0.7, "alpha": [1, 0], "color": [0.45, 0.55, 1], "glow": true},
+        {"model": "glMagicpin01", "follow": true, "duration": 0.5, "scale": 0.7, "alpha": [1, 0], "color": [0.45, 0.55, 1], "glow": true},
+        {"model": "glMagicpin03New", "follow": true, "duration": 0.25, "scale": 0.85, "alpha": [1, 0], "glow": true},
+        {"model": "glMagicpin03New", "follow": true, "delay": 0.12, "duration": 0.25, "offset": [25, 0, 15], "scale": 0.85, "alpha": [1, 0], "glow": true},
+        {"model": "glMagicpin03New", "follow": true, "delay": 0.24, "duration": 0.3, "offset": [-25, 0, -15], "scale": 0.85, "alpha": [1, 0], "glow": true},
+        {"sprite": "glShockwave2", "at": "target", "delay": 0.45, "duration": 0.4, "offset": [0, -60, 100], "scale": [0.4, 1.4], "alpha": [1, 0], "color": [0.85, 0.85, 1]},
+        {"sprite": "glShockwave2", "at": "target", "delay": 0.5, "duration": 0.4, "offset": [0, -60, 100], "angle": [0, 0, 90], "scale": [0.3, 1.2], "alpha": [1, 0], "color": [0.85, 0.85, 1]},
+        {"sprite": "glClud64", "at": "target", "delay": 0.45, "duration": 0.6, "offset": [0, -60, 100], "scale": [1.5, 3.5], "alpha": [1, 0], "color": [0.85, 0.85, 1]}
       ]
     },
     {
       "name": "glClash",
       "parts": [
-        {"model": "glCrasha02", "follow": true, "duration": 0.4, "offset": [0, 80, 0], "scale": 0.7, "alpha": [1, 0], "glow": true},
-        {"model": "glCrasha01", "at": "target", "duration": 0.5, "scale": [0.3, 0.6], "alpha": [1, 0], "glow": true},
-        {"particle": "spark", "at": "target", "offset": [0, 0, 80], "count": 20}
+        {"model": "glCrasha01", "follow": true, "duration": 0.7, "offset": [0, 0, 90], "spin": [0, 360, 0], "scale": 0.75, "alpha": [1, 0], "glow": true},
+        {"model": "glCrasha02", "at": "target", "delay": 0.15, "duration": 0.6, "scale": 0.75, "alpha": [1, 0], "glow": true}
       ]
     },
     {
       "name": "glHarshStrike",
       "parts": [
-        {"model": "glHStrikeWind01", "at": "target", "duration": 0.5, "offset": [0, 0, 100], "spin": [0, 0, 360], "scale": [0.6, 1], "alpha": [1, 0], "glow": true},
-        {"model": "glHStrikeWind02", "at": "target", "duration": 0.5, "scale": [2, 5], "alpha": [1, 0], "glow": true},
-        {"particle": "spark", "at": "target", "offset": [0, 0, 80], "count": 12}
+        {"model": "glHStrikeWind01", "follow": true, "duration": 0.5, "offset": [0, 60, 100], "angle": [90, 0, 0], "alpha": [1, 0], "color": [1, 0.6, 0.2], "glow": true},
+        {"model": "glHStrikeWind02", "at": "target", "delay": 0.15, "duration": 0.4, "offset": [0, -50, 90], "scale": [1.5, 3.8], "alpha": [1, 0], "color": [1, 0.6, 0.2], "glow": true},
+        {"model": "glHStrikeWind02", "at": "target", "delay": 0.25, "duration": 0.4, "offset": [0, -50, 90], "angle": [0, 0, 45], "scale": [1.5, 3.8], "alpha": [1, 0], "color": [1, 0.6, 0.2], "glow": true}
       ]
     },
     {
       "name": "glShiningPeak",
       "parts": [
-        {"model": "glShiningpeakspinmagic", "follow": true, "duration": 1.2, "spin": [0, 0, 180], "scale": [0.8, 1.4], "alpha": [1, 0], "glow": true},
-        {"model": "glShiningpeakbody", "follow": true, "duration": 0.8, "offset": [0, 0, 100], "scale": [0.5, 0.8], "alpha": [0.8, 0], "glow": true},
-        {"model": "glShiningpeakpin", "at": "target", "delay": 0.3, "duration": 0.6, "scale": [0.8, 1.2], "alpha": [1, 0], "glow": true},
-        {"sprite": "flare", "at": "target", "delay": 0.3, "duration": 0.5, "offset": [0, 0, 80], "scale": [1, 3], "alpha": [1, 0], "color": [1, 0.9, 0.6]}
+        {"model": "glShiningpeakspinmagic", "follow": true, "duration": 1.2, "offset": [0, 0, 10], "spin": [0, 0, 180], "scale": 0.8, "alpha": [1, 0], "color": [0.5, 0.7, 1], "glow": true},
+        {"model": "glShiningpeakbody", "follow": true, "duration": 0.7, "offset": [0, 40, 150], "scale": 0.9, "alpha": [1, 0], "glow": true},
+        {"model": "glShiningpeakpin", "delay": 0.3, "duration": 0.5, "offset": [0, 150, 60], "scale": 1.8, "alpha": [1, 0], "color": [0.5, 0.7, 1], "glow": true},
+        {"model": "glShiningpeakpin", "delay": 0.35, "duration": 0.5, "offset": [0, 150, 60], "angle": [0, 0, 60], "scale": 1.8, "alpha": [1, 0], "color": [0.5, 0.7, 1], "glow": true},
+        {"model": "glShiningpeakpin", "delay": 0.4, "duration": 0.5, "offset": [0, 150, 60], "angle": [0, 0, 120], "scale": 1.8, "alpha": [1, 0], "color": [0.5, 0.7, 1], "glow": true},
+        {"model": "glShiningpeakpin", "delay": 0.45, "duration": 0.5, "offset": [0, 150, 60], "angle": [0, 0, 180], "scale": 1.8, "alpha": [1, 0], "color": [0.5, 0.7, 1], "glow": true},
+        {"model": "glShiningpeakpin", "delay": 0.5, "duration": 0.5, "offset": [0, 150, 60], "angle": [0, 0, 240], "scale": 1.8, "alpha": [1, 0], "color": [0.5, 0.7, 1], "glow": true},
+        {"model": "glShiningpeakpin", "delay": 0.55, "duration": 0.5, "offset": [0, 150, 60], "angle": [0, 0, 300], "scale": 1.8, "alpha": [1, 0], "color": [0.5, 0.7, 1], "glow": true},
+        {"sprite": "glFlareBlue", "delay": 0.3, "duration": 0.5, "offset": [0, 150, 80], "scale": [1, 2.5], "alpha": [1, 0]},
+        {"model": "glShockwave01", "delay": 0.3, "duration": 0.6, "offset": [0, 150, 20], "scale": [0.3, 1.05], "alpha": [1, 0], "color": [0.5, 0.7, 1], "glow": true},
+        {"sprite": "glClud64", "delay": 0.35, "duration": 0.7, "offset": [0, 150, 60], "scale": [1, 2], "alpha": [0.6, 0], "color": [0.5, 0.7, 1]}
       ]
     },
     {
       "name": "glWrath",
       "parts": [
-        {"model": "glWratha01", "follow": true, "offset": [0, 0, 5], "spin": [0, 0, 120], "scale": [0.1, 0.4], "alpha": [1, 0], "color": [1, 0.4, 0.2], "glow": true},
-        {"model": "glWratha02", "follow": true, "duration": 0.8, "offset": [0, 0, 100], "scale": [0.5, 0.8], "alpha": [1, 0], "color": [1, 0.5, 0.3], "glow": true},
-        {"particle": "spark", "offset": [0, 0, 100], "color": [1, 0.4, 0.2], "count": 10}
+        {"model": "glWratha01", "follow": true, "duration": 1.2, "offset": [0, 0, 40], "spin": [0, 0, 120], "scale": [0.2, 0.95], "alpha": [1, 0], "glow": true},
+        {"model": "glWratha02", "follow": true, "duration": 1.2, "offset": [0, 0, -170], "spin": [0, 0, 360], "scale": 0.6, "alpha": [1, 0], "color": [0.4, 0.6, 1], "glow": true},
+        {"sprite": "glWrathCombo", "follow": true, "duration": 0.6, "offset": [0, 0, 100], "spin": [0, 0, 90], "scale": [0.5, 3], "alpha": [1, 0]},
+        {"sprite": "glAlphaLight", "follow": true, "duration": 0.9, "offset": [0, 0, 150], "scale": [1.5, 3], "alpha": [1, 0], "color": [0.4, 0.6, 1]}
       ]
     },
     {
