@@ -101,11 +101,15 @@ The Grow Lancer's visuals use the models, colours and sizes of the original clie
 - The times, places, sizes and fades of the models of Harsh Strike, Spin Step, Magic Pin, Clash, Shining Peak and Wrath
   follow the official Season 22 client. The first three and Shining Peak wait for a key of its animation, so their
   delays shorten with the attack speed (`attackSpeedUp`). The caster plays another animation here, so the effect and
-  the swing don't meet exactly. The three streaks that curl around the caster of Shining Peak follow it too. The sprites' sizes and lives, and the explosion at Magic Pin's target, are chosen by eye.
+  the swing don't meet exactly. The streaks and sprites of these skills follow the official client too, except the
+  explosion at Magic Pin's target and the flash of Spin Step's first blow, which are chosen by eye.
 - Breche, Oversting and Wild Breath also show at each target they hit (`hitVisual`), once the server has sent the
-  targets (packet BF 0A, at most 32). In Oversting a chain of spikes jumps from target to target.
-- The ground, flames, rays and sparks of Breche and Wild Breath, all of Circle Shield and Obsidian, and the order of Oversting's chain follow the official Season
-  22 client.
+  targets (packet BF 0A, at most 32). In Oversting a sweep of light goes from target to
+  target. The original colors it by how many targets are left; here it has the violet of the last one, and its pieces
+  start where they do for a target three tiles away.
+- The ground, flames, rays and sparks of Breche and Wild Breath, all of Circle Shield and Obsidian, and the pieces of
+  Oversting's sweep follow the official Season 22 client. The two meshes of Obsidian's light have a color each there and
+  share one here.
 
 The server reports a master skill by its own number, so the Grow Lancer's name the visual and the sound of their
 base skill: 540 and 543 (Spin Step), 541 and 544 (Harsh Strike), 545 (Obsidian), 546 (Magic Pin), 547 (Breche)
