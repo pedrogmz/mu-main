@@ -54,6 +54,10 @@ void CreateJointFpsChecked(int Type, vec3_t Position, vec3_t TargetPosition, vec
 // lights, and with an even glow.
 static constexpr int SKILL_SPARK_PIN_LIGHT = 5;
 
+// The violet rays Wild Breath bursts into: those of a combo in another color.
+static constexpr int COMBO_RAY_LIGHT = 0;
+static constexpr int VIOLET_RAY_LIGHT = 2;
+
 static inline bool IsValidJointPosition(const vec3_t pos)
 {
     return (pos[0] != 0.f || pos[1] != 0.f || pos[2] != 0.f);
@@ -2488,7 +2492,7 @@ void CreateJoint(int Type, vec3_t Position, vec3_t TargetPosition, vec3_t Angle,
                 break;
             case BITMAP_LIGHT:
                 o->m_bCreateTails = false;
-                if (o->SubType == 0)
+                if (o->SubType == COMBO_RAY_LIGHT || o->SubType == VIOLET_RAY_LIGHT)
                 {
                     o->LifeTime = 20;
                     o->MaxTails = 30;
@@ -2498,6 +2502,10 @@ void CreateJoint(int Type, vec3_t Position, vec3_t TargetPosition, vec3_t Angle,
                     Vector(-(float)(Random::Rand() % 40) + 30.f, 0.f, (float)(Random::Rand() % 360), o->Angle);
                     Vector(0.f, 0.f, 0.f, o->Direction);
                     Vector(0.1f, 0.5f, 1.f, o->Light);
+                    if (o->SubType == VIOLET_RAY_LIGHT)
+                    {
+                        Vector(0.42f, 0.17f, 0.83f, o->Light);
+                    }
 
                     VectorCopy(o->Position, o->StartPosition);
                 }
@@ -6520,7 +6528,7 @@ static void MoveJoint(JOINT* o, int iIndex)
         break;
 
     case BITMAP_LIGHT:
-        if (o->SubType == 0)
+        if (o->SubType == COMBO_RAY_LIGHT || o->SubType == VIOLET_RAY_LIGHT)
         {
             if (o->LifeTime > 16)
             {

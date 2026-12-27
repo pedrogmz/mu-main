@@ -103,9 +103,8 @@ The Grow Lancer's visuals use the models, colours and sizes of the original clie
   delays shorten with the attack speed (`attackSpeedUp`). The caster plays another animation here, so the effect and
   the swing don't meet exactly. The sprites' sizes and lives, and the explosion at Magic Pin's target, are chosen by eye.
 - Breche, Oversting and Wild Breath also show at each target they hit (`hitVisual`), once the server has sent the
-  targets (packet BF 0A, at most 32). In Oversting a chain of spikes jumps from target to target. The sizes of
-  Wild Breath at the targets are chosen by eye.
-- The ground, flames and sparks of Breche, the sparks of Wild Breath and the order of Oversting's chain follow the official Season
+  targets (packet BF 0A, at most 32). In Oversting a chain of spikes jumps from target to target.
+- The ground, flames, rays and sparks of Breche and Wild Breath, and the order of Oversting's chain follow the official Season
   22 client.
 
 The server reports a master skill by its own number, so the Grow Lancer's name the visual and the sound of their
