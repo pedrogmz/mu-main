@@ -5,7 +5,7 @@
 #include <vector>
 
 // The visuals of the skills (Data/Skills/SkillVisuals.json, docs/skill-data.md "Skill visuals"): what a cast shows,
-// as a list of parts that each draw a model, a sprite, a picture on the ground or a burst of particles for a while, or
+// as a list of parts that each draw a model, a sprite, a picture on the ground, particles or trails for a while, or
 // play a sound. A skill names its visuals in Skills.json: castVisual for its cast, hitVisual for each target it hit.
 namespace Data::Skills
 {
@@ -17,8 +17,11 @@ enum class VisualPartKind
     // A texture of the file's "textures" or a sprite type of the effect catalogue, drawn every frame facing the
     // camera.
     Sprite,
-    // Particles of a particle type of the effect catalogue, made once when the part starts.
+    // Particles of a particle type of the effect catalogue, made when the part starts and, with a rate, again and again
+    // while it lives.
     Particle,
+    // Trails, streaks of light that fly on their own, of a joint type of the effect catalogue; made as particles are.
+    Trail,
     // A texture of the file's "textures", drawn every frame flat on the ground, over its slopes.
     Ground,
     // A sound, by its SOUND_ name, played once when the part starts.
@@ -68,7 +71,8 @@ struct VisualPart
     // Whether it goes from the caster to the target over its duration, following the target (a projectile); only for
     // a part at the caster or at the target before.
     bool travel = false;
-    // Seconds after the cast when it starts, and how many it lives (a particle or sound part has no life of its own).
+    // Seconds after the cast when it starts, and how many it lives (a sound part, and a particle or trail part without
+    // a rate, has no life of its own).
     double delay = 0.0;
     double duration = 1.0;
     // Where it stands from its anchor, turned with the caster's facing: right, forward, up.
@@ -77,6 +81,9 @@ struct VisualPart
     // second.
     std::array<double, 3> angle{};
     std::array<double, 3> spin{};
+    // How fast its offset turns around its anchor, in degrees per second; what a particle or trail part makes turns
+    // along.
+    double orbit = 0.0;
     // The size of a model, sprite or particle; for a ground part, how many tiles it is wide.
     VisualRange scale;
     VisualRange alpha;
@@ -85,9 +92,15 @@ struct VisualPart
     bool glow = false;
     // A model's animation keys per game frame (25 per second); 0 shows its first key.
     double animationSpeed = 0.0;
-    // A particle part: how many particles, and the particle type's SubType.
+    // A particle or trail part: how many it makes at a time, the type's SubType, and how many times per second it makes
+    // them (0 for once).
     int count = 1;
     int subType = 0;
+    double rate = 0.0;
+    // How far from the part's place each particle or trail may start, and how far from its angle it may be turned, in
+    // degrees: at random, up to this much either way on each axis.
+    std::array<double, 3> spread{};
+    std::array<double, 3> angleSpread{};
 
     bool operator==(const VisualPart&) const = default;
 };

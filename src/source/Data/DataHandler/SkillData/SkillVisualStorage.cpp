@@ -54,7 +54,8 @@ SkillVisualsLoadResult LoadSkillVisualsFile(const std::filesystem::path& file)
     const auto isType = [](Effects::EffectKind kind)
     { return [kind](std::string_view name) { return g_EffectTypeCatalogue.FindType(kind, name).has_value(); }; };
     ValidateSkillVisualEffectTypes(result.data, isType(Effects::EffectKind::Sprite),
-                                   isType(Effects::EffectKind::Particle), source, result.issues);
+                                   isType(Effects::EffectKind::Particle), isType(Effects::EffectKind::Joint), source,
+                                   result.issues);
     return result;
 }
 

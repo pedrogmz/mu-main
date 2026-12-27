@@ -98,9 +98,11 @@ The Grow Lancer's visuals use the models, colours and sizes of the original clie
   server doesn't have. Here it is parts with a `delay`.
 - An area skill reports the caster's own tile, so the impact of Spin Step and Shining Peak shows a
   fixed distance in front of the caster.
-- Breche and Wild Breath also show at each target they hit (`hitVisual`), once the server has sent the targets (packet
-  BF 0A, at most 32). In Breche a chain of fire spikes jumps from target to target. Their size there is chosen by eye.
-- Oversting's original effect is unknown: its visual is our own.
+- Breche, Oversting and Wild Breath also show at each target they hit (`hitVisual`), once the server has sent the
+  targets (packet BF 0A, at most 32). In Oversting a chain of spikes jumps from target to target. The sizes of
+  Breche and Wild Breath at the targets are chosen by eye.
+- The sparks around Breche and Wild Breath (`trail` parts) and the order of Oversting's chain follow the official Season
+  22 client.
 
 The server reports a master skill by its own number, so the Grow Lancer's name the visual and the sound of their
 base skill: 540 and 543 (Spin Step), 541 and 544 (Harsh Strike), 545 (Obsidian), 546 (Magic Pin), 547 (Breche)

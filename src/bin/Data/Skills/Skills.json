@@ -2395,7 +2395,8 @@
       },
       "castType": "area",
       "castSound": "SOUND_GROWLANCER_OVERSTING",
-      "castVisual": "glOversting"
+      "castVisual": "glOversting",
+      "hitVisual": "glOverstingHit"
     },
     {
       "number": 294,

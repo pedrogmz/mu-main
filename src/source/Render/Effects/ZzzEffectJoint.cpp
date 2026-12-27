@@ -50,6 +50,10 @@ void CreateJointFpsChecked(int Type, vec3_t Position, vec3_t TargetPosition, vec
     }
 }
 
+// The streaks of light a skill visual throws from a turning point (Breche): longer and slower than the other pin
+// lights, and with an even glow.
+static constexpr int SKILL_SPARK_PIN_LIGHT = 5;
+
 static inline bool IsValidJointPosition(const vec3_t pos)
 {
     return (pos[0] != 0.f || pos[1] != 0.f || pos[2] != 0.f);
@@ -2765,6 +2769,13 @@ void CreateJoint(int Type, vec3_t Position, vec3_t TargetPosition, vec3_t Angle,
             case BITMAP_PIN_LIGHT:
             {
                 o->Scale = Scale;
+                if (o->SubType == SKILL_SPARK_PIN_LIGHT)
+                {
+                    o->Velocity = static_cast<float>(Random::Rand() % 20 + 6);
+                    o->LifeTime = Random::Rand() % 8 + 8;
+                    o->MaxTails = 15;
+                    break;
+                }
                 o->Velocity = (float)(Random::Rand() % 60 + 15);
                 o->LifeTime = Random::Rand() % 3 + 1;
                 o->MaxTails = 5;
@@ -6922,6 +6933,10 @@ static void MoveJoint(JOINT* o, int iIndex)
     }break;
     case BITMAP_PIN_LIGHT:
     {
+        if (o->SubType == SKILL_SPARK_PIN_LIGHT)
+        {
+            break;
+        }
         o->Velocity += FPS_ANIMATION_FACTOR * 0.1f;
         VectorScale(o->Light, powf(0.9f, FPS_ANIMATION_FACTOR), o->Light);
     }

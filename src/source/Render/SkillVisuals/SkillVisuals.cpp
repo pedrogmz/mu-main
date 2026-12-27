@@ -6,12 +6,14 @@
 #include "Audio/SoundIds.h"
 #include "Audio/SoundPlaces.h"
 #include "Core/Utilities/Log/MuLogger.h"
+#include "Core/Utilities/Random.h"
 #include "Data/DataHandler/LoadData.h"
 #include "Data/GameData/Common/DataPaths.h"
 #include "Data/GameData/EffectData/EffectTypeCatalogue.h"
 #include "Data/GameData/SkillData/SkillDatabase.h"
 #include "Data/GameData/SkillData/SkillVisualDatabase.h"
 #include "Engine/AI/ZzzAI.h"
+#include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzObject.h"
 #include "Render/Effects/EffectDraw.h"
 #include "Render/Effects/ZzzEffect.h"
@@ -44,10 +46,13 @@ constexpr double AnimationFramesPerSecond = 25.0;
 // The radius the frustum test gives a part, as the effects have.
 constexpr float VisibleRange = 400.f;
 constexpr float TileCenter = 0.5f;
+// How many milliseconds late a part still makes particles or trails; after a longer stop, such as a tab in the
+// background, it leaves out what it missed.
+constexpr double LongestCatchUp = 200.0;
 // What the loader names a missing texture.
 constexpr GLuint NoTexture = BITMAP_UNKNOWN;
 
-// A part with what it draws found: a model slot, a texture or sprite type, a particle type, or a sound.
+// A part with what it draws found: a model slot, a texture or sprite type, a particle or joint type, or a sound.
 struct ResolvedPart
 {
     const VisualPart* part = nullptr;
@@ -69,6 +74,8 @@ struct Instance
     float facing = 0.f;
     double start = 0.0;
     double end = 0.0;
+    // When a part with a rate makes its next particles or trails.
+    double nextMake = 0.0;
     // The values Move gives a sprite or a ground part for Render, once it has moved.
     bool pictureReady = false;
     vec3_t position{};
@@ -164,7 +171,8 @@ int LoadSound(const std::string& name)
     return static_cast<int>(*sound);
 }
 
-// The number a part draws: its model slot, texture or sprite type, particle type or sound; -1 when it has none.
+// The number a part draws: its model slot, texture or sprite type, particle type, joint type or sound; -1 when it has
+// none.
 int ResolveType(const VisualPart& part, const Data::Skills::SkillVisualsData& data, const std::vector<int>& modelSlots,
                 const std::vector<int>& textureIndices)
 {
@@ -195,6 +203,8 @@ int ResolveType(const VisualPart& part, const Data::Skills::SkillVisualsData& da
         }
         return g_EffectTypeCatalogue.FindType(Data::Effects::EffectKind::Sprite, part.asset).value_or(-1);
     }
+    case VisualPartKind::Trail:
+        return g_EffectTypeCatalogue.FindType(Data::Effects::EffectKind::Joint, part.asset).value_or(-1);
     case VisualPartKind::Particle:
     default:
         return g_EffectTypeCatalogue.FindType(Data::Effects::EffectKind::Particle, part.asset).value_or(-1);
@@ -273,14 +283,14 @@ void AnchorPosition(Instance& instance)
     }
 }
 
-// The part's offset (right, forward, up) turned with the facing; the characters face -y. A part that travels is `t` of
-// the way to the goal, at the same height above it.
-void PartPosition(const Instance& instance, double t, vec3_t position)
+// The part's offset (right, forward, up) turned with the facing and, `age` seconds after its start, by its orbit; the
+// characters face -y. A part that travels is `t` of the way to the goal, at the same height above it.
+void PartPosition(const Instance& instance, double age, double t, vec3_t position)
 {
     const VisualPart& part = *instance.resolved->part;
     const vec3_t local{-static_cast<float>(part.offset[0]), -static_cast<float>(part.offset[1]),
                        static_cast<float>(part.offset[2])};
-    const vec3_t facing{0.f, 0.f, instance.facing};
+    const vec3_t facing{0.f, 0.f, instance.facing + static_cast<float>(part.orbit * age)};
     float matrix[3][4];
     AngleMatrix(facing, matrix);
     vec3_t turned;
@@ -298,19 +308,65 @@ void PartPosition(const Instance& instance, double t, vec3_t position)
     }
 }
 
-void FireParticles(const Instance& instance)
+// A number between -`most` and `most`.
+float RandomWithin(double most)
+{
+    constexpr int Steps = 1000;
+    return static_cast<float>(most * (2.0 * (Random::Rand() % (Steps + 1)) / Steps - 1.0));
+}
+
+// Makes the part's particles or trails once, `age` seconds after its start and `t` of the way through its life.
+void MakeOnce(const Instance& instance, double age, double t)
 {
     const VisualPart& part = *instance.resolved->part;
-    vec3_t position;
-    PartPosition(instance, 0.0, position);
-    vec3_t angle{static_cast<float>(part.angle[0]), static_cast<float>(part.angle[1]),
-                 static_cast<float>(part.angle[2]) + instance.facing};
+    vec3_t place;
+    PartPosition(instance, age, t, place);
+    const float facing = instance.facing + static_cast<float>(part.orbit * age);
+    const float scale = static_cast<float>(Lerp(part.scale, t));
     vec3_t light{static_cast<float>(part.color[0]), static_cast<float>(part.color[1]),
                  static_cast<float>(part.color[2])};
     for (int i = 0; i < part.count; ++i)
     {
-        CreateParticle(instance.resolved->type, position, angle, light, part.subType, static_cast<float>(part.scale.from));
+        vec3_t position;
+        vec3_t angle;
+        for (int axis = 0; axis < 3; ++axis)
+        {
+            position[axis] = place[axis] + RandomWithin(part.spread[axis]);
+            angle[axis] = static_cast<float>(part.angle[axis]) + RandomWithin(part.angleSpread[axis]);
+        }
+        angle[2] += facing;
+        if (part.kind == VisualPartKind::Trail)
+        {
+            CreateJoint(instance.resolved->type, position, position, angle, part.subType, nullptr, scale, -1, 0, 0, -1,
+                        light);
+        }
+        else
+        {
+            CreateParticle(instance.resolved->type, position, angle, light, part.subType, scale);
+        }
     }
+}
+
+// Makes the particles or trails due by now; false once the part has made its last.
+bool MakeDue(Instance& instance, double now)
+{
+    const VisualPart& part = *instance.resolved->part;
+    if (part.rate <= 0.0)
+    {
+        MakeOnce(instance, 0.0, 0.0);
+        return false;
+    }
+    const double wait = MillisecondsPerSecond / part.rate;
+    while (instance.nextMake < now - LongestCatchUp)
+    {
+        instance.nextMake += wait;
+    }
+    for (; instance.nextMake <= now && instance.nextMake < instance.end; instance.nextMake += wait)
+    {
+        const double age = instance.nextMake - instance.start;
+        MakeOnce(instance, age / MillisecondsPerSecond, age / (instance.end - instance.start));
+    }
+    return instance.nextMake < instance.end;
 }
 
 // Plays the part's sound at the character it stands at, or for everyone when that character is gone.
@@ -388,10 +444,9 @@ bool MoveInstance(Instance& instance, double now)
     }
     const VisualPart& part = *instance.resolved->part;
     AnchorPosition(instance);
-    if (part.kind == VisualPartKind::Particle)
+    if (part.kind == VisualPartKind::Particle || part.kind == VisualPartKind::Trail)
     {
-        FireParticles(instance);
-        return false;
+        return MakeDue(instance, now);
     }
     if (part.kind == VisualPartKind::Sound)
     {
@@ -405,7 +460,7 @@ bool MoveInstance(Instance& instance, double now)
     const double age = (now - instance.start) / MillisecondsPerSecond;
     const double t = std::clamp((now - instance.start) / (instance.end - instance.start), 0.0, 1.0);
     vec3_t position;
-    PartPosition(instance, t, position);
+    PartPosition(instance, age, t, position);
     if (part.kind == VisualPartKind::Model)
     {
         MoveModel(instance, age, t, position);
@@ -507,6 +562,7 @@ void StartVisual(int visual, const Scene& scene, double delay)
         instance->facing = facing;
         instance->start = now + (delay + part.delay) * MillisecondsPerSecond;
         instance->end = instance->start + part.duration * MillisecondsPerSecond;
+        instance->nextMake = instance->start;
         instance->object.Live = false;
         instance->pictureReady = false;
         PickAnchor(part, scene, *instance);

@@ -2958,7 +2958,9 @@ spawn	Render/Models/ZzzBMD.cpp	BMD::SpawnMeshEffects	MODEL_STONE_COFFIN	CreateEf
 spawn	Render/Models/ZzzBMD.cpp	BMD::SpawnMeshEffects	MODEL_STONE_COFFIN	CreateEffect(MODEL_STONE_COFFIN + Random::Rand() % 2)	1	native
 spawn	Render/Models/ZzzBMD.cpp	BMD::SpawnMeshEffects	MODEL_STONE_COFFIN	CreateEffect(MODEL_STONE_COFFIN)	1	native
 spawn	Render/Models/ZzzBMD.cpp	BMD::SpawnMeshEffects	MODEL_WALL_PART1	CreateEffect(MODEL_WALL_PART1 + Random::Rand() % 2)	1	native
-spawn	Render/SkillVisuals/SkillVisuals.cpp	FireParticles	-	CreateParticle(instance.resolved->type)	1	native
+spawn	Render/SkillVisuals/SkillVisuals.cpp	FireParticles	-	CreateParticle(instance.resolved->type)	1	removed:now in MakeOnce, which makes trails too
+spawn	Render/SkillVisuals/SkillVisuals.cpp	MakeOnce	-	CreateJoint(instance.resolved->type)	1	native
+spawn	Render/SkillVisuals/SkillVisuals.cpp	MakeOnce	-	CreateParticle(instance.resolved->type)	1	native
 spawn	Render/SkillVisuals/SkillVisuals.cpp	Render	-	CreateSprite(instance.resolved->type)	1	native
 spawn	Render/Terrain/ZzzLodTerrain.cpp	UpdateTerrainWaterSpots	-	CreateParticle(BITMAP_SPOT_WATER)	1	native
 spawn	Scenes/CharacterScene.cpp	UpdateSelectedCharacterEffects	-	CreateParticleFpsChecked(BITMAP_EFFECT)	1	native
