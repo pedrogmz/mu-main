@@ -18,7 +18,8 @@
 //         {"model": "glWrathRing", "follow": true, "duration": 1.2, "offset": [0, 0, 80], "spin": [0, 0, 240],
 //          "scale": [0.6, 1.4], "alpha": [1, 0], "color": [1, 0.4, 0.2], "glow": true},
 //         {"ground": "glBrecheRing", "scale": 7.5, "alpha": [1, 0]},
-//         {"particle": "spark2", "count": 12} ] } ] }
+//         {"particle": "spark2", "count": 12},
+//         {"sound": "SOUND_GROWLANCER_WRATH", "delay": 0.3} ] } ] }
 //
 // See docs/skill-data.md "Skill visuals" for the fields.
 namespace Data::Skills

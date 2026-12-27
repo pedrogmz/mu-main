@@ -2,6 +2,9 @@
 
 #include "SkillVisuals.h"
 
+#include "Audio/DSPlaySound.h"
+#include "Audio/SoundIds.h"
+#include "Audio/SoundPlaces.h"
 #include "Core/Utilities/Log/MuLogger.h"
 #include "Data/DataHandler/LoadData.h"
 #include "Data/GameData/Common/DataPaths.h"
@@ -44,7 +47,7 @@ constexpr float TileCenter = 0.5f;
 // What the loader names a missing texture.
 constexpr GLuint NoTexture = BITMAP_UNKNOWN;
 
-// A part with what it draws found: a model slot, a texture or sprite type, or a particle type.
+// A part with what it draws found: a model slot, a texture or sprite type, a particle type, or a sound.
 struct ResolvedPart
 {
     const VisualPart* part = nullptr;
@@ -146,7 +149,19 @@ std::vector<int> LoadTextures(const std::vector<VisualAsset>& textures)
     return indices;
 }
 
-// The number a part draws: its model slot, texture or sprite type, or particle type; -1 when it has none.
+// The sound of a part, loaded; -1 for a name that is no sound.
+int LoadSound(const std::string& name)
+{
+    const std::optional<ESound> sound = Audio::SoundIds::Find(name);
+    if (!sound)
+    {
+        return -1;
+    }
+    LoadGameSound(*sound);
+    return static_cast<int>(*sound);
+}
+
+// The number a part draws: its model slot, texture or sprite type, particle type or sound; -1 when it has none.
 int ResolveType(const VisualPart& part, const Data::Skills::SkillVisualsData& data, const std::vector<int>& modelSlots,
                 const std::vector<int>& textureIndices)
 {
@@ -167,6 +182,8 @@ int ResolveType(const VisualPart& part, const Data::Skills::SkillVisualsData& da
         const std::optional<size_t> texture = indexOf(data.textures);
         return texture ? textureIndices[*texture] : -1;
     }
+    case VisualPartKind::Sound:
+        return LoadSound(part.asset);
     case VisualPartKind::Sprite:
     {
         if (const std::optional<size_t> texture = indexOf(data.textures))
@@ -287,6 +304,22 @@ void FireParticles(const Instance& instance)
     }
 }
 
+// Plays the part's sound at the character it stands at, or for everyone when that character is gone.
+void PlaySoundPart(Instance& instance)
+{
+    CHARACTER* character = instance.anchor;
+    if (character != nullptr && (!character->Object.Live || character->Key != instance.anchorKey))
+    {
+        character = nullptr;
+    }
+    std::optional<Audio::ScopedSoundPlace> place;
+    if (character != nullptr)
+    {
+        Audio::PlaceCharacter(place, *character);
+    }
+    PlayBuffer(static_cast<ESound>(instance.resolved->type), character != nullptr ? &character->Object : nullptr);
+}
+
 void MoveModel(Instance& instance, double age, double t, const vec3_t position)
 {
     const VisualPart& part = *instance.resolved->part;
@@ -349,6 +382,11 @@ bool MoveInstance(Instance& instance, double now)
     if (part.kind == VisualPartKind::Particle)
     {
         FireParticles(instance);
+        return false;
+    }
+    if (part.kind == VisualPartKind::Sound)
+    {
+        PlaySoundPart(instance);
         return false;
     }
     if (now >= instance.end)

@@ -5,7 +5,8 @@
 #include <vector>
 
 // The visuals of the skills (Data/Skills/SkillVisuals.json, docs/skill-data.md "Skill visuals"): what a cast shows,
-// as a list of parts that each draw a model, a sprite, a picture on the ground or a burst of particles for a while. A skill names its visual in Skills.json (castVisual).
+// as a list of parts that each draw a model, a sprite, a picture on the ground or a burst of particles for a while, or
+// play a sound. A skill names its visual in Skills.json (castVisual).
 namespace Data::Skills
 {
 // What a part draws.
@@ -20,6 +21,8 @@ enum class VisualPartKind
     Particle,
     // A texture of the file's "textures", drawn every frame flat on the ground, over its slopes.
     Ground,
+    // A sound, by its SOUND_ name, played once when the part starts.
+    Sound,
 };
 
 // Where a part stands.
@@ -54,7 +57,7 @@ struct VisualAsset
 struct VisualPart
 {
     VisualPartKind kind = VisualPartKind::Model;
-    // The model, texture, sprite or particle type the part draws.
+    // The model, texture, sprite or particle type the part draws, or the sound it plays.
     std::string asset;
     VisualAnchor anchor = VisualAnchor::Caster;
     // Whether it moves with its character; else it stays where it started.
@@ -62,7 +65,7 @@ struct VisualPart
     // Whether it goes from the caster to the target over its duration, following the target (a projectile); only for
     // a part at the caster.
     bool travel = false;
-    // Seconds after the cast when it starts, and how many it lives (a particle part has no life of its own).
+    // Seconds after the cast when it starts, and how many it lives (a particle or sound part has no life of its own).
     double delay = 0.0;
     double duration = 1.0;
     // Where it stands from its anchor, turned with the caster's facing: right, forward, up.

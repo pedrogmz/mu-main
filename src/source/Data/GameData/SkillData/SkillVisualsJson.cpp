@@ -2,6 +2,7 @@
 
 #include "SkillVisualsJson.h"
 
+#include "Audio/SoundIds.h"
 #include "Data/GameData/ItemData/ItemJsonCommon.h"
 #include "Data/GameData/ItemData/ItemModelJsonValues.h"
 
@@ -32,6 +33,7 @@ constexpr const char* Model = "model";
 constexpr const char* Sprite = "sprite";
 constexpr const char* Particle = "particle";
 constexpr const char* Ground = "ground";
+constexpr const char* Sound = "sound";
 constexpr const char* At = "at";
 constexpr const char* Follow = "follow";
 constexpr const char* Travel = "travel";
@@ -200,6 +202,12 @@ private:
         return ok;
     }
 
+    // Whether the part's name is one of its kind: a sound's is a SOUND_ id, any other letters and digits.
+    static bool IsAssetName(VisualPartKind kind, const std::string& name)
+    {
+        return kind == VisualPartKind::Sound ? Audio::SoundIds::Find(name).has_value() : Items::Json::IsName(name);
+    }
+
     // A name of the file's own lists that the part needs, a model's or a ground texture's, must be in its list.
     bool CheckListed(const char* key, const std::string& field, const std::vector<VisualAsset>& assets,
                      const VisualPart& part) const
@@ -213,15 +221,16 @@ private:
         return false;
     }
 
-    // The one key of model, sprite, particle and ground the part has.
+    // The one key of model, sprite, particle, ground and sound the part has.
     bool ReadKind(const OrderedJson& json, const std::string& field, const SkillVisualsData& data,
                   VisualPart& part) const
     {
-        constexpr std::array<std::pair<const char*, VisualPartKind>, 4> kinds{{
+        constexpr std::array<std::pair<const char*, VisualPartKind>, 5> kinds{{
             {Keys::Model, VisualPartKind::Model},
             {Keys::Sprite, VisualPartKind::Sprite},
             {Keys::Particle, VisualPartKind::Particle},
             {Keys::Ground, VisualPartKind::Ground},
+            {Keys::Sound, VisualPartKind::Sound},
         }};
         int found = 0;
         for (const auto& [key, kind] : kinds)
@@ -232,9 +241,10 @@ private:
                 continue;
             }
             ++found;
-            if (!value->is_string() || !Items::Json::IsName(value->get_ref<const std::string&>()))
+            if (!value->is_string() || !IsAssetName(kind, value->get_ref<const std::string&>()))
             {
-                Fatal(field + "." + key, "must be a name of letters and digits");
+                Fatal(field + "." + key, kind == VisualPartKind::Sound ? "must be the name of a sound, a SOUND_ id"
+                                                                       : "must be a name of letters and digits");
                 return false;
             }
             part.kind = kind;
@@ -242,7 +252,7 @@ private:
         }
         if (found != 1)
         {
-            Fatal(field, "must have one of model, sprite, particle and ground");
+            Fatal(field, "must have one of model, sprite, particle, ground and sound");
             return false;
         }
         if (part.kind == VisualPartKind::Model)
@@ -426,10 +436,10 @@ private:
         ok = ReadWhole(json, Keys::Count, field, 1, MaxParticleCount, part.count) && ok;
         ok = ReadWhole(json, Keys::SubType, field, 0, MaxSubType, part.subType) && ok;
         WarnAboutUnknownKeys(json, field,
-                             {Keys::Model, Keys::Sprite, Keys::Particle, Keys::Ground, Keys::At, Keys::Follow,
-                              Keys::Travel, Keys::Delay, Keys::Duration, Keys::Offset, Keys::Angle, Keys::Spin,
-                              Keys::Scale, Keys::Alpha, Keys::Color, Keys::Glow, Keys::AnimationSpeed, Keys::Count,
-                              Keys::SubType});
+                             {Keys::Model,  Keys::Sprite, Keys::Particle,       Keys::Ground, Keys::Sound,
+                              Keys::At,     Keys::Follow, Keys::Travel,         Keys::Delay,  Keys::Duration,
+                              Keys::Offset, Keys::Angle,  Keys::Spin,           Keys::Scale,  Keys::Alpha,
+                              Keys::Color,  Keys::Glow,   Keys::AnimationSpeed, Keys::Count,  Keys::SubType});
         return ok;
     }
 
@@ -447,6 +457,8 @@ const char* KindKey(VisualPartKind kind)
         return Keys::Particle;
     case VisualPartKind::Ground:
         return Keys::Ground;
+    case VisualPartKind::Sound:
+        return Keys::Sound;
     case VisualPartKind::Model:
     default:
         return Keys::Model;

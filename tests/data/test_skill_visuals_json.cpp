@@ -122,23 +122,32 @@ TEST_CASE("SkillVisuals.json: what it writes reads back the same, with the defau
     CHECK(Data::Skills::WriteSkillVisualsJson(again.data) == text);
 }
 
-TEST_CASE("SkillVisuals.json: a ground part draws a texture of the file [data][skills]")
+TEST_CASE("SkillVisuals.json: a ground part draws a texture of the file and a sound part plays a sound [data][skills]")
 {
-    const ReadResult result = ReadParts(R"({"ground": "floor", "follow": true, "scale": [2, 7.5], "alpha": [1, 0]})");
+    const ReadResult result = ReadParts(R"({"ground": "floor", "follow": true, "scale": [2, 7.5], "alpha": [1, 0]},
+           {"sound": "SOUND_GROWLANCER_SPIN_STEP_HIT", "at": "target", "delay": 0.3})");
     REQUIRE(result.issues.empty());
     const std::vector<VisualPart>& parts = result.data.visuals.front().parts;
-    REQUIRE(parts.size() == 1);
+    REQUIRE(parts.size() == 2);
     CHECK(parts[0].kind == VisualPartKind::Ground);
     CHECK(parts[0].asset == "floor");
     CHECK(parts[0].scale.to == doctest::Approx(7.5));
+    CHECK(parts[1].kind == VisualPartKind::Sound);
+    CHECK(parts[1].asset == "SOUND_GROWLANCER_SPIN_STEP_HIT");
+    CHECK(parts[1].delay == doctest::Approx(0.3));
 
     const std::string text = Data::Skills::WriteSkillVisualsJson(result.data);
     CHECK(text.find(R"({"ground": "floor", "follow": true, "scale": [2, 7.5], "alpha": [1, 0]})") != std::string::npos);
+    CHECK(text.find(R"({"sound": "SOUND_GROWLANCER_SPIN_STEP_HIT", "at": "target", "delay": 0.3})") !=
+          std::string::npos);
     CHECK(Read(text).data == result.data);
 
-    // A ground texture must be of the file, as a model is.
+    // A ground texture must be of the file, as a model is; a sound must be a SOUND_ id.
     CHECK(FatalField(ReadParts(R"({"ground": "flare"})").issues) == "visuals[0].parts[0].ground");
     CHECK(FatalField(ReadParts(R"({"ground": "ring"})").issues) == "visuals[0].parts[0].ground");
+    CHECK(FatalField(ReadParts(R"({"sound": "SOUND_NOTHING"})").issues) == "visuals[0].parts[0].sound");
+    CHECK(FatalField(ReadParts(R"({"sound": "SOUND_GROWLANCER_WRATH", "ground": "floor"})").issues) ==
+          "visuals[0].parts[0]");
 }
 
 TEST_CASE("SkillVisuals.json: a wrong value is a fatal problem that leaves the visual out [data][skills]")
