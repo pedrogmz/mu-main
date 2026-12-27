@@ -58,6 +58,64 @@ static constexpr int SKILL_SPARK_PIN_LIGHT = 5;
 static constexpr int COMBO_RAY_LIGHT = 0;
 static constexpr int VIOLET_RAY_LIGHT = 2;
 
+// The three long streaks that curl around the caster of Shining Peak. The wide one and the tight ones turn differently.
+static constexpr int WIDE_CURL_PIN_LIGHT = 2;
+static constexpr int FIRST_TIGHT_CURL_PIN_LIGHT = 3;
+static constexpr int SECOND_TIGHT_CURL_PIN_LIGHT = 4;
+
+static bool IsCurlPinLight(int subType)
+{
+    return subType == WIDE_CURL_PIN_LIGHT || subType == FIRST_TIGHT_CURL_PIN_LIGHT ||
+           subType == SECOND_TIGHT_CURL_PIN_LIGHT;
+}
+
+// How many degrees a curling pin light turns per reference frame while it has at least `minLifeTime` left.
+struct PinLightTurn
+{
+    float minLifeTime;
+    float degrees;
+};
+static constexpr PinLightTurn WIDE_CURL[] = {{16.f, 32.f}, {10.f, -5.f}, {5.f, 2.f}};
+static constexpr PinLightTurn TIGHT_CURL[] = {{14.f, 30.f}, {5.f, -15.f}, {0.f, 3.f}};
+
+static float PinLightTurnAt(int subType, float lifeTime)
+{
+    for (const PinLightTurn& turn : subType == WIDE_CURL_PIN_LIGHT ? WIDE_CURL : TIGHT_CURL)
+    {
+        if (lifeTime >= turn.minLifeTime)
+        {
+            return turn.degrees;
+        }
+    }
+    return 0.f;
+}
+
+// A curling pin light starts dark, aimed back and up.
+static void StartCurlPinLight(JOINT* o)
+{
+    constexpr float StartPitch = -135.f;
+    o->Velocity = 60.f;
+    o->LifeTime = 20;
+    o->MaxTails = 18;
+    o->m_byReverseUV = 3;
+    o->Angle[0] += StartPitch;
+    Vector(0.f, 0.f, 0.f, o->Light);
+}
+
+// Lights the streak up once it has made its first turn, then fades and bends it.
+static void MoveCurlPinLight(JOINT* o)
+{
+    constexpr float LitLifeTime = 16.f;
+    constexpr float Fade = 0.88f;
+    if (!o->Collision && o->LifeTime <= LitLifeTime)
+    {
+        o->Collision = true;
+        Vector(0.6f, 0.6f, 1.f, o->Light);
+    }
+    VectorScale(o->Light, powf(Fade, FPS_ANIMATION_FACTOR), o->Light);
+    o->Angle[0] += PinLightTurnAt(o->SubType, o->LifeTime) * FPS_ANIMATION_FACTOR;
+}
+
 // The light streaks of Circle Shield: each starts a way off, on the side its angle points away from, and speeds up
 // towards the point it was made for.
 static constexpr int CONVERGING_FORCE_PILLAR = 2;
@@ -2812,6 +2870,11 @@ void CreateJoint(int Type, vec3_t Position, vec3_t TargetPosition, vec3_t Angle,
                     o->Velocity = static_cast<float>(Random::Rand() % 20 + 6);
                     o->LifeTime = Random::Rand() % 8 + 8;
                     o->MaxTails = 15;
+                    break;
+                }
+                if (IsCurlPinLight(o->SubType))
+                {
+                    StartCurlPinLight(o);
                     break;
                 }
                 o->Velocity = (float)(Random::Rand() % 60 + 15);
@@ -6979,6 +7042,11 @@ static void MoveJoint(JOINT* o, int iIndex)
     {
         if (o->SubType == SKILL_SPARK_PIN_LIGHT)
         {
+            break;
+        }
+        if (IsCurlPinLight(o->SubType))
+        {
+            MoveCurlPinLight(o);
             break;
         }
         o->Velocity += FPS_ANIMATION_FACTOR * 0.1f;
