@@ -164,3 +164,6 @@ body {
 .chat-stack {
 	bottom: calc(20px * var(--hud-scale));
 }
+
+/* The cash shop stands clear of the screen's edge and of the HUD. */
+.panel-stage .slot[data-window="in_game_shop"] { margin-top: 6dp; }

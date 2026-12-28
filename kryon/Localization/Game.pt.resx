@@ -22,4 +22,7 @@
   <data name="You do not have enough W Coin or points." xml:space="preserve">
     <value>Você não tem Kryon Coin ou pontos suficientes.</value>
   </data>
+  <data name="CashShopCoinShort" xml:space="preserve">
+    <value>KC</value>
+  </data>
 </root>

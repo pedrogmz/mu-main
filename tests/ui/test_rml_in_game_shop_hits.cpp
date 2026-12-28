@@ -85,3 +85,35 @@ TEST_CASE("every cash shop button takes the clicks over its whole box once the s
         document->Close();
     }
 }
+
+TEST_CASE("every button of Kryon's cash shop takes the clicks over its whole box [ui][styling]")
+{
+    UI::Tests::RmlLayoutFixture fixture;
+    fixture.Configure({1024, 768}, 100);
+    Rml::ElementDocument* document = fixture.Load("kryon", "in_game_shop");
+    Repeat(document, ".ks-coin", 2);
+    Repeat(document, ".ks-category", 7);
+    Repeat(document, ".ks-card", 9);
+    Repeat(document, ".ks-option", 3);
+    document->GetElementById("panel")->SetClass("slot-placed", true);
+
+    for (const bool storageOpen : {false, true})
+    {
+        CAPTURE(storageOpen);
+        document->GetElementById("igs_shop")->SetClass("closed", storageOpen);
+        document->GetElementById("igs_storage")->SetClass("closed", !storageOpen);
+        fixture.Refresh();
+
+        Rml::ElementList buttons;
+        const char* view = storageOpen ? "#igs_top .ks-tab, #igs_storage .ks-tab, .ks-use, .ks-page, #btn_close"
+                                       : ".ks-coin, .ks-category, .ks-card, .ks-option, #igs_buy, #igs_send_gift";
+        document->QuerySelectorAll(buttons, view);
+        REQUIRE(buttons.size() >= 8);
+        for (Rml::Element* button : buttons)
+        {
+            CAPTURE(button->GetAddress(false, false));
+            CHECK(RowsTakenFromButton(fixture.context, button) == "");
+        }
+    }
+    document->Close();
+}

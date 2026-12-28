@@ -72,5 +72,8 @@ void SetCashShopStoragePage(int totalItems, int pageItems, int totalPages, int p
 void AddCashShopStorageItem(const CashShopStorageItem& item);
 void RefreshCashShopStorage();
 void ReloadCashShopZones();
+// The server's answer to a purchase. Returns whether the shop shows a finished one itself, without a
+// message box.
+bool ShowCashShopPurchaseResult(bool bought);
 void SetCashShopBanner(std::wstring_view fileName, std::wstring_view url);
 }

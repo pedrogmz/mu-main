@@ -524,6 +524,14 @@ by `var(--text-scale, 1)`, so the text size setting (`[UI] TextScalePercent`) re
   characters (`slots`, with an empty row for each free slot) and its `char_make.rml` takes that
   document's place, so it needs no `#preview`; a locked class can be selected there and shows what it
   requires, or that the server has closed it (`jobs[].requirement`). Both use `scene-stage-scale` ([layout-and-scaling.md](layout-and-scaling.md)). `kryon` sets it.
+- **`CashShopCatalog`** gives the cash shop's document the whole catalog (`catalog`,
+  `GameShop/ShopCatalogView.h`): each coin with its balance, the coin's categories, every package of the
+  picked one, and the picked package's description, options and price. The document buys and sends gifts
+  through `igs_catalog_buy` and `igs_catalog_gift`, without the original's purchase dialogs: a purchase is
+  sent at once, a second one waits for its answer, and a finished one shows in `catalog.message`. C++ draws
+  the items into `#igs_items` (over the `.igs-package-item` boxes), `#igs_detail_item` and
+  `#igs_storage_items` (over the `.igs-storage-item` boxes). `kryon` sets it; the other themes keep
+  `in_game_shop.rml`'s pages.
 - **RmlUi renders last in the frame**, so native content that must sit *in* a window's stacking
   goes into a `UI::RmlBridge::RenderTarget` the document shows: live 3D and a window's remaining
   native 2D alike, so every document is in the one RmlUi context.

@@ -5,6 +5,9 @@
 #ifdef PBG_ADD_INGAMESHOP_UI_ITEMSHOP
 #include "App/Platform/Windows/iexplorer.h"
 #include "UI/Core/WindowSystem.h"
+#include "Render/Items/ScopedItemDrawScale.h"
+#include "UI/Inventory/ItemFrame.h"
+#include "UI/Inventory/ItemGridGeometry.h"
 #include "UI/RmlBridge/RmlElementBox.h"
 #include "UI/RmlBridge/RmlPointer.h"
 #include "InGameShop.h"
@@ -12,6 +15,8 @@
 #include "MsgBoxIGSBuySelectItem.h"
 #include "MsgBoxIGSStorageItemInfo.h"
 #include "MsgBoxIGSGiftStorageItemInfo.h"
+#include "MsgBoxIGSSendGift.h"
+#include "GameShop/ShopCatalogLoader.h"
 #include "World/MapInfra/MapManager.h"
 #include "Audio/DSPlaySound.h"
 #include "UI/Core/WindowCommon.h"
@@ -20,6 +25,7 @@
 #include "UI/RmlBridge/RmlSyncField.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlNativeTextSize.h"
+#include "UI/RmlBridge/RmlTheme.h"
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Event.h>
 
@@ -36,6 +42,13 @@ using namespace mu::ui::window;
 
 namespace
 {
+// The camera the pages always drew their items with, in degrees, and the item camera's own, which draws an
+// item at its own size.
+constexpr float kPageFieldOfView = 2.f;
+constexpr float kCatalogFieldOfView = 1.f;
+// What AddStorageItem() leaves in a row without an item.
+constexpr std::uint16_t kNoItemCode = 0xFFFF;
+
 Rml::String Narrow(const wchar_t* text)
 {
     return StringUtils::WideToNarrow(text ? text : L"");
@@ -60,6 +73,39 @@ std::string BannerSource(const wchar_t* path)
     if (folder == std::wstring::npos)
         return {};
     return "/Data" + StringUtils::WideToNarrow(generic.substr(folder).c_str());
+}
+
+// Draws an item to fill a box of window pixels.
+void RenderFramedItem(const Rml::Vector2f& offset, const Rml::Vector2f& size, int item)
+{
+    const ITEM_ATTRIBUTE& attribute = ItemAttribute[item];
+    const float cellPixels =
+        UI::Items::GridGeometry::DefaultPitch * static_cast<float>(WindowHeight) / REFERENCE_HEIGHT;
+    const UI::Items::ItemFrame frame =
+        UI::Items::FrameItem(offset.x, offset.y, size.x, size.y, attribute.Width, attribute.Height, cellPixels);
+    const Render::Items::ScopedItemDrawScale drawScale(frame.drawScale);
+    RenderItem3D(frame.x, frame.y, frame.width, frame.height, item, 0, 0, 0, false);
+}
+
+// Draws an item in each `selector` box of the document that shows inside a view, both in window
+// pixels. `itemCode` gets the box's index and returns the item, or -1 for none.
+template <typename ItemCode>
+void RenderItemsInView(Rml::ElementDocument& document, const char* selector, const Rml::Vector2f& viewOffset,
+                       const Rml::Vector2f& viewSize, const ItemCode& itemCode)
+{
+    Rml::ElementList boxes;
+    document.QuerySelectorAll(boxes, selector);
+    for (int i = 0; i < static_cast<int>(boxes.size()); ++i)
+    {
+        Rml::Vector2f offset;
+        Rml::Vector2f size;
+        if (!UI::RmlBridge::DrawnBox(*boxes[i], Rml::BoxArea::Border, offset, size) ||
+            offset.y + size.y < viewOffset.y || offset.y > viewOffset.y + viewSize.y)
+            continue;
+        const int item = itemCode(i);
+        if (item >= 0)
+            RenderFramedItem(offset, size, item);
+    }
 }
 } // namespace
 
@@ -90,6 +136,8 @@ void CInGameShop::Init()
 void CInGameShop::Release()
 {
     m_ItemTarget.Disable();
+    m_DetailTarget.Disable();
+    m_StorageTarget.Disable();
     m_RmlView.Release();
 
     ReleaseBanner();
@@ -110,7 +158,8 @@ bool CInGameShop::Create(CManager* pNewUIMng)
 
     m_pNewUIMng = pNewUIMng;
     m_pNewUIMng->AddUIObj(mu::ui::window::INTERFACE_INGAMESHOP, this);
-    m_ItemTarget.SetFieldOfView(2.f);
+    m_DetailTarget.SetFieldOfView(kCatalogFieldOfView);
+    m_StorageTarget.SetFieldOfView(kCatalogFieldOfView);
     m_RmlView.Ensure();
     Show(false);
 
@@ -164,6 +213,7 @@ void CInGameShop::BindRmlModel(Rml::DataModelConstructor& c, InGameShopRmlModel&
     c.Bind("banner_linked", &model.bannerLinked);
     c.Bind("script_version", &model.scriptVersion);
     c.Bind("banner_version", &model.bannerVersion);
+    GameShop::BindShopCatalogModel(c, model.catalog);
 
     const auto queue = [this](std::function<void()> action) { m_PendingActions.push_back(std::move(action)); };
     const auto indexed = [queue](void (CInGameShop::*method)(int), CInGameShop* self)
@@ -178,6 +228,15 @@ void CInGameShop::BindRmlModel(Rml::DataModelConstructor& c, InGameShopRmlModel&
     c.BindEventCallback("igs_category", indexed(&CInGameShop::SelectCategory, this));
     c.BindEventCallback("igs_storage_tab", indexed(&CInGameShop::SelectStorageBox, this));
     c.BindEventCallback("igs_buy", indexed(&CInGameShop::BuyPackage, this));
+    c.BindEventCallback("igs_catalog_zone", indexed(&CInGameShop::SelectCatalogZone, this));
+    c.BindEventCallback("igs_catalog_category", indexed(&CInGameShop::SelectCatalogCategory, this));
+    c.BindEventCallback("igs_catalog_package", indexed(&CInGameShop::SelectCatalogPackage, this));
+    c.BindEventCallback("igs_catalog_option", indexed(&CInGameShop::SelectCatalogOption, this));
+    c.BindEventCallback("igs_catalog_storage", indexed(&CInGameShop::ShowCatalogStorage, this));
+    c.BindEventCallback("igs_catalog_buy", [this, queue](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        { queue([this] { BuyFromCatalog(); }); });
+    c.BindEventCallback("igs_catalog_gift", [this, queue](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        { queue([this] { GiftFromCatalog(); }); });
     c.BindEventCallback("igs_page",
                         [queue](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
                         {
@@ -224,8 +283,18 @@ void CInGameShop::BindRmlModel(Rml::DataModelConstructor& c, InGameShopRmlModel&
                                         SocketClient->ToGameServer()->SendCashShopPointInfoRequest();
                                 });
                         });
-    c.BindEventCallback("igs_use", [this, queue](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
-                        { queue([this] { UseStorageItem(); }); });
+    // The picked row's item, or that of the row given.
+    c.BindEventCallback("igs_use",
+                        [this, queue](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
+                        {
+                            if (args.size() == 1)
+                            {
+                                if (!m_StorageItems.SelectRow(args[0].Get<int>(-1)))
+                                    return;
+                                m_StorageRowsDirty = true;
+                            }
+                            queue([this] { UseStorageItem(); });
+                        });
     c.BindEventCallback("igs_close", [this, queue](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         { queue([this] { Close(); }); });
     c.BindEventCallback("igs_banner",
@@ -248,7 +317,7 @@ void CInGameShop::BindRmlModel(Rml::DataModelConstructor& c, InGameShopRmlModel&
 
 void CInGameShop::SyncRmlModel()
 {
-    m_ItemTarget.Sync(m_RmlView.Document() ? m_RmlView.Document()->GetElementById("igs_items") : nullptr, IsVisible());
+    SyncItemTargets();
     if (!m_RmlView.Document())
         return;
     UI::RmlBridge::SyncDocumentVisibility(m_RmlView.Document(), IsVisible());
@@ -256,6 +325,7 @@ void CInGameShop::SyncRmlModel()
         return;
     auto& binder = m_RmlView.Binder();
     UI::RmlBridge::SyncNativeTextSize(binder);
+    SyncCatalog();
 
     SyncField(binder, &InGameShopRmlModel::characterName, "character_name", Narrow(Hero->ID));
 
@@ -335,6 +405,44 @@ void CInGameShop::SyncRmlModel()
 #endif // FOR_WORK
 }
 
+void CInGameShop::SyncItemTargets()
+{
+    Rml::ElementDocument* document = m_RmlView.Document();
+    const auto element = [document](const char* id) { return document ? document->GetElementById(id) : nullptr; };
+    const bool storageOpen = m_CatalogLoaded && m_CatalogStatus.storageOpen;
+    m_ItemTarget.SetFieldOfView(m_CatalogLoaded ? kCatalogFieldOfView : kPageFieldOfView);
+    m_ItemTarget.Sync(element("igs_items"), IsVisible() && !storageOpen);
+    m_DetailTarget.Sync(element("igs_detail_item"), IsVisible() && !storageOpen);
+    m_StorageTarget.Sync(element("igs_storage_items"), IsVisible() && storageOpen);
+}
+
+// Loads the catalog the first time a theme that shows it needs it, and rebuilds what the document
+// reads only when the selection or the status changed.
+void CInGameShop::SyncCatalog()
+{
+    const bool wanted = UI::RmlBridge::ThemeHasCashShopCatalog();
+    if (wanted && !m_CatalogLoaded)
+    {
+        m_Catalog.Load(GameShop::LoadShopCatalog(*g_InGameShopSystem));
+        m_CatalogDirty = true;
+    }
+    m_CatalogLoaded = wanted;
+    if (!wanted)
+        return;
+
+    GameShop::ShopCatalogStatus status = m_CatalogStatus;
+    status.balances = {g_InGameShopSystem->GetCashCreditCard(), g_InGameShopSystem->GetCashPrepaid(),
+                       g_InGameShopSystem->GetTotalMileage()};
+    status.storedItems = m_iStoredItems;
+    status.buying = m_PurchaseWait.IsWaiting(GameShop::PurchaseWait::Clock::now());
+    if (!m_CatalogDirty && status == m_CatalogStatus)
+        return;
+    m_CatalogDirty = false;
+    m_CatalogStatus = std::move(status);
+    m_RmlView.Binder().GetModel().catalog = GameShop::MakeShopCatalogModel(m_Catalog, m_CatalogStatus);
+    m_RmlView.Binder().MarkDirty("catalog");
+}
+
 void CInGameShop::SyncStorageRows()
 {
     if (!m_StorageRowsDirty)
@@ -385,6 +493,40 @@ void CInGameShop::RenderItems()
         if (UI::RmlBridge::DrawnBox(*boxes[i], Rml::BoxArea::Border, offset, size))
             RenderItem3D(offset.x, offset.y, size.x, size.y, g_InGameShopSystem->GetPackageItemCode(i), 0, 0, 0, true);
     }
+}
+
+// Into #igs_items, the catalog's visible cards.
+void CInGameShop::RenderCatalogItems(const Rml::Vector2f& offset, const Rml::Vector2f& size)
+{
+    Rml::ElementDocument* document = m_RmlView.Document();
+    if (document == nullptr)
+        return;
+    const auto& packages = m_Catalog.Packages();
+    RenderItemsInView(*document, ".igs-package-item", offset, size, [&packages](int index)
+                      { return index < static_cast<int>(packages.size()) ? packages[index]->itemCode : -1; });
+}
+
+// Into #igs_detail_item, the item the picked option gives.
+void CInGameShop::RenderDetailItem(const Rml::Vector2f& offset, const Rml::Vector2f& size)
+{
+    if (const GameShop::ShopOption* option = m_Catalog.Option())
+        RenderFramedItem(offset, size, option->itemCode);
+}
+
+// Into #igs_storage_items, the storage's visible rows. A row of coins has no item.
+void CInGameShop::RenderStorageItems(const Rml::Vector2f& offset, const Rml::Vector2f& size)
+{
+    Rml::ElementDocument* document = m_RmlView.Document();
+    if (document == nullptr)
+        return;
+    const auto& items = m_StorageItems.Items();
+    RenderItemsInView(*document, ".igs-storage-item", offset, size,
+                      [&items](int index)
+                      {
+                          if (index >= static_cast<int>(items.size()) || items[index].m_wItemCode == kNoItemCode)
+                              return -1;
+                          return static_cast<int>(items[index].m_wItemCode);
+                      });
 }
 
 bool CInGameShop::SendsRequests() const
@@ -440,6 +582,85 @@ void CInGameShop::BuyPackage(int index)
         CreateMessageBox(MSGBOX_LAYOUT_CLASS(CMsgBoxIGSBuySelectItemLayout), &pMsgBox);
         pMsgBox->Initialize(pPackage);
     }
+}
+
+void CInGameShop::SelectCatalogZone(int index)
+{
+    m_CatalogDirty |= m_Catalog.SelectZone(index);
+    ShowCatalogStorage(0);
+}
+
+void CInGameShop::SelectCatalogCategory(int index)
+{
+    if (!m_Catalog.SelectCategory(index))
+        return;
+    m_CatalogDirty = true;
+    m_CatalogStatus.boughtName.clear();
+}
+
+void CInGameShop::SelectCatalogPackage(int index)
+{
+    if (!m_Catalog.SelectPackage(index))
+        return;
+    m_CatalogDirty = true;
+    m_CatalogStatus.boughtName.clear();
+}
+
+void CInGameShop::SelectCatalogOption(int index)
+{
+    if (!m_Catalog.SelectOption(index))
+        return;
+    m_CatalogDirty = true;
+    m_CatalogStatus.boughtName.clear();
+}
+
+void CInGameShop::ShowCatalogStorage(int open)
+{
+    m_CatalogStatus.storageOpen = open != 0;
+    m_CatalogStatus.boughtName.clear();
+    m_CatalogDirty = true;
+}
+
+// Buys the picked option at once: its details and price are beside the button.
+void CInGameShop::BuyFromCatalog()
+{
+    const auto now = GameShop::PurchaseWait::Clock::now();
+    if (!SendsRequests() || m_PurchaseWait.IsWaiting(now) || !GameShop::CanBuy(m_Catalog, m_CatalogStatus))
+        return;
+    const GameShop::ShopPackage& package = *m_Catalog.Package();
+    const GameShop::ShopOption& option = *m_Catalog.Option();
+    m_PurchaseWait.Start(now);
+    m_BuyingName = package.name;
+    m_CatalogStatus.boughtName.clear();
+    m_CatalogDirty = true;
+    // The list asked for after the purchase is the open box's, and the item arrives in this one.
+    SelectStorageBox(IGS_SAFEKEEPING_LISTBOX);
+    SocketClient->ToGameServer()->SendCashShopItemBuyRequest(package.packageSeq, package.displaySeq, option.priceSeq,
+                                                             option.itemCode, package.cashType, 0);
+}
+
+void CInGameShop::GiftFromCatalog()
+{
+    const GameShop::ShopPackage* package = m_Catalog.Package();
+    const GameShop::ShopOption* option = m_Catalog.Option();
+    if (package == nullptr || option == nullptr || !package->giftable)
+        return;
+    CMsgBoxIGSSendGift* pMsgBox = nullptr;
+    CreateMessageBox(MSGBOX_LAYOUT_CLASS(CMsgBoxIGSSendGiftLayout), &pMsgBox);
+    pMsgBox->Initialize(package->packageSeq, package->displaySeq, option->priceSeq, option->itemCode, package->cashType,
+                        package->name.c_str(), GameShop::PriceText(option->price, package->cashType).c_str(),
+                        option->period.c_str());
+}
+
+bool CInGameShop::ShowPurchaseResult(bool bought)
+{
+    m_PurchaseWait.Finish();
+    m_CatalogDirty = true;
+    if (!bought || !m_CatalogLoaded || !IsVisible() || m_BuyingName.empty())
+        return false;
+    m_CatalogStatus.boughtName = std::move(m_BuyingName);
+    m_BuyingName.clear();
+    return true;
 }
 
 void CInGameShop::UseStorageItem()
@@ -592,6 +813,11 @@ void CInGameShop::OpeningProcess()
     g_InGameShopSystem->SelectCategory(0);
     InitCategoryBtn();
     g_InGameShopSystem->SetRequestEventPackge();
+    // The script may be another one than the last time.
+    m_CatalogLoaded = false;
+    m_CatalogStatus = {};
+    m_PurchaseWait.Finish();
+    m_BuyingName.clear();
 }
 
 void CInGameShop::ClosingProcess()
@@ -791,6 +1017,8 @@ void CInGameShop::InitStorage(int iTotalItemCnt, int iCurrentPageItemCnt, int iT
     m_iStorageTotalItemCnt = iTotalItemCnt;
     m_iStorageCurrentPageItemCnt = iCurrentPageItemCnt;
     m_iStorageTotalPage = iTotalPage;
+    if (m_StorageBox == IGS_SAFEKEEPING_LISTBOX)
+        m_iStoredItems = iTotalItemCnt;
 
     if (m_iStorageTotalPage > 0)
     {

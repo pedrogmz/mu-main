@@ -52,6 +52,7 @@ public:
         IGS_PRODUCT_ATT_TYPE_ITEMCODE,
         IGS_PRODUCT_ATT_TYPE_ITEMNAME,
         IGS_PRODUCT_ATT_TYPE_PRICE_SEQUENCE,
+        IGS_PRODUCT_ATT_TYPE_RATE,
     };
 
     enum IGS_ETC
@@ -110,6 +111,16 @@ public:
     double GetCashPrepaid();    // Global Prepaid Cash
 
     CShopPackage* GetDisplayPackage(int iIndex);
+
+    // The loaded script's lists; null while no script is loaded.
+    CShopCategoryList* GetCategoryList()
+    {
+        return m_pCategoryList;
+    }
+    CShopPackageList* GetPackageList()
+    {
+        return m_pPackageList;
+    }
 
     void SetIsRequestShopOpenning(bool bIsRequestShopOpenning);
     bool GetIsRequestShopOpenning();

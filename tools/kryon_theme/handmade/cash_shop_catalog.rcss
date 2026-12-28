@@ -1,0 +1,477 @@
+/* Kryon cash shop (in_game_shop.rml beside this file, which links this sheet instead of the base theme's): the coins and tabs across the top, the categories,
+   the cards and the picked package's details side by side, or the storage in their place. Lengths on #panel's
+   own children are reference px; inside #body, which cancels the panel's scale, they are reference px times
+   --root-scale, so the text is rasterised at its size on screen and grows with the panel. */
+
+#panel {
+	position: absolute;
+	transform-origin: left top;
+	width: 600px;
+	height: 404px;
+	font-family: "token(font-body)";
+	pointer-events: none;
+}
+
+/* The gold-ringed card of the Kryon windows (shared/flat_card.rcss, which only reaches the base theme's
+   stylesheets). */
+#panel {
+	background-color: token(kryon-card-bottom);
+	decorator:
+		radial-gradient(circle at 50% 0%, token(kryon-card-glow), transparent 55%),
+		linear-gradient(110deg, token(kryon-card-top) 0%, token(kryon-card-mid) 50%, token(kryon-card-bottom) 100%);
+	border-width: 1px;
+	border-color: token(kryon-card-border);
+	border-radius: token(radius-md)px;
+	box-shadow:
+		0 0 0 2px token(kryon-ring-outer),
+		0 0 0 3px token(kryon-ring-gold),
+		0 10px 28px rgba(0, 0, 0, 170),
+		inset 0 0 0 3px token(kryon-ring-inner-dark),
+		inset 0 0 0 4px token(kryon-filete);
+}
+
+/* ---- Title and close button ---- */
+
+.modern-header-rail-px {
+	left: 10px;
+	right: 10px;
+	top: 6px;
+	height: 27px;
+}
+.modern-header-title-px {
+	position: absolute;
+	white-space: nowrap;
+}
+#btn_close {
+	right: 10px;
+	top: 9px;
+	bottom: auto;
+	width: 19px;
+	height: 19px;
+}
+#btn_close .modern-icon-btn-icon-px {
+	width: 11px;
+	height: 11px;
+	margin-left: -5.5px;
+	margin-top: -5.5px;
+}
+
+/* ---- The layer everything else sits in ---- */
+
+#body {
+	position: absolute;
+	left: 10px;
+	top: 40px;
+	transform-origin: left top;
+	display: block;
+	width: calc(580px * var(--root-scale));
+	height: calc(354px * var(--root-scale));
+	font-size: calc(9px * var(--root-scale));
+	line-height: 1.2;
+	color: token(text-primary);
+	pointer-events: none;
+}
+#igs_top {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: calc(26px * var(--root-scale));
+	display: flex;
+	flex-direction: row;
+}
+#igs_shop, #igs_storage {
+	position: absolute;
+	display: block;
+	left: 0;
+	top: calc(34px * var(--root-scale));
+	width: 100%;
+	height: calc(320px * var(--root-scale));
+}
+#igs_shop.closed, #igs_storage.closed { display: none; }
+
+/* ---- Coins, tabs and categories ---- */
+
+.ks-coin, .ks-tab, .ks-category {
+	display: block;
+	box-sizing: border-box;
+	border: 1px token(kryon-tab-idle-border);
+	background-color: token(kryon-tab-idle);
+	color: token(kryon-tab-idle-text);
+	white-space: nowrap;
+	cursor: pointer;
+	pointer-events: auto;
+}
+.ks-coin:hover, .ks-tab:hover, .ks-category:hover { border-color: token(kryon-btn-border-hover); }
+.ks-coin.selected, .ks-tab.selected, .ks-category.selected {
+	decorator: linear-gradient(180deg, token(kryon-tab-top) 0%, token(kryon-tab-bottom) 100%);
+	border-color: token(kryon-tab-border);
+	color: token(kryon-tab-text);
+}
+.ks-coin {
+	flex: 0 0 auto;
+	height: calc(26px * var(--root-scale));
+	margin-right: calc(5px * var(--root-scale));
+	padding: 0 calc(9px * var(--root-scale));
+	line-height: calc(24px * var(--root-scale));
+}
+.ks-coin-name { margin-right: calc(7px * var(--root-scale)); }
+.ks-coin-balance { font-size: calc(12px * var(--root-scale)); color: token(kryon-title); }
+.ks-coin.selected .ks-coin-balance { color: token(kryon-btn-text); }
+.ks-space { display: block; flex: 1 1 0; }
+.ks-tab {
+	flex: 0 0 auto;
+	height: calc(26px * var(--root-scale));
+	margin-left: calc(4px * var(--root-scale));
+	padding: 0 calc(11px * var(--root-scale));
+	line-height: calc(24px * var(--root-scale));
+	font-size: calc(9.5px * var(--root-scale));
+}
+#igs_categories {
+	position: absolute;
+	display: block;
+	left: 0;
+	top: 0;
+	width: calc(88px * var(--root-scale));
+}
+.ks-category {
+	position: relative;
+	height: calc(24px * var(--root-scale));
+	margin-bottom: calc(3px * var(--root-scale));
+	padding: 0 calc(7px * var(--root-scale));
+	line-height: calc(22px * var(--root-scale));
+}
+.ks-category-count {
+	position: absolute;
+	right: calc(7px * var(--root-scale));
+	top: 0;
+	font-size: calc(8px * var(--root-scale));
+	color: token(kryon-label);
+}
+
+/* ---- Cards ---- */
+
+#igs_cards_box {
+	position: absolute;
+	display: block;
+	left: calc(96px * var(--root-scale));
+	top: 0;
+	width: calc(303px * var(--root-scale));
+	height: calc(320px * var(--root-scale));
+}
+#igs_cards {
+	position: absolute;
+	display: block;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+}
+#igs_cards_flow {
+	display: flex;
+	flex-direction: row;
+	flex-wrap: wrap;
+	width: calc(297px * var(--root-scale));
+}
+#igs_items, #igs_storage_items {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+.ks-card {
+	position: relative;
+	display: block;
+	flex: 0 0 auto;
+	box-sizing: border-box;
+	width: calc(94px * var(--root-scale));
+	height: calc(104px * var(--root-scale));
+	margin-right: calc(4px * var(--root-scale));
+	margin-bottom: calc(4px * var(--root-scale));
+	border: 1px token(kryon-well-border);
+	background-color: token(kryon-card-bottom);
+	cursor: pointer;
+	pointer-events: auto;
+}
+.ks-card:hover { border-color: token(kryon-btn-border-hover); }
+.ks-card.selected {
+	decorator: linear-gradient(180deg, token(kryon-tab-top) 0%, token(kryon-tab-bottom) 100%);
+	border-color: token(kryon-btn-border-hover);
+}
+.ks-card-well, .igs-package-item {
+	position: absolute;
+	display: block;
+	left: calc(5px * var(--root-scale));
+	top: calc(5px * var(--root-scale));
+	width: calc(82px * var(--root-scale));
+	height: calc(56px * var(--root-scale));
+	pointer-events: none;
+}
+.ks-card-well {
+	background-color: token(kryon-well-top);
+	decorator: radial-gradient(circle at 50% 50%, token(kryon-well-bottom), token(kryon-well-top) 75%);
+}
+.igs-package-item { top: calc(8px * var(--root-scale)); height: calc(50px * var(--root-scale)); }
+.ks-card-name {
+	position: absolute;
+	left: calc(3px * var(--root-scale));
+	top: calc(62px * var(--root-scale));
+	width: calc(86px * var(--root-scale));
+	height: calc(24px * var(--root-scale));
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	pointer-events: none;
+}
+.ks-card-name-text { display: block; text-align: center; line-height: 1.15; }
+.ks-card-price {
+	position: absolute;
+	display: block;
+	left: 0;
+	bottom: calc(4px * var(--root-scale));
+	width: 100%;
+	text-align: center;
+	font-size: calc(10px * var(--root-scale));
+	color: token(kryon-btn-text);
+	white-space: nowrap;
+	pointer-events: none;
+}
+.ks-muted { margin-right: calc(3px * var(--root-scale)); font-size: calc(8px * var(--root-scale)); color: token(kryon-label); }
+
+/* ---- The picked package ---- */
+
+#igs_detail {
+	position: absolute;
+	right: 0;
+	top: 0;
+	width: calc(173px * var(--root-scale));
+	height: calc(320px * var(--root-scale));
+	box-sizing: border-box;
+	padding: calc(7px * var(--root-scale));
+	display: flex;
+	flex-direction: column;
+	border: 1px token(kryon-well-border);
+	background-color: token(kryon-tab-idle);
+}
+.ks-detail-well {
+	position: relative;
+	display: block;
+	flex: 0 0 auto;
+	height: calc(96px * var(--root-scale));
+	background-color: token(kryon-well-top);
+	decorator: radial-gradient(circle at 50% 50%, token(kryon-well-bottom), token(kryon-well-top) 75%);
+}
+#igs_detail_item {
+	position: absolute;
+	left: calc(30px * var(--root-scale));
+	top: calc(8px * var(--root-scale));
+	width: calc(97px * var(--root-scale));
+	height: calc(80px * var(--root-scale));
+	pointer-events: none;
+}
+.ks-detail-name {
+	display: block;
+	flex: 0 0 auto;
+	margin-top: calc(6px * var(--root-scale));
+	font-size: calc(12px * var(--root-scale));
+	line-height: 1.15;
+	color: token(kryon-tab-text);
+}
+.ks-detail-text {
+	display: block;
+	flex: 1 1 0;
+	margin: calc(4px * var(--root-scale)) 0;
+	color: token(text-secondary);
+}
+.ks-detail-line { display: block; margin-bottom: calc(2px * var(--root-scale)); }
+.ks-message {
+	display: block;
+	flex: 0 0 auto;
+	margin-bottom: calc(4px * var(--root-scale));
+	padding: calc(3px * var(--root-scale)) calc(5px * var(--root-scale));
+	border: 1px rgba(140, 230, 160, 102);
+	background-color: #0a140e;
+	color: #8ce6a0;
+}
+.ks-option {
+	position: relative;
+	display: block;
+	flex: 0 0 auto;
+	box-sizing: border-box;
+	height: calc(22px * var(--root-scale));
+	margin-bottom: calc(3px * var(--root-scale));
+	padding: 0 calc(7px * var(--root-scale));
+	line-height: calc(20px * var(--root-scale));
+	border: 1px token(kryon-tab-idle-border);
+	background-color: token(kryon-tab-idle);
+	cursor: pointer;
+	pointer-events: auto;
+}
+.ks-option:hover { border-color: token(kryon-btn-border-hover); }
+.ks-option.selected {
+	decorator: linear-gradient(180deg, token(kryon-tab-top) 0%, token(kryon-tab-bottom) 100%);
+	border-color: token(kryon-ring-gold);
+}
+.ks-option-price, .ks-remaining-value {
+	position: absolute;
+	right: calc(7px * var(--root-scale));
+	top: 0;
+	font-size: calc(10px * var(--root-scale));
+	color: token(kryon-btn-text);
+}
+.ks-remaining {
+	position: relative;
+	display: block;
+	flex: 0 0 auto;
+	height: calc(20px * var(--root-scale));
+	margin-top: calc(1px * var(--root-scale));
+	padding: 0 calc(7px * var(--root-scale));
+	line-height: calc(20px * var(--root-scale));
+	color: token(kryon-label);
+}
+.ks-remaining.missing .ks-remaining-value { color: token(text-danger); }
+.ks-actions {
+	display: flex;
+	flex-direction: row;
+	flex: 0 0 auto;
+	margin-top: calc(3px * var(--root-scale));
+}
+#igs_buy { flex: 1 1 0; }
+#igs_send_gift { flex: 0 0 calc(48px * var(--root-scale)); margin-left: calc(4px * var(--root-scale)); }
+
+/* ---- Buttons ---- */
+
+.ks-btn {
+	display: block;
+	box-sizing: border-box;
+	height: calc(27px * var(--root-scale));
+	line-height: calc(25px * var(--root-scale));
+	text-align: center;
+	white-space: nowrap;
+	border: 1px token(kryon-btn-border);
+	decorator: linear-gradient(180deg, token(kryon-btn-1) 0%, token(kryon-btn-2) 48%, token(kryon-btn-3) 52%, token(kryon-btn-4) 100%);
+	color: token(kryon-btn-text);
+	cursor: pointer;
+	pointer-events: auto;
+}
+.ks-btn.quiet {
+	decorator: linear-gradient(180deg, token(kryon-card-top) 0%, token(kryon-tab-idle) 100%);
+	border-color: token(kryon-tab-border);
+}
+.ks-btn:hover {
+	border-color: token(kryon-btn-border-hover);
+	color: token(kryon-btn-text-hover);
+}
+.ks-btn:active { decorator: linear-gradient(180deg, token(kryon-btn-3) 0%, token(kryon-btn-2) 100%); }
+.ks-btn.disabled, .ks-btn.disabled:hover {
+	decorator: none;
+	background-color: token(kryon-tab-idle);
+	border-color: token(kryon-tab-idle-border);
+	color: token(text-disabled);
+	pointer-events: none;
+}
+
+/* ---- Storage ---- */
+
+#igs_storage_tabs {
+	display: flex;
+	flex-direction: row;
+	height: calc(22px * var(--root-scale));
+}
+#igs_storage_tabs .ks-tab {
+	height: calc(22px * var(--root-scale));
+	margin: 0 calc(4px * var(--root-scale)) 0 0;
+	line-height: calc(20px * var(--root-scale));
+	font-size: calc(9px * var(--root-scale));
+}
+#igs_storage_box {
+	position: absolute;
+	display: block;
+	left: 0;
+	top: calc(28px * var(--root-scale));
+	width: 100%;
+	height: calc(266px * var(--root-scale));
+}
+#igs_storage_list {
+	position: absolute;
+	display: block;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+}
+.ks-row {
+	position: relative;
+	display: block;
+	box-sizing: border-box;
+	width: calc(568px * var(--root-scale));
+	height: calc(29px * var(--root-scale));
+	border-bottom-width: 1px;
+	border-bottom-color: token(kryon-row-divider);
+}
+.ks-row-well, .igs-storage-item {
+	position: absolute;
+	display: block;
+	left: calc(3px * var(--root-scale));
+	top: calc(2px * var(--root-scale));
+	width: calc(38px * var(--root-scale));
+	height: calc(25px * var(--root-scale));
+	pointer-events: none;
+}
+.ks-row-well { background-color: token(kryon-well-top); border: 1px token(kryon-well-border); box-sizing: border-box; }
+.igs-storage-item { top: calc(3px * var(--root-scale)); height: calc(23px * var(--root-scale)); }
+.ks-row-name {
+	position: absolute;
+	left: calc(49px * var(--root-scale));
+	top: 0;
+	font-size: calc(10px * var(--root-scale));
+	line-height: calc(28px * var(--root-scale));
+	white-space: nowrap;
+}
+.ks-row-period {
+	position: absolute;
+	right: calc(90px * var(--root-scale));
+	top: 0;
+	line-height: calc(28px * var(--root-scale));
+	color: token(kryon-label);
+	white-space: nowrap;
+}
+.ks-use {
+	position: absolute;
+	right: calc(4px * var(--root-scale));
+	top: calc(4px * var(--root-scale));
+	width: calc(68px * var(--root-scale));
+	height: calc(21px * var(--root-scale));
+	line-height: calc(19px * var(--root-scale));
+}
+.ks-empty { display: block; padding: calc(12px * var(--root-scale)) calc(6px * var(--root-scale)); color: token(kryon-label); }
+#igs_storage_foot {
+	position: absolute;
+	display: block;
+	left: 0;
+	bottom: 0;
+	width: 100%;
+	height: calc(22px * var(--root-scale));
+	border-top-width: 1px;
+	border-top-color: token(kryon-divider);
+}
+.ks-foot-text {
+	position: absolute;
+	left: calc(3px * var(--root-scale));
+	top: 0;
+	line-height: calc(24px * var(--root-scale));
+	font-size: calc(8.5px * var(--root-scale));
+	color: token(kryon-label);
+	white-space: nowrap;
+}
+.ks-pages {
+	position: absolute;
+	right: calc(4px * var(--root-scale));
+	top: calc(4px * var(--root-scale));
+	display: flex;
+	flex-direction: row;
+}
+.ks-page { width: calc(20px * var(--root-scale)); height: calc(18px * var(--root-scale)); line-height: calc(16px * var(--root-scale)); }
+.ks-page-number { display: block; width: calc(50px * var(--root-scale)); text-align: center; line-height: calc(18px * var(--root-scale)); }
