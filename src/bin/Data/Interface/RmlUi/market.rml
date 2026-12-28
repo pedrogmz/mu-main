@@ -1,0 +1,91 @@
+<rml>
+<head>
+	<title>CMarketWindow</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="docked_panel_frame.rcss"/>
+	<link type="text/rcss" href="market_common.rcss"/>
+</head>
+<body>
+	<!-- The market of OpenMU (CMarketWindow), centred: the search, the kinds of items as tabs, the
+	     other filters, one page of the found items and the pages. The workspace slot places and scales #panel; everything inside is
+	     reference px; text is .sharp-text at the native size, counter-scaled out of the panel.
+	     #market_icons shows the live items over the boxes .market-pic, which name theirs with
+	     data-index; the item under a .market-tip shows its tooltip. C++ keeps the search, the
+	     received page and the requests; the market_* events queue the clicks. -->
+	<div id="panel" class="market" data-model="market">
+		<div class="frame-piece frame-top"></div>
+		<div class="frame-piece frame-left"></div>
+		<div class="frame-piece frame-right"></div>
+		<div class="frame-piece frame-bottom"></div>
+
+		<span class="sharp-text sharp-centre mk-title" data-style-font-size="bold_text_px + 'px'">{{title}}</span>
+
+		<input id="market_search" type="text" class="sharp-text text-field" maxlength="30" data-value="search_text"
+		       data-attr-placeholder="search_hint" data-style-font-size="text_px + 'px'"/>
+		<div class="mk-btn mk-order" data-event-click="market_order">
+			<span class="sharp-text sharp-centre sharp-middle mk-label" data-style-font-size="text_px + 'px'">{{order_text}}</span>
+		</div>
+		<div class="mk-btn mk-filters" data-event-click="market_filters" data-class-on="filters_open">
+			<span class="sharp-text sharp-centre sharp-middle mk-label" data-style-font-size="text_px + 'px'">{{filters_text}}</span>
+		</div>
+
+		<div class="mk-tabs">
+			<div class="mk-tab" data-for="tab : categories" data-class-on="tab.on" data-event-click="market_category(tab.index)">
+				<span class="sharp-text sharp-centre sharp-middle mk-label" data-style-font-size="text_px + 'px'">{{tab.text}}</span>
+			</div>
+		</div>
+		<div class="mk-filter-row" data-if="filters_open">
+			<div class="mk-option" data-for="option : options" data-class-on="option.on" data-event-click="market_option(option.index)">
+				<span class="sharp-text sharp-centre sharp-middle mk-label" data-style-font-size="text_px + 'px'">{{option.text}}</span>
+			</div>
+			<div class="mk-btn mk-level" data-event-click="market_level">
+				<span class="sharp-text sharp-centre sharp-middle mk-label" data-style-font-size="text_px + 'px'">{{level_text}}</span>
+			</div>
+		</div>
+
+		<div class="mk-list" data-class-short="filters_open">
+			<div class="mk-columns">
+				<span class="sharp-text mk-column-item" data-style-font-size="text_px + 'px'">{{item_column}}</span>
+				<span class="sharp-text mk-column-seller" data-style-font-size="text_px + 'px'">{{seller_column}}</span>
+				<span class="sharp-text mk-column-time" data-style-font-size="text_px + 'px'">{{time_column}}</span>
+				<span class="sharp-text sharp-right mk-column-price" data-style-font-size="text_px + 'px'">{{price_column}}</span>
+			</div>
+			<div class="mk-rows scroll-pane">
+				<div class="mk-row" data-for="row : rows">
+					<div class="market-pic market-tip mk-pic" data-attr-data-index="row.index"></div>
+					<div class="market-tip mk-item" data-attr-data-index="row.index">
+						<span class="sharp-text mk-name" data-class-alone="row.options == ''" data-style-color="row.name_color" data-style-font-size="bold_text_px + 'px'">{{row.name}}</span>
+						<span class="sharp-text mk-options" data-style-font-size="text_px + 'px'">{{row.options}}</span>
+					</div>
+					<div class="mk-seller" data-event-click="market_seller(row.index)">
+						<span class="sharp-text sharp-middle mk-seller-name" data-style-font-size="text_px + 'px'">{{row.seller}}</span>
+					</div>
+					<span class="sharp-text sharp-middle mk-time" data-style-font-size="text_px + 'px'">{{row.time}}</span>
+					<span class="sharp-text sharp-right mk-price" data-style-font-size="bold_text_px + 'px'">{{row.price}}</span>
+					<div class="mk-btn mk-row-btn" data-if="!row.own" data-event-click="market_buy(row.index)">
+						<span class="sharp-text sharp-centre sharp-middle mk-label" data-style-font-size="text_px + 'px'">{{buy_text}}</span>
+					</div>
+					<span class="sharp-text sharp-right mk-own" data-if="row.own" data-style-font-size="text_px + 'px'">{{own_text}}</span>
+				</div>
+			</div>
+			<img id="market_icons" class="mk-icons"/>
+			<span class="sharp-text sharp-centre mk-empty" data-style-font-size="text_px + 'px'">{{empty_text}}</span>
+		</div>
+
+		<div class="mk-footer">
+			<span class="sharp-text sharp-middle mk-balance" data-style-font-size="bold_text_px + 'px'">{{balance}}</span>
+			<div class="mk-btn mk-previous" data-class-locked="!has_previous" data-event-click="market_previous">
+				<span class="sharp-text sharp-centre sharp-middle mk-label" data-style-font-size="bold_text_px + 'px'">&lt;</span>
+			</div>
+			<div class="mk-page"><span class="sharp-text sharp-centre sharp-middle" data-style-font-size="text_px + 'px'">{{page_text}}</span></div>
+			<div class="mk-btn mk-next" data-class-locked="!has_next" data-event-click="market_next">
+				<span class="sharp-text sharp-centre sharp-middle mk-label" data-style-font-size="bold_text_px + 'px'">&gt;</span>
+			</div>
+		</div>
+
+		<div id="frame_corner_close" data-event-click="window_close">
+			<span class="sharp-text sharp-centre sharp-middle mk-close" data-style-font-size="bold_text_px * 1.6 + 'px'">×</span>
+		</div>
+	</div>
+</body>
+</rml>

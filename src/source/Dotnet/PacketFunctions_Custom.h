@@ -17,6 +17,8 @@
 
 #include <coreclr_delegates.h>
 
+#include "GameLogic/Market/Market.h"
+
 /// <summary>
 /// Extension methods to start writing messages of this namespace on a <see cref="Connection"/>.
 /// </summary>
@@ -96,6 +98,53 @@ public:
     /// Sends a JewelBankDepositAllRequest (C1 F5 14): the server moves every accepted jewel into the jewel bank.
     /// </summary>
     void SendJewelBankDepositAllRequest();
+
+    /// <summary>
+    /// Sends a MarketStateRequest (C1 F5 16): the server answers with the MarketStateExtended.
+    /// </summary>
+    void SendMarketStateRequest();
+
+    /// <summary>
+    /// Sends a MarketSearchRequest (C1 F5 18): the server answers with a page of the found listings.
+    /// </summary>
+    /// <param name="search">The search.</param>
+    /// <param name="token">The token which the answer repeats.</param>
+    void SendMarketSearchRequest(const GameLogic::Market::Search& search, BYTE token);
+
+    /// <summary>
+    /// Sends a MarketSellerRequest (C1 F5 1A): the server answers with the listings of the character.
+    /// </summary>
+    /// <param name="sellerName">The name of the character, in UTF-8.</param>
+    void SendMarketSellerRequest(const std::string& sellerName);
+
+    /// <summary>
+    /// Sends a MarketOwnListingsRequest (C1 F5 1C): the server answers with the listings of the account.
+    /// </summary>
+    void SendMarketOwnListingsRequest();
+
+    /// <summary>
+    /// Sends a MarketHistoryRequest (C1 F5 1E): the server answers with the last transactions of the account.
+    /// </summary>
+    void SendMarketHistoryRequest();
+
+    /// <summary>
+    /// Sends a MarketListItemRequest (C1 F5 20): the server moves the item from the inventory to the market.
+    /// </summary>
+    /// <param name="itemSlot">The slot of the item in the inventory.</param>
+    /// <param name="price">The price.</param>
+    void SendMarketListItemRequest(BYTE itemSlot, uint32_t price);
+
+    /// <summary>
+    /// Sends a MarketBuyRequest (C1 F5 22): the server takes the price and puts the item into the inventory.
+    /// </summary>
+    /// <param name="listingId">The identifier of the listing.</param>
+    void SendMarketBuyRequest(const GameLogic::Market::ListingId& listingId);
+
+    /// <summary>
+    /// Sends a MarketTakeBackRequest (C1 F5 24): the server puts the own item back into the inventory.
+    /// </summary>
+    /// <param name="listingId">The identifier of the listing.</param>
+    void SendMarketTakeBackRequest(const GameLogic::Market::ListingId& listingId);
 };
 
 /// <summary>

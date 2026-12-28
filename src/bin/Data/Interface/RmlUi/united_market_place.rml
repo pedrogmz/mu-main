@@ -3,6 +3,7 @@
 	<title>Julia</title>
 	<link type="text/rcss" href="base.rcss"/>
 	<link type="text/rcss" href="docked_panel_frame.rcss"/>
+	<link type="text/rcss" href="market_common.rcss"/>
 	<link type="text/rcss" href="united_market_place.rcss"/>
 </head>
 <body>
@@ -11,8 +12,10 @@
 	     button. The workspace slot places and scales #panel; everything inside is
 	     reference px; text is .sharp-text at the native size, counter-scaled out of the panel.
 	     C++ keeps the texts, the button lock, Escape and the warp request; a
-	     click is queued with market_warp / market_exit. -->
-	<div id="panel" data-model="united_market_place">
+	     click is queued with market_warp / market_exit. On a server with the market (docs/market.md)
+	     its welcome and its three buttons take the place of the description (class with-market);
+	     while it is closed for maintenance the buttons are off, and the warp still works. -->
+	<div id="panel" data-model="united_market_place" data-class-with-market="has_market">
 		<div class="frame-piece frame-top"></div>
 		<div class="frame-piece frame-left"></div>
 		<div class="frame-piece frame-right"></div>
@@ -20,9 +23,27 @@
 
 		<span class="sharp-text" id="title" data-style-font-size="bold_text_px + 'px'">{{title}}</span>
 		<!-- The seven description slots; the theme gives each its own row. -->
-		<div class="market-lines">
+		<div class="market-lines" data-if="!has_market">
 			<span class="sharp-text market-line" data-for="line : lines"
 			      data-style-font-size="text_px + 'px'">{{line}}</span>
+		</div>
+
+		<div class="julia-market" data-if="has_market">
+			<div class="julia-lines">
+				<span class="sharp-text sharp-centre julia-line" data-for="line : market_lines" data-style-font-size="text_px + 'px'">{{line}}</span>
+			</div>
+			<div class="mk-btn mk-main julia-buy" data-class-locked="!market_open" data-event-click="market_buy">
+				<span class="sharp-text sharp-centre sharp-middle mk-label" data-style-font-size="bold_text_px + 'px'">{{buy_text}}</span>
+			</div>
+			<div class="mk-btn mk-main julia-sell" data-class-locked="!market_open" data-event-click="market_sell">
+				<span class="sharp-text sharp-centre sharp-middle mk-label" data-style-font-size="bold_text_px + 'px'">{{sell_text}}</span>
+			</div>
+			<div class="mk-btn mk-main julia-sales" data-class-locked="!market_open" data-event-click="market_sales">
+				<span class="sharp-text sharp-centre sharp-middle mk-label" data-style-font-size="bold_text_px + 'px'">{{sales_text}}</span>
+			</div>
+			<span class="sharp-text sharp-centre julia-income" data-style-font-size="text_px + 'px'">{{income_text}}</span>
+			<div class="julia-divider"></div>
+			<span class="sharp-text sharp-centre julia-question" data-style-font-size="text_px + 'px'">{{warp_question}}</span>
 		</div>
 
 		<div id="warp" data-class-locked="warp_locked" data-event-click="market_warp">

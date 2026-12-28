@@ -106,6 +106,10 @@ CSystem::CSystem()
     m_pNewExchangeLuckyCoinWindow = nullptr;
     m_pNewDuelWatchWindow = nullptr;
     m_pNewJewelBankWindow = nullptr;
+    m_pMarketWindow = nullptr;
+    m_pMarketShopWindow = nullptr;
+    m_pMarketSellWindow = nullptr;
+    m_pMarketSalesWindow = nullptr;
 #ifdef PBG_ADD_INGAMESHOP_UI_MAINFRAME
     m_pNewInGameShop = nullptr;
 #endif //PBG_ADD_INGAMESHOP_UI_MAINFRAME
@@ -482,6 +486,22 @@ bool CSystem::LoadMainSceneInterface()
     if (m_pNewJewelBankWindow->Create(m_pNewUIMng) == false)
         return false;
 
+    m_pMarketWindow = new CMarketWindow;
+    if (m_pMarketWindow->Create(m_pNewUIMng) == false)
+        return false;
+
+    m_pMarketShopWindow = new CMarketShopWindow;
+    if (m_pMarketShopWindow->Create(m_pNewUIMng) == false)
+        return false;
+
+    m_pMarketSellWindow = new CMarketSellWindow;
+    if (m_pMarketSellWindow->Create(m_pNewUIMng) == false)
+        return false;
+
+    m_pMarketSalesWindow = new CMarketSalesWindow;
+    if (m_pMarketSalesWindow->Create(m_pNewUIMng) == false)
+        return false;
+
     m_pNewDuelWatchMainFrameWindow = new CDuelWatchMainFrameWindow;
     if (m_pNewDuelWatchMainFrameWindow->Create(m_pNewUIMng) == false)
         return false;
@@ -594,6 +614,10 @@ bool CSystem::LoadMainSceneInterface()
     slot(INTERFACE_STORAGE, "storage", m_pNewStorageInventory, "storage.rml");
     slot(INTERFACE_STORAGE_EXT, "storage_extension", m_pNewStorageInventoryExt, "storage_ext.rml");
     slot(INTERFACE_JEWEL_BANK, "jewel_bank", m_pNewJewelBankWindow, "jewel_bank.rml");
+    slot(INTERFACE_MARKET, "market", m_pMarketWindow, "market.rml");
+    slot(INTERFACE_MARKET_SHOP, "market_shop", m_pMarketShopWindow, "market_shop.rml");
+    slot(INTERFACE_MARKET_SELL, "market_sell", m_pMarketSellWindow, "market_sell.rml");
+    slot(INTERFACE_MARKET_SALES, "market_sales", m_pMarketSalesWindow, "market_sales.rml");
     slot(INTERFACE_NPCSHOP, "npc_shop", m_pNewNPCShop, "npc_shop.rml");
     slot(INTERFACE_MIXINVENTORY, "mix", m_pNewMixInventory, "mix_inventory.rml");
     slot(INTERFACE_TRADE, "trade", m_pNewTrade, "trade.rml");
@@ -702,6 +726,10 @@ void CSystem::UnloadMainSceneInterface()
     SAFE_DELETE(m_pNewExchangeLuckyCoinWindow);
     SAFE_DELETE(m_pNewDuelWatchWindow);
     SAFE_DELETE(m_pNewJewelBankWindow);
+    SAFE_DELETE(m_pMarketWindow);
+    SAFE_DELETE(m_pMarketShopWindow);
+    SAFE_DELETE(m_pMarketSellWindow);
+    SAFE_DELETE(m_pMarketSalesWindow);
     SAFE_DELETE(m_pNewDuelWindow);
     SAFE_DELETE(m_pNewDuelWatchMainFrameWindow);
     SAFE_DELETE(m_pNewDuelWatchUserListWindow);
@@ -1065,6 +1093,30 @@ void CSystem::Show(DWORD dwKey)
         // Like the vault, it takes the place beside the inventory: the NPC windows close.
         HideAllGroupA();
         m_pNewJewelBankWindow->OpeningProcess();
+    }
+    else if (dwKey == INTERFACE_MARKET)
+    {
+        HideAllGroupA();
+        m_pMarketWindow->OpeningProcess();
+    }
+    else if (dwKey == INTERFACE_MARKET_SHOP)
+    {
+        HideAllGroupA();
+        m_pMarketShopWindow->OpeningProcess();
+    }
+    else if (dwKey == INTERFACE_MARKET_SELL)
+    {
+        HideAllGroupA();
+        m_pMarketSellWindow->OpeningProcess();
+    }
+    else if (dwKey == INTERFACE_MARKET_SALES)
+    {
+        // It opens beside the window which sells an item, or alone.
+        if (!IsVisible(INTERFACE_MARKET_SELL))
+        {
+            HideAllGroupA();
+        }
+        m_pMarketSalesWindow->OpeningProcess();
     }
     else if (dwKey == INTERFACE_DUELWATCH_MAINFRAME)
     {
@@ -1520,10 +1572,6 @@ void CSystem::Hide(DWORD dwKey)
     {
         g_pNewUIGensRanking->ClosingProcess();
     }
-    else if (dwKey == INTERFACE_UNITEDMARKETPLACE_NPC_JULIA)
-    {
-        m_pNewUnitedMarketPlaceWindow->ClosingProcess();
-    }
     else if (dwKey == mu::ui::window::INTERFACE_LUCKYITEMWND)
     {
         if (g_pLuckyItemWnd->ClosingProcess() == false)
@@ -1595,6 +1643,10 @@ void CSystem::HideAllGroupA()
         INTERFACE_KANTURU2ND_ENTERNPC,
         INTERFACE_DUELWATCH,
         INTERFACE_JEWEL_BANK,
+        INTERFACE_MARKET,
+        INTERFACE_MARKET_SHOP,
+        INTERFACE_MARKET_SELL,
+        INTERFACE_MARKET_SALES,
         INTERFACE_DOPPELGANGER_NPC,
         INTERFACE_GOLD_BOWMAN,
         INTERFACE_GOLD_BOWMAN_LENA,
@@ -1646,6 +1698,10 @@ void CSystem::HideAllGroupB()
         INTERFACE_CURSEDTEMPLE_NPC,
         INTERFACE_DUELWATCH,
         INTERFACE_JEWEL_BANK,
+        INTERFACE_MARKET,
+        INTERFACE_MARKET_SHOP,
+        INTERFACE_MARKET_SELL,
+        INTERFACE_MARKET_SALES,
         INTERFACE_DOPPELGANGER_NPC,
         INTERFACE_GOLD_BOWMAN,
         INTERFACE_GOLD_BOWMAN_LENA,
@@ -2028,6 +2084,13 @@ void CSystem::UpdateSendMoveInterface()
     if (IsVisible(INTERFACE_UNITEDMARKETPLACE_NPC_JULIA))
     {
         Hide(INTERFACE_UNITEDMARKETPLACE_NPC_JULIA);
+    }
+    for (const DWORD window : {INTERFACE_MARKET, INTERFACE_MARKET_SHOP, INTERFACE_MARKET_SELL, INTERFACE_MARKET_SALES})
+    {
+        if (IsVisible(window))
+        {
+            Hide(window);
+        }
     }
 }
 

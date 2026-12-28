@@ -64,6 +64,10 @@
 #include "UI/Events/ExchangeLuckyCoin.h"
 #include "UI/Combat/DuelWatchWindow.h"
 #include "UI/Inventory/JewelBankWindow.h"
+#include "UI/Market/MarketWindow.h"
+#include "UI/Market/MarketSalesWindow.h"
+#include "UI/Market/MarketSellWindow.h"
+#include "UI/Market/MarketShopWindow.h"
 #include "UI/Combat/DuelWatchMainFrameWindow.h"
 #include "UI/Combat/DuelWatchUserListWindow.h"
 #ifdef PBG_ADD_INGAMESHOP_UI_MAINFRAME
@@ -214,6 +218,10 @@ namespace mu::ui::window
         CExchangeLuckyCoin* m_pNewExchangeLuckyCoinWindow;
         CDuelWatchWindow* m_pNewDuelWatchWindow;
         CJewelBankWindow* m_pNewJewelBankWindow;
+        CMarketWindow* m_pMarketWindow;
+        CMarketShopWindow* m_pMarketShopWindow;
+        CMarketSellWindow* m_pMarketSellWindow;
+        CMarketSalesWindow* m_pMarketSalesWindow;
         CDuelWatchMainFrameWindow* m_pNewDuelWatchMainFrameWindow;
         CDuelWatchUserListWindow* m_pNewDuelWatchUserListWindow;
 #ifdef PBG_ADD_INGAMESHOP_UI_MAINFRAME
@@ -262,6 +270,14 @@ namespace mu::ui::window
         CGuildInfoWindow* GetUI_NewGuildInfoWindow() const;
         CMyShopInventory* GetUI_NewMyShopInventory() const;
         CPurchaseShopInventory* GetUI_NewPurchaseShopInventory() const;
+        CMarketShopWindow* GetUI_MarketShopWindow() const
+        {
+            return m_pMarketShopWindow;
+        }
+        CMarketSellWindow* GetUI_MarketSellWindow() const
+        {
+            return m_pMarketSellWindow;
+        }
         CCharacterInfoWindow* GetUI_NewCharacterInfoWindow() const;
         CMyQuestInfoWindow* GetUI_NewMyQuestInfoWindow() const;
         CPartyInfoWindow* GetUI_NewPartyInfoWindow() const;
@@ -350,6 +366,8 @@ namespace mu::ui::window
 #define g_pGuildInfoWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewGuildInfoWindow()
 #define g_pMyShopInventory mu::ui::window::CSystem::GetInstance()->GetUI_NewMyShopInventory()
 #define g_pPurchaseShopInventory mu::ui::window::CSystem::GetInstance()->GetUI_NewPurchaseShopInventory()
+#define g_pMarketShopWindow mu::ui::window::CSystem::GetInstance()->GetUI_MarketShopWindow()
+#define g_pMarketSellWindow mu::ui::window::CSystem::GetInstance()->GetUI_MarketSellWindow()
 #define g_pCharacterInfoWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewCharacterInfoWindow()
 #define g_pMyQuestInfoWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewMyQuestInfoWindow()
 #define g_pPartyInfoWindow		mu::ui::window::CSystem::GetInstance()->GetUI_NewPartyInfoWindow()

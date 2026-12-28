@@ -21,5 +21,15 @@ struct UnitedMarketPlaceRmlModel
     float labelLinePx = 0.f;
     bool warpLocked = false; // the Warp button after a click, or while a remaining time is set
     Rml::String exitTooltip;
+
+    // The market of OpenMU (docs/market.md). A server without it leaves the original window.
+    bool hasMarket = false;
+    bool marketOpen = false; // false while it is closed for maintenance: its buttons are off
+    std::vector<Rml::String> marketLines;
+    Rml::String buyText;
+    Rml::String sellText;
+    Rml::String salesText;
+    Rml::String incomeText; // what the account sold lately; empty without a sale
+    Rml::String warpQuestion;
 };
 } // namespace mu::ui::window

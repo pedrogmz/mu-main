@@ -22,6 +22,15 @@
   <data name="You do not have enough W Coin or points." xml:space="preserve">
     <value>Você não tem Kryon Coin ou pontos suficientes.</value>
   </data>
+  <data name="MarketPrice" xml:space="preserve">
+    <value>%ls KC</value>
+  </data>
+  <data name="MarketForCoins" xml:space="preserve">
+    <value>por Kryon Coin.</value>
+  </data>
+  <data name="MarketErrorCoins" xml:space="preserve">
+    <value>Você não tem Kryon Coin suficientes.</value>
+  </data>
   <data name="CashShopCoinShort" xml:space="preserve">
     <value>KC</value>
   </data>

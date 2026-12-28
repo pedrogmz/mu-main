@@ -10107,6 +10107,234 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="CharacterStageUnavailable" xml:space="preserve">
     <value>Not available</value>
   </data>
+  <data name="MarketTitle" xml:space="preserve">
+    <value>Market</value>
+  </data>
+  <data name="MarketPrice" xml:space="preserve">
+    <value>%ls WC</value>
+  </data>
+  <data name="MarketWelcome" xml:space="preserve">
+    <value>Welcome to the market.</value>
+  </data>
+  <data name="MarketBuyAndSell" xml:space="preserve">
+    <value>Buy and sell items</value>
+  </data>
+  <data name="MarketForCoins" xml:space="preserve">
+    <value>for W Coin.</value>
+  </data>
+  <data name="MarketMaintenance" xml:space="preserve">
+    <value>The market is under maintenance.</value>
+  </data>
+  <data name="MarketComeBackLater" xml:space="preserve">
+    <value>Come back in a while.</value>
+  </data>
+  <data name="MarketRecentIncome" xml:space="preserve">
+    <value>Sold today: +%ls</value>
+  </data>
+  <data name="MarketBuy" xml:space="preserve">
+    <value>Buy</value>
+  </data>
+  <data name="MarketSellAnItem" xml:space="preserve">
+    <value>Sell an item</value>
+  </data>
+  <data name="MarketMySales" xml:space="preserve">
+    <value>My sales</value>
+  </data>
+  <data name="MarketGoToMarketMap" xml:space="preserve">
+    <value>Go to Loren Market?</value>
+  </data>
+  <data name="MarketSearchHint" xml:space="preserve">
+    <value>Search item or seller</value>
+  </data>
+  <data name="MarketNewest" xml:space="preserve">
+    <value>Most recent</value>
+  </data>
+  <data name="MarketCheapest" xml:space="preserve">
+    <value>Price: low to high</value>
+  </data>
+  <data name="MarketMostExpensive" xml:space="preserve">
+    <value>Price: high to low</value>
+  </data>
+  <data name="MarketMoreFilters" xml:space="preserve">
+    <value>More filters</value>
+  </data>
+  <data name="MarketAll" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="MarketWeapons" xml:space="preserve">
+    <value>Weapons</value>
+  </data>
+  <data name="MarketArmor" xml:space="preserve">
+    <value>Armor</value>
+  </data>
+  <data name="MarketWings" xml:space="preserve">
+    <value>Wings</value>
+  </data>
+  <data name="MarketJewels" xml:space="preserve">
+    <value>Jewels</value>
+  </data>
+  <data name="MarketOthers" xml:space="preserve">
+    <value>Others</value>
+  </data>
+  <data name="MarketLuck" xml:space="preserve">
+    <value>Luck</value>
+  </data>
+  <data name="MarketSkill" xml:space="preserve">
+    <value>Skill</value>
+  </data>
+  <data name="MarketExcellent" xml:space="preserve">
+    <value>Excellent</value>
+  </data>
+  <data name="MarketAncient" xml:space="preserve">
+    <value>Ancient</value>
+  </data>
+  <data name="MarketSockets" xml:space="preserve">
+    <value>Sockets</value>
+  </data>
+  <data name="MarketAnyLevel" xml:space="preserve">
+    <value>Any level</value>
+  </data>
+  <data name="MarketMinimumLevel" xml:space="preserve">
+    <value>+%d or more</value>
+  </data>
+  <data name="MarketItem" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="MarketSeller" xml:space="preserve">
+    <value>Seller</value>
+  </data>
+  <data name="MarketExpires" xml:space="preserve">
+    <value>Expires</value>
+  </data>
+  <data name="MarketPriceColumn" xml:space="preserve">
+    <value>Price</value>
+  </data>
+  <data name="MarketYouHave" xml:space="preserve">
+    <value>You have %ls</value>
+  </data>
+  <data name="MarketPage" xml:space="preserve">
+    <value>Page %d of %d</value>
+  </data>
+  <data name="MarketNothingFound" xml:space="preserve">
+    <value>No items found.</value>
+  </data>
+  <data name="MarketDays" xml:space="preserve">
+    <value>%d d</value>
+  </data>
+  <data name="MarketHours" xml:space="preserve">
+    <value>%d h</value>
+  </data>
+  <data name="MarketMinutes" xml:space="preserve">
+    <value>%d min</value>
+  </data>
+  <data name="MarketExpired" xml:space="preserve">
+    <value>Expired</value>
+  </data>
+  <data name="MarketYours" xml:space="preserve">
+    <value>Yours</value>
+  </data>
+  <data name="MarketConfirmPurchase" xml:space="preserve">
+    <value>Buy it for %ls?</value>
+  </data>
+  <data name="MarketItemsForSale" xml:space="preserve">
+    <value>%d items for sale</value>
+  </data>
+  <data name="MarketPublish" xml:space="preserve">
+    <value>Sell</value>
+  </data>
+  <data name="MarketDragItemHere" xml:space="preserve">
+    <value>Drag an item here or right-click it.</value>
+  </data>
+  <data name="MarketPriceField" xml:space="preserve">
+    <value>Price</value>
+  </data>
+  <data name="MarketDuration" xml:space="preserve">
+    <value>Listed for</value>
+  </data>
+  <data name="MarketListings" xml:space="preserve">
+    <value>Listings</value>
+  </data>
+  <data name="MarketCount" xml:space="preserve">
+    <value>%d of %d</value>
+  </data>
+  <data name="MarketYouReceive" xml:space="preserve">
+    <value>You receive (%d%% fee)</value>
+  </data>
+  <data name="MarketForSale" xml:space="preserve">
+    <value>For sale (%d of %d)</value>
+  </data>
+  <data name="MarketToCollect" xml:space="preserve">
+    <value>To collect (%d)</value>
+  </data>
+  <data name="MarketWithdraw" xml:space="preserve">
+    <value>Withdraw</value>
+  </data>
+  <data name="MarketCollect" xml:space="preserve">
+    <value>Collect</value>
+  </data>
+  <data name="MarketViewHistory" xml:space="preserve">
+    <value>View history</value>
+  </data>
+  <data name="MarketViewSales" xml:space="preserve">
+    <value>View my sales</value>
+  </data>
+  <data name="MarketNoSales" xml:space="preserve">
+    <value>You have nothing for sale.</value>
+  </data>
+  <data name="MarketNoHistory" xml:space="preserve">
+    <value>No movements yet.</value>
+  </data>
+  <data name="MarketSoldTo" xml:space="preserve">
+    <value>Sold to %ls</value>
+  </data>
+  <data name="MarketBoughtFrom" xml:space="preserve">
+    <value>Bought from %ls</value>
+  </data>
+  <data name="MarketTakenBack" xml:space="preserve">
+    <value>Withdrawn</value>
+  </data>
+  <data name="MarketTakenBackExpired" xml:space="preserve">
+    <value>Collected, expired</value>
+  </data>
+  <data name="MarketItemListed" xml:space="preserve">
+    <value>Your item is on the market.</value>
+  </data>
+  <data name="MarketItemBought" xml:space="preserve">
+    <value>You bought the item. It is in your inventory.</value>
+  </data>
+  <data name="MarketItemReturned" xml:space="preserve">
+    <value>The item is back in your inventory.</value>
+  </data>
+  <data name="MarketErrorNotAvailable" xml:space="preserve">
+    <value>The market is not available now.</value>
+  </data>
+  <data name="MarketErrorItemNotFound" xml:space="preserve">
+    <value>That item is not in your inventory anymore.</value>
+  </data>
+  <data name="MarketErrorNotSellable" xml:space="preserve">
+    <value>That item cannot be sold on the market.</value>
+  </data>
+  <data name="MarketErrorPrice" xml:space="preserve">
+    <value>The price must be between %ls and %ls.</value>
+  </data>
+  <data name="MarketErrorTooMany" xml:space="preserve">
+    <value>You have reached the limit of listings.</value>
+  </data>
+  <data name="MarketErrorSold" xml:space="preserve">
+    <value>That item is not for sale anymore.</value>
+  </data>
+  <data name="MarketErrorOwn" xml:space="preserve">
+    <value>You cannot buy your own item.</value>
+  </data>
+  <data name="MarketErrorCoins" xml:space="preserve">
+    <value>You do not have enough W Coin.</value>
+  </data>
+  <data name="MarketErrorInventoryFull" xml:space="preserve">
+    <value>There is no room in your inventory.</value>
+  </data>
+  <data name="MarketErrorFailed" xml:space="preserve">
+    <value>It could not be done. Nothing was changed.</value>
+  </data>
   <data name="CashShopTitle" xml:space="preserve">
     <value>Shop</value>
   </data>

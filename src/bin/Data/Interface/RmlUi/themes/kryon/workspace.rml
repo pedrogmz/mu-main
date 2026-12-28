@@ -74,6 +74,8 @@
 					<div class="slot" data-window="storage"></div>
 					<div class="slot" data-window="storage_extension"></div>
 					<div class="slot" data-window="jewel_bank"></div>
+					<div class="slot" data-window="market_sell"></div>
+					<div class="slot" data-window="market_sales"></div>
 					<div class="slot" data-window="npc_shop"></div>
 					<div class="slot" data-window="mix"></div>
 					<div class="slot" data-window="trade"></div>
@@ -93,6 +95,12 @@
 				     to the content area, so on short screens the card is drawn smaller to fit. -->
 				<div class="region mu-helper-stage" data-scale="panel" data-ref-height="440">
 					<div class="slot" data-window="mu_helper"></div>
+				</div>
+				<!-- The market of OpenMU: a centred window in the content area, drawn smaller where it
+				     does not fit. -->
+				<div class="region market-stage" data-scale="panel" data-ref-height="429">
+					<div class="slot" data-window="market"></div>
+					<div class="slot" data-window="market_shop"></div>
 				</div>
 				<!-- The chat: the log stands on the input box, which stands on the content area's
 				     bottom edge. Windows draw over it; it takes no room from them. -->
