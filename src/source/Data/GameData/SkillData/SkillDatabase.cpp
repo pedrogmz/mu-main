@@ -51,6 +51,7 @@ void SkillDatabase::Build(std::span<const SkillDefinition> skills, std::string_v
     m_castSoundNames.assign(static_cast<size_t>(highest + 1), std::string{});
     m_castSounds.assign(static_cast<size_t>(highest + 1), std::nullopt);
     m_castVisuals.assign(static_cast<size_t>(highest + 1), std::string{});
+    m_hitVisuals.assign(static_cast<size_t>(highest + 1), std::string{});
     m_names.assign(static_cast<size_t>(highest + 1), LocalizedString{});
     m_ids.assign(static_cast<size_t>(highest + 1), std::string{});
     for (const SkillDefinition& skill : skills)
@@ -60,6 +61,7 @@ void SkillDatabase::Build(std::span<const SkillDefinition> skills, std::string_v
         m_castSoundNames[skill.number] = skill.castSound;
         m_castSounds[skill.number] = Audio::SoundIds::Find(skill.castSound);
         m_castVisuals[skill.number] = skill.castVisual;
+        m_hitVisuals[skill.number] = skill.hitVisual;
         m_names[skill.number] = skill.displayName;
         m_ids[skill.number] = skill.name;
     }
@@ -94,6 +96,7 @@ void SkillDatabase::Swap(int first, int second)
     std::swap(m_castSoundNames[first], m_castSoundNames[second]);
     std::swap(m_castSounds[first], m_castSounds[second]);
     std::swap(m_castVisuals[first], m_castVisuals[second]);
+    std::swap(m_hitVisuals[first], m_hitVisuals[second]);
     std::swap(m_names[first], m_names[second]);
     std::swap(m_ids[first], m_ids[second]);
 }
@@ -115,6 +118,7 @@ std::vector<SkillDefinition> SkillDatabase::GetDefinitions() const
         skill.castType = static_cast<SkillCastType>(m_castTypes[number]);
         skill.castSound = m_castSoundNames[number];
         skill.castVisual = m_castVisuals[number];
+        skill.hitVisual = m_hitVisuals[number];
         // A name the table cut is unchanged unless the editor changed it.
         if (row.Name != RowName(skill.displayName.Get(m_locale)))
         {
@@ -147,6 +151,7 @@ std::vector<SKILL_ATTRIBUTE> SkillDatabase::Replace(std::vector<SKILL_ATTRIBUTE>
     m_castSoundNames.assign(m_rows.size(), std::string{});
     m_castSounds.assign(m_rows.size(), std::nullopt);
     m_castVisuals.assign(m_rows.size(), std::string{});
+    m_hitVisuals.assign(m_rows.size(), std::string{});
     m_names.assign(m_rows.size(), LocalizedString{});
     m_ids.assign(m_rows.size(), std::string{});
     return rows;

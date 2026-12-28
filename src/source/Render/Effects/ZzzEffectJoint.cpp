@@ -50,6 +50,102 @@ void CreateJointFpsChecked(int Type, vec3_t Position, vec3_t TargetPosition, vec
     }
 }
 
+// The streaks of light a skill visual throws from a turning point (Breche): longer and slower than the other pin
+// lights, and with an even glow.
+static constexpr int SKILL_SPARK_PIN_LIGHT = 5;
+
+// The violet rays Wild Breath bursts into: those of a combo in another color.
+static constexpr int COMBO_RAY_LIGHT = 0;
+static constexpr int VIOLET_RAY_LIGHT = 2;
+
+// The three long streaks that curl around the caster of Shining Peak. The wide one and the tight ones turn differently.
+static constexpr int WIDE_CURL_PIN_LIGHT = 2;
+static constexpr int FIRST_TIGHT_CURL_PIN_LIGHT = 3;
+static constexpr int SECOND_TIGHT_CURL_PIN_LIGHT = 4;
+
+static bool IsCurlPinLight(int subType)
+{
+    return subType == WIDE_CURL_PIN_LIGHT || subType == FIRST_TIGHT_CURL_PIN_LIGHT ||
+           subType == SECOND_TIGHT_CURL_PIN_LIGHT;
+}
+
+// How many degrees a curling pin light turns per reference frame while it has at least `minLifeTime` left.
+struct PinLightTurn
+{
+    float minLifeTime;
+    float degrees;
+};
+static constexpr PinLightTurn WIDE_CURL[] = {{16.f, 32.f}, {10.f, -5.f}, {5.f, 2.f}};
+static constexpr PinLightTurn TIGHT_CURL[] = {{14.f, 30.f}, {5.f, -15.f}, {0.f, 3.f}};
+
+static float PinLightTurnAt(int subType, float lifeTime)
+{
+    for (const PinLightTurn& turn : subType == WIDE_CURL_PIN_LIGHT ? WIDE_CURL : TIGHT_CURL)
+    {
+        if (lifeTime >= turn.minLifeTime)
+        {
+            return turn.degrees;
+        }
+    }
+    return 0.f;
+}
+
+// A curling pin light starts dark, aimed back and up.
+static void StartCurlPinLight(JOINT* o)
+{
+    constexpr float StartPitch = -135.f;
+    o->Velocity = 60.f;
+    o->LifeTime = 20;
+    o->MaxTails = 18;
+    o->m_byReverseUV = 3;
+    o->Angle[0] += StartPitch;
+    Vector(0.f, 0.f, 0.f, o->Light);
+}
+
+// Lights the streak up once it has made its first turn, then fades and bends it.
+static void MoveCurlPinLight(JOINT* o)
+{
+    constexpr float LitLifeTime = 16.f;
+    constexpr float Fade = 0.88f;
+    if (!o->Collision && o->LifeTime <= LitLifeTime)
+    {
+        o->Collision = true;
+        Vector(0.6f, 0.6f, 1.f, o->Light);
+    }
+    VectorScale(o->Light, powf(Fade, FPS_ANIMATION_FACTOR), o->Light);
+    o->Angle[0] += PinLightTurnAt(o->SubType, o->LifeTime) * FPS_ANIMATION_FACTOR;
+}
+
+// The light streaks of Circle Shield: each starts a way off, on the side its angle points away from, and speeds up
+// towards the point it was made for.
+static constexpr int CONVERGING_FORCE_PILLAR = 2;
+
+static void StartConvergingForcePillar(JOINT* o)
+{
+    constexpr float StartDistance = 300.f;
+    o->LifeTime = 18;
+    o->MaxTails = 10;
+    o->m_byReverseUV = 2;
+    Vector(0.2f, 0.45f, 0.65f, o->Light);
+
+    float matrix[3][4];
+    AngleMatrix(o->Angle, matrix);
+    const vec3_t back{0.f, StartDistance, 0.f};
+    vec3_t away;
+    VectorRotate(back, matrix, away);
+    VectorAdd(o->Position, away, o->Position);
+    for (auto& corner : o->Tails[0])
+    {
+        VectorAdd(corner, away, corner);
+    }
+}
+
+static void MoveConvergingForcePillar(JOINT* o)
+{
+    constexpr float Acceleration = 2.f;
+    o->Velocity += Acceleration * FPS_ANIMATION_FACTOR;
+}
+
 static inline bool IsValidJointPosition(const vec3_t pos)
 {
     return (pos[0] != 0.f || pos[1] != 0.f || pos[2] != 0.f);
@@ -2484,7 +2580,7 @@ void CreateJoint(int Type, vec3_t Position, vec3_t TargetPosition, vec3_t Angle,
                 break;
             case BITMAP_LIGHT:
                 o->m_bCreateTails = false;
-                if (o->SubType == 0)
+                if (o->SubType == COMBO_RAY_LIGHT || o->SubType == VIOLET_RAY_LIGHT)
                 {
                     o->LifeTime = 20;
                     o->MaxTails = 30;
@@ -2494,6 +2590,10 @@ void CreateJoint(int Type, vec3_t Position, vec3_t TargetPosition, vec3_t Angle,
                     Vector(-(float)(Random::Rand() % 40) + 30.f, 0.f, (float)(Random::Rand() % 360), o->Angle);
                     Vector(0.f, 0.f, 0.f, o->Direction);
                     Vector(0.1f, 0.5f, 1.f, o->Light);
+                    if (o->SubType == VIOLET_RAY_LIGHT)
+                    {
+                        Vector(0.42f, 0.17f, 0.83f, o->Light);
+                    }
 
                     VectorCopy(o->Position, o->StartPosition);
                 }
@@ -2765,6 +2865,18 @@ void CreateJoint(int Type, vec3_t Position, vec3_t TargetPosition, vec3_t Angle,
             case BITMAP_PIN_LIGHT:
             {
                 o->Scale = Scale;
+                if (o->SubType == SKILL_SPARK_PIN_LIGHT)
+                {
+                    o->Velocity = static_cast<float>(Random::Rand() % 20 + 6);
+                    o->LifeTime = Random::Rand() % 8 + 8;
+                    o->MaxTails = 15;
+                    break;
+                }
+                if (IsCurlPinLight(o->SubType))
+                {
+                    StartCurlPinLight(o);
+                    break;
+                }
                 o->Velocity = (float)(Random::Rand() % 60 + 15);
                 o->LifeTime = Random::Rand() % 3 + 1;
                 o->MaxTails = 5;
@@ -2775,6 +2887,12 @@ void CreateJoint(int Type, vec3_t Position, vec3_t TargetPosition, vec3_t Angle,
                 o->RenderType = RENDER_TYPE_ALPHA_BLEND;
                 o->RenderFace = RENDER_FACE_TWO;
                 o->Scale = Scale;
+                if (o->SubType == CONVERGING_FORCE_PILLAR)
+                {
+                    o->RenderFace = RENDER_FACE_ONE | RENDER_FACE_TWO;
+                    StartConvergingForcePillar(o);
+                    break;
+                }
                 o->LifeTime = 7;
                 o->MaxTails = 5;
                 o->m_bCreateTails = true;
@@ -6509,7 +6627,7 @@ static void MoveJoint(JOINT* o, int iIndex)
         break;
 
     case BITMAP_LIGHT:
-        if (o->SubType == 0)
+        if (o->SubType == COMBO_RAY_LIGHT || o->SubType == VIOLET_RAY_LIGHT)
         {
             if (o->LifeTime > 16)
             {
@@ -6922,12 +7040,26 @@ static void MoveJoint(JOINT* o, int iIndex)
     }break;
     case BITMAP_PIN_LIGHT:
     {
+        if (o->SubType == SKILL_SPARK_PIN_LIGHT)
+        {
+            break;
+        }
+        if (IsCurlPinLight(o->SubType))
+        {
+            MoveCurlPinLight(o);
+            break;
+        }
         o->Velocity += FPS_ANIMATION_FACTOR * 0.1f;
         VectorScale(o->Light, powf(0.9f, FPS_ANIMATION_FACTOR), o->Light);
     }
     break;
     case BITMAP_FORCEPILLAR:
     {
+        if (o->SubType == CONVERGING_FORCE_PILLAR)
+        {
+            MoveConvergingForcePillar(o);
+            break;
+        }
         if (!o->Target->Live || (o->Target->Type != MODEL_DOWN_ATTACK_DUMMY_L && o->Target->Type != MODEL_DOWN_ATTACK_DUMMY_R))
         {
             o->Live = false;

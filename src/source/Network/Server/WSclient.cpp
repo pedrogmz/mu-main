@@ -5976,10 +5976,45 @@ BOOL ReceiveMagicContinue(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
     return (TRUE);
 }
 
-// ChainLightning
+// The targets a skill with a hitVisual hit: its visual shows at each one. The cast, with the caster's animation, came
+// before in a packet of its own (0x1E).
+static void ShowSkillHits(const PRECEIVE_CHAIN_MAGIC& packet, int skill)
+{
+    const int casterIndex = FindCharacterIndex(packet.wUserIndex);
+    const int room = (static_cast<int>(packet.Header.m_Header.Size) - static_cast<int>(sizeof(PRECEIVE_CHAIN_MAGIC))) /
+                     static_cast<int>(sizeof(PRECEIVE_CHAIN_MAGIC_OBJECT));
+    if (casterIndex == MAX_CHARACTERS_CLIENT)
+    {
+        return;
+    }
+    const auto* targets = reinterpret_cast<const PRECEIVE_CHAIN_MAGIC_OBJECT*>(&packet + 1);
+    CHARACTER* previous = nullptr;
+    int order = 0;
+    for (int i = 0; i < std::min<int>(packet.byCount, room); ++i)
+    {
+        const int targetIndex = FindCharacterIndex(targets[i].wTargetIndex);
+        if (targetIndex == MAX_CHARACTERS_CLIENT)
+        {
+            continue;
+        }
+        CHARACTER* target = &CharactersClient[targetIndex];
+        Render::SkillVisuals::PlayHit(skill, &CharactersClient[casterIndex], previous, target, order);
+        previous = target;
+        ++order;
+    }
+}
+
+// ChainLightning, and the targets of the skills with a hitVisual
 void ReceiveChainMagic(const BYTE* ReceiveBuffer)
 {
     auto pPacketData = (LPPRECEIVE_CHAIN_MAGIC)ReceiveBuffer;
+
+    const int skill = (pPacketData->MagicH << 8) + pPacketData->MagicL;
+    if (Render::SkillVisuals::HasHitVisual(skill))
+    {
+        ShowSkillHits(*pPacketData, skill);
+        return;
+    }
 
     CHARACTER* pSourceChar = &CharactersClient[FindCharacterIndex(pPacketData->wUserIndex)];
     OBJECT* pSourceObject = &pSourceChar->Object;

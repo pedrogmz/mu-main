@@ -285,10 +285,11 @@ int LaterSeasonAttackAction(const CHARACTER* c, ActionSkillType skill)
 }
 
 // The attack skills of the classes of later seasons, which CastLaterSeasonAttack sends; the buffs are cast by
-// CastLaterSeasonBuff, and the master skills (300 and above) by their own path.
+// CastLaterSeasonBuff. A master skill that is cast takes the place of its base skill, and is sent the same way.
 bool IsLaterSeasonAttackSkill(ActionSkillType skill)
 {
-    return skill == AT_SKILL_MAGICAL_SHOT || (skill >= AT_SKILL_SPIN_STEP && skill <= AT_SKILL_RUNE_PHRASE);
+    return skill == AT_SKILL_MAGICAL_SHOT || (skill >= AT_SKILL_SPIN_STEP && skill <= AT_SKILL_RUNE_PHRASE) ||
+           g_SkillDatabase.Get(skill).SkillUseType == SKILL_USE_TYPE_MASTERACTIVE;
 }
 
 // An attack skill of a class of later seasons: the server's SkillType picks the packet (a direct hit goes to its

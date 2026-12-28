@@ -48,6 +48,7 @@ The entries are sorted by number. A field whose value is 0 is left out.
 | `castType` | The server's skill type, which picks the packet an attack skill sends: `area` an area skill, `areaTarget` an area skill that hits its explicit target; left out for a direct hit (`direct` reads the same). A buff ignores it. |
 | `castSound` | The sound every player near the caster hears when the server says the skill was cast (packets 0x19 and 0x1E), by its `SOUND_` name in `Data/Audio/SoundFiles.json`: `"castSound": "SOUND_GROWLANCER_WRATH"`. The game loads these sounds right after the skill table. A name that is no `SOUND_` id stops the game. Left out for none: the skills of the original classes play their sounds from their own code. |
 | `castVisual` | What players see when the server says the skill was cast (packets 0x19 and 0x1E): the name of a visual of `Data/Skills/SkillVisuals.json` ([Skill visuals](#skill-visuals)), `"castVisual": "glWrath"`. A name that is no visual of that file stops the game. Left out for none. |
+| `hitVisual` | What players see at each target the server says the skill hit (packet BF 0A, which carries the targets of one attack): the name of a visual of the same file, `"hitVisual": "glBrecheHit"`. It adds to the `castVisual`. A name that is no visual of that file stops the game. Left out for none: the packet then shows the Chain Lightning ray. The server sends the packet only for the skills it lists (OpenMU: Chain Lightning, Breche and its strengthener, Oversting, and Wild Breath), so a new skill with a `hitVisual` needs a change there too. |
 | `buff` | The buff the skill casts, by buff number (`Data/Buffs/Buffs.json`); a master skill without one casts the buff of the base skill it builds on. Left out for none. |
 | `damageType` | The kind of damage the server computes for the skill, by OpenMU's names (`DamageType`): `physical`, `wizardry`, `curse` or `fenrir`; left out for none (`none` reads the same). The skill tooltip picks its damage line by it (see below). |
 | `icon` | The icon the HUD draws: `{"atlas": "skill2", "column": 3, "row": 8}`, an atlas (`skill1`, `skill2`, `skill3`, `command`: 12 x 9 cells; `master`: 25 x 18) and a cell. Left out, the HUD picks the icon by its rule for the skill number. |
@@ -86,8 +87,8 @@ cut) are warnings. All of them go to the log and show in the editor's Data Check
 (area **Skills**, [dev-editor.md](dev-editor.md#data-checks)).
 ## Skill visuals
 
-`Data/Skills/SkillVisuals.json` holds what a skill's cast shows. A skill picks one with `castVisual`. Every player
-near the caster sees it, whoever casts the skill. The file has three lists:
+`Data/Skills/SkillVisuals.json` holds what a skill's cast shows. A skill picks one with `castVisual`, for its cast,
+and one with `hitVisual`, for each target it hit. Every player near the caster sees them, whoever casts the skill. The file has three lists:
 
 ```json
 {
@@ -104,6 +105,8 @@ near the caster sees it, whoever casts the skill. The file has three lists:
       "parts": [
         {"model": "glWrathRing", "follow": true, "offset": [0, 0, 5], "spin": [0, 0, 120], "scale": [0.1, 0.4], "alpha": [1, 0], "glow": true},
         {"sprite": "glBrecheRing", "at": "target", "duration": 0.6, "scale": [0.5, 3]},
+        {"ground": "glBrecheRing", "follow": true, "spin": [0, 0, -360], "scale": 7.5, "alpha": [1, 0]},
+        {"sound": "SOUND_GROWLANCER_SPIN_STEP_HIT", "at": "target", "delay": 0.3},
         {"particle": "spark", "count": 10}
       ]
     }
@@ -115,34 +118,65 @@ near the caster sees it, whoever casts the skill. The file has three lists:
 folders. The game loads them at start. A file that is missing is logged, and the parts that use it draw nothing; the
 other parts still show. The game has room for 256 models.
 
+A visual used as a `hitVisual` plays once for each target. Its optional `hitDelay` (seconds, from 0 to 60; 0 when left
+out) makes each target's parts start that much later than those of the target before, in the order the server sends
+them. With parts at `"previous"` that `travel`, an effect jumps from target to target, as in Oversting:
+
+```json
+{
+  "name": "glOverstingHit",
+  "hitDelay": 0.12,
+  "parts": [
+    {"model": "glShork2", "at": "previous", "travel": true, "duration": 0.2, "glow": true},
+    {"sprite": "glPinStar", "at": "target", "follow": true, "delay": 0.2, "scale": 0.5}
+  ]
+}
+```
+
+A visual's optional `attackSpeedUp` (0 or more; 0 when left out) shortens the `delay` of its parts as the hero's attack
+speed grows: each is divided by 1 + attack speed × `attackSpeedUp`. An attack animation that plays at 0.16 + 0.002 ×
+attack speed keys per game frame gets `0.0125` (0.002 / 0.16), and a part that starts at its key 5.2 a `delay` of 1.3
+seconds (5.2 / 0.16 / 25). As with the animations, the hero's speed counts for every player's casts.
+
 A visual is a list of parts. All parts start together when the cast arrives, unless a part has a `delay`. Each part
-has one of these three keys:
+has one of these six keys:
 
 - `model`: a model of the list. It shows for `duration` seconds.
 - `sprite`: a texture of the list, or a sprite type of the effect catalogue (`Data/Effects/SpriteTypes.json`). It shows
   for `duration` seconds and always faces the camera.
-- `particle`: a particle type of the effect catalogue (`Data/Effects/ParticleTypes.json`). The particles are made once,
-  and then move on their own.
+- `particle`: a particle type of the effect catalogue (`Data/Effects/ParticleTypes.json`). They are made once, or
+  again and again with a `rate`, and then move on their own.
+- `trail`: a joint type of the effect catalogue (`Data/Effects/JointTypes.json`), such as the streaks of light of
+  `pinLight`. Trails are made as particles are.
+- `ground`: a texture of the list, drawn flat on the ground for `duration` seconds. It follows the slopes and glows.
+- `sound`: a sound, by its `SOUND_` id (`Data/Audio/SoundFiles.json`), played once when the part starts. It is for a
+  sound that comes later than the cast, such as an impact; the cast's own sound is the skill's `castSound`.
 
 The other fields of a part are all optional:
 
 | Field | Default | Meaning |
 |---|---|---|
-| `at` | `"caster"` | Where the part stands: `"caster"`, or `"target"`. The target is the character the skill was cast on (0x19), or the tile it was aimed at (0x1E). With no target, the part stands at the caster. |
-| `follow` | `false` | Whether the part moves with its character. Without it, the part stays where the character was when the cast arrived. |
-| `travel` | `false` | Whether the part goes from the caster to the target over its `duration`, like a projectile: it follows the target if it moves, keeps the height of its `offset`, and faces the way it goes. Only for a part at the caster. |
+| `at` | `"caster"` | Where the part stands: `"caster"`, `"target"` or `"previous"`. The target is the character the skill was cast on (0x19), or the tile it was aimed at (0x1E). With no target, the part stands at the caster. In a `hitVisual`, the target is the one that was hit, and `"previous"` is the target hit before it; for the first target, and in a `castVisual`, `"previous"` is the caster. |
+| `follow` | `false` | Whether the part moves with its character. Without it, the part stays where the character was when the part started. |
+| `travel` | `false` | Whether the part goes from where it stands to the target over its `duration`, like a projectile: it follows the target if it moves, keeps the height of its `offset`, and faces the way it goes. Not for a part at the target. |
 | `delay` | `0` | Seconds before the part starts, from 0 to 60. |
-| `duration` | `1` | Seconds a model or sprite shows, above 0, up to 60. |
+| `duration` | `1` | Seconds a model, sprite or ground part shows, or a part with a `rate` keeps making particles or trails; above 0, up to 60. |
 | `offset` | `[0, 0, 0]` | Right, forward and up from where the part stands. Right and forward turn with the way the parts face: towards the target, or the tile aimed at, when there is one; else the way the caster faces. |
-| `angle` | `[0, 0, 0]` | The turn of a model, in degrees around x, y and z. The z turn adds to the way the parts face. A sprite turns by z only. |
+| `velocity` | `[0, 0, 0]` | How fast the part moves away from its `offset`: right, forward and up, in units per second (a tile is 100). It turns as `offset` does. |
+| `angle` | `[0, 0, 0]` | The turn of a model, in degrees around x, y and z. The z turn adds to the way the parts face. A sprite turns by z only, and a ground part too, which also turns with the way the parts face. |
 | `spin` | `[0, 0, 0]` | Degrees per second the part keeps turning, around x, y and z. |
-| `scale` | `1` | The size: a number, or `[from, to]` over the part's duration. For a particle, the first value is used. |
-| `alpha` | `1` | How opaque the part is, as a number or `[from, to]`. For a part with `glow`, this is its brightness. |
-| `color` | `[1, 1, 1]` | Red, green and blue, from 0 to 1 each. |
+| `orbit` | `0` | Degrees per second the `offset` keeps turning around the place the part stands at. The part's facing doesn't turn along, but the particles and trails it makes do. |
+| `scale` | `1` | The size: a number, `[from, to]` over the part's duration, or `[from, middle, to]`, which reaches the middle value at half of it. A particle or trail has the size of the moment it is made. For a ground part, how many tiles wide it is. |
+| `alpha` | `1` | How opaque the part is, as a number, `[from, to]` or `[from, middle, to]`: `[0, 1, 0]` fades in and out. For a part with `glow`, this is its brightness. |
+| `color` | `[1, 1, 1]` | Red, green and blue, usually from 0 to 1 each; more is brighter. |
 | `glow` | `false` | Whether a model is drawn added to the scene, so it glows, rather than lit by the scene. |
 | `animationSpeed` | `0` | Animation keys of the model's first action per game frame (25 per second). 0 keeps the first key. |
-| `count` | `1` | How many particles to make, from 1 to 200. |
-| `subType` | `0` | The particle's SubType, from 0 to 255. Each particle type reads its SubType in its own way. |
+| `count` | `1` | How many particles or trails to make at a time, from 1 to 200. |
+| `subType` | `0` | The particle's or trail's SubType, from 0 to 255. Each type reads its SubType in its own way. |
+| `rate` | `0` | How many times per second a particle or trail part makes its `count` again, up to 100, for its `duration`. 0 makes them once. Only for particles and trails. |
+| `spread` | `[0, 0, 0]` | How far from the part's place each particle or trail may start: at random, up to this much either way on the map's x, y and z. |
+| `angleSpread` | `[0, 0, 0]` | How far from the `angle` each particle or trail may be turned: at random, up to this many degrees either way. |
+| `atBones` | `false` | Whether each particle or trail starts at a bone of the character the part stands at, picked at random, instead of at the part's place: flames all over a body. A sprite goes to another bone 25 times per second. Only for particles, trails and sprites. |
 
 Each file entry and each part goes on a line of its own. A written file has the fields in the order above and leaves
 out a field with its default value.
@@ -151,16 +185,18 @@ These problems stop the game:
 
 - A name used twice in one list, or a name that isn't letters and digits.
 - A model that is not in `models`.
+- A ground part that is not in `textures`, or a sound that is not a `SOUND_` id.
 - A sprite that is neither a texture of the list nor a sprite type.
-- A particle that is not a particle type.
+- A particle that is not a particle type, or a trail that is not a joint type.
+- A `rate` on a part that is neither a particle nor a trail, or `atBones` on one that is not a sprite either.
 - A value out of its field's range.
 - A part with `travel` that stands at the target.
-- A skill whose `castVisual` names no visual of the file.
+- A skill whose `castVisual` or `hitVisual` names no visual of the file.
 
 A field the game doesn't know is a warning. All these problems go to the log and show in the editor's Data Checks
 (area **Skills**).
 
-At most 192 parts show at once. A part that finds no free place doesn't show. All parts end when the map changes.
+At most 384 parts show at once, and the game has room for 500 trails, which its other effects use too. A part that finds no free place doesn't show. All parts end when the map changes.
 
 ## Master skills
 

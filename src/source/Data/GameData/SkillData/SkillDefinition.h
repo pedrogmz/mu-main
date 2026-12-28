@@ -29,6 +29,9 @@ struct SkillDefinition
     std::string castSound;
     // The visual a cast shows (Data/Skills/SkillVisuals.json), by its name; empty for none.
     std::string castVisual;
+    // The visual that shows at each target the server says the skill hit (Data/Skills/SkillVisuals.json), by its name;
+    // empty for none.
+    std::string hitVisual;
     // The skill table's row without its name: the table takes the name from displayName in the display language.
     SKILL_ATTRIBUTE attribute{};
 };

@@ -17,7 +17,9 @@
 //       { "name": "wrath", "parts": [
 //         {"model": "glWrathRing", "follow": true, "duration": 1.2, "offset": [0, 0, 80], "spin": [0, 0, 240],
 //          "scale": [0.6, 1.4], "alpha": [1, 0], "color": [1, 0.4, 0.2], "glow": true},
-//         {"particle": "spark2", "count": 12} ] } ] }
+//         {"ground": "glBrecheRing", "scale": 7.5, "alpha": [1, 0]},
+//         {"particle": "spark2", "count": 12},
+//         {"sound": "SOUND_GROWLANCER_WRATH", "delay": 0.3} ] } ] }
 //
 // See docs/skill-data.md "Skill visuals" for the fields.
 namespace Data::Skills
@@ -33,14 +35,14 @@ void ReadSkillVisualsJson(std::string_view text, const std::string& source, Skil
 // in a fixed order and the ones with their default value left out.
 std::string WriteSkillVisualsJson(const SkillVisualsData& data);
 
-// Whether the effect catalogue has a type of that name (a sprite or a particle type).
+// Whether the effect catalogue has a type of that name (a sprite, a particle or a joint type).
 using EffectTypeExists = std::function<bool(std::string_view name)>;
 
 // The parts that name a type of the effect catalogue: a sprite that is no texture of the file must be a sprite type,
-// a particle a particle type; anything else is a fatal problem.
+// a particle a particle type and a trail a joint type; anything else is a fatal problem.
 void ValidateSkillVisualEffectTypes(const SkillVisualsData& data, const EffectTypeExists& isSprite,
-                                    const EffectTypeExists& isParticle, const std::string& source,
-                                    std::vector<Items::ItemDataIssue>& issues);
+                                    const EffectTypeExists& isParticle, const EffectTypeExists& isJoint,
+                                    const std::string& source, std::vector<Items::ItemDataIssue>& issues);
 
 // The visual of that name, or nullptr.
 const SkillVisual* FindSkillVisual(const SkillVisualsData& data, std::string_view name);
