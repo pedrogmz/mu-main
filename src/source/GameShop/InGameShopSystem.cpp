@@ -718,6 +718,16 @@ bool CInGameShopSystem::GetProductInfo(CShopProduct* pProduct, int iAttrType, OU
         pszUnitName[0] = '\0';
         return true;
     }break;
+    case IGS_PRODUCT_ATT_TYPE_RATE:
+    {
+        if (pProduct->PropertySeq == 74)
+        {
+            iValue = _wtoi(pProduct->Value);
+            wcscpy(pszUnitName, pProduct->UnitName);
+            return true;
+        }
+    }
+    break;
     default:
     {
         iValue = -1;

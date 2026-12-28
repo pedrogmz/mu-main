@@ -1,0 +1,122 @@
+<rml>
+<head>
+	<title>In Game Shop</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="cash_shop_catalog.rcss"/>
+</head>
+<body data-model="in_game_shop">
+	<!-- Kryon's own cash shop, instead of ../../in_game_shop.rml's pages and dialogs: the coins with their
+	     balances choose what is sold for each, a category lists all its packages as cards, and the picked
+	     card's details, options and Buy button stay beside them. The storage is a view of its own.
+
+	     `catalog` is GameShop/ShopCatalogView.h's model (the theme's CashShopCatalog capability). The workspace
+	     places and scales #panel; #body cancels that scale and sizes everything in reference px times
+	     --root-scale. C++ draws the items, live 3D, into the three images over their boxes. -->
+	<!-- rml-contract-optional-callback: igs_zone: igs_catalog_zone chooses the coin -->
+	<!-- rml-contract-optional-callback: igs_category: igs_catalog_category chooses the category -->
+	<!-- rml-contract-optional-callback: igs_buy: igs_catalog_buy buys without the dialogs -->
+	<!-- rml-contract-optional-callback: igs_page: a category scrolls instead of having pages -->
+	<!-- rml-contract-optional-callback: igs_gift: sending coins is not supported -->
+	<!-- rml-contract-optional-callback: igs_charge: charging coins is not supported -->
+	<!-- rml-contract-optional-callback: igs_refresh: the balances refresh after each purchase -->
+	<!-- rml-contract-optional-callback: igs_banner: this shop has no banner -->
+	<!-- rml-contract-optional-callback: igs_select_storage: each row has its own Use button -->
+	<div id="panel" data-style---text-px="text_px + 'px'">
+		<div class="modern-header-rail-px">
+			<div class="modern-joint-px"></div>
+			<span class="sharp-text sharp-centre sharp-middle modern-header-title-px">{{catalog.title}}</span>
+		</div>
+		<div id="btn_close" class="modern-icon-btn-px" data-event-click="igs_close">
+			<span class="modern-icon-btn-icon-px icon-close"></span>
+		</div>
+
+		<div id="body" class="counter-scaled">
+			<div id="igs_top">
+				<div class="ks-coin" data-for="coin, i : catalog.coins" data-class-selected="coin.selected"
+				     data-event-click="igs_catalog_zone(i)">
+					<span class="ks-coin-name">{{coin.name}}</span>
+					<span class="ks-coin-balance">{{coin.balance}}</span>
+				</div>
+				<div class="ks-space"></div>
+				<div class="ks-tab" data-class-selected="!catalog.storage_open" data-event-click="igs_catalog_storage(0)">{{catalog.title}}</div>
+				<div class="ks-tab" data-class-selected="catalog.storage_open" data-event-click="igs_catalog_storage(1)">{{catalog.storage_tab}}</div>
+			</div>
+
+			<div id="igs_shop" data-class-closed="catalog.storage_open">
+				<div id="igs_categories">
+					<div class="ks-category" data-for="category, i : catalog.categories" data-class-selected="category.selected"
+					     data-event-click="igs_catalog_category(i)">
+						<span class="ks-category-name">{{category.name}}</span>
+						<span class="ks-category-count">{{category.count}}</span>
+					</div>
+				</div>
+
+				<div id="igs_cards_box">
+					<div id="igs_cards" class="scroll-pane">
+						<div id="igs_cards_flow">
+							<div class="ks-card" data-for="card, i : catalog.cards" data-class-selected="card.selected"
+							     data-event-click="igs_catalog_package(i)">
+								<div class="ks-card-well"></div>
+								<div class="igs-package-item"></div>
+								<div class="ks-card-name"><span class="ks-card-name-text">{{card.name}}</span></div>
+								<div class="ks-card-price"><span class="ks-muted">{{card.from}}</span>{{card.price}}</div>
+							</div>
+						</div>
+					</div>
+					<img id="igs_items"/>
+				</div>
+
+				<div id="igs_detail" data-if="catalog.has_package">
+					<div class="ks-detail-well"><img id="igs_detail_item"/></div>
+					<div class="ks-detail-name">{{catalog.name}}</div>
+					<div class="ks-detail-text scroll-pane">
+						<div class="ks-detail-line" data-for="line : catalog.description">{{line}}</div>
+					</div>
+					<div class="ks-message" data-if="catalog.message != ''">{{catalog.message}}</div>
+					<div class="ks-option" data-for="option, i : catalog.options" data-class-selected="option.selected"
+					     data-event-click="igs_catalog_option(i)">
+						<span class="ks-option-label">{{option.label}}</span>
+						<span class="ks-option-price">{{option.price}}</span>
+					</div>
+					<div class="ks-remaining" data-class-missing="catalog.too_expensive">
+						<span class="ks-remaining-label">{{catalog.remaining_label}}</span>
+						<span class="ks-remaining-value">{{catalog.remaining}}</span>
+					</div>
+					<div class="ks-actions">
+						<div id="igs_buy" class="ks-btn" data-class-disabled="!catalog.can_buy" data-event-click="igs_catalog_buy">{{catalog.buy_label}}</div>
+						<div id="igs_send_gift" class="ks-btn quiet" data-class-disabled="!catalog.can_gift" data-event-click="igs_catalog_gift">{{catalog.gift_label}}</div>
+					</div>
+				</div>
+			</div>
+
+			<div id="igs_storage" data-class-closed="!catalog.storage_open">
+				<div id="igs_storage_tabs">
+					<div class="ks-tab" data-class-selected="storage_tabs[0].selected" data-event-click="igs_storage_tab(0)">{{catalog.bought_tab}}</div>
+					<div class="ks-tab" data-class-selected="storage_tabs[1].selected" data-event-click="igs_storage_tab(1)">{{catalog.gifts_tab}}</div>
+				</div>
+				<div id="igs_storage_box">
+					<div id="igs_storage_list" class="scroll-pane">
+						<div class="ks-row" data-for="row, i : storage_rows">
+							<div class="ks-row-well"></div>
+							<div class="igs-storage-item"></div>
+							<span class="ks-row-name">{{row.name}}</span>
+							<span class="ks-row-period" data-if="row.period != '-'">{{row.period}}</span>
+							<div class="ks-btn ks-use" data-event-click="igs_use(i)">{{use_label}}</div>
+						</div>
+						<div class="ks-empty" data-if="storage_rows.size == 0">{{catalog.storage_empty}}</div>
+					</div>
+					<img id="igs_storage_items"/>
+				</div>
+				<div id="igs_storage_foot">
+					<span class="ks-foot-text">{{catalog.storage_hint}}</span>
+					<div class="ks-pages" data-if="storage_total_pages > 1">
+						<div class="ks-btn quiet ks-page" data-event-click="igs_storage_page(-1)">&lt;</div>
+						<span class="ks-page-number">{{storage_page}} / {{storage_total_pages}}</span>
+						<div class="ks-btn quiet ks-page" data-event-click="igs_storage_page(1)">&gt;</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</rml>

@@ -9,6 +9,7 @@
 #include "MsgBoxIGSUseItemConfirm.h"
 
 #include "MsgBoxIGSUseBuffConfirm.h"
+#include "GameShop/ShopDescription.h"
 #include "Network/Server/WSclient.h" // SocketClient
 #include "UI/Dialogs/GenericConfirmDialog.h"
 
@@ -23,7 +24,9 @@ void ShowIGSUseItemConfirmDialog(int iStorageSeq, int iStorageItemSeq, WORD wIte
     GenericDialogConfig cfg;
     cfg.showCancel = true;
     cfg.title = I18N::Game::UseConfirmation;
-    cfg.lines = { { szDescription, false } };
+    // The text breaks its lines with '#'.
+    for (const std::wstring& line : GameShop::DescriptionLines(szDescription, L""))
+        cfg.lines.push_back({line, false});
     cfg.onPrimary = [iStorageSeq, iStorageItemSeq, wItemCode, szItemType, itemName = std::wstring(pszItemName)]
     {
         BuffScriptLoader& pBuffInfo = TheBuffInfo();
