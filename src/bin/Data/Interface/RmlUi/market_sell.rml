@@ -1,0 +1,59 @@
+<rml>
+<head>
+	<title>CMarketSellWindow</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="docked_panel_frame.rcss"/>
+	<link type="text/rcss" href="market_common.rcss"/>
+</head>
+<body>
+	<!-- Puts one item of the inventory on the market (CMarketSellWindow), docked beside the
+	     inventory: the item (dropped on the window or right-clicked in the inventory), its price
+	     and what the server says about listings. The workspace slot places and scales #panel; everything inside is
+	     reference px; text is .sharp-text at the native size, counter-scaled out of the panel.
+	     #sell_icon shows the live item over #sell_item. C++ keeps the chosen slot, checks the
+	     price and sends the request; the listings row opens CMarketSalesWindow beside. -->
+	<div id="panel" class="market-sell" data-model="market_sell">
+		<div class="frame-piece frame-top"></div>
+		<div class="frame-piece frame-left"></div>
+		<div class="frame-piece frame-right"></div>
+		<div class="frame-piece frame-bottom"></div>
+
+		<span class="sharp-text sharp-centre mk-title" data-style-font-size="bold_text_px + 'px'">{{title}}</span>
+
+		<div id="sell_item" class="mk-sell-item"></div>
+		<img id="sell_icon" class="mk-sell-item"/>
+		<div class="sharp-text sharp-flow centred mk-sell-hint" data-if="!has_item" data-style-font-size="text_px + 'px'"><div>{{hint}}</div></div>
+		<div class="sharp-text sharp-flow mk-sell-text" data-if="has_item" data-style-font-size="text_px + 'px'">
+			<div class="mk-sell-name" data-style-color="item_name_color" data-style-font-size="bold_text_px + 'px'">{{item_name}}</div>
+			<div class="mk-sell-option" data-for="option : item_options">{{option}}</div>
+		</div>
+
+		<span class="sharp-text mk-price-label" data-style-font-size="text_px + 'px'">{{price_label}}</span>
+		<input id="market_price" type="text" class="sharp-text text-field text-field--numeric" maxlength="10"
+		       data-value="price" data-class-error="price_invalid" data-style-font-size="bold_text_px + 'px'"/>
+		<span class="sharp-text mk-unit" data-style-font-size="bold_text_px + 'px'">{{coin_unit}}</span>
+		<div class="sharp-text sharp-flow mk-price-error" data-if="price_invalid" data-style-font-size="text_px + 'px'">{{price_error}}</div>
+
+		<div class="mk-fact mk-fact-duration">
+			<span class="sharp-text sharp-middle mk-fact-name" data-style-font-size="text_px + 'px'">{{duration_label}}</span>
+			<span class="sharp-text sharp-right sharp-middle mk-fact-value" data-style-font-size="text_px + 'px'">{{duration}}</span>
+		</div>
+		<div class="mk-fact mk-fact-listings" data-event-click="market_sales">
+			<span class="sharp-text sharp-middle mk-fact-name" data-style-font-size="text_px + 'px'">{{listings_label}}</span>
+			<span class="sharp-text sharp-right sharp-middle mk-fact-value" data-style-font-size="text_px + 'px'">{{listings}}</span>
+		</div>
+		<div class="mk-fact mk-fact-income" data-if="has_commission">
+			<span class="sharp-text sharp-middle mk-fact-name" data-style-font-size="text_px + 'px'">{{income_label}}</span>
+			<span class="sharp-text sharp-right sharp-middle mk-fact-value" data-style-font-size="text_px + 'px'">{{income}}</span>
+		</div>
+
+		<div class="mk-btn mk-main mk-sell-btn" data-class-locked="!can_sell" data-event-click="market_sell">
+			<span class="sharp-text sharp-centre sharp-middle mk-label" data-style-font-size="bold_text_px + 'px'">{{sell_text}}</span>
+		</div>
+
+		<div id="frame_corner_close" data-event-click="window_close">
+			<span class="sharp-text sharp-centre sharp-middle mk-close" data-style-font-size="bold_text_px * 1.6 + 'px'">×</span>
+		</div>
+	</div>
+</body>
+</rml>

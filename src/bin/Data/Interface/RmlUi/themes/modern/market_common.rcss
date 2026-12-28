@@ -1,0 +1,169 @@
+/* Modern theme for the windows of the market: CMarketWindow, CMarketShopWindow, CMarketSellWindow,
+   CMarketSalesWindow and the market's part of CUnitedMarketPlaceWindow. docked_panel_frame.rcss (linked
+   first) draws the panel. Geometry is reference px under the workspace's scale; a window's own geometry
+   hangs on its panel's class. */
+
+#panel { pointer-events: auto; }
+#panel.market { width: 562px; }
+#panel.market-shop { width: 281px; height: 303px; }
+#panel.market-sales { width: 244px; }
+
+.sharp-text { display: block; position: absolute; white-space: nowrap; pointer-events: none; }
+.sharp-text.sharp-flow { white-space: normal; }
+.sharp-text.text-field { pointer-events: auto; }
+
+.mk-title { top: 13px; font-weight: bold; color: token(text-warm); }
+.mk-close { font-weight: bold; color: token(text-secondary); }
+#frame_corner_close:hover .mk-close { color: token(accent-gold-hover); }
+.mk-subtitle { top: 38px; color: token(text-muted); }
+.mk-label { color: token(text-primary); }
+
+.mk-btn, .mk-tab, .mk-option {
+	display: block;
+	position: absolute;
+	height: 20px;
+	cursor: pointer;
+	pointer-events: auto;
+	background-color: token(surface-raised);
+	border: 1px token(border-frame);
+	border-radius: token(radius-sm)px;
+}
+.mk-btn:hover, .mk-tab:hover, .mk-option:hover { border-color: token(border-hover); }
+.mk-btn:hover .mk-label, .mk-tab:hover .mk-label, .mk-option:hover .mk-label { color: token(accent-gold-hover); }
+.mk-btn.on, .mk-tab.on, .mk-option.on { background-color: token(surface-control); border-color: token(accent-gold-hover); }
+.mk-tab.on .mk-label, .mk-option.on .mk-label, .mk-btn.on .mk-label { color: token(accent-gold); }
+.mk-btn.locked { pointer-events: none; opacity: 0.4; }
+.mk-main .mk-label { font-weight: bold; }
+
+/* One listing: the icon, the name over the options, and the window's own cells. */
+.mk-list { display: block; position: absolute; }
+.mk-list.hidden { display: none; }
+.mk-rows { display: block; position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+/* Sized here: an image without a texture has no size of its own to stretch. */
+.mk-icons { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.mk-row { display: block; position: relative; height: 33px; border-bottom: 1px token(border-inner); }
+.mk-row:hover { background-color: token(surface-control); }
+.mk-pic {
+	display: block;
+	position: absolute;
+	left: 2px;
+	top: 2px;
+	width: 28px;
+	height: 28px;
+	pointer-events: auto;
+	background-color: token(surface-recessed);
+	border: 1px token(border-inner);
+}
+.mk-item { display: block; position: absolute; left: 36px; top: 0; height: 33px; pointer-events: auto; }
+.mk-name, .mk-options, .mk-seller-name, .mk-history-item, .mk-history-detail { overflow: hidden; text-overflow: ellipsis; }
+.mk-name { left: 0; top: 3px; font-weight: bold; }
+/* Without options below it, on the middle of the row. */
+.mk-name.alone { top: 10px; }
+.mk-options { left: 0; top: 17px; color: #8fa9e8; }
+.mk-price { top: 10px; font-weight: bold; color: token(accent-gold); }
+.mk-own { right: 12px; top: 10px; color: token(text-muted); }
+.mk-row-btn { top: 6px; width: 48px; }
+.mk-empty { top: 120px; color: token(text-muted); }
+
+.mk-footer { display: block; position: absolute; left: 14px; right: 14px; height: 22px; border-top: 1px token(border-inner); }
+.mk-balance { left: 2px; font-weight: bold; color: token(accent-gold); }
+
+/* ---- Every item of the market ---- */
+#market_search { left: 14px; top: 41px; }
+.mk-order { left: 296px; top: 41px; width: 138px; }
+.mk-filters { left: 442px; top: 41px; width: 104px; }
+.mk-tabs { display: flex; position: absolute; left: 14px; top: 67px; width: 534px; height: 22px; }
+.mk-tab, .mk-option { position: relative; flex: 0 0 auto; margin-right: 6px; }
+.mk-tab { width: 82px; }
+.mk-filter-row { display: flex; position: absolute; left: 14px; top: 92px; width: 534px; height: 22px; }
+.mk-option { width: 70px; }
+.mk-level { left: 400px; top: 0; width: 132px; }
+.market .mk-list { left: 14px; top: 91px; width: 534px; height: 291px; }
+.market .mk-list.short { top: 117px; height: 265px; }
+.mk-columns { display: block; position: absolute; left: 0; right: 0; top: 0; height: 16px; border-bottom: 1px token(border-inner); }
+.mk-columns .sharp-text { top: 2px; color: token(text-muted); }
+.mk-column-item { left: 36px; }
+.mk-column-seller { left: 290px; }
+.mk-column-time { left: 366px; }
+.mk-column-price { right: 66px; }
+.market .mk-rows, .market .mk-icons { top: 17px; }
+.market .mk-icons { height: 274px; }
+.market .short .mk-icons { height: 248px; }
+.market .mk-item { width: 246px; }
+.mk-seller { display: block; position: absolute; left: 290px; top: 5px; width: 70px; height: 22px; cursor: pointer; pointer-events: auto; }
+.mk-seller-name { left: 0; color: token(text-secondary); text-decoration: underline; }
+.mk-seller:hover .mk-seller-name { color: token(accent-gold-hover); }
+.market .mk-time { left: 366px; color: token(text-muted); }
+.market .mk-price { right: 66px; }
+.market .mk-row-btn { right: 9px; }
+.market .mk-footer { top: 386px; }
+.mk-previous { right: 150px; top: 3px; width: 20px; height: 18px; }
+.mk-page { display: block; position: absolute; right: 26px; top: 3px; width: 120px; height: 18px; color: token(text-secondary); }
+.mk-next { right: 2px; top: 3px; width: 20px; height: 18px; }
+
+/* ---- The items of one seller ---- */
+.market-shop .mk-list { left: 12px; top: 56px; width: 257px; height: 212px; }
+.market-shop .mk-item { width: 100px; }
+.market-shop .mk-price { right: 64px; }
+.market-shop .mk-row-btn { right: 9px; }
+.market-shop .mk-footer { top: 271px; }
+
+/* ---- Putting an item on the market ---- */
+.mk-sell-item { display: block; position: absolute; left: 14px; top: 44px; width: 56px; height: 76px; }
+#sell_item { pointer-events: auto; background-color: token(surface-recessed); border: 1px token(border-inner); }
+#sell_icon { pointer-events: none; }
+.mk-sell-hint { left: 78px; top: 44px; --flow-w: 98px; --flow-h: 76px; color: token(text-muted); }
+.mk-sell-text { left: 78px; top: 44px; --flow-w: 98px; height: calc(90px * var(--root-scale)); overflow: hidden; }
+.mk-sell-name { display: block; font-weight: bold; }
+.mk-sell-option { display: block; color: #8fa9e8; }
+.mk-price-label { left: 14px; top: 140px; color: token(text-secondary); }
+#market_price { left: 14px; top: 156px; }
+.mk-unit { left: 150px; top: 160px; font-weight: bold; color: token(accent-gold); }
+.mk-price-error { left: 14px; top: 180px; --flow-w: 162px; color: token(text-danger); }
+.mk-fact { display: block; position: absolute; left: 14px; width: 162px; height: 20px; border-bottom: 1px token(border-inner); }
+.mk-fact-name { left: 0; color: token(text-secondary); }
+.mk-fact-value { right: 0; color: token(text-primary); }
+.mk-fact-duration { top: 214px; }
+.mk-fact-listings { top: 236px; cursor: pointer; pointer-events: auto; }
+.mk-fact-listings:hover .sharp-text { color: token(accent-gold-hover); }
+.mk-fact-income { top: 258px; }
+.mk-sell-btn { left: 25px; top: 376px; width: 138px; height: 26px; }
+
+/* ---- The own items ---- */
+.market-sales .mk-list { left: 12px; top: 42px; width: 220px; height: 334px; }
+.mk-section { display: block; position: relative; height: 20px; color: token(text-secondary); }
+.market-sales .mk-item { width: 108px; }
+.market-sales .mk-price { left: 0; top: 17px; }
+.market-sales .mk-time { right: 0; top: 17px; color: token(text-muted); }
+.market-sales .mk-row-btn { right: 9px; width: 52px; }
+.mk-history-item { left: 4px; top: 3px; font-weight: bold; color: token(text-primary); }
+.mk-history-detail { left: 4px; top: 17px; color: token(text-muted); }
+.mk-history-amount { right: 10px; top: 3px; font-weight: bold; color: token(text-secondary); }
+.mk-history-amount.income { color: token(accent-gold); }
+.mk-history-time { right: 10px; top: 17px; color: token(text-muted); }
+.mk-toggle { left: 52px; top: 384px; width: 138px; }
+
+/* ---- Julia ---- */
+.julia-market { display: block; position: absolute; left: 0; top: 0; width: 190px; height: 0; }
+.julia-line { color: token(text-primary); }
+.julia-line:nth-child(1) { top: 50px; }
+.julia-line:nth-child(2) { top: 66px; }
+.julia-line:nth-child(3) { top: 82px; }
+.julia-buy, .julia-sell, .julia-sales { left: 25px; width: 138px; height: 26px; }
+.julia-buy { top: 108px; }
+.julia-sell { top: 140px; }
+.julia-sales { top: 172px; }
+.julia-income { top: 208px; color: token(accent-gold); }
+.julia-divider { display: block; position: absolute; left: 20px; top: 230px; width: 150px; height: 1px; background-color: token(border-inner); }
+.julia-question { top: 242px; color: token(text-secondary); }
+#panel.with-market #warp { top: 262px; }
+
+/* Lengths inside counter-scaled layers: reference px times the panel's --root-scale. */
+#market_search { width: calc(274px * var(--root-scale)); height: calc(22px * var(--root-scale)); padding: calc(3px * var(--root-scale)) calc(6px * var(--root-scale)); }
+#market_price { width: calc(130px * var(--root-scale)); height: calc(22px * var(--root-scale)); padding: calc(3px * var(--root-scale)) calc(6px * var(--root-scale)); }
+.market .mk-name, .market .mk-options { width: calc(246px * var(--root-scale)); }
+.market-shop .mk-name, .market-shop .mk-options { width: calc(100px * var(--root-scale)); }
+.market-sales .mk-name { width: calc(108px * var(--root-scale)); }
+.mk-seller-name { width: calc(70px * var(--root-scale)); }
+.mk-history-item { width: calc(124px * var(--root-scale)); }
+.mk-history-detail { width: calc(130px * var(--root-scale)); }

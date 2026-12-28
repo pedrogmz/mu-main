@@ -1,0 +1,71 @@
+<rml>
+<head>
+	<title>CMarketSalesWindow</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="docked_panel_frame.rcss"/>
+	<link type="text/rcss" href="market_common.rcss"/>
+</head>
+<body>
+	<!-- What the account has on the market (CMarketSalesWindow), docked beside the inventory: the
+	     items for sale, the expired ones to collect, and the history in their place. The workspace slot places and scales #panel; everything inside is
+	     reference px; text is .sharp-text at the native size, counter-scaled out of the panel.
+	     Icons and tooltips as in market.rml. C++ keeps the received lists and the requests. -->
+	<div id="panel" class="market-sales" data-model="market_sales">
+		<div class="frame-piece frame-top"></div>
+		<div class="frame-piece frame-left"></div>
+		<div class="frame-piece frame-right"></div>
+		<div class="frame-piece frame-bottom"></div>
+
+		<span class="sharp-text sharp-centre mk-title" data-style-font-size="bold_text_px + 'px'">{{title}}</span>
+
+		<div class="mk-list" data-class-hidden="shows_history">
+			<div class="mk-rows scroll-pane">
+				<div class="mk-section"><span class="sharp-text sharp-middle" data-style-font-size="text_px + 'px'">{{for_sale_text}}</span></div>
+				<div class="mk-row" data-for="row : for_sale">
+					<div class="market-pic market-tip mk-pic" data-attr-data-index="row.index"></div>
+					<div class="market-tip mk-item" data-attr-data-index="row.index">
+						<span class="sharp-text mk-name" data-style-color="row.name_color" data-style-font-size="bold_text_px + 'px'">{{row.name}}</span>
+						<span class="sharp-text mk-price" data-style-font-size="bold_text_px + 'px'">{{row.price}}</span>
+						<span class="sharp-text sharp-right mk-time" data-style-font-size="text_px + 'px'">{{row.time}}</span>
+					</div>
+					<div class="mk-btn mk-row-btn" data-event-click="market_take_back(row.index)">
+						<span class="sharp-text sharp-centre sharp-middle mk-label" data-style-font-size="text_px + 'px'">{{withdraw_text}}</span>
+					</div>
+				</div>
+				<div class="mk-section"><span class="sharp-text sharp-middle" data-style-font-size="text_px + 'px'">{{to_collect_text}}</span></div>
+				<div class="mk-row" data-for="row : to_collect">
+					<div class="market-pic market-tip mk-pic" data-attr-data-index="row.index"></div>
+					<div class="market-tip mk-item" data-attr-data-index="row.index">
+						<span class="sharp-text mk-name" data-style-color="row.name_color" data-style-font-size="bold_text_px + 'px'">{{row.name}}</span>
+						<span class="sharp-text mk-price" data-style-font-size="bold_text_px + 'px'">{{row.price}}</span>
+						<span class="sharp-text sharp-right mk-time" data-style-font-size="text_px + 'px'">{{row.time}}</span>
+					</div>
+					<div class="mk-btn mk-row-btn" data-event-click="market_take_back(row.index)">
+						<span class="sharp-text sharp-centre sharp-middle mk-label" data-style-font-size="text_px + 'px'">{{collect_text}}</span>
+					</div>
+				</div>
+			</div>
+			<img id="market_icons" class="mk-icons"/>
+		</div>
+		<div class="mk-list" data-class-hidden="!shows_history">
+			<div class="mk-rows scroll-pane">
+				<div class="mk-row mk-history" data-for="entry : history">
+					<span class="sharp-text mk-history-item" data-style-font-size="bold_text_px + 'px'">{{entry.item}}</span>
+					<span class="sharp-text mk-history-detail" data-style-font-size="text_px + 'px'">{{entry.detail}}</span>
+					<span class="sharp-text sharp-right mk-history-amount" data-class-income="entry.income" data-style-font-size="bold_text_px + 'px'">{{entry.amount}}</span>
+					<span class="sharp-text sharp-right mk-history-time" data-style-font-size="text_px + 'px'">{{entry.time}}</span>
+				</div>
+			</div>
+		</div>
+		<span class="sharp-text sharp-centre mk-empty" data-style-font-size="text_px + 'px'">{{empty_text}}</span>
+
+		<div class="mk-btn mk-toggle" data-event-click="market_history">
+			<span class="sharp-text sharp-centre sharp-middle mk-label" data-style-font-size="text_px + 'px'">{{toggle_text}}</span>
+		</div>
+
+		<div id="frame_corner_close" data-event-click="window_close">
+			<span class="sharp-text sharp-centre sharp-middle mk-close" data-style-font-size="bold_text_px * 1.6 + 'px'">×</span>
+		</div>
+	</div>
+</body>
+</rml>

@@ -1,0 +1,48 @@
+<rml>
+<head>
+	<title>CMarketShopWindow</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="docked_panel_frame.rcss"/>
+	<link type="text/rcss" href="market_common.rcss"/>
+</head>
+<body>
+	<!-- The items one character sells (CMarketShopWindow), in the market's place. The workspace slot places and scales #panel; everything inside is
+	     reference px; text is .sharp-text at the native size, counter-scaled out of the panel.
+	     Icons and tooltips as in market.rml. Closing it goes back to the market. -->
+	<div id="panel" class="market-shop" data-model="market_shop">
+		<div class="frame-piece frame-top"></div>
+		<div class="frame-piece frame-left"></div>
+		<div class="frame-piece frame-right"></div>
+		<div class="frame-piece frame-bottom"></div>
+
+		<span class="sharp-text sharp-centre mk-title" data-style-font-size="bold_text_px + 'px'">{{title}}</span>
+		<span class="sharp-text sharp-centre mk-subtitle" data-style-font-size="text_px + 'px'">{{count_text}}</span>
+
+		<div class="mk-list">
+			<div class="mk-rows scroll-pane">
+				<div class="mk-row" data-for="row : rows">
+					<div class="market-pic market-tip mk-pic" data-attr-data-index="row.index"></div>
+					<div class="market-tip mk-item" data-attr-data-index="row.index">
+						<span class="sharp-text mk-name" data-class-alone="row.options == ''" data-style-color="row.name_color" data-style-font-size="bold_text_px + 'px'">{{row.name}}</span>
+						<span class="sharp-text mk-options" data-style-font-size="text_px + 'px'">{{row.options}}</span>
+					</div>
+					<span class="sharp-text sharp-right mk-price" data-style-font-size="bold_text_px + 'px'">{{row.price}}</span>
+					<div class="mk-btn mk-row-btn" data-if="!row.own" data-event-click="market_buy(row.index)">
+						<span class="sharp-text sharp-centre sharp-middle mk-label" data-style-font-size="text_px + 'px'">{{buy_text}}</span>
+					</div>
+					<span class="sharp-text sharp-right mk-own" data-if="row.own" data-style-font-size="text_px + 'px'">{{own_text}}</span>
+				</div>
+			</div>
+			<img id="market_icons" class="mk-icons"/>
+		</div>
+
+		<div class="mk-footer">
+			<span class="sharp-text sharp-middle mk-balance" data-style-font-size="bold_text_px + 'px'">{{balance}}</span>
+		</div>
+
+		<div id="frame_corner_close" data-event-click="window_close">
+			<span class="sharp-text sharp-centre sharp-middle mk-close" data-style-font-size="bold_text_px * 1.6 + 'px'">×</span>
+		</div>
+	</div>
+</body>
+</rml>

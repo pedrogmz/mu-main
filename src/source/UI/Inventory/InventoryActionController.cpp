@@ -174,6 +174,11 @@ bool CInventoryActionController::HandleRightClick(CInventoryCtrl* targetControl)
         return HandleStorageAutoMove(targetControl);
     }
 
+    if (g_pNewUISystem->IsVisible(INTERFACE_MARKET_SELL))
+    {
+        return g_pMarketSellWindow->ChooseItemAtPointer(targetControl);
+    }
+
     if (g_pNewUISystem->IsVisible(INTERFACE_NPCSHOP) && g_pNewUISystem->IsVisible(INTERFACE_INVENTORY))
     {
         return HandleSellToNPC(targetControl);

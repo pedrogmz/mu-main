@@ -16,6 +16,8 @@
 #include "PacketFunctions_ClientToServer.h"
 #include "Core/Globals/_crypt.h"
 
+#include <algorithm>
+
 typedef void(CORECLR_DELEGATE_CALLTYPE* SendLoginFn)(int32_t, const char16_t*, const char16_t*, uint32_t, const BYTE*,
                                                      const BYTE*);
 
@@ -147,6 +149,93 @@ void PacketFunctions_ClientToServer_Custom::SendJewelBankDepositAllRequest()
 {
     const BYTE packet[4] = {0xC1, sizeof(packet), JewelBankCode, JewelBankDepositAllRequestSubCode};
     Connection_SendRaw(this->GetHandle(), packet, sizeof(packet));
+}
+
+namespace
+{
+constexpr BYTE MarketCode = 0xF5;
+constexpr BYTE MarketStateRequestSubCode = 0x16;
+constexpr BYTE MarketSearchRequestSubCode = 0x18;
+constexpr BYTE MarketSellerRequestSubCode = 0x1A;
+constexpr BYTE MarketOwnListingsRequestSubCode = 0x1C;
+constexpr BYTE MarketHistoryRequestSubCode = 0x1E;
+constexpr BYTE MarketListItemRequestSubCode = 0x20;
+constexpr BYTE MarketBuyRequestSubCode = 0x22;
+constexpr BYTE MarketTakeBackRequestSubCode = 0x24;
+
+constexpr size_t MarketSearchTextOffset = 11;
+constexpr size_t MaxSmallPacketSize = 0xFF;
+constexpr size_t MarketSellerNameLength = 10;
+
+void SendMarketRequest(int32_t handle, BYTE subCode)
+{
+    const BYTE packet[4] = {0xC1, sizeof(packet), MarketCode, subCode};
+    Connection_SendRaw(handle, packet, sizeof(packet));
+}
+
+void SendMarketListingRequest(int32_t handle, BYTE subCode, const GameLogic::Market::ListingId& listingId)
+{
+    BYTE packet[20] = {0xC1, sizeof(packet), MarketCode, subCode};
+    std::copy(listingId.begin(), listingId.end(), packet + 4);
+    Connection_SendRaw(handle, packet, sizeof(packet));
+}
+} // namespace
+
+void PacketFunctions_ClientToServer_Custom::SendMarketStateRequest()
+{
+    SendMarketRequest(this->GetHandle(), MarketStateRequestSubCode);
+}
+
+void PacketFunctions_ClientToServer_Custom::SendMarketSearchRequest(const GameLogic::Market::Search& search,
+                                                                    BYTE token)
+{
+    BYTE packet[MaxSmallPacketSize] = {0xC1, 0, MarketCode, MarketSearchRequestSubCode};
+    const size_t textLength = (std::min)(search.text.size(), sizeof(packet) - MarketSearchTextOffset);
+    const size_t size = MarketSearchTextOffset + textLength;
+    packet[1] = static_cast<BYTE>(size);
+    packet[4] = static_cast<BYTE>(search.category);
+    packet[5] = static_cast<BYTE>(search.order);
+    packet[6] = search.requiredOptions;
+    packet[7] = search.minimumLevel;
+    WriteUInt16LittleEndian(packet + 8, search.page);
+    packet[10] = token;
+    std::copy_n(search.text.begin(), textLength, packet + MarketSearchTextOffset);
+    Connection_SendRaw(this->GetHandle(), packet, static_cast<int32_t>(size));
+}
+
+void PacketFunctions_ClientToServer_Custom::SendMarketSellerRequest(const std::string& sellerName)
+{
+    BYTE packet[4 + MarketSellerNameLength] = {0xC1, sizeof(packet), MarketCode, MarketSellerRequestSubCode};
+    std::copy_n(sellerName.begin(), (std::min)(sellerName.size(), MarketSellerNameLength), packet + 4);
+    Connection_SendRaw(this->GetHandle(), packet, sizeof(packet));
+}
+
+void PacketFunctions_ClientToServer_Custom::SendMarketOwnListingsRequest()
+{
+    SendMarketRequest(this->GetHandle(), MarketOwnListingsRequestSubCode);
+}
+
+void PacketFunctions_ClientToServer_Custom::SendMarketHistoryRequest()
+{
+    SendMarketRequest(this->GetHandle(), MarketHistoryRequestSubCode);
+}
+
+void PacketFunctions_ClientToServer_Custom::SendMarketListItemRequest(BYTE itemSlot, uint32_t price)
+{
+    BYTE packet[12] = {0xC1, sizeof(packet), MarketCode, MarketListItemRequestSubCode, itemSlot};
+    WriteUInt32LittleEndian(packet + 8, price);
+    Connection_SendRaw(this->GetHandle(), packet, sizeof(packet));
+}
+
+void PacketFunctions_ClientToServer_Custom::SendMarketBuyRequest(const GameLogic::Market::ListingId& listingId)
+{
+    SendMarketListingRequest(this->GetHandle(), MarketBuyRequestSubCode, listingId);
+}
+
+void PacketFunctions_ClientToServer_Custom::SendMarketTakeBackRequest(
+    const GameLogic::Market::ListingId& listingId)
+{
+    SendMarketListingRequest(this->GetHandle(), MarketTakeBackRequestSubCode, listingId);
 }
 
 typedef void(CORECLR_DELEGATE_CALLTYPE* SendAuthenticateExtFn)(int32_t, uint16_t, uint32_t);

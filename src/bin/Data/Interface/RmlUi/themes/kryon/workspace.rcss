@@ -129,6 +129,22 @@ body {
 /* The ping ($ping) in the top-right corner of the content area, below the header. */
 .ping-corner { right: 0; top: 0; }
 
+/* The market's window: centred in the content area, capped to it so it is drawn smaller where it
+   does not fit. */
+.market-stage {
+	left: 0;
+	right: 0;
+	top: 6dp;
+	bottom: 6dp;
+	margin-top: auto;
+	margin-bottom: auto;
+	max-height: calc(100% - 12dp);
+	display: flex;
+	flex-direction: row;
+	justify-content: center;
+	align-items: center;
+}
+
 /* ---- handmade/workspace.rcss: the Kryon look, appended so it wins by source order. ---- */
 /* The location bar sits 5dp (10px at a 2x UI) in from the corner, like the web shell's
    #game-controls bar sits 10px in from its corner, so its outer gold rings are not cut by the

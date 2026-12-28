@@ -6,6 +6,7 @@
 #include "UI/Quests/MyQuestInfoWindow.h"
 #include "UI/Inventory/UnitedMarketPlaceRmlModel.h"
 #include "UI/RmlBridge/RmlThemedView.h"
+#include "UI/Market/MarketConversation.h"
 
 namespace Rml
 {
@@ -14,8 +15,9 @@ class ElementDocument;
 
 namespace mu::ui::window
 {
-// Julia's market warp service. united_market_place.rml draws it; C++ keeps the texts, the Warp
-// button's lock, the corner close, Escape and the warp request.
+// Julia's market warp service, and the way into the market of OpenMU (docs/market.md) on a server which
+// has it. united_market_place.rml draws it; C++ keeps the texts, the Warp button's lock, the corner
+// close, Escape, the warp request and the conversation with her.
 class CUnitedMarketPlaceWindow : public CObject
 {
 public:
@@ -57,7 +59,6 @@ public:
     bool IsVisible() const override;
 
     void OpeningProcess();
-    void ClosingProcess();
 
     float GetLayerDepth() override; //. 5.0f
 
@@ -68,6 +69,8 @@ public:
 private:
     void BuildRmlUi();
     void SyncRmlModel();
+    void SyncMarket();
+    void OpenPendingMarketWindow();
 
     void BindRmlModel(Rml::DataModelConstructor& c, UnitedMarketPlaceRmlModel& model);
     UI::RmlBridge::ThemedView<UnitedMarketPlaceRmlModel> m_RmlView{"united_market_place",
@@ -75,6 +78,8 @@ private:
         {{"Data/Interface/RmlUi/united_market_place.rml"}}};
     bool m_PendingWarp = false;
     bool m_PendingExit = false;
+    DWORD m_PendingMarketWindow = 0; // 0: none
+    UI::Market::MarketConversation m_Conversation;
 
     int m_iRemainTime;
     BOOL m_bIsEnterButtonLocked;

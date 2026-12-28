@@ -70,6 +70,7 @@
 #include "Engine/AI/GOBoid.h"
 #include "GameLogic/Quests/CSQuest.h"
 #include "GameLogic/Items/JewelBank.h"
+#include "GameLogic/Market/Market.h"
 #include "GameLogic/Items/PersonalShopTitleImp.h"
 #include "GameLogic/NPCs/npcBreeder.h"
 #include "GameLogic/Pets/GIPetManager.h"
@@ -1502,6 +1503,7 @@ static void FinishJoinMapServer(CHARACTER* c, BYTE posX, BYTE posY, BYTE angle, 
     // server with the jewel bank answers (others ignore the request), which shows the inventory's
     // jewel bank button.
     GameLogic::Items::JewelBank::Received().Reset();
+    GameLogic::Market::Received().Reset();
     SocketClient->ToGameServer()->SendJewelBankStateRequest();
 
     // A character without a stored key configuration gets none from the server
@@ -14484,6 +14486,10 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
             {
                 g_ConsoleDebug->Write(MCD_RECEIVE, L"Recv [0xF5][0x0F] (too short: %d bytes)", Size);
             }
+        }
+        else if (GameLogic::Market::Receive(subcode, ReceiveBuffer, Size))
+        {
+            // The market: its windows show what was stored.
         }
         else if (subcode == 0x0D && bIsC1C3 && Size >= 8)
         {

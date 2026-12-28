@@ -10,7 +10,10 @@
 #include "Engine/Object/ZzzInterface.h"
 #include "Engine/Object/ZzzInfomation.h"
 #include "Engine/Object/ZzzCharacter.h"
+#include "GameLogic/Market/Market.h"
 #include "I18N/All.h"
+#include "UI/Market/MarketText.h"
+#include "UI/RmlBridge/RmlSyncField.h"
 
 #include "Audio/DSPlaySound.h"
 #include "World/MapInfra/MapManager.h"
@@ -27,6 +30,7 @@
 #include <RmlUi/Core/ElementDocument.h>
 
 #include <algorithm>
+#include <utility>
 
 using namespace SEASON3B;
 using namespace mu::ui::window;
@@ -99,6 +103,9 @@ bool CUnitedMarketPlaceWindow::Update()
     const bool warp = m_PendingWarp;
     const bool exit = m_PendingExit;
     m_PendingWarp = m_PendingExit = false;
+    if (IsVisible())
+        OpenPendingMarketWindow();
+    m_Conversation.Update();
     if (!IsVisible())
         return true;
     if (warp && m_bIsEnterButtonLocked != TRUE)
@@ -128,11 +135,19 @@ bool CUnitedMarketPlaceWindow::Render()
 void CUnitedMarketPlaceWindow::OpeningProcess()
 {
     LockEnterButton(FALSE);
+    m_PendingMarketWindow = 0;
+    m_Conversation.Begin();
+    SocketClient->ToGameServer()->SendMarketStateRequest();
 }
 
-void CUnitedMarketPlaceWindow::ClosingProcess()
+void CUnitedMarketPlaceWindow::OpenPendingMarketWindow()
 {
-    SocketClient->ToGameServer()->SendCloseNpcRequest();
+    const DWORD window = std::exchange(m_PendingMarketWindow, 0);
+    if (window != 0 && m_RmlView.GetModel().marketOpen)
+    {
+        g_pNewUISystem->Hide(mu::ui::window::INTERFACE_UNITEDMARKETPLACE_NPC_JULIA);
+        g_pNewUISystem->Show(window);
+    }
 }
 
 float CUnitedMarketPlaceWindow::GetLayerDepth()
@@ -173,6 +188,26 @@ void CUnitedMarketPlaceWindow::BindRmlModel(Rml::DataModelConstructor& c, United
     c.BindEventCallback("market_exit", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         { m_PendingExit = true; });
 
+    c.Bind("has_market", &model.hasMarket);
+    c.Bind("market_open", &model.marketOpen);
+    c.Bind("market_lines", &model.marketLines);
+    c.Bind("buy_text", &model.buyText);
+    c.Bind("sell_text", &model.sellText);
+    c.Bind("sales_text", &model.salesText);
+    c.Bind("income_text", &model.incomeText);
+    c.Bind("warp_question", &model.warpQuestion);
+    const auto openWindow = [this](DWORD window)
+    {
+        return [this, window](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+        { m_PendingMarketWindow = window; };
+    };
+    c.BindEventCallback("market_buy", openWindow(INTERFACE_MARKET));
+    c.BindEventCallback("market_sell", openWindow(INTERFACE_MARKET_SELL));
+    c.BindEventCallback("market_sales", openWindow(INTERFACE_MARKET_SALES));
+
+    model.buyText = StringUtils::WideToNarrow(I18N::Game::MarketBuy);
+    model.sellText = StringUtils::WideToNarrow(I18N::Game::MarketSellAnItem);
+    model.salesText = StringUtils::WideToNarrow(I18N::Game::MarketMySales);
     model.title = StringUtils::WideToNarrow(I18N::Game::Julia);
     model.warpText = StringUtils::WideToNarrow(I18N::Game::Warp3016);
     model.exitTooltip = StringUtils::WideToNarrow(I18N::Game::Close388);
@@ -247,4 +282,29 @@ void CUnitedMarketPlaceWindow::SyncRmlModel()
         model.lines = std::move(lines);
         m_RmlView.MarkDirty("lines");
     }
+    SyncMarket();
+}
+
+void CUnitedMarketPlaceWindow::SyncMarket()
+{
+    using namespace UI::Market;
+    const auto& state = GameLogic::Market::Received().state;
+    const bool isOpen = state && state->available;
+    const uint32_t income = state ? state->recentIncome : 0;
+    auto& binder = m_RmlView.Binder();
+    SyncField(binder, &UnitedMarketPlaceRmlModel::hasMarket, "has_market", state.has_value());
+    SyncField(binder, &UnitedMarketPlaceRmlModel::marketOpen, "market_open", isOpen);
+    SyncField(binder, &UnitedMarketPlaceRmlModel::incomeText, "income_text",
+              income > 0 ? ForModel(Format(I18N::Game::MarketRecentIncome, PriceText(income).c_str())) : Rml::String());
+
+    std::vector<Rml::String> lines;
+    if (isOpen)
+        lines = {ForModel(I18N::Game::MarketWelcome), ForModel(I18N::Game::MarketBuyAndSell),
+                 ForModel(I18N::Game::MarketForCoins)};
+    else
+        lines = {ForModel(I18N::Game::MarketMaintenance), ForModel(I18N::Game::MarketComeBackLater)};
+    SyncField(binder, &UnitedMarketPlaceRmlModel::marketLines, "market_lines", std::move(lines));
+    SyncField(binder, &UnitedMarketPlaceRmlModel::warpQuestion, "warp_question",
+              ForModel(gMapManager.WorldActive == WD_79UNITEDMARKETPLACE ? I18N::Game::WouldYouLikeToGoToTown
+                                                                         : I18N::Game::MarketGoToMarketMap));
 }

@@ -134,6 +134,12 @@ enum INTERFACE_LIST
     // CJewelBankWindow (UI/Inventory/JewelBankWindow.h), the jewel bank of OpenMU for the open source client.
     // Same reasoning as INTERFACE_CREDITS above.
     INTERFACE_JEWEL_BANK,
+    // The market of OpenMU (UI/Market/, docs/market.md): all items, the items of one seller, putting an
+    // item on the market, and the own items there. Same reasoning as INTERFACE_CREDITS above.
+    INTERFACE_MARKET,
+    INTERFACE_MARKET_SHOP,
+    INTERFACE_MARKET_SELL,
+    INTERFACE_MARKET_SALES,
     INTERFACE_END,
     INTERFACE_COUNT = INTERFACE_END - 2,
 };

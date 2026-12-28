@@ -1,0 +1,75 @@
+/* The Kryon look of the market's windows (CMarketWindow, CMarketShopWindow, CMarketSellWindow,
+   CMarketSalesWindow and the market's part of Julia's window). The card, rings and corner close come
+   from docked_panel_frame.rcss's overlay; this adds the windows' own parts as the jewel bank's: the
+   uppercase serif title, quiet rows with bronze dividers, idle tab plates for the choices and amber
+   plates for what the player does. Sizes are px: the panels scale themselves. */
+
+.mk-title {
+	color: token(kryon-title);
+	font-family: "token(font-title)";
+	font-weight: normal;
+	letter-spacing: 2px;
+	text-transform: uppercase;
+	font-effect: shadow(0px 1px #000000);
+}
+.mk-subtitle, .mk-columns .sharp-text, .mk-section, .mk-empty, .mk-sell-hint, .mk-price-label, .mk-fact-name {
+	color: token(kryon-label);
+}
+
+.mk-tab, .mk-option, .mk-btn {
+	background-color: token(kryon-tab-idle);
+	decorator: linear-gradient(180deg, token(kryon-card-top) 0%, token(kryon-tab-idle) 100%);
+	border-color: token(kryon-tab-border);
+	border-radius: token(radius-sm)px;
+	box-shadow: inset 0 0 0 1px #130e08, 0 2px 6px rgba(0, 0, 0, 136);
+}
+.mk-tab:hover, .mk-option:hover, .mk-btn:hover { border-color: token(kryon-btn-border-hover); }
+.mk-tab.on, .mk-option.on, .mk-btn.on, .mk-btn:active {
+	border-color: token(kryon-btn-border);
+	decorator: linear-gradient(180deg, token(kryon-tab-top) 0%, token(kryon-tab-bottom) 100%);
+}
+.mk-label {
+	color: token(kryon-tab-text);
+	font-effect: shadow(0px 1px #000000);
+}
+.mk-tab.on .mk-label, .mk-option.on .mk-label, .mk-btn.on .mk-label { color: token(accent-gold); }
+.mk-tab:hover .mk-label, .mk-option:hover .mk-label, .mk-btn:hover .mk-label { color: token(kryon-btn-text-hover); }
+
+/* What the player does: Kryon's amber plate, like the login's sign in. */
+.mk-main, .mk-row-btn {
+	background-color: token(kryon-btn-3);
+	decorator: linear-gradient(180deg, token(kryon-btn-1) 0%, token(kryon-btn-2) 48%, token(kryon-btn-3) 52%, token(kryon-btn-4) 100%);
+	border-color: token(kryon-btn-border);
+	box-shadow: inset 0 0 0 1px token(kryon-btn-ring), 0 2px 6px rgba(0, 0, 0, 136);
+}
+.mk-main:hover, .mk-row-btn:hover {
+	border-color: token(kryon-btn-border-hover);
+	decorator: linear-gradient(180deg, token(kryon-btn-hover-1) 0%, token(kryon-btn-hover-2) 48%, token(kryon-btn-hover-3) 52%, token(kryon-btn-hover-4) 100%);
+}
+.mk-main:active, .mk-row-btn:active { box-shadow: inset 0 1px 3px rgba(0, 0, 0, 184); }
+.mk-main .mk-label, .mk-row-btn .mk-label { color: token(kryon-btn-text); }
+.mk-main .mk-label {
+	font-family: "token(font-title)";
+	font-weight: normal;
+	letter-spacing: 1.2px;
+	text-transform: uppercase;
+}
+.mk-btn.locked { opacity: 0.35; }
+
+.mk-row, .mk-fact { border-bottom: 1px token(kryon-row-divider); }
+.mk-row:hover { background-color: token(kryon-row-hover); }
+.mk-columns { border-bottom: 1px token(kryon-divider); }
+.mk-footer { border-top: 1px token(kryon-divider); }
+.mk-pic, #sell_item { border-color: token(kryon-tab-border); }
+.mk-price, .mk-balance, .mk-unit, .mk-history-amount {
+	font-family: "token(font-title)";
+	font-effect: shadow(0px 1px #000000);
+}
+.julia-divider { background-color: token(kryon-divider); }
+
+/* Julia's plate follows her other buttons. */
+#panel.with-market #warp { left: 25px; width: 138px; height: 24px; }
+#panel.with-market #warp_label { width: calc(138px * var(--root-scale)); }
+
+/* The title of a shop is the name of its seller, which keeps its letters. */
+.market-shop .mk-title { text-transform: none; }

@@ -473,6 +473,10 @@ bool mu::ui::window::CHotKey::IsKeyTakingWindowVisible()
         || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_EXCHANGE_LUCKYCOIN)
         || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_EMPIREGUARDIAN_NPC)
         || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_UNITEDMARKETPLACE_NPC_JULIA)
+        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MARKET)
+        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MARKET_SHOP)
+        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MARKET_SELL)
+        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MARKET_SALES)
         )
     {
         return true;

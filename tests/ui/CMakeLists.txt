@@ -98,6 +98,13 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME market_tests
+    SOURCES
+        test_market.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/GameLogic/Market/Market.cpp
+)
+
+mu_add_test(
     NAME buy_option_selection_tests
     SOURCES
         test_buy_option_selection.cpp
