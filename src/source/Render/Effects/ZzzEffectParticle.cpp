@@ -3857,8 +3857,8 @@ int CreateParticle(int Type, vec3_t Position, vec3_t Angle, vec3_t Light, int Su
     return false;
 }
 
-// Whether a flame that fades in from nothing, and out again in its last `fadeOutLife` frames, has gone out. It is just as
-// dim when it is made, and a frame shorter than the original client's 1/25 s can leave it so.
+// Whether a flame that fades in from nothing, and out again in its last `fadeOutLife` frames, has gone out. It is just
+// as dim when it is made, and a frame shorter than the original client's 1/25 s can leave it so.
 static bool HasFlameBurntOut(const PARTICLE* o, float fadeOutLife)
 {
     constexpr float DimmestAlpha = 0.1f;

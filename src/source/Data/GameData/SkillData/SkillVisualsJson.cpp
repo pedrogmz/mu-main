@@ -522,11 +522,11 @@ private:
         ok = ReadVector(json, Keys::AngleSpread, field, part.angleSpread) && ok;
         ok = ReadAtBones(json, field, part) && ok;
         WarnAboutUnknownKeys(json, field,
-                             {Keys::Model,   Keys::Sprite, Keys::Particle,       Keys::Ground, Keys::Sound,
-                              Keys::At,      Keys::Follow, Keys::Travel,         Keys::Delay,  Keys::Duration,
-                              Keys::Offset,  Keys::Angle,  Keys::Spin,           Keys::Scale,  Keys::Alpha,
-                              Keys::Color,   Keys::Glow,   Keys::AnimationSpeed, Keys::Count,  Keys::SubType,
-                              Keys::Trail,   Keys::Orbit,  Keys::Rate,           Keys::Spread, Keys::AngleSpread,
+                             {Keys::Model,    Keys::Sprite, Keys::Particle,       Keys::Ground, Keys::Sound,
+                              Keys::At,       Keys::Follow, Keys::Travel,         Keys::Delay,  Keys::Duration,
+                              Keys::Offset,   Keys::Angle,  Keys::Spin,           Keys::Scale,  Keys::Alpha,
+                              Keys::Color,    Keys::Glow,   Keys::AnimationSpeed, Keys::Count,  Keys::SubType,
+                              Keys::Trail,    Keys::Orbit,  Keys::Rate,           Keys::Spread, Keys::AngleSpread,
                               Keys::Velocity, Keys::AtBones});
         return ok;
     }
