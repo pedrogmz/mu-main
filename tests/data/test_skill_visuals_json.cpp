@@ -198,6 +198,7 @@ TEST_CASE("SkillVisuals.json: particles can start at the character's bones [data
     CHECK(text.find(flames) != std::string::npos);
     CHECK(Read(text).data == result.data);
 
+    CHECK(ReadParts(R"({"sprite": "light", "at": "target", "atBones": true})").data.visuals.front().parts[0].atBones);
     CHECK(FatalField(ReadParts(R"({"model": "ring", "atBones": true})").issues) == "visuals[0].parts[0].atBones");
     CHECK(FatalField(ReadParts(R"({"particle": "spark", "atBones": 1})").issues) == "visuals[0].parts[0].atBones");
 }

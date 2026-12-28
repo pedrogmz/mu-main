@@ -460,9 +460,10 @@ private:
         {
             return false;
         }
-        if (part.atBones && part.kind != VisualPartKind::Particle && part.kind != VisualPartKind::Trail)
+        if (part.atBones && part.kind != VisualPartKind::Particle && part.kind != VisualPartKind::Trail &&
+            part.kind != VisualPartKind::Sprite)
         {
-            Fatal(field + "." + Keys::AtBones, "is only for a particle or trail");
+            Fatal(field + "." + Keys::AtBones, "is only for a particle, trail or sprite");
             return false;
         }
         return true;

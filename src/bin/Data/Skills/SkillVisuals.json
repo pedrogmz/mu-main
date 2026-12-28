@@ -232,8 +232,8 @@
         {"particle": "fireHik1", "at": "target", "follow": true, "duration": 0.8, "offset": [0, 0, 100], "scale": 1.5, "rate": 16.7, "atBones": true},
         {"particle": "fireCursedLich", "at": "target", "follow": true, "duration": 0.8, "offset": [0, 0, 100], "scale": 1.5, "subType": 4, "rate": 16.7, "atBones": true},
         {"particle": "fireHik3", "at": "target", "follow": true, "duration": 0.8, "offset": [0, 0, 100], "scale": 1.5, "rate": 16.7, "atBones": true},
-        {"sprite": "light", "at": "target", "follow": true, "duration": 0.8, "offset": [0, 0, 60], "scale": 4, "color": [1, 0.2, 0]},
-        {"sprite": "light", "at": "target", "follow": true, "duration": 0.8, "offset": [0, 0, 120], "scale": 4, "color": [1, 0.2, 0]}
+        {"sprite": "light", "at": "target", "follow": true, "duration": 0.8, "offset": [0, 0, 60], "scale": 4, "color": [1, 0.2, 0], "atBones": true},
+        {"sprite": "light", "at": "target", "follow": true, "duration": 0.8, "offset": [0, 0, 120], "scale": 4, "color": [1, 0.2, 0], "atBones": true}
       ]
     },
     {
@@ -293,8 +293,8 @@
         {"particle": "fireHik1", "at": "target", "follow": true, "duration": 0.8, "offset": [0, 0, 100], "scale": 1.5, "rate": 16.7, "atBones": true},
         {"particle": "fireCursedLich", "at": "target", "follow": true, "duration": 0.8, "offset": [0, 0, 100], "scale": 1.5, "subType": 4, "rate": 16.7, "atBones": true},
         {"particle": "fireHik3", "at": "target", "follow": true, "duration": 0.8, "offset": [0, 0, 100], "scale": 1.5, "rate": 16.7, "atBones": true},
-        {"sprite": "light", "at": "target", "follow": true, "duration": 0.8, "offset": [0, 0, 60], "scale": 4, "color": [1, 0.2, 0]},
-        {"sprite": "light", "at": "target", "follow": true, "duration": 0.8, "offset": [0, 0, 120], "scale": 4, "color": [1, 0.2, 0]}
+        {"sprite": "light", "at": "target", "follow": true, "duration": 0.8, "offset": [0, 0, 60], "scale": 4, "color": [1, 0.2, 0], "atBones": true},
+        {"sprite": "light", "at": "target", "follow": true, "duration": 0.8, "offset": [0, 0, 120], "scale": 4, "color": [1, 0.2, 0], "atBones": true}
       ]
     },
     {

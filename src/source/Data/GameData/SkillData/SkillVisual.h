@@ -107,6 +107,7 @@ struct VisualPart
     std::array<double, 3> spread{};
     std::array<double, 3> angleSpread{};
     // Whether each of them starts at a bone of the part's character, taken at random, instead of at the part's place.
+    // A sprite goes to another bone each game frame.
     bool atBones = false;
 
     bool operator==(const VisualPart&) const = default;

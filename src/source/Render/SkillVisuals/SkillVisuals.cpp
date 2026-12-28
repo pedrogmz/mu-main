@@ -75,8 +75,11 @@ struct Instance
     float facing = 0.f;
     double start = 0.0;
     double end = 0.0;
-    // When a part with a rate makes its next particles or trails.
+    // When a part with a rate makes its next particles or trails, or a sprite at the bones goes to another.
     double nextMake = 0.0;
+    // The bone's place a sprite at the bones shows at, once it has found one.
+    bool atBone = false;
+    vec3_t bonePlace{};
     // The values Move gives a sprite or a ground part for Render, once it has moved.
     bool pictureReady = false;
     vec3_t position{};
@@ -449,6 +452,20 @@ void MoveModel(Instance& instance, double age, double t, const vec3_t position)
     o.Visible = TestFrustrum(o.Position, VisibleRange);
 }
 
+// Takes a sprite at the bones to another one each game frame; without a bone it stays at `position`.
+void PlaceAtBone(Instance& instance, double now, vec3_t position)
+{
+    if (now >= instance.nextMake)
+    {
+        instance.nextMake = now + MillisecondsPerSecond / AnimationFramesPerSecond;
+        instance.atBone = RandomBone(instance, instance.bonePlace);
+    }
+    if (instance.atBone)
+    {
+        VectorCopy(instance.bonePlace, position);
+    }
+}
+
 // A sprite turns by its own angle; a ground part, like a model, on top of the way the parts face.
 void MovePicture(Instance& instance, double age, double t, const vec3_t position)
 {
@@ -496,6 +513,10 @@ bool MoveInstance(Instance& instance, double now)
     const double t = std::clamp((now - instance.start) / (instance.end - instance.start), 0.0, 1.0);
     vec3_t position;
     PartPosition(instance, age, t, position);
+    if (part.atBones)
+    {
+        PlaceAtBone(instance, now, position);
+    }
     if (part.kind == VisualPartKind::Model)
     {
         MoveModel(instance, age, t, position);
@@ -608,6 +629,7 @@ void StartVisual(int visual, const Scene& scene, double delay)
         instance->nextMake = instance->start;
         instance->object.Live = false;
         instance->pictureReady = false;
+        instance->atBone = false;
         PickAnchor(part, scene, *instance);
     }
 }
