@@ -270,8 +270,14 @@ namespace mu::ui::window
         CGuildInfoWindow* GetUI_NewGuildInfoWindow() const;
         CMyShopInventory* GetUI_NewMyShopInventory() const;
         CPurchaseShopInventory* GetUI_NewPurchaseShopInventory() const;
-        CMarketShopWindow* GetUI_MarketShopWindow() const { return m_pMarketShopWindow; }
-        CMarketSellWindow* GetUI_MarketSellWindow() const { return m_pMarketSellWindow; }
+        CMarketShopWindow* GetUI_MarketShopWindow() const
+        {
+            return m_pMarketShopWindow;
+        }
+        CMarketSellWindow* GetUI_MarketSellWindow() const
+        {
+            return m_pMarketSellWindow;
+        }
         CCharacterInfoWindow* GetUI_NewCharacterInfoWindow() const;
         CMyQuestInfoWindow* GetUI_NewMyQuestInfoWindow() const;
         CPartyInfoWindow* GetUI_NewPartyInfoWindow() const;

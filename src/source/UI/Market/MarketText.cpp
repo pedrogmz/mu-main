@@ -146,7 +146,7 @@ std::wstring ActionResultText(const Items::ActionResult& result)
 
 void ShowMessage(const std::wstring& text, bool isError)
 {
-    g_pSystemLogBox->AddText(text.c_str(), isError ? mu::ui::window::TYPE_ERROR_MESSAGE
-                                                   : mu::ui::window::TYPE_SYSTEM_MESSAGE);
+    g_pSystemLogBox->AddText(text.c_str(),
+                             isError ? mu::ui::window::TYPE_ERROR_MESSAGE : mu::ui::window::TYPE_SYSTEM_MESSAGE);
 }
 } // namespace UI::Market

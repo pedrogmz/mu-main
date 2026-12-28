@@ -15,8 +15,8 @@
 #include <utility>
 
 using namespace mu::ui::window;
-using UI::Market::ForModel;
 using UI::Market::Format;
+using UI::Market::ForModel;
 using UI::Market::PriceText;
 
 namespace
@@ -59,8 +59,9 @@ std::vector<MarketHistoryRow> HistoryRows(const std::vector<Market::HistoryEntry
     std::vector<MarketHistoryRow> rows;
     for (const Market::HistoryEntry& entry : entries)
     {
-        rows.push_back({entry.itemName, ForModel(DetailText(entry)), ForModel(UI::Market::TimestampText(entry.timestamp)),
-                        ForModel(AmountText(entry)), entry.kind == Market::HistoryKind::Sold});
+        rows.push_back({entry.itemName, ForModel(DetailText(entry)),
+                        ForModel(UI::Market::TimestampText(entry.timestamp)), ForModel(AmountText(entry)),
+                        entry.kind == Market::HistoryKind::Sold});
     }
 
     return rows;
@@ -69,9 +70,8 @@ std::vector<MarketHistoryRow> HistoryRows(const std::vector<Market::HistoryEntry
 
 CMarketSalesWindow::CMarketSalesWindow()
     : CMarketWindowBase(INTERFACE_MARKET_SALES),
-      m_RmlView("market_sales",
-                [this](Rml::DataModelConstructor& c, MarketSalesRmlModel& model) { BindRmlModel(c, model); },
-                {{"Data/Interface/RmlUi/market_sales.rml"}})
+      m_RmlView("market_sales", [this](Rml::DataModelConstructor& c, MarketSalesRmlModel& model)
+                { BindRmlModel(c, model); }, {{"Data/Interface/RmlUi/market_sales.rml"}})
 {
 }
 
@@ -136,8 +136,7 @@ void CMarketSalesWindow::BindRmlModel(Rml::DataModelConstructor& c, MarketSalesR
     c.RegisterArray<std::vector<MarketHistoryRow>>();
     c.Bind("history", &model.history);
 
-    c.BindEventCallback("market_take_back",
-                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
+    c.BindEventCallback("market_take_back", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
                         { m_PendingTakeBack = arguments.empty() ? -1 : arguments[0].Get<int>(-1); });
     c.BindEventCallback("market_history",
                         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { m_PendingToggle = true; });

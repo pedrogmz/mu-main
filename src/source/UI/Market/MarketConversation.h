@@ -7,7 +7,10 @@ namespace UI::Market
 class MarketConversation
 {
 public:
-    void Begin() { m_Active = true; }
+    void Begin()
+    {
+        m_Active = true;
+    }
     // Once a frame: tells the player what the server did, and ends the conversation once every window
     // is closed.
     void Update();

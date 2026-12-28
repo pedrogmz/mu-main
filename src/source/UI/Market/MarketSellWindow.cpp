@@ -23,8 +23,8 @@
 #include <utility>
 
 using namespace mu::ui::window;
-using UI::Market::ForModel;
 using UI::Market::Format;
+using UI::Market::ForModel;
 using UI::Market::PriceText;
 
 namespace
@@ -55,9 +55,8 @@ bool IsPriceAllowed(uint32_t price)
 
 CMarketSellWindow::CMarketSellWindow()
     : CMarketWindowBase(INTERFACE_MARKET_SELL),
-      m_RmlView("market_sell",
-                [this](Rml::DataModelConstructor& c, MarketSellRmlModel& model) { BindRmlModel(c, model); },
-                {{"Data/Interface/RmlUi/market_sell.rml"}},
+      m_RmlView("market_sell", [this](Rml::DataModelConstructor& c, MarketSellRmlModel& model)
+                { BindRmlModel(c, model); }, {{"Data/Interface/RmlUi/market_sell.rml"}},
                 {.afterBuild = [this] { UI::RmlBridge::AttachNumericInputFilter(m_RmlView.Document()); }})
 {
 }
@@ -297,8 +296,7 @@ void CMarketSellWindow::SyncPrice()
 {
     auto& binder = m_RmlView.Binder();
     const Market::State state = Market::Received().state.value_or(Market::State{});
-    SyncField(binder, &MarketSellRmlModel::price, "price",
-              UI::RmlBridge::KeepDigitsOnly(m_RmlView.GetModel().price));
+    SyncField(binder, &MarketSellRmlModel::price, "price", UI::RmlBridge::KeepDigitsOnly(m_RmlView.GetModel().price));
     const Rml::String& typed = m_RmlView.GetModel().price;
     const uint32_t price = Market::ParsePrice(typed);
     SyncField(binder, &MarketSellRmlModel::priceInvalid, "price_invalid", !typed.empty() && !IsPriceAllowed(price));

@@ -18,8 +18,8 @@
 #include <utility>
 
 using namespace mu::ui::window;
-using UI::Market::ForModel;
 using UI::Market::Format;
+using UI::Market::ForModel;
 
 namespace
 {
@@ -29,8 +29,8 @@ namespace Market = GameLogic::Market;
 constexpr unsigned long long SearchDelayMs = 400;
 constexpr int OrderCount = 3;
 constexpr uint8_t MinimumLevels[] = {0, 7, 9, 11, 13, 15};
-constexpr uint8_t Options[] = {Market::OptionLuck, Market::OptionSkill, Market::OptionExcellent,
-                               Market::OptionAncient, Market::OptionSockets};
+constexpr uint8_t Options[] = {Market::OptionLuck, Market::OptionSkill, Market::OptionExcellent, Market::OptionAncient,
+                               Market::OptionSockets};
 
 const wchar_t* OrderText(Market::Order order)
 {

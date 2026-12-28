@@ -186,8 +186,7 @@ void PacketFunctions_ClientToServer_Custom::SendMarketStateRequest()
     SendMarketRequest(this->GetHandle(), MarketStateRequestSubCode);
 }
 
-void PacketFunctions_ClientToServer_Custom::SendMarketSearchRequest(const GameLogic::Market::Search& search,
-                                                                    BYTE token)
+void PacketFunctions_ClientToServer_Custom::SendMarketSearchRequest(const GameLogic::Market::Search& search, BYTE token)
 {
     BYTE packet[MaxSmallPacketSize] = {0xC1, 0, MarketCode, MarketSearchRequestSubCode};
     const size_t textLength = (std::min)(search.text.size(), sizeof(packet) - MarketSearchTextOffset);
@@ -232,8 +231,7 @@ void PacketFunctions_ClientToServer_Custom::SendMarketBuyRequest(const GameLogic
     SendMarketListingRequest(this->GetHandle(), MarketBuyRequestSubCode, listingId);
 }
 
-void PacketFunctions_ClientToServer_Custom::SendMarketTakeBackRequest(
-    const GameLogic::Market::ListingId& listingId)
+void PacketFunctions_ClientToServer_Custom::SendMarketTakeBackRequest(const GameLogic::Market::ListingId& listingId)
 {
     SendMarketListingRequest(this->GetHandle(), MarketTakeBackRequestSubCode, listingId);
 }

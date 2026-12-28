@@ -14,8 +14,8 @@
 #include <utility>
 
 using namespace mu::ui::window;
-using UI::Market::ForModel;
 using UI::Market::Format;
+using UI::Market::ForModel;
 
 namespace
 {
@@ -24,9 +24,8 @@ namespace Market = GameLogic::Market;
 
 CMarketShopWindow::CMarketShopWindow()
     : CMarketWindowBase(INTERFACE_MARKET_SHOP),
-      m_RmlView("market_shop",
-                [this](Rml::DataModelConstructor& c, MarketShopRmlModel& model) { BindRmlModel(c, model); },
-                {{"Data/Interface/RmlUi/market_shop.rml"}})
+      m_RmlView("market_shop", [this](Rml::DataModelConstructor& c, MarketShopRmlModel& model)
+                { BindRmlModel(c, model); }, {{"Data/Interface/RmlUi/market_shop.rml"}})
 {
 }
 
@@ -80,8 +79,7 @@ void CMarketShopWindow::BindRmlModel(Rml::DataModelConstructor& c, MarketShopRml
     c.Bind("balance", &model.balance);
     UI::Market::RegisterMarketRow(c);
     c.Bind("rows", &model.rows);
-    c.BindEventCallback("market_buy",
-                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
+    c.BindEventCallback("market_buy", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
                         { m_PendingPurchase = arguments.empty() ? -1 : arguments[0].Get<int>(-1); });
 
     model.buyText = ForModel(I18N::Game::MarketBuy);

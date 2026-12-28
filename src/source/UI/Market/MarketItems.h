@@ -10,7 +10,7 @@ namespace Rml
 {
 class Element;
 class ElementDocument;
-}
+} // namespace Rml
 
 namespace UI::Market
 {
@@ -24,7 +24,10 @@ class MarketItems
 public:
     void Assign(const std::vector<GameLogic::Market::Listing>& listings);
 
-    const std::vector<MarketRow>& Rows() const { return m_Rows; }
+    const std::vector<MarketRow>& Rows() const
+    {
+        return m_Rows;
+    }
     // Null for an index without a listing.
     const ITEM* ItemAt(int index) const;
 

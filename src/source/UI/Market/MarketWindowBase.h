@@ -16,13 +16,19 @@ public:
     bool Create(CManager* pNewUIMng);
     void Release();
 
-    Rml::ElementDocument* GetPlacedDocument() const override { return Document(); }
+    Rml::ElementDocument* GetPlacedDocument() const override
+    {
+        return Document();
+    }
     bool TakesTypingFrom(const Rml::ElementDocument* document) const override;
 
     bool UpdateMouseEvent() override;
     bool UpdateKeyEvent() override;
     bool Update() override;
-    bool Render() override { return true; }
+    bool Render() override
+    {
+        return true;
+    }
     float GetLayerDepth() override;
 
     virtual void OpeningProcess();

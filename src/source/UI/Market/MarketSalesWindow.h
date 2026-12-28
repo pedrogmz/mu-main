@@ -22,8 +22,14 @@ public:
     void ClosingProcess() override;
 
 private:
-    Rml::ElementDocument* Document() const override { return m_RmlView.Document(); }
-    void BuildDocument() override { m_RmlView.Ensure(); }
+    Rml::ElementDocument* Document() const override
+    {
+        return m_RmlView.Document();
+    }
+    void BuildDocument() override
+    {
+        m_RmlView.Ensure();
+    }
     void ReleaseDocument() override;
     void Request() override;
     void SyncContent() override;
