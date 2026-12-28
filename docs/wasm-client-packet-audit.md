@@ -335,3 +335,22 @@ bridge) y sirve para priorizar.
 | 0 | `SendMutoNumberRequest` | C1Header | `96` | 3 |
 | 0 | `SendEventChipExchangeRequest` | C1Header | `98` | 4 |
 | 0 | `SendServerImmigrationRequest` | C3Header | `99` | — |
+
+## Comprobación de los paquetes web (2026-12-28)
+
+Las ramas `__EMSCRIPTEN__` están escritas a mano: las transformaciones de
+`ClientLibrary/*.xslt` no las generan, y volver a ejecutarlas las borra. Se
+escribieron con las definiciones 0.9.11, y el paso a la 0.11.0 cambió ocho sin
+que nada avisara: `SendCashShopItemGiftRequest`, `SendPlayerShopOpen`,
+`SendSetVaultPin`, `SendRemoveVaultPin`, `SendAddMasterSkillPoint`,
+`SendChatRoomInvitationRequest`, `SendIllusionTempleSkillRequest` y
+`SendDuelStartResponse`. Ya están corregidas, igual que `SendDeleteCharacter` y
+`SendIncreaseCharacterStatPoint`, que tampoco seguían la definición anterior.
+
+`tests/check_web_packets.py` ejecuta cada rama con valores de prueba y compara
+los bytes con la definición, guardada en `tests/web_packet_layouts.json`. Al
+cambiar `OpenMuPacketsVersion`, hay que volver a escribir ese archivo:
+
+```sh
+python tests/check_web_packets.py . --write-layouts <paquetes NuGet>/munique.openmu.network.packets/<versión>
+```
