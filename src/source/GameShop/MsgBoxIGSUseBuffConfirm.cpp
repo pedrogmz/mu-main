@@ -4,6 +4,7 @@
 #ifdef KJH_ADD_INGAMESHOP_UI_SYSTEM
 #include "MsgBoxIGSUseBuffConfirm.h"
 
+#include "GameShop/ShopDescription.h"
 #include "Network/Server/WSclient.h" // SocketClient
 #include "UI/Dialogs/GenericConfirmDialog.h"
 
@@ -19,7 +20,9 @@ void ShowIGSUseBuffConfirmDialog(int iStorageSeq, int iStorageItemSeq, WORD wIte
     GenericDialogConfig cfg;
     cfg.showCancel = true;
     cfg.title = I18N::Game::BuffItemUseConfirmation;
-    cfg.lines = { { szDescription, false } };
+    // The text breaks its lines with '#'.
+    for (const std::wstring& line : GameShop::DescriptionLines(szDescription, L""))
+        cfg.lines.push_back({line, false});
     cfg.onPrimary = [iStorageSeq, iStorageItemSeq, wItemCode, szItemType]
     {
         SocketClient->ToGameServer()->SendCashShopStorageItemConsumeRequest(iStorageSeq, iStorageItemSeq, wItemCode, szItemType);

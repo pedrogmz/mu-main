@@ -14,6 +14,9 @@
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "UI/Inventory/ItemCameraTarget.h"
 #include "UI/RmlBridge/RmlThemedView.h"
+#include "GameShop/PurchaseWait.h"
+#include "GameShop/ShopCatalogSelection.h"
+#include "GameShop/ShopCatalogView.h"
 #include "GameShop/StorageItemSelection.h"
 
 #include <RmlUi/Core/Types.h>
@@ -87,6 +90,9 @@ public:
     void StorageNextPage();
     void UpdateStorageItemList();
 
+    // The server's answer to a purchase. Returns whether the window shows a finished one itself.
+    bool ShowPurchaseResult(bool bought);
+
     void InitBanner(wchar_t* pszFileName, wchar_t* pszBannerURL);
     void ReleaseBanner();
 
@@ -100,6 +106,17 @@ private:
     void BuyPackage(int index);
     void UseStorageItem();
     void Close();
+
+    // The catalog of a theme with the CashShopCatalog capability (GameShop/ShopCatalogView.h).
+    void SelectCatalogZone(int index);
+    void SelectCatalogCategory(int index);
+    void SelectCatalogPackage(int index);
+    void SelectCatalogOption(int index);
+    void ShowCatalogStorage(int open);
+    void BuyFromCatalog();
+    void GiftFromCatalog();
+    void SyncCatalog();
+
     // A previewed shop ($preview igs) sends nothing.
     bool SendsRequests() const;
 
@@ -125,15 +142,33 @@ private:
     bool m_bRequestCurrentPage;
 
     GameShop::StorageItemSelection m_StorageItems;
+    // The storage's items the server last counted, without the gifts.
+    int m_iStoredItems = 0;
+
+    GameShop::ShopCatalogSelection m_Catalog;
+    GameShop::ShopCatalogStatus m_CatalogStatus;
+    GameShop::PurchaseWait m_PurchaseWait;
+    std::wstring m_BuyingName;
+    bool m_CatalogLoaded = false;
+    bool m_CatalogDirty = false;
 
     std::vector<std::function<void()>> m_PendingActions;
 
     // The page's packages, live 3D, into #igs_items under the 2-degree camera the shop always drew
     // them with.
     void RenderItems();
-    UI::Items::ItemCameraTarget m_ItemTarget{[this](const Rml::Vector2f&, const Rml::Vector2f&) { RenderItems(); }};
+    void RenderCatalogItems(const Rml::Vector2f& offset, const Rml::Vector2f& size);
+    void RenderDetailItem(const Rml::Vector2f& offset, const Rml::Vector2f& size);
+    void RenderStorageItems(const Rml::Vector2f& offset, const Rml::Vector2f& size);
+    UI::Items::ItemCameraTarget m_ItemTarget{[this](const Rml::Vector2f& offset, const Rml::Vector2f& size)
+                                             { m_CatalogLoaded ? RenderCatalogItems(offset, size) : RenderItems(); }};
+    // The catalog's picked package, large, and the storage's items.
+    UI::Items::ItemCameraTarget m_DetailTarget{[this](const Rml::Vector2f& offset, const Rml::Vector2f& size)
+                                               { RenderDetailItem(offset, size); }};
+    UI::Items::ItemCameraTarget m_StorageTarget{[this](const Rml::Vector2f& offset, const Rml::Vector2f& size)
+                                                { RenderStorageItems(offset, size); }};
 
-    // The gift, charge, refresh and close buttons' hints.
+    void SyncItemTargets();
 
     struct RadioEntry
     {
@@ -185,6 +220,7 @@ private:
         Rml::String bannerSrc;
         bool bannerLinked = false;
         Rml::String scriptVersion, bannerVersion;
+        GameShop::ShopCatalogModel catalog;
     };
     void BindRmlModel(Rml::DataModelConstructor& c, InGameShopRmlModel& model);
     UI::RmlBridge::ThemedView<InGameShopRmlModel> m_RmlView{"in_game_shop",

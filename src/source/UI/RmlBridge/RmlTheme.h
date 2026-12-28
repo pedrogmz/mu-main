@@ -95,6 +95,9 @@ namespace UI::RmlBridge
     // Whether the active theme shows one character at a time in the character scene, in the middle of the screen
     // beside a list of all of them (CharacterStage=1; Scenes/CharacterStage.h), instead of the original's row.
     bool ThemeHasCharacterStage();
+    // Whether the active theme's cash shop lists whole categories beside the picked package's details and buys from
+    // there (CashShopCatalog=1; GameShop/ShopCatalogView.h), instead of the original's pages and dialogs.
+    bool ThemeHasCashShopCatalog();
 
     // Builds the virtual source URL a themed document should be loaded against, e.g.
     // "Data/Interface/RmlUi/themes/modern/login.rml" -- this path need not exist on disk (the RML

@@ -189,6 +189,11 @@ void ReloadCashShopZones()
     g_pInGameShop->InitZoneBtn();
 }
 
+bool ShowCashShopPurchaseResult(bool bought)
+{
+    return g_pInGameShop->ShowPurchaseResult(bought);
+}
+
 void SetCashShopBanner(std::wstring_view fileName, std::wstring_view url)
 {
     std::wstring file(fileName);

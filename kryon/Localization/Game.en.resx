@@ -31,4 +31,7 @@
   <data name="MarketErrorCoins" xml:space="preserve">
     <value>You do not have enough Kryon Coin.</value>
   </data>
+  <data name="CashShopCoinShort" xml:space="preserve">
+    <value>KC</value>
+  </data>
 </root>

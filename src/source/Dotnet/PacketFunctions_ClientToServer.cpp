@@ -282,8 +282,8 @@ void PacketFunctions_ClientToServer::SendPlayerShopOpen(const char16_t* storeNam
 {
 #ifdef __EMSCRIPTEN__
     // Without the managed bridge, opening the personal shop is written here. The
-    // store name is a 26-byte UTF-8 field.
-    constexpr std::size_t StoreNameFieldLength = 26;
+    // store name is a 36-byte UTF-8 field.
+    constexpr std::size_t StoreNameFieldLength = 36;
     constexpr std::size_t StoreNameOffset = 4;
 
     if (storeName == nullptr)
@@ -294,7 +294,7 @@ void PacketFunctions_ClientToServer::SendPlayerShopOpen(const char16_t* storeNam
     const std::string storeNameText = Core::Text::ToUtf8(storeName);
     const std::size_t storeNameLength = Utf8LengthAtMost(storeNameText, StoreNameFieldLength);
 
-    BYTE packet[30] = { 0xC3, 0x1E, 0x3F, 0x02 };
+    BYTE packet[40] = { 0xC3, 0x28, 0x3F, 0x02 };
     memcpy(packet + StoreNameOffset, storeNameText.data(), storeNameLength);
 
     Connection_SendRaw(this->GetHandle(), packet, sizeof(packet));
@@ -1728,8 +1728,9 @@ void PacketFunctions_ClientToServer::SendCashShopItemGiftRequest(uint32_t packag
 {
 #ifdef __EMSCRIPTEN__
     // Without the managed bridge, the CashShopItemGiftRequest packet is written here.
+    // Bytes 16 to 19 stay 0; the definition names no field there.
     constexpr std::size_t GiftReceiverNameLength = 11;
-    constexpr std::size_t GiftReceiverNameOffset = 23;
+    constexpr std::size_t GiftReceiverNameOffset = 27;
 
     if (giftReceiverName == nullptr)
     {
@@ -1740,7 +1741,7 @@ void PacketFunctions_ClientToServer::SendCashShopItemGiftRequest(uint32_t packag
     const std::size_t giftReceiverNameLength = Utf8LengthAtMost(giftReceiverNameText, GiftReceiverNameLength);
 
     constexpr std::size_t GiftTextLength = 200;
-    constexpr std::size_t GiftTextOffset = 34;
+    constexpr std::size_t GiftTextOffset = 38;
 
     if (giftText == nullptr)
     {
@@ -1750,9 +1751,9 @@ void PacketFunctions_ClientToServer::SendCashShopItemGiftRequest(uint32_t packag
     const std::string giftTextText = Core::Text::ToUtf8(giftText);
     const std::size_t giftTextLength = Utf8LengthAtMost(giftTextText, GiftTextLength);
 
-    BYTE packet[234] = {};
+    BYTE packet[238] = {};
     packet[0] = 0xC1;
-    packet[1] = 0xEA;
+    packet[1] = 0xEE;
     packet[2] = 0xD2;
     packet[3] = 0x04;
     packet[4] = static_cast<BYTE>((packageMainIndex >> 0) & 0xFF);
@@ -1767,13 +1768,13 @@ void PacketFunctions_ClientToServer::SendCashShopItemGiftRequest(uint32_t packag
     packet[13] = static_cast<BYTE>((productMainIndex >> 8) & 0xFF);
     packet[14] = static_cast<BYTE>((productMainIndex >> 16) & 0xFF);
     packet[15] = static_cast<BYTE>((productMainIndex >> 24) & 0xFF);
-    packet[16] = static_cast<BYTE>(itemIndex & 0xFF);
-    packet[17] = static_cast<BYTE>((itemIndex >> 8) & 0xFF);
-    packet[18] = static_cast<BYTE>((coinIndex >> 0) & 0xFF);
-    packet[19] = static_cast<BYTE>((coinIndex >> 8) & 0xFF);
-    packet[20] = static_cast<BYTE>((coinIndex >> 16) & 0xFF);
-    packet[21] = static_cast<BYTE>((coinIndex >> 24) & 0xFF);
-    packet[22] = static_cast<BYTE>(mileageFlag);
+    packet[20] = static_cast<BYTE>(itemIndex & 0xFF);
+    packet[21] = static_cast<BYTE>((itemIndex >> 8) & 0xFF);
+    packet[22] = static_cast<BYTE>((coinIndex >> 0) & 0xFF);
+    packet[23] = static_cast<BYTE>((coinIndex >> 8) & 0xFF);
+    packet[24] = static_cast<BYTE>((coinIndex >> 16) & 0xFF);
+    packet[25] = static_cast<BYTE>((coinIndex >> 24) & 0xFF);
+    packet[26] = static_cast<BYTE>(mileageFlag);
     memcpy(packet + GiftReceiverNameOffset, giftReceiverNameText.data(), giftReceiverNameLength);
     memcpy(packet + GiftTextOffset, giftTextText.data(), giftTextLength);
 
@@ -1934,9 +1935,9 @@ void PacketFunctions_ClientToServer::SendSetVaultPin(uint16_t pin, const char16_
     const std::string passwordText = Core::Text::ToUtf8(password);
     const std::size_t passwordLength = Utf8LengthAtMost(passwordText, PasswordFieldLength);
 
-    BYTE packet[27] = {
+    BYTE packet[26] = {
         0xC1,
-        0x1B,
+        0x1A,
         0x83,
         0x01,
         static_cast<BYTE>(pin & 0xFF),
@@ -1972,7 +1973,7 @@ void PacketFunctions_ClientToServer::SendRemoveVaultPin(const char16_t* password
     const std::string passwordText = Core::Text::ToUtf8(password);
     const std::size_t passwordLength = Utf8LengthAtMost(passwordText, PasswordFieldLength);
 
-    BYTE packet[27] = { 0xC1, 0x1B, 0x83, 0x02 };
+    BYTE packet[26] = { 0xC1, 0x1A, 0x83, 0x02 };
     memcpy(packet + PasswordOffset, passwordText.data(), passwordLength);
 
     Connection_SendRaw(this->GetHandle(), packet, sizeof(packet));
@@ -2273,12 +2274,11 @@ void PacketFunctions_ClientToServer::SendDeleteCharacter(const char16_t* name, c
 {
 #ifdef __EMSCRIPTEN__
     // Without the managed bridge, the delete-character request is written here.
-    // The security code is variable and null-terminated.
+    // The security code is a 20-byte UTF-8 field.
     constexpr std::size_t NameFieldLength = 10;
     constexpr std::size_t NameOffset = 4;
     constexpr std::size_t SecurityCodeOffset = 14;
-    constexpr std::size_t MaxPacketLength = 0xFF;
-    constexpr std::size_t MaxSecurityCodeLength = MaxPacketLength - SecurityCodeOffset - 1;
+    constexpr std::size_t SecurityCodeFieldLength = 20;
 
     if (name == nullptr || securityCode == nullptr)
     {
@@ -2288,18 +2288,13 @@ void PacketFunctions_ClientToServer::SendDeleteCharacter(const char16_t* name, c
     const std::string nameText = Core::Text::ToUtf8(name);
     const std::string securityText = Core::Text::ToUtf8(securityCode);
     const std::size_t nameLength = Utf8LengthAtMost(nameText, NameFieldLength);
-    const std::size_t securityLength = Utf8LengthAtMost(securityText, MaxSecurityCodeLength);
+    const std::size_t securityLength = Utf8LengthAtMost(securityText, SecurityCodeFieldLength);
 
-    BYTE packet[MaxPacketLength] = {
-        0xC1,
-        static_cast<BYTE>(SecurityCodeOffset + securityLength + 1),
-        0xF3,
-        0x02,
-    };
+    BYTE packet[34] = { 0xC1, 0x22, 0xF3, 0x02 };
     memcpy(packet + NameOffset, nameText.data(), nameLength);
     memcpy(packet + SecurityCodeOffset, securityText.data(), securityLength);
 
-    Connection_SendRaw(this->GetHandle(), packet, packet[1]);
+    Connection_SendRaw(this->GetHandle(), packet, sizeof(packet));
 #else
     static const auto dotnet_SendDeleteCharacter = LoadManagedSymbol<::SendDeleteCharacter>("SendDeleteCharacter");
     if (!dotnet_SendDeleteCharacter)
@@ -2361,7 +2356,7 @@ void PacketFunctions_ClientToServer::SendIncreaseCharacterStatPoint(CharacterSta
 {
 #ifdef __EMSCRIPTEN__
     // Without the managed bridge, the stat point request is written here.
-    const BYTE packet[5] = { 0xC3, 0x05, 0xF3, 0x06, static_cast<BYTE>(statType) };
+    const BYTE packet[5] = { 0xC1, 0x05, 0xF3, 0x06, static_cast<BYTE>(statType) };
     Connection_SendRaw(this->GetHandle(), packet, sizeof(packet));
 #else
     static const auto dotnet_SendIncreaseCharacterStatPoint = LoadManagedSymbol<::SendIncreaseCharacterStatPoint>("SendIncreaseCharacterStatPoint");
@@ -2448,9 +2443,10 @@ void PacketFunctions_ClientToServer::SendAddMasterSkillPoint(uint16_t skillId)
 {
 #ifdef __EMSCRIPTEN__
     // Without the managed bridge, the master skill point request is written here.
-    const BYTE packet[6] = {
+    // The last two bytes are padding.
+    const BYTE packet[8] = {
         0xC1,
-        0x06,
+        0x08,
         0xF3,
         0x52,
         static_cast<BYTE>(skillId & 0xFF),
@@ -3483,11 +3479,11 @@ void PacketFunctions_ClientToServer::SendChatRoomInvitationRequest(const char16_
 {
 #ifdef __EMSCRIPTEN__
     // Without the managed bridge, the chat room invitation is written here. The
-    // room and request ids are big-endian.
+    // room and request ids are little-endian, and byte 13 is padding.
     constexpr std::size_t FriendNameFieldLength = 10;
     constexpr std::size_t FriendNameOffset = 3;
-    constexpr std::size_t RoomIdOffset = 13;
-    constexpr std::size_t RequestIdOffset = 15;
+    constexpr std::size_t RoomIdOffset = 14;
+    constexpr std::size_t RequestIdOffset = 16;
 
     if (friendName == nullptr)
     {
@@ -3497,14 +3493,14 @@ void PacketFunctions_ClientToServer::SendChatRoomInvitationRequest(const char16_
     const std::string friendNameText = Core::Text::ToUtf8(friendName);
     const std::size_t friendNameLength = Utf8LengthAtMost(friendNameText, FriendNameFieldLength);
 
-    BYTE packet[19] = { 0xC1, 0x13, 0xCB };
+    BYTE packet[20] = { 0xC1, 0x14, 0xCB };
     memcpy(packet + FriendNameOffset, friendNameText.data(), friendNameLength);
-    packet[RoomIdOffset] = static_cast<BYTE>((roomId >> 8) & 0xFF);
-    packet[RoomIdOffset + 1] = static_cast<BYTE>(roomId & 0xFF);
-    packet[RequestIdOffset] = static_cast<BYTE>((requestId >> 24) & 0xFF);
-    packet[RequestIdOffset + 1] = static_cast<BYTE>((requestId >> 16) & 0xFF);
-    packet[RequestIdOffset + 2] = static_cast<BYTE>((requestId >> 8) & 0xFF);
-    packet[RequestIdOffset + 3] = static_cast<BYTE>(requestId & 0xFF);
+    packet[RoomIdOffset] = static_cast<BYTE>(roomId & 0xFF);
+    packet[RoomIdOffset + 1] = static_cast<BYTE>((roomId >> 8) & 0xFF);
+    packet[RequestIdOffset] = static_cast<BYTE>(requestId & 0xFF);
+    packet[RequestIdOffset + 1] = static_cast<BYTE>((requestId >> 8) & 0xFF);
+    packet[RequestIdOffset + 2] = static_cast<BYTE>((requestId >> 16) & 0xFF);
+    packet[RequestIdOffset + 3] = static_cast<BYTE>((requestId >> 24) & 0xFF);
 
     Connection_SendRaw(this->GetHandle(), packet, sizeof(packet));
 #else
@@ -3623,15 +3619,16 @@ void PacketFunctions_ClientToServer::SendIllusionTempleSkillRequest(uint16_t ski
 {
 #ifdef __EMSCRIPTEN__
     // Without the managed bridge, the IllusionTempleSkillRequest packet is written here.
-    BYTE packet[8] = {};
+    BYTE packet[9] = {};
     packet[0] = 0xC1;
-    packet[1] = 0x08;
+    packet[1] = 0x09;
     packet[2] = 0xBF;
     packet[3] = 0x02;
     packet[4] = static_cast<BYTE>((skillNumber >> 8) & 0xFF);
     packet[5] = static_cast<BYTE>(skillNumber & 0xFF);
-    packet[6] = static_cast<BYTE>(targetObjectIndex);
-    packet[7] = static_cast<BYTE>(distance);
+    packet[6] = static_cast<BYTE>((targetObjectIndex >> 8) & 0xFF);
+    packet[7] = static_cast<BYTE>(targetObjectIndex & 0xFF);
+    packet[8] = static_cast<BYTE>(distance);
     Connection_SendRaw(this->GetHandle(), packet, sizeof(packet));
 #else
     static const auto dotnet_SendIllusionTempleSkillRequest = LoadManagedSymbol<::SendIllusionTempleSkillRequest>("SendIllusionTempleSkillRequest");
@@ -4492,8 +4489,8 @@ void PacketFunctions_ClientToServer::SendDuelStartResponse(BYTE response, uint16
     packet[2] = 0xAA;
     packet[3] = 0x02;
     packet[4] = static_cast<BYTE>(response == 1 ? 1 : 0);
-    packet[5] = static_cast<BYTE>(playerId & 0xFF);
-    packet[6] = static_cast<BYTE>((playerId >> 8) & 0xFF);
+    packet[5] = static_cast<BYTE>((playerId >> 8) & 0xFF);
+    packet[6] = static_cast<BYTE>(playerId & 0xFF);
     memcpy(packet + PlayerNameOffset, playerNameText.data(), playerNameLength);
 
     Connection_SendRaw(this->GetHandle(), packet, sizeof(packet));

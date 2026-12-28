@@ -9,6 +9,13 @@
 	<!-- CInGameShop (GameShop/InGameShop.h): the cash shop. C++ keeps the shop's state and every
 	     request; this draws it, and its clicks come back through the igs_* events. The 3x3 package
 	     grid's items are live 3D, drawn by C++ into #igs_items. -->
+	<!-- rml-contract-optional-callback: igs_catalog_zone: the zone tabs choose the coin -->
+	<!-- rml-contract-optional-callback: igs_catalog_category: the category buttons choose it -->
+	<!-- rml-contract-optional-callback: igs_catalog_package: each package has its own Buy button -->
+	<!-- rml-contract-optional-callback: igs_catalog_option: the purchase dialog offers the options -->
+	<!-- rml-contract-optional-callback: igs_catalog_storage: the storage is always shown -->
+	<!-- rml-contract-optional-callback: igs_catalog_buy: the purchase dialogs buy -->
+	<!-- rml-contract-optional-callback: igs_catalog_gift: the purchase dialogs send gifts -->
 	<div id="panel">
 		<div class="bg-back"></div>
 

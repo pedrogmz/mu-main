@@ -13178,6 +13178,7 @@ static_assert(offsetof(PMSG_CASHSHOP_BUYITEM_ANS, lItemLeftCount) == 5);
 bool ReceiveIGS_BuyItem(const BYTE* pReceiveBuffer)
 {
     auto Data = (LPPMSG_CASHSHOP_BUYITEM_ANS)pReceiveBuffer;
+    const bool shownInShop = UI::Shop::ShowCashShopPurchaseResult((BYTE)Data->byResultCode == 0);
 
     switch ((BYTE)Data->byResultCode)
     {
@@ -13193,7 +13194,9 @@ bool ReceiveIGS_BuyItem(const BYTE* pReceiveBuffer)
     break;
     case 0:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::PurchaseCompleted, I18N::Game::YourPurchaseHasBeenMade);
+        if (!shownInShop)
+            mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::PurchaseCompleted,
+                                                        I18N::Game::YourPurchaseHasBeenMade);
 
         SocketClient->ToGameServer()->SendCashShopPointInfoRequest();
 

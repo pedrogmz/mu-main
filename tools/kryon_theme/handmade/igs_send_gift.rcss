@@ -1,24 +1,22 @@
-/* Kryon in-game shop dialog: the mint card (shared/mint_card.rcss), a mint title and dark wells. */
+/* Kryon cash shop's gift dialog: the gold-ringed card of the shop it opens over (shared/flat_card.rcss),
+   with the recipient's label on a line of its own, since its translations don't fit beside the field. */
 
 #igs_title {
-	color: token(kryon-mint-title);
+	color: token(kryon-title);
 	font-family: "token(font-title)";
 	letter-spacing: 1px;
 }
-#igs_name,
 #igs_item_info {
-	color: token(kryon-mint-accent);
+	left: 22px;
+	top: 32px;
+	width: 166px;
+	color: token(text-primary);
 }
-#igs_price {
-	color: token(kryon-btn-text);
-}
-#igs_package_info,
-#igs_option_list {
-	background-color: rgba(4, 7, 6, 210);
-}
-.igs-option.selected .igs-option-radio {
-	background-color: token(kryon-mint-accent);
-}
+#igs_recipient_label { left: 22px; top: 75px; color: token(text-secondary); }
+#igs_gift_id { left: 22px; top: 88px; width: calc(166px * var(--root-scale)); }
+#igs_message_label { top: 113px; }
+#igs_notice { top: 202px; }
+
 .igs-field {
 	background-color: token(kryon-well-top);
 	border: 1px token(kryon-well-border);
@@ -27,3 +25,6 @@
 .igs-field:focus {
 	border-color: token(kryon-well-focus);
 }
+
+/* The package's numbers, shown while developing. */
+.igs-debug { display: none; }

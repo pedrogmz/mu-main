@@ -9654,4 +9654,85 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="MarketErrorFailed" xml:space="preserve">
     <value>Não foi possível. Nada foi alterado.</value>
   </data>
+  <data name="CashShopTitle" xml:space="preserve">
+    <value>Loja</value>
+  </data>
+  <data name="CashShopCategoryAll" xml:space="preserve">
+    <value>Tudo</value>
+  </data>
+  <data name="CashShopCategorySpecial" xml:space="preserve">
+    <value>Especial</value>
+  </data>
+  <data name="CashShopCategoryTalismans" xml:space="preserve">
+    <value>Talismãs</value>
+  </data>
+  <data name="CashShopCategoryBuffs" xml:space="preserve">
+    <value>Bônus</value>
+  </data>
+  <data name="CashShopCategoryPets" xml:space="preserve">
+    <value>Mascotes</value>
+  </data>
+  <data name="CashShopCategoryEquipment" xml:space="preserve">
+    <value>Equipamento</value>
+  </data>
+  <data name="CashShopCategoryTickets" xml:space="preserve">
+    <value>Entradas</value>
+  </data>
+  <data name="CashShopCategoryPotions" xml:space="preserve">
+    <value>Poções</value>
+  </data>
+  <data name="CashShopCategoryBoxes" xml:space="preserve">
+    <value>Caixas</value>
+  </data>
+  <data name="CashShopPriceFrom" xml:space="preserve">
+    <value>a partir de</value>
+  </data>
+  <data name="CashShopOneUnit" xml:space="preserve">
+    <value>1 unidade</value>
+  </data>
+  <data name="CashShopUnits" xml:space="preserve">
+    <value>%d unidades</value>
+  </data>
+  <data name="CashShopOneDay" xml:space="preserve">
+    <value>1 dia</value>
+  </data>
+  <data name="CashShopDays" xml:space="preserve">
+    <value>%d dias</value>
+  </data>
+  <data name="CashShopRemaining" xml:space="preserve">
+    <value>Restarão</value>
+  </data>
+  <data name="CashShopMissing" xml:space="preserve">
+    <value>Faltam</value>
+  </data>
+  <data name="CashShopBuyFor" xml:space="preserve">
+    <value>Comprar por %s</value>
+  </data>
+  <data name="CashShopSendGift" xml:space="preserve">
+    <value>Presentear</value>
+  </data>
+  <data name="CashShopBought" xml:space="preserve">
+    <value>%s está no seu armazém</value>
+  </data>
+  <data name="CashShopMyStorage" xml:space="preserve">
+    <value>Meu armazém</value>
+  </data>
+  <data name="CashShopStoragePurchases" xml:space="preserve">
+    <value>Comprados</value>
+  </data>
+  <data name="CashShopStorageGifts" xml:space="preserve">
+    <value>Presentes</value>
+  </data>
+  <data name="CashShopStorageEmpty" xml:space="preserve">
+    <value>Você não tem nada para usar.</value>
+  </data>
+  <data name="CashShopStorageHint" xml:space="preserve">
+    <value>O que você compra chega aqui. Pressione Usar para passá-lo ao inventário ou ativá-lo.</value>
+  </data>
+  <data name="CashShopCoinShort" xml:space="preserve">
+    <value>WC</value>
+  </data>
+  <data name="CashShopPointsShort" xml:space="preserve">
+    <value>GP</value>
+  </data>
 </root>

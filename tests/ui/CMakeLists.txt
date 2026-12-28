@@ -119,6 +119,14 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME shop_catalog_tests
+    SOURCES
+        test_shop_catalog.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/GameShop/ShopCatalogSelection.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/GameShop/ShopDescription.cpp
+)
+
+mu_add_test(
     NAME shop_pages_tests
     SOURCES
         test_shop_pages.cpp
@@ -138,6 +146,13 @@ mu_add_test(
         test_item_grid_geometry.cpp
         ${CMAKE_SOURCE_DIR}/src/source/UI/Inventory/ItemGridGeometry.cpp
         ${CMAKE_SOURCE_DIR}/src/source/UI/Inventory/SplitGrid.cpp
+)
+
+mu_add_test(
+    NAME item_frame_tests
+    SOURCES
+        test_item_frame.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/UI/Inventory/ItemFrame.cpp
 )
 
 mu_add_test(
