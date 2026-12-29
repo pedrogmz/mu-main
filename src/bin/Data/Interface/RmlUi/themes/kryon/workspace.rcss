@@ -85,6 +85,7 @@ body {
 .event-hud .slot { position: absolute; }
 .event-hud .slot[data-window="blood_castle_time"],
 .event-hud .slot[data-window="chaos_castle_time"] { left: calc(513px * var(--hud-scale)); top: calc(348px * var(--hud-scale)); }
+.event-hud .slot[data-window="devil_square_time"] { left: calc(513px * var(--hud-scale)); top: calc(322px * var(--hud-scale)); }
 .event-hud .slot[data-window="battle_soccer"],
 .event-hud .slot[data-window="duel"] { left: calc(509px * var(--hud-scale)); top: calc(359px * var(--hud-scale)); }
 .event-hud .slot[data-window="kanturu_info"] { left: calc(541px * var(--hud-scale)); top: calc(351px * var(--hud-scale)); }
@@ -183,3 +184,12 @@ body {
 
 /* The cash shop stands clear of the screen's edge and of the HUD. */
 .panel-stage .slot[data-window="in_game_shop"] { margin-top: 6dp; }
+
+/* The Devil Square progress: raised clear of the mana orb, which stands over the bar. */
+.event-hud .slot[data-window="devil_square_time"] { top: calc(294px * var(--hud-scale)); }
+
+/* The Illusion Temple result: a taller card than modern's window. */
+.panel-stage .slot[data-window="cursed_temple_result"] { margin-top: 10dp; }
+@media (max-height: 460px) {
+	.panel-stage .slot[data-window="cursed_temple_result"] { margin-top: 18dp; }
+}

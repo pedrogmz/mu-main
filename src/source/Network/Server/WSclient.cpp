@@ -14503,6 +14503,18 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
                 g_ConsoleDebug->Write(MCD_RECEIVE, L"Recv [0xF5][0x1B] (too short: %d bytes)", Size);
             }
         }
+        else if (subcode == 0x1D && bIsC1C3)
+        {
+            // The progress of the running Devil Square, every second.
+            if (const auto state = GameLogic::DevilSquare::ReadState(ReceiveBuffer, Size))
+            {
+                matchEvent::SetDevilSquareState(*state);
+            }
+            else
+            {
+                g_ConsoleDebug->Write(MCD_RECEIVE, L"Recv [0xF5][0x1D] (too short: %d bytes)", Size);
+            }
+        }
         else if (GameLogic::Market::Receive(subcode, ReceiveBuffer, Size))
         {
             // The market: its windows show what was stored.

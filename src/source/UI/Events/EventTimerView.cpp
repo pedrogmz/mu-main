@@ -28,6 +28,10 @@ void BindTimerModel(Rml::DataModelConstructor& c, EventTimerRmlModel& model)
     c.Bind("time_left_state", &model.timeLeftState);
     c.Bind("time_text", &model.timeText);
     c.Bind("time_state", &model.timeState);
+    c.Bind("header_text", &model.headerText);
+    c.Bind("header_state", &model.headerState);
+    c.Bind("detail_text", &model.detailText);
+    c.Bind("detail_state", &model.detailState);
 }
 } // namespace
 
@@ -41,7 +45,8 @@ void mu::ui::window::EventTimerView::Build()
     m_View.Ensure();
 }
 
-void mu::ui::window::EventTimerView::Sync(bool visible, const Line& first, const Line& second, const Line& time)
+void mu::ui::window::EventTimerView::Sync(bool visible, const Line& first, const Line& second, const Line& time,
+                                          const ExtraLines& extra)
 {
     Build();
     if (!m_View.Document())
@@ -66,4 +71,8 @@ void mu::ui::window::EventTimerView::Sync(bool visible, const Line& first, const
     syncLine(second, &EventTimerRmlModel::timeLeftText, "time_left_text", &EventTimerRmlModel::timeLeftState,
              "time_left_state");
     syncLine(time, &EventTimerRmlModel::timeText, "time_text", &EventTimerRmlModel::timeState, "time_state");
+    syncLine(extra.header, &EventTimerRmlModel::headerText, "header_text", &EventTimerRmlModel::headerState,
+             "header_state");
+    syncLine(extra.detail, &EventTimerRmlModel::detailText, "detail_text", &EventTimerRmlModel::detailState,
+             "detail_state");
 }

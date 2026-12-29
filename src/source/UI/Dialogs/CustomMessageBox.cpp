@@ -61,6 +61,33 @@ int AppendWrappedMessageLines(const std::wstring& text, BYTE fontType, int maxWi
     return static_cast<int>(lines.size());
 }
 
+// The event's result as data, for a theme that lays the box out itself (Kryon).
+void SyncMatchResultData(MessageBoxView& view)
+{
+    auto narrow = [](const std::wstring& text) { return StringUtils::WideToNarrow(text.c_str()); };
+    const MatchResultSummary summary = matchEvent::SummarizeResult();
+
+    MessageBoxViewResult result;
+    result.shown = true;
+    result.title = narrow(summary.title);
+    result.heading = narrow(summary.heading);
+    result.text = narrow(summary.text);
+    result.place = summary.place;
+    result.success = summary.success;
+    for (const MatchResultSummary::Stat& stat : summary.stats)
+        result.stats.push_back({narrow(stat.label), narrow(stat.value)});
+    for (const MatchResultSummary::Row& row : summary.rows)
+        result.rows.push_back({row.place, narrow(row.name), narrow(row.score), narrow(row.experience),
+                               narrow(row.zen), row.mine});
+    result.placeLabel = narrow(I18N::Game::EventResultPlace);
+    result.playerLabel = narrow(I18N::Game::EventResultPlayer);
+    result.scoreLabel = narrow(I18N::Game::EventResultPoints);
+    result.experienceLabel = narrow(I18N::Game::EventResultExperienceShort);
+    result.zenLabel = narrow(I18N::Game::EventResultZen);
+    result.acceptLabel = narrow(I18N::Game::EventResultAccept);
+    view.SyncResult(std::move(result));
+}
+
 // The event result boxes' MessageBoxView: the lines RenderMatchResult() draws, each text shrunk to
 // the box the original gave it, and the OK button's newui_button_ok art. The theme places them by
 // their roles and the box's kind.
@@ -97,6 +124,7 @@ void SyncMatchResultView(MessageBoxView& view)
     MessageBoxView::Button button{L"OK"};
     button.okArt = true;
     view.Sync(lines, {button});
+    SyncMatchResultData(view);
 }
 
 // A box's text lines (MSGBOX_TEXTDATA), each centred in its font; the theme stacks them.

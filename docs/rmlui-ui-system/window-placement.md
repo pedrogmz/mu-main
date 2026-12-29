@@ -77,7 +77,7 @@ part, inside **regions** the theme defines with ordinary RCSS:
 - **Event HUDs**: an `event-hud` region, the original's 640x480 frame standing on the HUD (1 dp per
   unit), so a theme writes the original coordinates. Both themes centre it like the HUD
   (`left: 50%; margin-left: -320dp`), so they keep their places beside the HUD at any UI scale and
-  width. Eight use it (Blood Castle and Chaos Castle timers, battle soccer, duel,
+  width. Nine use it (Blood Castle, Chaos Castle and Devil Square timers, battle soccer, duel,
   Kanturu info, Empire Guardian timer, Doppelganger frame, duel spectator list — whose slot is its
   bottom-left corner, growing upward). Crywolf, castle siege and the Cursed Temple event screen
   place themselves.

@@ -8,11 +8,13 @@
 #include "Scenes/SceneCore.h"
 #include "Engine/AI/ZzzAI.h"
 #include "CSEventMatch.h"
+#include "Engine/Object/ZzzInventory.h"
 #include "I18N/All.h"
 #include "Core/Text/WideFormat.h"
 
 #include "UI/Dialogs/CustomMessageBox.h"
 #include "UI/Core/WindowSystem.h"
+#include "World/MapInfra/MapManager.h"
 #include "Render/Text/CUIRenderText.h"
 
 #include <algorithm>
@@ -210,7 +212,26 @@ void CSDevilSquareMatch::SetMatchResult(const int iNumDevilRank, const int iMyRa
 
 void CSDevilSquareMatch::RenderMatchTimes(void)
 {
-    return;
+    using mu::ui::window::INTERFACE_DEVILSQUARE_TIME;
+
+    const bool isRunning = m_state.remainingSeconds > 0 && gMapManager.InDevilSquare();
+    if (isRunning)
+    {
+        g_pDevilSquareTime->SetState(m_state);
+    }
+    if (isRunning == g_pNewUISystem->IsVisible(INTERFACE_DEVILSQUARE_TIME) || g_pDevilSquareTime->IsPreviewed())
+    {
+        return;
+    }
+
+    if (isRunning)
+    {
+        g_pNewUISystem->Show(INTERFACE_DEVILSQUARE_TIME);
+    }
+    else
+    {
+        g_pNewUISystem->Hide(INTERFACE_DEVILSQUARE_TIME);
+    }
 }
 
 void CSDevilSquareMatch::SetMatchGameCommand(const LPPRECEIVE_MATCH_GAME_STATE data)
@@ -269,6 +290,42 @@ void CSDevilSquareMatch::CollectMatchResult(std::vector<MatchResultLine>& lines)
         lines.push_back({"my-info", {cell(I18N::Game::MyInfo, myColor, 230, 0)}});
         row("my-row", m_iMyResult, m_MatchResult[m_iMyResult - 1], myColor);
     }
+}
+
+std::wstring FormatMatchNumber(DWORD value)
+{
+    wchar_t text[32] = {};
+    ConvertGold(value, text);
+    return text;
+}
+
+MatchResultSummary CSDevilSquareMatch::SummarizeMatchResult() const
+{
+    MatchResultSummary summary;
+    wchar_t text[256] = {};
+    summary.title = I18N::Game::DevilSquare;
+    WriteWide(text, I18N::Game::EventResultCongratulationsS, Hero->ID);
+    summary.heading = text;
+    summary.text = I18N::Game::DevilSquareResultText;
+
+    for (int i = 0; i < m_iNumResult; ++i)
+    {
+        const MatchResult& result = m_MatchResult[i];
+        wchar_t name[MAX_USERNAME_SIZE + 1] = {};
+        CMultiLanguage::ConvertFromUtf8(name, reinterpret_cast<const char*>(result.m_lpID), MAX_USERNAME_SIZE);
+        summary.rows.push_back({i + 1, name, FormatMatchNumber(result.m_iScore), FormatMatchNumber(result.m_dwExp),
+                                FormatMatchNumber(result.m_iZen), i == m_iMyResult - 1});
+    }
+
+    if (m_iMyResult > 0 && m_iMyResult <= m_iNumResult)
+    {
+        const MatchResultSummary::Row& mine = summary.rows[m_iMyResult - 1];
+        summary.place = m_iMyResult;
+        summary.stats = {{I18N::Game::EventResultPoints, mine.score},
+                         {I18N::Game::EventResultExperience, mine.experience},
+                         {I18N::Game::EventResultZen, mine.zen}};
+    }
+    return summary;
 }
 
 void CCursedTempleMatch::SetMatchGameCommand(const LPPRECEIVE_MATCH_GAME_STATE data)

@@ -102,6 +102,8 @@ private:
     std::wstring m_infoText;
     float m_ResultEffectAlph;
     int m_WinState;
+    int m_AlliedPoints = 0;
+    int m_IllusionPoints = 0;
     SHORT m_CharacterKey;
     SEASON3A::eCursedTempleTeam m_MyTeam;
 };

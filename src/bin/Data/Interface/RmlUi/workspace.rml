@@ -108,6 +108,7 @@
 				<div class="region event-hud" data-scale="hud">
 					<div class="slot" data-window="blood_castle_time"></div>
 					<div class="slot" data-window="chaos_castle_time"></div>
+					<div class="slot" data-window="devil_square_time"></div>
 					<div class="slot" data-window="battle_soccer"></div>
 					<div class="slot" data-window="duel"></div>
 					<div class="slot" data-window="kanturu_info"></div>

@@ -199,3 +199,17 @@ void CNewChaosCastleSystem::CollectMatchResult(std::vector<MatchResultLine>& lin
     mu_swprintf(lpszStr, I18N::Game::PlayersKillCountD, pResult->m_iZen);
     add("reward", lpszStr, MatchResultCell::Font::Bold, rewardColor);
 }
+
+MatchResultSummary CNewChaosCastleSystem::SummarizeMatchResult() const
+{
+    const MatchResult& result = m_MatchResult[0];
+    MatchResultSummary summary;
+    summary.title = I18N::Game::ChaosCastle;
+    summary.success = m_iNumResult != 0;
+    summary.heading = summary.success ? I18N::Game::EventResultQuestCompleted : I18N::Game::EventResultQuestFailed;
+    summary.text = summary.success ? I18N::Game::ChaosCastleResultCompleted : I18N::Game::ChaosCastleResultFailed;
+    summary.stats = {{I18N::Game::EventResultExperience, FormatMatchNumber(result.m_dwExp)},
+                     {I18N::Game::EventResultMonsters, FormatMatchNumber(result.m_iScore)},
+                     {I18N::Game::EventResultPlayers, FormatMatchNumber(result.m_iZen)}};
+    return summary;
+}

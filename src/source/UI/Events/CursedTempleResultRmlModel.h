@@ -40,6 +40,11 @@ struct CursedTempleResultRmlModel
     // The same headings one by one, for a theme that places each over its own column.
     Rml::String campLabel, characterLabel, classLabel, expLabel, pointLabel;
     CursedTempleResultLine rewardHint;
+    // For a theme with a title, the outcome in words and each team's points once, over its rows.
+    Rml::String title, outcome, rewardText, playerLabel, experienceLabel, pointsLabel;
+    Rml::String alliedLabel, illusionLabel;
+    int alliedPoints = 0;
+    int illusionPoints = 0;
     // The two teams' rows, each block starting at its own row in the theme.
     std::vector<CursedTempleResultRow> alliedRows;
     std::vector<CursedTempleResultRow> illusionRows;

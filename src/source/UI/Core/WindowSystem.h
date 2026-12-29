@@ -37,6 +37,7 @@
 #include "UI/Events/KanturuEvent.h"
 #include "UI/Events/CatapultWindow.h"
 #include "UI/Events/ChaosCastleTime.h"
+#include "UI/Events/DevilSquareTime.h"
 #include "UI/Events/BattleSoccerScore.h"
 #include "UI/HUD/CommandWindow.h"
 #include "UI/Dialogs/WindowMenu.h"
@@ -191,6 +192,7 @@ namespace mu::ui::window
         CKanturuInfoWindow* m_pNewKanturuInfoWindow;
         CCatapultWindow* m_pNewCatapultWindow;
         CChaosCastleTime* m_pNewChaosCastleTime;
+        CDevilSquareTime* m_pDevilSquareTime;
         CBattleSoccerScore* m_pNewBattleSoccerScore;
         CCommandWindow* m_pNewCommandWindow;
         CMuHelperBar* m_pMuHelperBar;
@@ -291,6 +293,7 @@ namespace mu::ui::window
         CKanturuInfoWindow* GetUI_NewKanturuInfoWindow() const;
         CCatapultWindow* GetUI_NewCatapultWindow() const;
         CChaosCastleTime* GetUI_NewChaosCastleTime() const;
+        CDevilSquareTime* GetUI_DevilSquareTime() const;
         CBattleSoccerScore* GetUI_NewBattleSoccerScore() const;
         CCommandWindow* GetUI_NewCommandWindow() const;
         CMuHelperBar* GetUI_MuHelperBar() const;
@@ -381,6 +384,7 @@ namespace mu::ui::window
 #define g_pKanturuInfoWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewKanturuInfoWindow()
 #define g_pCatapultWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewCatapultWindow()
 #define g_pChaosCastleTime mu::ui::window::CSystem::GetInstance()->GetUI_NewChaosCastleTime()
+#define g_pDevilSquareTime mu::ui::window::CSystem::GetInstance()->GetUI_DevilSquareTime()
 #define g_pBattleSoccerScore mu::ui::window::CSystem::GetInstance()->GetUI_NewBattleSoccerScore()
 #define g_pChatCommandWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewChatCommandWindow()
 #define g_pCommandWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewCommandWindow()

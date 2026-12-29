@@ -149,3 +149,18 @@ void CNewBloodCastleSystem::CollectMatchResult(std::vector<MatchResultLine>& lin
     mu_swprintf(lpszStr, I18N::Game::BloodCastlePointD, pResult->m_iScore);
     add("reward", lpszStr, MatchResultCell::Font::Bold, RGBA(210, 210, 255, 255));
 }
+
+MatchResultSummary CNewBloodCastleSystem::SummarizeMatchResult() const
+{
+    const MatchResult& result = m_MatchResult[0];
+    MatchResultSummary summary;
+    summary.title = I18N::Game::BloodCastle;
+    summary.success = m_iNumResult != 0;
+    summary.heading = summary.success ? I18N::Game::EventResultQuestCompleted : I18N::Game::EventResultQuestFailed;
+    summary.text = summary.success ? I18N::Game::BloodCastleResultCompleted : I18N::Game::BloodCastleResultFailed;
+    summary.stats = {{I18N::Game::EventResultPoints, FormatMatchNumber(result.m_iScore)},
+                     {I18N::Game::EventResultExperience, FormatMatchNumber(result.m_dwExp)}};
+    if (summary.success)
+        summary.stats.push_back({I18N::Game::EventResultZen, FormatMatchNumber(result.m_iZen)});
+    return summary;
+}

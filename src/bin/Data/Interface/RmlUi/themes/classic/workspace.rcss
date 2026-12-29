@@ -87,6 +87,7 @@ body {
 .event-hud .slot[data-window="blood_castle_time"],
 .event-hud .slot[data-window="chaos_castle_time"],
 .event-hud .slot[data-window="empire_guardian_timer"] { left: calc(513px * var(--hud-scale)); top: calc(348px * var(--hud-scale)); }
+.event-hud .slot[data-window="devil_square_time"] { left: calc(513px * var(--hud-scale)); top: calc(322px * var(--hud-scale)); }
 /* The guild war / battle soccer score: the 0.97 client's, at the top, 20 left of the centre. */
 .event-hud .slot[data-window="battle_soccer"] { left: calc(300px * var(--hud-scale)); top: 0; }
 /* The duel score: the Season 1 client's band at the top centre (duel_window.rcss). */

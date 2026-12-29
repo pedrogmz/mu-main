@@ -1,5 +1,5 @@
 ; The modern theme the Kryon theme is generated from: a git tree, the folder's content, so it
 ; survives squash merges and rebases. Move it with generate_theme.py --pin; base_delta.py
 ; lists what changed in the folder since.
-tree=d91a55c10f3688ff95be7257f5a725168022a9b5
-; last commit touching the folder when pinned: 15f629126 2026-12-28 feat(market): add the windows of the player market
+tree=e815604cea9a7e854b3e35d2839e78cfa19f506c
+; last commit touching the folder when pinned: 9c6f30476 2026-12-29 feat(devil-square): show the wave, score and time left

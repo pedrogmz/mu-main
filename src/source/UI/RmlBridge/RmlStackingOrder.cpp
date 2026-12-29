@@ -47,6 +47,7 @@ constexpr DocumentPlacement Placements[] = {
     {"empire_guardian_enter.rml", 1.2f, MainScene},
     {"empire_guardian_timer.rml", 1.2f, MainScene},
     {"chaos_castle_time.rml", 1.3f, MainScene},
+    {"devil_square_time.rml", 1.3f, MainScene},
     {"cursed_temple_system.rml", 1.5f, MainScene},
     {"siege_warfare.rml", 1.6f, MainScene},
     {"battle_soccer_score.rml", 1.8f, MainScene},

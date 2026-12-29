@@ -78,6 +78,7 @@ CSystem::CSystem()
     m_pNewKanturu2ndEnterNpc = nullptr;
     m_pNewCatapultWindow = nullptr;
     m_pNewChaosCastleTime = nullptr;
+    m_pDevilSquareTime = nullptr;
     m_pNewBattleSoccerScore = nullptr;
     m_pNewCommandWindow = nullptr;
     m_pNewWindowMenu = nullptr;
@@ -344,6 +345,10 @@ bool CSystem::LoadMainSceneInterface()
 
     m_pNewChaosCastleTime = new CChaosCastleTime;
     if (m_pNewChaosCastleTime->Create(m_pNewUIMng) == false)
+        return false;
+
+    m_pDevilSquareTime = new CDevilSquareTime;
+    if (m_pDevilSquareTime->Create(m_pNewUIMng) == false)
         return false;
 
     m_pNewBattleSoccerScore = new CBattleSoccerScore;
@@ -643,6 +648,7 @@ bool CSystem::LoadMainSceneInterface()
     };
     hudSlot(INTERFACE_BLOODCASTLE_TIME, "blood_castle_time", m_pNewBloodCastle, 124.f, 81.f);
     hudSlot(INTERFACE_CHAOSCASTLE_TIME, "chaos_castle_time", m_pNewChaosCastleTime, 124.f, 81.f);
+    hudSlot(INTERFACE_DEVILSQUARE_TIME, "devil_square_time", m_pDevilSquareTime, 124.f, 107.f);
     hudSlot(INTERFACE_BATTLE_SOCCER_SCORE, "battle_soccer", m_pNewBattleSoccerScore, 131.f, 70.f);
     hudSlot(INTERFACE_DUEL_WINDOW, "duel", m_pNewDuelWindow, 131.f, 70.f);
     hudSlot(INTERFACE_KANTURU_INFO, "kanturu_info", m_pNewKanturuInfoWindow, 99.f, 78.f);
@@ -705,6 +711,7 @@ void CSystem::UnloadMainSceneInterface()
     SAFE_DELETE(m_pNewEnterDevilSquare);
     SAFE_DELETE(m_pNewBloodCastle);
     SAFE_DELETE(m_pNewChaosCastleTime);
+    SAFE_DELETE(m_pDevilSquareTime);
     SAFE_DELETE(m_pNewCommandWindow);
     SAFE_DELETE(m_pMuHelperBar);
     SAFE_DELETE(m_pMuHelperConfig);
@@ -1962,6 +1969,7 @@ bool CSystem::IsImpossibleHideInterface(DWORD dwKey)
         || dwKey == INTERFACE_KANTURU_INFO
         || dwKey == INTERFACE_BLOODCASTLE_TIME
         || dwKey == INTERFACE_CHAOSCASTLE_TIME
+        || dwKey == INTERFACE_DEVILSQUARE_TIME
         || dwKey == INTERFACE_BATTLE_SOCCER_SCORE
         || dwKey == INTERFACE_DUEL_WINDOW
         || dwKey == INTERFACE_CRYWOLF
@@ -2288,6 +2296,11 @@ CCatapultWindow* CSystem::GetUI_NewCatapultWindow() const
 CChaosCastleTime* CSystem::GetUI_NewChaosCastleTime() const
 {
     return m_pNewChaosCastleTime;
+}
+
+CDevilSquareTime* CSystem::GetUI_DevilSquareTime() const
+{
+    return m_pDevilSquareTime;
 }
 
 CCommandWindow* CSystem::GetUI_NewCommandWindow() const

@@ -55,6 +55,33 @@ struct MessageBoxViewStripEntry
     Rml::String kind;
 };
 
+// An event's result as data (MatchResultSummary), for a theme that lays it out itself instead of
+// showing the box's lines.
+struct MessageBoxViewResultStat
+{
+    Rml::String label;
+    Rml::String value;
+    bool operator==(const MessageBoxViewResultStat&) const = default;
+};
+struct MessageBoxViewResultRow
+{
+    int place = 0;
+    Rml::String name, score, experience, zen;
+    bool mine = false;
+    bool operator==(const MessageBoxViewResultRow&) const = default;
+};
+struct MessageBoxViewResult
+{
+    bool shown = false;
+    Rml::String title, heading, text;
+    int place = 0; // 0: no ranking
+    bool success = true;
+    std::vector<MessageBoxViewResultStat> stats;
+    std::vector<MessageBoxViewResultRow> rows;
+    Rml::String placeLabel, playerLabel, scoreLabel, experienceLabel, zenLabel, acceptLabel;
+    bool operator==(const MessageBoxViewResult&) const = default;
+};
+
 struct MessageBoxViewRmlModel
 {
     // The box's kind, #panel's data-kind: the theme places the box, its lines and its buttons by it.
@@ -74,6 +101,8 @@ struct MessageBoxViewRmlModel
     bool progressShown = false;
     float progressWidth = 0.f;
     std::vector<MessageBoxViewButtonEntry> buttons;
+
+    MessageBoxViewResult result;
 
     bool listShown = false;
     std::vector<MessageBoxViewListRowEntry> listRows;

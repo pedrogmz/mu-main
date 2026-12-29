@@ -1,0 +1,54 @@
+<rml>
+	<!-- Kryon's copy of the shared cursed_temple_result.rml: the result is laid out as an .er-card
+	     (handmade/shared/event_result.rcss). -->
+<head>
+	<title>Illusion Temple Result</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="cursed_temple_result.rcss"/>
+</head>
+<body>
+	<!-- The Illusion Temple result (CCursedTempleResult): the outcome, each team's points and its
+	     players (the hero's row marked), and Close, which also asks for the reward (result_close).
+	     The workspace slot places and scales #panel. -->
+	<div id="panel" data-model="cursed_temple_result">
+		<div class="er-card counter-scaled">
+			<div class="er-title">{{title}}</div>
+			<div class="er-rule"><div class="er-line"></div><div class="er-gem"></div><div class="er-line right"></div></div>
+			<div class="er-me">
+				<div class="er-medal" data-class-won="banner == 1" data-class-lost="banner != 1">
+					<div class="er-diamond"></div>
+					<div class="er-icon"></div>
+				</div>
+				<div class="er-words">
+					<div class="er-heading">{{outcome}}</div>
+					<div class="er-text">{{reward_text}}</div>
+				</div>
+			</div>
+			<div class="er-row head">
+				<div class="er-cell name">{{player_label}}</div>
+				<div class="er-cell class-name">{{class_label}}</div>
+				<div class="er-cell exp">{{experience_label}}</div>
+			</div>
+			<div class="er-row team allied">
+				<div class="er-cell name">{{allied_label}}</div>
+				<div class="er-cell points">{{points_label}}: {{allied_points}}</div>
+			</div>
+			<div class="er-row" data-for="r : allied_rows" data-class-mine="r.hero">
+				<div class="er-cell name">{{r.name}}</div>
+				<div class="er-cell class-name">{{r.class_name}}</div>
+				<div class="er-cell exp">{{r.added_exp}}</div>
+			</div>
+			<div class="er-row team illusion">
+				<div class="er-cell name">{{illusion_label}}</div>
+				<div class="er-cell points">{{points_label}}: {{illusion_points}}</div>
+			</div>
+			<div class="er-row" data-for="r : illusion_rows" data-class-mine="r.hero">
+				<div class="er-cell name">{{r.name}}</div>
+				<div class="er-cell class-name">{{r.class_name}}</div>
+				<div class="er-cell exp">{{r.added_exp}}</div>
+			</div>
+			<div class="er-accept" data-event-click="result_close">{{close_text}}</div>
+		</div>
+	</div>
+</body>
+</rml>

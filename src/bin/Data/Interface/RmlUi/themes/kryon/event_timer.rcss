@@ -41,6 +41,14 @@ body { pointer-events: none; }
 .timer-text { --box-width: 124px; width: calc(var(--box-width) * var(--root-scale)); }
 #panel.empire-guardian .timer-text { left: 7px; --box-width: 110px; }
 
+/* Devil Square: a header and one more line, so the frame is higher. */
+#panel.devil-square, #panel.devil-square #back { height: 107px; }
+#panel.devil-square #header { top: 10px; font-weight: bold; }
+#panel.devil-square #kills { top: 27px; }
+#panel.devil-square #detail { top: 42px; }
+#panel.devil-square #time_left { top: 64px; }
+#panel.devil-square #time { top: 76px; }
+
 /* The HUD takes no pointer events where it is placed (base.rcss gives a placed panel them). */
 #panel.slot-placed { pointer-events: none; }
 
