@@ -105,6 +105,13 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME devil_square_state_tests
+    SOURCES
+        test_devil_square_state.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/GameLogic/Events/DevilSquareState.cpp
+)
+
+mu_add_test(
     NAME buy_option_selection_tests
     SOURCES
         test_buy_option_selection.cpp

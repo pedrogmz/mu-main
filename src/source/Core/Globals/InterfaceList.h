@@ -140,6 +140,9 @@ enum INTERFACE_LIST
     INTERFACE_MARKET_SHOP,
     INTERFACE_MARKET_SELL,
     INTERFACE_MARKET_SALES,
+    // CDevilSquareTime (UI/Events/DevilSquareTime.h), the progress of a Devil Square. Same reasoning as
+    // INTERFACE_CREDITS above.
+    INTERFACE_DEVILSQUARE_TIME,
     INTERFACE_END,
     INTERFACE_COUNT = INTERFACE_END - 2,
 };

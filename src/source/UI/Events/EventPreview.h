@@ -13,6 +13,8 @@ enum class Event
     None,
     BloodCastle,
     ChaosCastle,
+    DevilSquare,
+    DevilSquareBosses,
     Temple,
     TempleResult,
     DuelSpectators,

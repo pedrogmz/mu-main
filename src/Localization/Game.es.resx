@@ -9789,4 +9789,16 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="CashShopPointsShort" xml:space="preserve">
     <value>GP</value>
   </data>
+  <data name="DevilSquareWave" xml:space="preserve">
+    <value>Oleada %d / %d</value>
+  </data>
+  <data name="DevilSquareNextWave" xml:space="preserve">
+    <value>Siguiente oleada: %ls</value>
+  </data>
+  <data name="DevilSquareBossesLeft" xml:space="preserve">
+    <value>Jefes restantes: %d / %d</value>
+  </data>
+  <data name="DevilSquareScore" xml:space="preserve">
+    <value>Puntos: %u</value>
+  </data>
 </root>

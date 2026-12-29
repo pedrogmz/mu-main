@@ -1,0 +1,28 @@
+<rml>
+<head>
+	<title>Devil Square progress (CDevilSquareTime)</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="event_timer.rcss"/>
+</head>
+<body data-model="devil_square_time">
+	<!-- The Devil Square HUD (CDevilSquareTime) above the bottom HUD's right end
+	     (UI/Events/EventTimerView.h): the frame, the wave, the time until the next one or the bosses
+	     left, the score, "Time left" and the time. Placed and sized like the Chaos Castle time, only
+	     higher. Takes no pointer events. -->
+	<div class="screen">
+		<div id="panel" class="devil-square">
+			<div id="back"></div>
+			<span class="timer-text counter-scaled" id="header" data-if="header_text != ''" data-class-plain="header_state == 'plain'" data-class-normal="header_state == 'normal'" data-class-imminent="header_state == 'imminent'"
+			      data-style-font-size="text_px + 'px'"><span class="native-fit">{{header_text}}</span></span>
+			<span class="timer-text counter-scaled" id="kills" data-if="kills_text != ''" data-class-plain="kills_state == 'plain'" data-class-normal="kills_state == 'normal'" data-class-imminent="kills_state == 'imminent'"
+			      data-style-font-size="text_px + 'px'"><span class="native-fit">{{kills_text}}</span></span>
+			<span class="timer-text counter-scaled" id="detail" data-if="detail_text != ''" data-class-plain="detail_state == 'plain'" data-class-normal="detail_state == 'normal'" data-class-imminent="detail_state == 'imminent'"
+			      data-style-font-size="text_px + 'px'"><span class="native-fit">{{detail_text}}</span></span>
+			<span class="timer-text counter-scaled" id="time_left" data-if="time_left_text != ''" data-class-plain="time_left_state == 'plain'" data-class-normal="time_left_state == 'normal'" data-class-imminent="time_left_state == 'imminent'"
+			      data-style-font-size="text_px + 'px'"><span class="native-fit">{{time_left_text}}</span></span>
+			<span class="timer-text counter-scaled" id="time" data-class-plain="time_state == 'plain'" data-class-normal="time_state == 'normal'" data-class-imminent="time_state == 'imminent'"
+			      data-style-font-size="big_text_px + 'px'"><span class="native-fit">{{time_text}}</span></span>
+		</div>
+	</div>
+</body>
+</rml>

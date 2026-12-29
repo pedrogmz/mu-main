@@ -44,6 +44,14 @@ namespace matchEvent
             g_csMatchInfo->SetMatchGameCommand(data);
         }
     }
+    // The progress of the Devil Square; dropped off its map.
+    inline void SetDevilSquareState(const GameLogic::DevilSquare::State& state)
+    {
+        if (auto* match = dynamic_cast<CSDevilSquareMatch*>(g_csMatchInfo))
+        {
+            match->SetState(state);
+        }
+    }
     inline  std::wstring CountdownText(void)
     {
         if (g_csMatchInfo != NULL)

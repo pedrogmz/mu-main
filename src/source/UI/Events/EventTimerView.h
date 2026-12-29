@@ -13,7 +13,7 @@ class ElementDocument;
 namespace mu::ui::window
 {
 // The RmlUi side of the event time HUDs that share the original's layout (CBloodCastle,
-// CChaosCastleTime, CEmpireGuardianTimer): newui_Figure_blood (124 x 81), an optional first line
+// CChaosCastleTime, CEmpireGuardianTimer, CDevilSquareTime): newui_Figure_blood (124 x 81), an optional first line
 // at y 13, a second at y 38 and the time in the big font at y 50, each in its own colour. The original drew them under
 // every panel (layer depth 1.2 / 1.3), and so does the document, like the duel and siege boards. Each window owns one, with its own document and data model; the window keeps its time, its
 // counts and when it is shown.
@@ -37,9 +37,20 @@ public:
         const char* state = "normal";
     };
 
+    // The lines only some events have: a header over the others, and one more under the first.
+    struct ExtraLines
+    {
+        Line header;
+        Line detail;
+    };
+
     // Per frame, inside the window's CManager transform scope. The theme centres every line on
     // its box and shrinks it to the box's width (.native-fit).
-    void Sync(bool visible, const Line& first, const Line& second, const Line& time);
+    void Sync(bool visible, const Line& first, const Line& second, const Line& time)
+    {
+        Sync(visible, first, second, time, {});
+    }
+    void Sync(bool visible, const Line& first, const Line& second, const Line& time, const ExtraLines& extra);
 
 private:
     UI::RmlBridge::ThemedView<EventTimerRmlModel> m_View;

@@ -9735,4 +9735,16 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="CashShopPointsShort" xml:space="preserve">
     <value>GP</value>
   </data>
+  <data name="DevilSquareWave" xml:space="preserve">
+    <value>Onda %d / %d</value>
+  </data>
+  <data name="DevilSquareNextWave" xml:space="preserve">
+    <value>Próxima onda: %ls</value>
+  </data>
+  <data name="DevilSquareBossesLeft" xml:space="preserve">
+    <value>Chefes restantes: %d / %d</value>
+  </data>
+  <data name="DevilSquareScore" xml:space="preserve">
+    <value>Pontos: %u</value>
+  </data>
 </root>

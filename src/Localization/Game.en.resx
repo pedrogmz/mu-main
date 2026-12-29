@@ -10416,4 +10416,16 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="CashShopPointsShort" xml:space="preserve">
     <value>GP</value>
   </data>
+  <data name="DevilSquareWave" xml:space="preserve">
+    <value>Wave %d / %d</value>
+  </data>
+  <data name="DevilSquareNextWave" xml:space="preserve">
+    <value>Next wave: %ls</value>
+  </data>
+  <data name="DevilSquareBossesLeft" xml:space="preserve">
+    <value>Bosses left: %d / %d</value>
+  </data>
+  <data name="DevilSquareScore" xml:space="preserve">
+    <value>Score: %u</value>
+  </data>
 </root>

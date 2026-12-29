@@ -18,5 +18,9 @@ struct EventTimerRmlModel
     Rml::String timeLeftState;
     Rml::String timeText;
     Rml::String timeState;
+    Rml::String headerText; // only bound by the documents of the events which have these lines
+    Rml::String headerState;
+    Rml::String detailText;
+    Rml::String detailState;
 };
 } // namespace mu::ui::window

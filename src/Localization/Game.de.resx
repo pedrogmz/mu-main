@@ -9842,4 +9842,16 @@ Vollbild stellt den Monitor auf die gewählte Auflösung um.</value>
   <data name="CashShopPointsShort" xml:space="preserve">
     <value>GP</value>
   </data>
+  <data name="DevilSquareWave" xml:space="preserve">
+    <value>Welle %d / %d</value>
+  </data>
+  <data name="DevilSquareNextWave" xml:space="preserve">
+    <value>Nächste Welle: %ls</value>
+  </data>
+  <data name="DevilSquareBossesLeft" xml:space="preserve">
+    <value>Bosse übrig: %d / %d</value>
+  </data>
+  <data name="DevilSquareScore" xml:space="preserve">
+    <value>Punkte: %u</value>
+  </data>
 </root>

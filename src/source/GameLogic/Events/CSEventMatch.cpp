@@ -13,6 +13,7 @@
 
 #include "UI/Dialogs/CustomMessageBox.h"
 #include "UI/Core/WindowSystem.h"
+#include "World/MapInfra/MapManager.h"
 #include "Render/Text/CUIRenderText.h"
 
 #include <algorithm>
@@ -210,7 +211,26 @@ void CSDevilSquareMatch::SetMatchResult(const int iNumDevilRank, const int iMyRa
 
 void CSDevilSquareMatch::RenderMatchTimes(void)
 {
-    return;
+    using mu::ui::window::INTERFACE_DEVILSQUARE_TIME;
+
+    const bool isRunning = m_state.remainingSeconds > 0 && gMapManager.InDevilSquare();
+    if (isRunning)
+    {
+        g_pDevilSquareTime->SetState(m_state);
+    }
+    if (isRunning == g_pNewUISystem->IsVisible(INTERFACE_DEVILSQUARE_TIME) || g_pDevilSquareTime->IsPreviewed())
+    {
+        return;
+    }
+
+    if (isRunning)
+    {
+        g_pNewUISystem->Show(INTERFACE_DEVILSQUARE_TIME);
+    }
+    else
+    {
+        g_pNewUISystem->Hide(INTERFACE_DEVILSQUARE_TIME);
+    }
 }
 
 void CSDevilSquareMatch::SetMatchGameCommand(const LPPRECEIVE_MATCH_GAME_STATE data)

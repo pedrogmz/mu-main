@@ -11,6 +11,7 @@
 #include "UI/Core/WindowSystem.h"
 #include "UI/Events/BloodCastleTime.h"
 #include "UI/Events/ChaosCastleTime.h"
+#include "UI/Events/DevilSquareTime.h"
 #include "UI/Events/CursedTempleResult.h"
 #include "UI/Events/CursedTempleSystem.h"
 #include "UI/Events/CursedTempleUpdates.h"
@@ -70,6 +71,10 @@ constexpr std::array kEntries = {
           L"Blood Castle timer, 8:15 left, 23 of 40 monsters"},
     Entry{L"chaoscastle", Event::ChaosCastle, mu::ui::window::INTERFACE_CHAOSCASTLE_TIME,
           L"Chaos Castle timer, 3:42 left (imminent), 34 of 70 left"},
+    Entry{L"devilsquare", Event::DevilSquare, mu::ui::window::INTERFACE_DEVILSQUARE_TIME,
+          L"Devil Square HUD, wave 2 of 4, the next in 1:23, 11:23 left"},
+    Entry{L"devilbosses", Event::DevilSquareBosses, mu::ui::window::INTERFACE_DEVILSQUARE_TIME,
+          L"Devil Square HUD, the last wave, 3 of 5 bosses left, 0:42 left (imminent)"},
     Entry{L"temple", Event::Temple, mu::ui::window::INTERFACE_CURSEDTEMPLE_GAMESYSTEM,
           L"Illusion Temple HUD, allied 3 : illusion 5, a relic carrier and two allies"},
     Entry{L"templeresult", Event::TempleResult, mu::ui::window::INTERFACE_CURSEDTEMPLE_RESULT,
@@ -123,6 +128,16 @@ void SeedChaosCastle()
 {
     g_pChaosCastleTime->SetTime(3 * 60 + 42);
     g_pChaosCastleTime->SetKillMonsterStatue(34, 70);
+}
+
+void SeedDevilSquare()
+{
+    g_pDevilSquareTime->SetState({2, 4, 11 * 60 + 23, 60 + 23, 184, 0, 0});
+}
+
+void SeedDevilSquareBosses()
+{
+    g_pDevilSquareTime->SetState({4, 4, 42, std::nullopt, 12650, 3, 5});
 }
 
 void SeedTemple()
@@ -381,6 +396,8 @@ void Seed(Event event)
     {
     case Event::BloodCastle: SeedBloodCastle(); break;
     case Event::ChaosCastle: SeedChaosCastle(); break;
+    case Event::DevilSquare: SeedDevilSquare(); break;
+    case Event::DevilSquareBosses: SeedDevilSquareBosses(); break;
     case Event::Temple: SeedTemple(); break;
     case Event::TempleResult: SeedTempleResult(); break;
     case Event::DuelSpectators: SeedDuelSpectators(); break;

@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "GameLogic/Events/DevilSquareState.h"
 #include "Network/Server/WSclient.h"
 
 using MatchClock = std::chrono::steady_clock;
@@ -102,10 +103,13 @@ public:
 class CSDevilSquareMatch : public CSBaseMatch
 {
 private:
+    GameLogic::DevilSquare::State m_state; // no time remaining until the server sent one
 
 public:
     CSDevilSquareMatch() {};
     virtual ~CSDevilSquareMatch() {};
+
+    void SetState(const GameLogic::DevilSquare::State& state) { m_state = state; }
 
     virtual void    RenderMatchTimes(void);
 
