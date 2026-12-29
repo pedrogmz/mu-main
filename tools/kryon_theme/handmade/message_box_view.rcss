@@ -1,0 +1,14 @@
+/* An event's result (message_box_view.rml beside this file) replaces the box's lines and button: the
+   panel is the stage's part above the HUD and the card stands in its middle. */
+#panel.event-result { left: 0; top: 0; width: 640px; height: 416px; pointer-events: none; }
+#panel.event-result #back, #panel.event-result #frame, #panel.event-result #separators,
+#panel.event-result #lines, #panel.event-result #buttons { display: none; }
+.er-card {
+	left: 50%;
+	top: 50%;
+	transform-origin: center;
+	transform: translate(-50%, -50%) scale(calc(1 / var(--root-scale, 1)));
+}
+@media (max-height: 460px) {
+	#panel.event-result { height: 480px; }
+}

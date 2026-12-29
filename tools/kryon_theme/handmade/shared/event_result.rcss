@@ -1,0 +1,156 @@
+/* The event results' window: Devil Square, Blood Castle and Chaos Castle (message_box_view.rml), the
+   Illusion Temple (cursed_temple_result.rml) and a guild war or battle soccer (match_status.rml).
+   .er-card is one counter-scaled layer: lengths are reference px times --root-scale, so its text is
+   rasterised at the size it shows and grows with the window. RmlUi draws a box with its shadow in a
+   texture no larger than the screen and distorts it past that, so the shadow stays short. Each stylesheet places the card. */
+
+.er-card {
+	display: block;
+	position: absolute;
+	box-sizing: border-box;
+	width: calc(288px * var(--root-scale));
+	padding: calc(12px * var(--root-scale)) calc(13px * var(--root-scale)) calc(12px * var(--root-scale)) calc(13px * var(--root-scale));
+	font-family: "token(font-body)";
+	color: token(text-primary);
+	pointer-events: auto;
+	background-color: token(kryon-card-bottom);
+	decorator:
+		radial-gradient(circle at 50% 0%, token(kryon-card-glow), transparent 55%),
+		linear-gradient(110deg, token(kryon-card-top) 0%, token(kryon-card-mid) 50%, token(kryon-card-bottom) 100%);
+	border: 1dp token(kryon-card-border);
+	border-radius: token(radius-md)dp;
+	box-shadow:
+		0 0 0 2dp token(kryon-ring-outer),
+		0 0 0 3dp token(kryon-ring-gold),
+		0 4dp 12dp rgba(0, 0, 0, 190),
+		inset 0 0 0 3dp token(kryon-ring-inner-dark),
+		inset 0 0 0 4dp token(kryon-filete);
+}
+.er-title {
+	display: block;
+	text-align: center;
+	white-space: nowrap;
+	font-size: calc(14.5px * var(--root-scale));
+	line-height: calc(18px * var(--root-scale));
+	font-weight: bold;
+	color: token(text-warm);
+	font-effect: shadow(0px 1px #000000);
+}
+.er-rule { display: flex; align-items: center; height: calc(7px * var(--root-scale)); margin: calc(4px * var(--root-scale)) calc(15px * var(--root-scale)) 0 calc(15px * var(--root-scale)); }
+.er-line { display: block; flex: 1; height: 1dp; decorator: linear-gradient(90deg, rgba(141, 105, 55, 0) 0%, #8d6937 100%); }
+.er-line.right { decorator: linear-gradient(90deg, #8d6937 0%, rgba(141, 105, 55, 0) 100%); }
+.er-gem {
+	display: block;
+	box-sizing: border-box;
+	width: calc(5px * var(--root-scale));
+	height: calc(5px * var(--root-scale));
+	margin: 0 calc(7px * var(--root-scale));
+	border: 1dp token(kryon-corner);
+	transform: rotate(45deg);
+}
+
+/* The hero's place, or the outcome's icon, in the HUD's diamond. */
+.er-me { display: flex; align-items: center; padding: calc(11px * var(--root-scale)) calc(4px * var(--root-scale)) calc(11px * var(--root-scale)) calc(8px * var(--root-scale)); }
+.er-medal { display: block; position: relative; flex: 0 0 auto; width: calc(50px * var(--root-scale)); height: calc(50px * var(--root-scale)); margin-right: calc(14px * var(--root-scale)); }
+.er-diamond {
+	display: block;
+	position: absolute;
+	box-sizing: border-box;
+	left: calc(7.5px * var(--root-scale));
+	top: calc(7.5px * var(--root-scale));
+	width: calc(35px * var(--root-scale));
+	height: calc(35px * var(--root-scale));
+	transform: rotate(45deg);
+	background-color: token(kryon-card-bottom);
+	border: 1.4dp #b1a184;
+	box-shadow: 0 0 0 2dp token(kryon-ring-outer), 0 0 0 3dp token(kryon-ring-gold), inset 0 0 0 2dp token(kryon-card-bottom);
+}
+.er-place {
+	display: block;
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: calc(50px * var(--root-scale));
+	line-height: calc(50px * var(--root-scale));
+	text-align: center;
+	font-size: calc(20px * var(--root-scale));
+	font-weight: bold;
+	color: #b1a184;
+	font-effect: shadow(0px 1px #000000);
+}
+.er-icon { display: block; position: absolute; left: calc(14px * var(--root-scale)); top: calc(14px * var(--root-scale)); width: calc(22px * var(--root-scale)); height: calc(22px * var(--root-scale)); decorator: image(icons/crown.tga contain); }
+.lost .er-icon { decorator: image(icons/close.tga contain); opacity: 0.75; }
+.first .er-diamond, .won .er-diamond { border-color: #f0cf86; }
+.first .er-place { color: #f0cf86; }
+.second .er-diamond { border-color: #cfd5dd; }
+.second .er-place { color: #cfd5dd; }
+.third .er-diamond { border-color: #d3976a; }
+.third .er-place { color: #d3976a; }
+
+.er-words { display: block; flex: 1; }
+.er-heading { display: block; font-size: calc(12.5px * var(--root-scale)); line-height: calc(16px * var(--root-scale)); font-weight: bold; color: #fff0c4; }
+.er-text { display: block; margin-top: calc(2px * var(--root-scale)); font-size: calc(9.5px * var(--root-scale)); line-height: calc(12.5px * var(--root-scale)); color: #c2baa7; }
+
+.er-stats { display: flex; box-sizing: border-box; background-color: #080a0d; border: 1dp #2e2920; border-radius: token(radius-sm)dp; }
+.er-stat { display: block; flex: 1; padding: calc(5.5px * var(--root-scale)) calc(3px * var(--root-scale)) calc(6px * var(--root-scale)) calc(3px * var(--root-scale)); text-align: center; border-left: 1dp #2e2920; }
+.er-stat:first-child { border-left-width: 0; }
+.er-stat-label { display: block; white-space: nowrap; font-size: calc(9px * var(--root-scale)); line-height: calc(11.5px * var(--root-scale)); color: token(kryon-label); }
+.er-stat-value { display: block; white-space: nowrap; font-size: calc(13.2px * var(--root-scale)); line-height: calc(16.5px * var(--root-scale)); font-weight: bold; color: #f9d993; }
+
+/* A table: rows of cells; the numbers end at each column's right edge. */
+.er-table { display: block; margin-top: calc(9px * var(--root-scale)); }
+.er-row { display: flex; box-sizing: border-box; height: calc(17px * var(--root-scale)); line-height: calc(17px * var(--root-scale)); font-size: calc(9.5px * var(--root-scale)); border-bottom: 1px rgba(180, 153, 100, 33); }
+.er-row.last { border-bottom-width: 0; }
+.er-row.head { height: calc(15.5px * var(--root-scale)); line-height: calc(15px * var(--root-scale)); font-size: calc(9px * var(--root-scale)); color: token(kryon-label); border-bottom: 1px token(kryon-ring-gold); }
+.er-cell { display: block; box-sizing: border-box; flex: 0 0 auto; height: 100%; padding-right: calc(5px * var(--root-scale)); white-space: nowrap; overflow: hidden; text-align: right; }
+.er-cell.place { width: calc(28px * var(--root-scale)); padding: 0; text-align: center; font-weight: bold; color: #b1a184; }
+.er-row.head .er-cell.place { font-weight: normal; color: token(kryon-label); }
+.er-cell.name { flex: 1 1 0; padding-left: calc(5px * var(--root-scale)); text-align: left; }
+.er-cell.score { width: calc(52px * var(--root-scale)); }
+.er-cell.exp { width: calc(56px * var(--root-scale)); }
+.er-cell.zen { width: calc(62px * var(--root-scale)); }
+.er-row.first .place { color: #f0cf86; }
+.er-row.second .place { color: #cfd5dd; }
+.er-row.third .place { color: #d3976a; }
+.er-row.mine { background-color: rgba(211, 174, 102, 38); border-left: 2dp token(accent-gold); color: #fff0c4; }
+.er-row.mine .er-cell.place { margin-left: -2dp; }
+
+.er-accept {
+	display: block;
+	box-sizing: border-box;
+	width: calc(120px * var(--root-scale));
+	height: calc(26.5px * var(--root-scale));
+	line-height: calc(25px * var(--root-scale));
+	margin: calc(10px * var(--root-scale)) auto 0 auto;
+	text-align: center;
+	white-space: nowrap;
+	font-size: calc(10.2px * var(--root-scale));
+	font-weight: bold;
+	color: token(kryon-btn-text);
+	font-effect: shadow(0px 1px #000000);
+	decorator: linear-gradient(180deg, token(kryon-btn-1) 0%, token(kryon-btn-2) 48%, token(kryon-btn-3) 52%, token(kryon-btn-4) 100%);
+	border: 1dp token(kryon-btn-border);
+	border-radius: token(radius-sm)dp;
+	box-shadow: 0 0 0 1.4dp token(kryon-ring-outer), inset 0 0 0 1.4dp token(kryon-btn-ring), inset 0 2dp 0 token(kryon-btn-shine);
+	cursor: pointer;
+	pointer-events: auto;
+}
+.er-accept:hover {
+	color: token(kryon-btn-text-hover);
+	border-color: token(kryon-btn-border-hover);
+	decorator: linear-gradient(180deg, token(kryon-btn-hover-1) 0%, token(kryon-btn-hover-2) 48%, token(kryon-btn-hover-3) 52%, token(kryon-btn-hover-4) 100%);
+}
+
+/* A phone held sideways: ten rows still fit. */
+@media (max-height: 460px) {
+	.er-card { padding-top: calc(7px * var(--root-scale)); padding-bottom: calc(8px * var(--root-scale)); box-shadow:
+		0 0 0 2dp token(kryon-ring-outer),
+		0 0 0 3dp token(kryon-ring-gold),
+		inset 0 0 0 3dp token(kryon-ring-inner-dark),
+		inset 0 0 0 4dp token(kryon-filete); }
+	.er-rule { margin-top: 0; }
+	.er-me { padding-top: calc(3px * var(--root-scale)); padding-bottom: calc(4px * var(--root-scale)); }
+	.er-table { margin-top: calc(4px * var(--root-scale)); }
+	.er-row { height: calc(14.5px * var(--root-scale)); line-height: calc(14.5px * var(--root-scale)); }
+	.er-accept { margin-top: calc(6px * var(--root-scale)); }
+}

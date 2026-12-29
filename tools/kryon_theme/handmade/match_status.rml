@@ -1,0 +1,46 @@
+<rml>
+	<!-- Kryon's copy of the shared match_status.rml: the result is laid out as an .er-card
+	     (handmade/shared/event_result.rcss). -->
+	<!-- bound-geometry: the countdown centres on the world the open docks leave uncovered -->
+<head>
+	<title>Match Status</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="match_status.rcss"/>
+</head>
+<body data-model="match_status">
+	<!-- A guild war's or battle soccer's time and result (UI::Hud::MatchStatus): the big countdown
+	     above the HUD, centred on the world the open docks leave uncovered (world_centre, the HUD
+	     board's reference px), and the result panel on the .stage with the two teams, their scores,
+	     who won, and OK, which closes it (match_result_close). C++ fills the texts; the theme
+	     places and colours them. Text is .sharp-text at the native size. -->
+	<div id="hud" class="hud-board">
+		<div id="countdown" data-if="countdown != ''" data-style-left="world_centre + 'px'"
+		     data-class-soon="countdown_soon">
+			<div class="sharp-text sharp-centre countdown-shadow" data-style-font-size="big_text_px + 'px'">{{countdown}}</div>
+			<div class="sharp-text sharp-centre countdown-face" data-style-font-size="big_text_px + 'px'">{{countdown}}</div>
+		</div>
+	</div>
+
+	<div id="stage" class="stage">
+		<div class="er-card counter-scaled" data-if="result_shown">
+			<div class="er-title">{{title}}</div>
+			<div class="er-rule"><div class="er-line"></div><div class="er-gem"></div><div class="er-line right"></div></div>
+			<div class="er-sides">
+				<div class="er-side" data-class-win="!tie && team1_won">
+					<div class="er-side-name">{{team1}}</div>
+					<div class="er-side-score">{{score1}}</div>
+					<div class="er-side-outcome" data-if="!tie">{{outcome1}}</div>
+				</div>
+				<div class="er-versus">{{vs}}</div>
+				<div class="er-side" data-class-win="!tie && !team1_won">
+					<div class="er-side-name">{{team2}}</div>
+					<div class="er-side-score">{{score2}}</div>
+					<div class="er-side-outcome" data-if="!tie">{{outcome2}}</div>
+				</div>
+			</div>
+			<div class="er-tie" data-if="tie">{{tie_text}}</div>
+			<div class="er-accept" data-event-click="match_result_close">{{accept}}</div>
+		</div>
+	</div>
+</body>
+</rml>

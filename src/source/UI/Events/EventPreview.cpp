@@ -78,7 +78,7 @@ constexpr std::array kEntries = {
     Entry{L"temple", Event::Temple, mu::ui::window::INTERFACE_CURSEDTEMPLE_GAMESYSTEM,
           L"Illusion Temple HUD, allied 3 : illusion 5, a relic carrier and two allies"},
     Entry{L"templeresult", Event::TempleResult, mu::ui::window::INTERFACE_CURSEDTEMPLE_RESULT,
-          L"Illusion Temple result, allied win 7 : 5, three players a side"},
+          L"Illusion Temple result, allied win 7 : 5, five players a side"},
     Entry{L"duelusers", Event::DuelSpectators, mu::ui::window::INTERFACE_DUELWATCH_USERLIST,
           L"duel spectator list, five spectators"},
     Entry{L"duelwatch", Event::DuelWatch, mu::ui::window::INTERFACE_DUELWATCH_MAINFRAME,
@@ -96,7 +96,7 @@ constexpr std::array kEntries = {
           L"180-230), a macro cooldown and the Blood Castle entry countdown"},
     Entry{L"bcresult", Event::BloodCastleResult, kNoWindow, L"Blood Castle result box, quest completed"},
     Entry{L"ccresult", Event::ChaosCastleResult, kNoWindow, L"Chaos Castle result box, quest failed"},
-    Entry{L"dsrank", Event::DevilSquareRank, kNoWindow, L"Devil Square ranking box, five players, the hero third"},
+    Entry{L"dsrank", Event::DevilSquareRank, kNoWindow, L"Devil Square ranking box, ten players, the hero seventh"},
     Entry{L"switchbox", Event::CrownSwitchBox, kNoWindow, L"crown switch progress box, another guild pushing it"},
     Entry{L"guildwar", Event::GuildWar, kNoWindow, L"guild war time, 0:42 left, and its result, 3 : 5 lost"},
     Entry{L"kanturu", Event::KanturuEntry, mu::ui::window::INTERFACE_KANTURU2ND_ENTERNPC,
@@ -171,9 +171,13 @@ void SeedTempleResult()
         UI::CursedTemple::PlayerResult{Hero->ID, 0, SEASON3A::eTeam_Allied, Hero->Class, 152340},
         UI::CursedTemple::PlayerResult{L"Valkyrie", 0, SEASON3A::eTeam_Allied, CLASS_ELF, 98120},
         UI::CursedTemple::PlayerResult{L"Ironclad", 0, SEASON3A::eTeam_Allied, CLASS_KNIGHT, 87455},
+        UI::CursedTemple::PlayerResult{L"Oakenshield", 0, SEASON3A::eTeam_Allied, CLASS_WIZARD, 80110},
+        UI::CursedTemple::PlayerResult{L"Ashwarden", 0, SEASON3A::eTeam_Allied, CLASS_DARK, 71905},
         UI::CursedTemple::PlayerResult{L"Hexweaver", 0, SEASON3A::eTeam_Illusion, CLASS_SUMMONER, 64210},
         UI::CursedTemple::PlayerResult{L"Duskblade", 0, SEASON3A::eTeam_Illusion, CLASS_DARK, 51980},
         UI::CursedTemple::PlayerResult{L"Lordship", 0, SEASON3A::eTeam_Illusion, CLASS_DARK_LORD, 47330},
+        UI::CursedTemple::PlayerResult{L"Nightbloom", 0, SEASON3A::eTeam_Illusion, CLASS_ELF, 41870},
+        UI::CursedTemple::PlayerResult{L"Stormcrow", 0, SEASON3A::eTeam_Illusion, CLASS_WIZARD, 38420},
     };
     g_pCursedTempleResultWindow->SetResult({7, 5, players});
 }
@@ -344,12 +348,14 @@ void SeedGuildWar()
 void SeedDevilSquareRank()
 {
     LendMatch<CSDevilSquareMatch>();
-    MatchResult results[5] = {
+    MatchResult results[10] = {
         SampleResult("Valkyrie", 9800, 120000, 50000), SampleResult("Ironclad", 8700, 110000, 40000),
-        SampleResult("testgmDk", 7600, 100000, 30000), SampleResult("Hexweaver", 5400, 80000, 20000),
-        SampleResult("Duskblade", 3200, 60000, 10000),
+        SampleResult("Hexweaver", 7900, 105000, 35000), SampleResult("Duskblade", 7100, 95000, 30000),
+        SampleResult("Lordship", 6400, 90000, 28000), SampleResult("Nightbloom", 5800, 85000, 26000),
+        SampleResult("testgmDk", 5400, 80000, 24000), SampleResult("Stormcrow", 4300, 70000, 20000),
+        SampleResult("Ashwarden", 3200, 60000, 15000), SampleResult("Oakenshld", 1985, 50000, 10000),
     };
-    matchEvent::SetMatchResult(5, 3, results);
+    matchEvent::SetMatchResult(10, 7, results);
 }
 
 void SeedHudStatus()

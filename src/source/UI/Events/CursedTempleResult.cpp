@@ -174,6 +174,8 @@ void mu::ui::window::CCursedTempleResult::SetResult(const UI::CursedTemple::Matc
 {
     const int alliedPoint = result.alliedPoints;
     const int illusionPoint = result.illusionPoints;
+    m_AlliedPoints = alliedPoint;
+    m_IllusionPoints = illusionPoint;
 
     if (m_MyTeam == SEASON3A::eTeam_Allied)
     {
@@ -232,6 +234,16 @@ void mu::ui::window::CCursedTempleResult::BindRmlModel(Rml::DataModelConstructor
     c.Bind("exp_label", &model.expLabel);
     c.Bind("point_label", &model.pointLabel);
     c.Bind("reward_hint", &model.rewardHint);
+    c.Bind("title", &model.title);
+    c.Bind("outcome", &model.outcome);
+    c.Bind("reward_text", &model.rewardText);
+    c.Bind("player_label", &model.playerLabel);
+    c.Bind("experience_label", &model.experienceLabel);
+    c.Bind("points_label", &model.pointsLabel);
+    c.Bind("allied_label", &model.alliedLabel);
+    c.Bind("illusion_label", &model.illusionLabel);
+    c.Bind("allied_points", &model.alliedPoints);
+    c.Bind("illusion_points", &model.illusionPoints);
     auto resultRow = c.RegisterStruct<CursedTempleResultRow>();
     resultRow.RegisterMember("team", &CursedTempleResultRow::team);
     resultRow.RegisterMember("name", &CursedTempleResultRow::name);
@@ -305,7 +317,7 @@ void mu::ui::window::CCursedTempleResult::SyncTexts()
                                                                                       : I18N::Game::IllusionSorcery);
             row.name = StringUtils::WideToNarrow(info.s_characterId);
             row.className = StringUtils::WideToNarrow(gCharacterManager.GetCharacterClassText(info.s_class));
-            mu_swprintf(Text, L"%d", info.s_addexp);
+            ConvertGold(info.s_addexp, Text);
             row.addedExp = StringUtils::WideToNarrow(Text);
             mu_swprintf(Text, L"%d", info.s_point);
             row.point = StringUtils::WideToNarrow(Text);
@@ -330,6 +342,18 @@ void mu::ui::window::CCursedTempleResult::SyncTexts()
     addRows(m_IllusionTeamGameResult, updated.illusionRows);
     updated.rewardHint = line(I18N::Game::YouMayBeCompensatedByClickingOnTheCloseButton);
 
+    updated.title = StringUtils::WideToNarrow(I18N::Game::IllusionTemple);
+    updated.outcome =
+        StringUtils::WideToNarrow(m_WinState == 1 ? I18N::Game::EventResultVictory : I18N::Game::EventResultDefeat);
+    updated.rewardText = StringUtils::WideToNarrow(I18N::Game::IllusionTempleResultText);
+    updated.playerLabel = StringUtils::WideToNarrow(I18N::Game::EventResultPlayer);
+    updated.experienceLabel = StringUtils::WideToNarrow(I18N::Game::EventResultExperience);
+    updated.pointsLabel = StringUtils::WideToNarrow(I18N::Game::EventResultPoints);
+    updated.alliedLabel = StringUtils::WideToNarrow(I18N::Game::MUAlliance);
+    updated.illusionLabel = StringUtils::WideToNarrow(I18N::Game::IllusionSorcery);
+    updated.alliedPoints = m_AlliedPoints;
+    updated.illusionPoints = m_IllusionPoints;
+
     CursedTempleResultRmlModel& model = m_RmlView.GetModel();
     SyncFieldFrom(m_RmlView.Binder(), &CursedTempleResultRmlModel::lineHeightPx, "line_height_px", updated);
     SyncFieldFrom(m_RmlView.Binder(), &CursedTempleResultRmlModel::labelLinePx, "label_line_px", updated);
@@ -344,6 +368,16 @@ void mu::ui::window::CCursedTempleResult::SyncTexts()
     SyncFieldFrom(m_RmlView.Binder(), &CursedTempleResultRmlModel::expLabel, "exp_label", updated);
     SyncFieldFrom(m_RmlView.Binder(), &CursedTempleResultRmlModel::pointLabel, "point_label", updated);
     SyncFieldFrom(m_RmlView.Binder(), &CursedTempleResultRmlModel::rewardHint, "reward_hint", updated);
+    SyncFieldFrom(m_RmlView.Binder(), &CursedTempleResultRmlModel::title, "title", updated);
+    SyncFieldFrom(m_RmlView.Binder(), &CursedTempleResultRmlModel::outcome, "outcome", updated);
+    SyncFieldFrom(m_RmlView.Binder(), &CursedTempleResultRmlModel::rewardText, "reward_text", updated);
+    SyncFieldFrom(m_RmlView.Binder(), &CursedTempleResultRmlModel::playerLabel, "player_label", updated);
+    SyncFieldFrom(m_RmlView.Binder(), &CursedTempleResultRmlModel::experienceLabel, "experience_label", updated);
+    SyncFieldFrom(m_RmlView.Binder(), &CursedTempleResultRmlModel::pointsLabel, "points_label", updated);
+    SyncFieldFrom(m_RmlView.Binder(), &CursedTempleResultRmlModel::alliedLabel, "allied_label", updated);
+    SyncFieldFrom(m_RmlView.Binder(), &CursedTempleResultRmlModel::illusionLabel, "illusion_label", updated);
+    SyncFieldFrom(m_RmlView.Binder(), &CursedTempleResultRmlModel::alliedPoints, "allied_points", updated);
+    SyncFieldFrom(m_RmlView.Binder(), &CursedTempleResultRmlModel::illusionPoints, "illusion_points", updated);
     SyncFieldFrom(m_RmlView.Binder(), &CursedTempleResultRmlModel::alliedRows, "allied_rows", updated);
     SyncFieldFrom(m_RmlView.Binder(), &CursedTempleResultRmlModel::illusionRows, "illusion_rows", updated);
 }

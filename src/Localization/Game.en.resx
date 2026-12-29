@@ -10428,4 +10428,64 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="DevilSquareScore" xml:space="preserve">
     <value>Score: %u</value>
   </data>
+  <data name="EventResultCongratulationsS" xml:space="preserve">
+    <value>Congratulations, %ls!</value>
+  </data>
+  <data name="EventResultQuestCompleted" xml:space="preserve">
+    <value>Quest completed!</value>
+  </data>
+  <data name="EventResultQuestFailed" xml:space="preserve">
+    <value>Quest failed</value>
+  </data>
+  <data name="EventResultVictory" xml:space="preserve">
+    <value>Victory!</value>
+  </data>
+  <data name="EventResultDefeat" xml:space="preserve">
+    <value>Defeat</value>
+  </data>
+  <data name="EventResultPlace" xml:space="preserve">
+    <value>No.</value>
+  </data>
+  <data name="EventResultPlayer" xml:space="preserve">
+    <value>Player</value>
+  </data>
+  <data name="EventResultPoints" xml:space="preserve">
+    <value>Points</value>
+  </data>
+  <data name="EventResultExperience" xml:space="preserve">
+    <value>Experience</value>
+  </data>
+  <data name="EventResultExperienceShort" xml:space="preserve">
+    <value>Exp.</value>
+  </data>
+  <data name="EventResultZen" xml:space="preserve">
+    <value>Zen</value>
+  </data>
+  <data name="EventResultMonsters" xml:space="preserve">
+    <value>Monsters killed</value>
+  </data>
+  <data name="EventResultPlayers" xml:space="preserve">
+    <value>Players killed</value>
+  </data>
+  <data name="EventResultAccept" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="DevilSquareResultText" xml:space="preserve">
+    <value>Your bravery is proven in Devil Square.</value>
+  </data>
+  <data name="BloodCastleResultCompleted" xml:space="preserve">
+    <value>You have completed the Blood Castle quest.</value>
+  </data>
+  <data name="BloodCastleResultFailed" xml:space="preserve">
+    <value>The Blood Castle quest was not completed. Try again next time.</value>
+  </data>
+  <data name="ChaosCastleResultCompleted" xml:space="preserve">
+    <value>The spirit of the guard has been purified.</value>
+  </data>
+  <data name="ChaosCastleResultFailed" xml:space="preserve">
+    <value>The spirit of the guard was not purified. Try again next time.</value>
+  </data>
+  <data name="IllusionTempleResultText" xml:space="preserve">
+    <value>If you earned a reward, you receive it when you close this window.</value>
+  </data>
 </root>

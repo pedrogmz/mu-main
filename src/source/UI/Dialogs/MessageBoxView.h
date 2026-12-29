@@ -68,6 +68,9 @@ public:
     // The box's list, or none (nullptr); call with Sync().
     void SyncList(const List* list);
 
+    // An event result box's data beside its lines; the theme shows one or the other.
+    void SyncResult(MessageBoxViewResult result);
+
     // The document is loaded: the box draws nothing natively.
     bool IsShown() const
     {
@@ -82,6 +85,7 @@ public:
 
 private:
     void BindModel(Rml::DataModelConstructor& c, MessageBoxViewRmlModel& model);
+    void BindResult(Rml::DataModelConstructor& constructor, MessageBoxViewRmlModel& model);
     void BindList(Rml::DataModelConstructor& constructor, MessageBoxViewRmlModel& model);
     UI::RmlBridge::ThemedView<MessageBoxViewRmlModel> m_View;
     int m_PressedButton = -1;

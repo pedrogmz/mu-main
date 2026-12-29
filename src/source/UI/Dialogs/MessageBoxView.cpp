@@ -70,6 +70,7 @@ void mu::ui::window::MessageBoxView::BindModel(Rml::DataModelConstructor& c, Mes
     c.RegisterArray<std::vector<MessageBoxViewButtonEntry>>();
     c.Bind("buttons", &model.buttons);
 
+    BindResult(c, model);
     BindList(c, model);
 
     c.BindEventCallback("message_box_button",
@@ -177,6 +178,44 @@ void mu::ui::window::MessageBoxView::Sync(const std::vector<Line>& lines, const 
         buttonEntries.push_back({StringUtils::WideToNarrow(buttons[i].label.c_str()), static_cast<int>(i),
                                  buttons[i].enabled, buttons[i].okArt});
     SyncField(m_View.Binder(), &MessageBoxViewRmlModel::buttons, "buttons", std::move(buttonEntries));
+}
+
+void mu::ui::window::MessageBoxView::BindResult(Rml::DataModelConstructor& constructor, MessageBoxViewRmlModel& model)
+{
+    auto stat = constructor.RegisterStruct<MessageBoxViewResultStat>();
+    stat.RegisterMember("label", &MessageBoxViewResultStat::label);
+    stat.RegisterMember("value", &MessageBoxViewResultStat::value);
+    constructor.RegisterArray<std::vector<MessageBoxViewResultStat>>();
+    auto row = constructor.RegisterStruct<MessageBoxViewResultRow>();
+    row.RegisterMember("place", &MessageBoxViewResultRow::place);
+    row.RegisterMember("name", &MessageBoxViewResultRow::name);
+    row.RegisterMember("score", &MessageBoxViewResultRow::score);
+    row.RegisterMember("experience", &MessageBoxViewResultRow::experience);
+    row.RegisterMember("zen", &MessageBoxViewResultRow::zen);
+    row.RegisterMember("mine", &MessageBoxViewResultRow::mine);
+    constructor.RegisterArray<std::vector<MessageBoxViewResultRow>>();
+    auto result = constructor.RegisterStruct<MessageBoxViewResult>();
+    result.RegisterMember("shown", &MessageBoxViewResult::shown);
+    result.RegisterMember("title", &MessageBoxViewResult::title);
+    result.RegisterMember("heading", &MessageBoxViewResult::heading);
+    result.RegisterMember("text", &MessageBoxViewResult::text);
+    result.RegisterMember("place", &MessageBoxViewResult::place);
+    result.RegisterMember("success", &MessageBoxViewResult::success);
+    result.RegisterMember("stats", &MessageBoxViewResult::stats);
+    result.RegisterMember("rows", &MessageBoxViewResult::rows);
+    result.RegisterMember("place_label", &MessageBoxViewResult::placeLabel);
+    result.RegisterMember("player_label", &MessageBoxViewResult::playerLabel);
+    result.RegisterMember("score_label", &MessageBoxViewResult::scoreLabel);
+    result.RegisterMember("experience_label", &MessageBoxViewResult::experienceLabel);
+    result.RegisterMember("zen_label", &MessageBoxViewResult::zenLabel);
+    result.RegisterMember("accept_label", &MessageBoxViewResult::acceptLabel);
+    constructor.Bind("result", &model.result);
+}
+
+void mu::ui::window::MessageBoxView::SyncResult(MessageBoxViewResult result)
+{
+    if (m_View.Document())
+        SyncField(m_View.Binder(), &MessageBoxViewRmlModel::result, "result", std::move(result));
 }
 
 void mu::ui::window::MessageBoxView::BindList(Rml::DataModelConstructor& constructor, MessageBoxViewRmlModel& model)

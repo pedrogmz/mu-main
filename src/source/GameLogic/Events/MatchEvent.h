@@ -81,6 +81,10 @@ namespace matchEvent
             g_csMatchInfo->CollectMatchResult(lines);
         }
     }
+    inline MatchResultSummary SummarizeResult()
+    {
+        return g_csMatchInfo != NULL ? g_csMatchInfo->SummarizeMatchResult() : MatchResultSummary{};
+    }
 }
 
 using namespace matchEvent;

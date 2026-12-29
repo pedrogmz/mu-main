@@ -1,0 +1,18 @@
+/* The Illusion Temple result (cursed_temple_result.rml beside this file): the card stands in the
+   middle of the panel its workspace slot places. */
+/* The slot measures the panel before it is placed, so the size is #panel's own. */
+#panel { width: 288px; height: 396px; background-color: transparent; border-width: 0; }
+#panel.slot-placed { pointer-events: none; }
+.er-card {
+	left: 50%;
+	top: 50%;
+	transform-origin: center;
+	transform: translate(-50%, -50%) scale(calc(1 / var(--root-scale, 1)));
+}
+.er-cell.class-name { width: calc(88px * var(--root-scale)); text-align: left; padding-left: calc(5px * var(--root-scale)); color: #c2baa7; }
+.er-cell.exp { width: calc(70px * var(--root-scale)); }
+.er-row.head .er-cell { color: token(kryon-label); }
+.er-row.mine .er-cell.name { padding-left: calc(3.8px * var(--root-scale)); }
+.er-row.mine .er-cell { color: #fff0c4; }
+.er-row.team { background-color: #080a0d; font-weight: bold; color: token(text-warm); }
+.er-row.team .points { width: calc(90px * var(--root-scale)); color: #f9d993; }

@@ -21,6 +21,7 @@ struct MatchStatusRmlModel
     bool resultShown = false;
     Rml::String title, vs, team1, team2, score1, score2, outcome1, outcome2, tieText;
     bool tie = false;
+    Rml::String accept; // the button that closes the result
     bool team1Won = false;
 };
 } // namespace UI::Hud

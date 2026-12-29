@@ -1,0 +1,26 @@
+/* A guild war's or battle soccer's result (match_status.rml beside this file): the two teams side by
+   side, the winner in gold. */
+.er-card {
+	left: 320px;
+	top: 208px;
+	transform-origin: center;
+	transform: translate(-50%, -50%) scale(calc(1 / var(--root-scale, 1)));
+}
+.er-sides { display: flex; align-items: center; margin-top: calc(12px * var(--root-scale)); }
+.er-side {
+	display: block;
+	box-sizing: border-box;
+	flex: 1 1 0;
+	padding: calc(8px * var(--root-scale)) calc(4px * var(--root-scale));
+	text-align: center;
+	background-color: #080a0d;
+	border: 1dp #2e2920;
+	border-radius: token(radius-sm)dp;
+	color: #b1a184;
+}
+.er-side-name { display: block; white-space: nowrap; overflow: hidden; font-size: calc(11px * var(--root-scale)); line-height: calc(15px * var(--root-scale)); font-weight: bold; }
+.er-side-score { display: block; font-size: calc(26px * var(--root-scale)); line-height: calc(32px * var(--root-scale)); font-weight: bold; }
+.er-side-outcome { display: block; font-size: calc(9.5px * var(--root-scale)); line-height: calc(13px * var(--root-scale)); }
+.er-side.win { border-color: token(kryon-card-border); color: #f0cf86; }
+.er-versus { display: block; flex: 0 0 auto; width: calc(42px * var(--root-scale)); text-align: center; white-space: nowrap; font-size: calc(9.5px * var(--root-scale)); color: token(kryon-label); }
+.er-tie { display: block; margin-top: calc(8px * var(--root-scale)); text-align: center; font-size: calc(12.5px * var(--root-scale)); line-height: calc(16px * var(--root-scale)); font-weight: bold; color: #fff0c4; }

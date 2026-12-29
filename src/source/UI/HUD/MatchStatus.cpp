@@ -46,6 +46,7 @@ void MatchStatus::BindModel(Rml::DataModelConstructor& c, MatchStatusRmlModel& m
     c.Bind("outcome2", &model.outcome2);
     c.Bind("tie_text", &model.tieText);
     c.Bind("tie", &model.tie);
+    c.Bind("accept", &model.accept);
     c.Bind("team1_won", &model.team1Won);
     c.BindEventCallback("match_result_close",
                         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { m_CloseRequested = true; });
@@ -116,13 +117,14 @@ void MatchStatus::Sync(bool visible)
         SyncField(binder, &MatchStatusRmlModel::team2, "team2", TeamName(g_wtMatchResult.m_MatchTeamName2));
         SyncField(binder, &MatchStatusRmlModel::score1, "score1", Rml::String(std::to_string(score1)));
         SyncField(binder, &MatchStatusRmlModel::score2, "score2", Rml::String(std::to_string(score2)));
+        SyncField(binder, &MatchStatusRmlModel::accept, "accept", Narrow(I18N::Game::EventResultAccept));
         SyncField(binder, &MatchStatusRmlModel::tie, "tie", score1 == score2);
         SyncField(binder, &MatchStatusRmlModel::team1Won, "team1_won", score1 > score2);
         SyncField(binder, &MatchStatusRmlModel::tieText, "tie_text", Narrow(I18N::Game::Tie));
         SyncField(binder, &MatchStatusRmlModel::outcome1, "outcome1",
-                  Narrow(score1 > score2 ? I18N::Game::Win : I18N::Game::Lose));
+                  Narrow(score1 > score2 ? I18N::Game::EventResultVictory : I18N::Game::EventResultDefeat));
         SyncField(binder, &MatchStatusRmlModel::outcome2, "outcome2",
-                  Narrow(score1 > score2 ? I18N::Game::Lose : I18N::Game::Win));
+                  Narrow(score1 > score2 ? I18N::Game::EventResultDefeat : I18N::Game::EventResultVictory));
     }
 
     UI::RmlBridge::SyncDocumentVisibility(m_View.Document(), resultShown || !countdown.empty());

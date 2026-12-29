@@ -38,3 +38,9 @@
 
 /* The Devil Square progress: raised clear of the mana orb, which stands over the bar. */
 .event-hud .slot[data-window="devil_square_time"] { top: calc(294px * var(--hud-scale)); }
+
+/* The Illusion Temple result: a taller card than modern's window. */
+.panel-stage .slot[data-window="cursed_temple_result"] { margin-top: 10dp; }
+@media (max-height: 460px) {
+	.panel-stage .slot[data-window="cursed_temple_result"] { margin-top: 18dp; }
+}

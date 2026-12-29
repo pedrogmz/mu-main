@@ -131,7 +131,7 @@
     <value>Agua</value>
   </data>
   <data name="Blood Castle" xml:space="preserve">
-    <value>Castillo de sangre</value>
+    <value>Castillo de Sangre</value>
   </data>
   <data name="Chaos Castle" xml:space="preserve">
     <value>Castillo del Caos</value>
@@ -1009,7 +1009,7 @@ del escritorio y cambia a otras ventanas al instante.
 Pantalla completa cambia el monitor a la resolución elegida.</value>
   </data>
   <data name="Close388" xml:space="preserve">
-    <value>Cerca</value>
+    <value>Cerrar</value>
   </data>
   <data name="Volume" xml:space="preserve">
     <value>Volumen</value>
@@ -5989,7 +5989,7 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
     <value>No se puede ingresar a la zona con el número de miembros excediendo el límite.</value>
   </data>
   <data name="Illusion Temple" xml:space="preserve">
-    <value>Templo de la ilusión</value>
+    <value>Templo de la Ilusión</value>
   </data>
   <data name="The %d Illusion Temple" xml:space="preserve">
     <value>El templo de la ilusión %d</value>
@@ -6043,7 +6043,7 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
     <value>La batalla comienza en %d segundos.</value>
   </data>
   <data name="MU alliance" xml:space="preserve">
-    <value>alianza MU</value>
+    <value>Alianza MU</value>
   </data>
   <data name="Illusion Sorcery" xml:space="preserve">
     <value>Hechicería de ilusión</value>
@@ -9800,5 +9800,65 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   </data>
   <data name="DevilSquareScore" xml:space="preserve">
     <value>Puntos: %u</value>
+  </data>
+  <data name="EventResultCongratulationsS" xml:space="preserve">
+    <value>¡Felicidades, %ls!</value>
+  </data>
+  <data name="EventResultQuestCompleted" xml:space="preserve">
+    <value>¡Misión completada!</value>
+  </data>
+  <data name="EventResultQuestFailed" xml:space="preserve">
+    <value>Misión fallida</value>
+  </data>
+  <data name="EventResultVictory" xml:space="preserve">
+    <value>¡Victoria!</value>
+  </data>
+  <data name="EventResultDefeat" xml:space="preserve">
+    <value>Derrota</value>
+  </data>
+  <data name="EventResultPlace" xml:space="preserve">
+    <value>N.º</value>
+  </data>
+  <data name="EventResultPlayer" xml:space="preserve">
+    <value>Jugador</value>
+  </data>
+  <data name="EventResultPoints" xml:space="preserve">
+    <value>Puntos</value>
+  </data>
+  <data name="EventResultExperience" xml:space="preserve">
+    <value>Experiencia</value>
+  </data>
+  <data name="EventResultExperienceShort" xml:space="preserve">
+    <value>Exp.</value>
+  </data>
+  <data name="EventResultZen" xml:space="preserve">
+    <value>Zen</value>
+  </data>
+  <data name="EventResultMonsters" xml:space="preserve">
+    <value>Monstruos</value>
+  </data>
+  <data name="EventResultPlayers" xml:space="preserve">
+    <value>Jugadores</value>
+  </data>
+  <data name="EventResultAccept" xml:space="preserve">
+    <value>Aceptar</value>
+  </data>
+  <data name="DevilSquareResultText" xml:space="preserve">
+    <value>Tu valentía queda demostrada en la Plaza del Diablo.</value>
+  </data>
+  <data name="BloodCastleResultCompleted" xml:space="preserve">
+    <value>Has completado la misión del Castillo de Sangre.</value>
+  </data>
+  <data name="BloodCastleResultFailed" xml:space="preserve">
+    <value>No se completó la misión del Castillo de Sangre. Inténtalo de nuevo la próxima vez.</value>
+  </data>
+  <data name="ChaosCastleResultCompleted" xml:space="preserve">
+    <value>El espíritu de la guardia ha sido purificado.</value>
+  </data>
+  <data name="ChaosCastleResultFailed" xml:space="preserve">
+    <value>El espíritu de la guardia no fue purificado. Inténtalo de nuevo la próxima vez.</value>
+  </data>
+  <data name="IllusionTempleResultText" xml:space="preserve">
+    <value>Si te corresponde una recompensa, la recibes al cerrar esta ventana.</value>
   </data>
 </root>

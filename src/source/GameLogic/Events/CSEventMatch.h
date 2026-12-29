@@ -41,6 +41,37 @@ struct MatchResultLine
     std::vector<MatchResultCell> cells;
 };
 
+// The same result as data, for a theme that lays the box out itself: every text is ready to show.
+struct MatchResultSummary
+{
+    struct Stat
+    {
+        std::wstring label;
+        std::wstring value;
+    };
+    // A ranking table's row.
+    struct Row
+    {
+        int place = 0;
+        std::wstring name;
+        std::wstring score;
+        std::wstring experience;
+        std::wstring zen;
+        bool mine = false;
+    };
+
+    std::wstring title;   // the event's name
+    std::wstring heading; // the outcome, or the congratulation
+    std::wstring text;
+    int place = 0; // the hero's place in the ranking; 0: an event without one
+    bool success = true;
+    std::vector<Stat> stats; // the hero's own numbers
+    std::vector<Row> rows;
+};
+
+// A number of a result with its thousands separated, as the inventory writes Zen.
+std::wstring FormatMatchNumber(DWORD value);
+
 class CSBaseMatch
 {
 protected:
@@ -98,6 +129,7 @@ public:
     virtual void    SetMatchResult(const int iNumDevilRank, const int iMyRank, const MatchResult* pMatchResult, const int Success = false) = 0;
     // The texts of the event's result box (none for an event without one).
     virtual void CollectMatchResult(std::vector<MatchResultLine>& lines) const {}
+    virtual MatchResultSummary SummarizeMatchResult() const { return {}; }
 };
 
 class CSDevilSquareMatch : public CSBaseMatch
@@ -116,6 +148,7 @@ public:
     virtual void    SetMatchGameCommand(const LPPRECEIVE_MATCH_GAME_STATE data);
     virtual void    SetMatchResult(const int iNumDevilRank, const int iMyRank, const MatchResult* pMatchResult, const int Success = false);
     virtual void CollectMatchResult(std::vector<MatchResultLine>& lines) const;
+    virtual MatchResultSummary SummarizeMatchResult() const;
 };
 
 class CCursedTempleMatch : public CSBaseMatch
