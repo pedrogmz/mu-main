@@ -22,6 +22,7 @@
 
 #include <RmlUi/Core/ComputedValues.h>
 #include <RmlUi/Core/DataModelHandle.h>
+#include <RmlUi/Core/ElementUtilities.h>
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Event.h>
@@ -235,13 +236,22 @@ namespace
 // Wrap budget for native text measured in window pixels at the native text size (DivideStringByPixel()
 // under ScopedWindowPixels) to fill `container`: its width at the native size of its font. Whatever
 // scales the container scales its width and its font alike, so its laid-out sizes give the ratio.
-// `fallback` while the container is not laid out yet.
-float NativeWrapWidth(Rml::Element& container, float fallback)
+// The native renderer measures a text wider than RmlUi draws it (hinting at its small size), by an
+// amount that depends on the size and the text: `sample`, the text to wrap, measured both ways gives
+// the ratio with that included. `fallback` while the container is not laid out yet.
+float NativeWrapWidth(Rml::Element& container, const wchar_t* sample, float fallback)
 {
     const float width = container.GetBox().GetSize(Rml::BoxArea::Content).x;
     const float fontPx = container.GetComputedValues().font_size();
     if (width <= 0.0f || fontPx <= 0.0f)
         return fallback;
+    if (sample != nullptr && sample[0] != L'\0')
+    {
+        const int drawn = Rml::ElementUtilities::GetStringWidth(&container, StringUtils::WideToNarrow(sample));
+        const SIZE native = g_pRenderText->MeasureText(sample, static_cast<int>(wcslen(sample)));
+        if (drawn > 0 && native.cx > 0)
+            return width * static_cast<float>(native.cx) / static_cast<float>(drawn);
+    }
     return width * UI::RmlBridge::NativeTextPx(UI::Scaling::FontRole::Normal) / fontPx;
 }
 
@@ -274,10 +284,12 @@ void CNPCDialogue::ResolveDialogueWrapGeometry(float& npcWrapWidth, int& npcLine
     // drawn line pitch and the drawn room to each area's pager.
     Rml::Element* npcContainer = m_RmlView.Document()->GetElementById("npc_lines_container");
     Rml::Element* answerContainer = m_RmlView.Document()->GetElementById("answers_container");
+    g_pRenderText->SetFont(g_hFont);
+    const wchar_t* sample = m_bQuestListMode ? g_QuestMng.GetWords(1501) : g_QuestMng.GetNPCDlgNPCWords(m_dwCurDlgIndex);
     if (npcContainer)
-        npcWrapWidth = NativeWrapWidth(*npcContainer, npcWrapWidth);
+        npcWrapWidth = NativeWrapWidth(*npcContainer, sample, npcWrapWidth);
     if (answerContainer)
-        answerWrapWidth = NativeWrapWidth(*answerContainer, answerWrapWidth);
+        answerWrapWidth = NativeWrapWidth(*answerContainer, sample, answerWrapWidth);
 
     // One physical text line's drawn height -- shared by both areas (the same font-size in
     // npc_dialogue.rcss), sampled from .nd-line because it is always exactly one physical line
