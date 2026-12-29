@@ -24,6 +24,8 @@ void mu::ui::window::EventEntryView::BindModel(Rml::DataModelConstructor& c, Eve
     c.Bind("text_px", &model.textPx);
     c.Bind("bold_text_px", &model.boldTextPx);
     c.Bind("title_text", &model.titleText);
+    c.Bind("npc_name", &model.npcName);
+    c.Bind("enter_text", &model.enterText);
     c.Bind("exit_tooltip", &model.exitTooltip);
 
     auto line = c.RegisterStruct<EventEntryLineEntry>();
@@ -33,6 +35,9 @@ void mu::ui::window::EventEntryView::BindModel(Rml::DataModelConstructor& c, Eve
 
     auto button = c.RegisterStruct<EventEntryButtonEntry>();
     button.RegisterMember("label", &EventEntryButtonEntry::label);
+    button.RegisterMember("room", &EventEntryButtonEntry::room);
+    button.RegisterMember("levels", &EventEntryButtonEntry::levels);
+    button.RegisterMember("levels_named", &EventEntryButtonEntry::levelsNamed);
     button.RegisterMember("enabled", &EventEntryButtonEntry::enabled);
     c.RegisterArray<std::vector<EventEntryButtonEntry>>();
     c.Bind("buttons", &model.buttons);
@@ -46,6 +51,7 @@ void mu::ui::window::EventEntryView::BindModel(Rml::DataModelConstructor& c, Eve
     c.BindEventCallback("entry_exit", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         { m_ExitPressed = true; });
     model.exitTooltip = StringUtils::WideToNarrow(I18N::Game::Close388);
+    model.enterText = StringUtils::WideToNarrow(I18N::Game::Enter);
 }
 
 void mu::ui::window::EventEntryView::Build()
@@ -53,21 +59,40 @@ void mu::ui::window::EventEntryView::Build()
     m_View.Ensure();
 }
 
-void mu::ui::window::EventEntryView::SetContent(const wchar_t* title, const std::vector<std::wstring>& lines,
+void mu::ui::window::EventEntryView::SetContent(const wchar_t* title, const wchar_t* npcName,
+                                                const std::vector<std::wstring>& lines,
                                                 const std::vector<Button>& buttons)
 {
     Build();
     EventEntryRmlModel& model = m_View.GetModel();
     model.titleText = StringUtils::WideToNarrow(title != nullptr ? title : L"");
+    model.npcName = StringUtils::WideToNarrow(npcName != nullptr ? npcName : L"");
     model.lines.clear();
     for (const std::wstring& text : lines)
         model.lines.push_back({StringUtils::WideToNarrow(text.c_str())});
     model.buttons.clear();
     for (const Button& button : buttons)
-        model.buttons.push_back({StringUtils::WideToNarrow(button.label.c_str()), button.enabled});
+        model.buttons.push_back({StringUtils::WideToNarrow(button.label.c_str()),
+                                 StringUtils::WideToNarrow(button.room.c_str()),
+                                 StringUtils::WideToNarrow(button.levels.c_str()),
+                                 StringUtils::WideToNarrow(button.levelsNamed.c_str()), button.enabled});
     m_View.MarkDirty("title_text");
+    m_View.MarkDirty("npc_name");
     m_View.MarkDirty("lines");
     m_View.MarkDirty("buttons");
+}
+
+void mu::ui::window::EventEntryView::SetRoom(Button& button, const wchar_t* roomName, int number, int minLevel,
+                                             int maxLevel)
+{
+    button.room = std::wstring(roomName) + L" " + std::to_wstring(number);
+    if (maxLevel <= 0)
+    {
+        button.levels = button.levelsNamed = I18N::Game::MasterLevel;
+        return;
+    }
+    button.levels = std::to_wstring(minLevel) + L" \u2013 " + std::to_wstring(maxLevel);
+    button.levelsNamed = std::wstring(I18N::Game::Level) + L" " + button.levels;
 }
 
 bool mu::ui::window::EventEntryView::IsPointerOver() const

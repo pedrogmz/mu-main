@@ -190,9 +190,13 @@ void CEnterBloodCastle::OpenningProcess()
             , m_iBloodCastleLimitLevel[(iLimitLVIndex * MAX_ENTER_GRADE) + i][0]
             , m_iBloodCastleLimitLevel[(iLimitLVIndex * MAX_ENTER_GRADE) + i][1]);
         buttons[i].label = sztext;
+        EventEntryView::SetRoom(buttons[i], I18N::Game::Castle, i + 1,
+                                m_iBloodCastleLimitLevel[(iLimitLVIndex * MAX_ENTER_GRADE) + i][0],
+                                m_iBloodCastleLimitLevel[(iLimitLVIndex * MAX_ENTER_GRADE) + i][1]);
     }
     mu_swprintf(sztext, I18N::Game::CastleNoDMasterLevel, 8);
     buttons[MAX_ENTER_GRADE - 1].label = sztext;
+    EventEntryView::SetRoom(buttons[MAX_ENTER_GRADE - 1], I18N::Game::Castle, MAX_ENTER_GRADE, 0, 0);
     buttons[m_iNumActiveBtn].enabled = true;
 
     SetViewContent(buttons);
@@ -206,5 +210,5 @@ void CEnterBloodCastle::ClosingProcess()
 void CEnterBloodCastle::SetViewContent(const std::vector<EventEntryView::Button>& buttons)
 {
     const std::vector<std::wstring> lines = {I18N::Game::YourWillToHelpTheArchangel};
-    m_View.SetContent(I18N::Game::MessengerOfArchangel, lines, buttons);
+    m_View.SetContent(I18N::Game::MessengerOfArchangel, I18N::Game::MessengerOfArchangel, lines, buttons);
 }

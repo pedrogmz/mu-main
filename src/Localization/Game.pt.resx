@@ -1792,7 +1792,7 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
     <value>Não acredite em nada que você vê aí.</value>
   </data>
   <data name="Only trust your bravery and strength" xml:space="preserve">
-    <value>Confie apenas na sua bravura e força</value>
+    <value>Confie apenas na sua bravura e força.</value>
   </data>
   <data name="Only your bravery and strength will keep you alive." xml:space="preserve">
     <value>Somente sua bravura e força o manterão vivo.</value>
@@ -3042,6 +3042,9 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
   <data name="Castle" xml:space="preserve">
     <value>Castelo</value>
   </data>
+  <data name="Square" xml:space="preserve">
+    <value>Praça</value>
+  </data>
   <data name="Castle2" xml:space="preserve">
     <value>Castelo2</value>
   </data>
@@ -4237,7 +4240,7 @@ Tela cheia muda o monitor para a resolução escolhida.</value>
     <value>Configuração da taxa de entrada</value>
   </data>
   <data name="Enter" xml:space="preserve">
-    <value>Digitar</value>
+    <value>Entrar</value>
   </data>
   <data name="Enter the entrance fee." xml:space="preserve">
     <value>Insira a taxa de entrada.</value>

@@ -1812,7 +1812,7 @@ Vollbild stellt den Monitor auf die gewählte Auflösung um.</value>
     <value>Glauben Sie nichts, was Sie dort sehen.</value>
   </data>
   <data name="Only trust your bravery and strength" xml:space="preserve">
-    <value>Vertrauen Sie nur Ihrem Mut und Ihrer Stärke</value>
+    <value>Vertrauen Sie nur Ihrem Mut und Ihrer Stärke.</value>
   </data>
   <data name="Only your bravery and strength will keep you alive." xml:space="preserve">
     <value>Nur Ihr Mut und Ihre Stärke werden Sie am Leben halten.</value>
@@ -3061,6 +3061,9 @@ Vollbild stellt den Monitor auf die gewählte Auflösung um.</value>
   </data>
   <data name="Castle" xml:space="preserve">
     <value>Burg</value>
+  </data>
+  <data name="Square" xml:space="preserve">
+    <value>Square</value>
   </data>
   <data name="Castle2" xml:space="preserve">
     <value>Burg2</value>

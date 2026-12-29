@@ -1,13 +1,90 @@
-/* Kryon event entry windows (Blood Castle, Devil Square...): the exit button is already base.rcss's
-   Kryon .modern-icon-btn-px, but shows a text x (.modern-icon-btn-glyph-px); it shows Kryon's gold
-   close icon instead, as every other Kryon exit button. */
-#btn_exit .entry-exit-glyph {
-	width: 18px;
-	height: 18px;
-	margin-left: -9px;
-	margin-top: -9px;
-	font-size: 0;
-	color: transparent;
-	transform: none;
-	decorator: image(icons/close.tga contain);
+/* Kryon event entry windows (Blood Castle, Devil Square), on Kryon's own documents. The header is
+   shared/npc_header.rcss. Under it, one column: what the NPC says, a divider and the rooms as rows,
+   of which the hero's is the window's one button.
+
+   The column cancels the panel's scale, so its text is sharp, and every size in it grows with
+   --root-scale (1.8 at 1080p). The rooms never shrink; a long translation scrolls above them. */
+.ee-body {
+	position: absolute;
+	left: 12px;
+	top: 53px;
+	width: calc(166px * var(--root-scale, 1));
+	height: calc(332px * var(--root-scale, 1));
+	display: flex;
+	flex-direction: column;
+	transform-origin: left top;
+	transform: scale(calc(1 / var(--root-scale, 1)));
+}
+.ee-say {
+	flex: 0 1 auto;
+	min-height: 0;
+	font-size: calc(10.56px * var(--root-scale, 1));
+	line-height: calc(13.9px * var(--root-scale, 1));
+	color: token(text-primary);
+}
+.ee-line { display: inline; }
+.ee-divider {
+	flex: 0 0 auto;
+	height: calc(1.1px * var(--root-scale, 1));
+	margin: calc(7.8px * var(--root-scale, 1)) 0 calc(4.4px * var(--root-scale, 1)) 0;
+	background-color: token(border-frame);
+}
+
+.ee-room {
+	flex: 0 0 auto;
+	box-sizing: border-box;
+	height: calc(24.4px * var(--root-scale, 1));
+	padding: 0 calc(5.5px * var(--root-scale, 1));
+	display: flex;
+	align-items: center;
+	font-size: calc(10px * var(--root-scale, 1));
+	color: token(kryon-label);
+	pointer-events: none;
+}
+.ee-room + .ee-room { border-top: 1px token(kryon-row-divider); }
+.ee-room.enabled,
+.ee-room.enabled + .ee-room { border-top-width: 0; }
+.ee-room-text {
+	flex: 1 1 0;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+.ee-room-enter,
+.ee-room-levels-named,
+.ee-room.enabled .ee-room-levels { display: none; }
+
+/* The hero's room: the forged button of base.rcss's .btn-ok, in this window's px. */
+.ee-room.enabled {
+	height: calc(34.4px * var(--root-scale, 1));
+	margin: calc(2.2px * var(--root-scale, 1)) 0;
+	color: token(kryon-btn-text);
+	background-color: token(kryon-btn-3);
+	decorator: linear-gradient(180deg, token(kryon-btn-1) 0%, token(kryon-btn-2) 48%, token(kryon-btn-3) 52%, token(kryon-btn-4) 100%);
+	border: calc(1.1px * var(--root-scale, 1)) token(kryon-btn-border);
+	border-radius: calc(1.7px * var(--root-scale, 1));
+	cursor: pointer;
+	pointer-events: auto;
+}
+.ee-room.enabled:hover {
+	color: token(kryon-btn-text-hover);
+	border-color: token(kryon-btn-border-hover);
+	decorator: linear-gradient(180deg, token(kryon-btn-hover-1) 0%, token(kryon-btn-hover-2) 48%, token(kryon-btn-hover-3) 52%, token(kryon-btn-hover-4) 100%);
+}
+.ee-room.enabled:active {
+	decorator: linear-gradient(0deg, token(kryon-btn-1) 0%, token(kryon-btn-2) 48%, token(kryon-btn-3) 52%, token(kryon-btn-4) 100%);
+}
+.ee-room.enabled .ee-room-text {
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: center;
+}
+.ee-room.enabled .ee-room-name { font-size: calc(11.1px * var(--root-scale, 1)); line-height: calc(13.3px * var(--root-scale, 1)); }
+.ee-room.enabled .ee-room-levels-named { display: block; font-size: calc(8.9px * var(--root-scale, 1)); line-height: calc(11.1px * var(--root-scale, 1)); }
+.ee-room.enabled .ee-room-enter {
+	display: block;
+	flex: 0 0 auto;
+	padding-left: calc(7.8px * var(--root-scale, 1));
+	line-height: calc(18.9px * var(--root-scale, 1));
+	border-left: 1px token(kryon-btn-border);
 }
