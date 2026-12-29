@@ -15,15 +15,17 @@ its market state, the window shows three buttons above the warp to Loren Market:
 
 While the server closes the market for maintenance the three buttons are off and the warp still works.
 
-The server lets a player use the market only during the conversation with Julia. It lasts as long as
-her window or one of the market's windows is open (`UI/Market/MarketConversation`).
+A seller's stall in Loren Market opens too, without Julia, see below.
+
+For everything else, the server lets a player use the market only during the conversation with Julia.
+It lasts as long as her window or one of the market's windows is open (`UI/Market/MarketConversation`).
 
 ## The windows
 
 | Window | Document | What it does |
 |---|---|---|
 | `CMarketWindow` | `market.rml` | All items, eight a page: search by item or seller, kinds, order, filters |
-| `CMarketShopWindow` | `market_shop.rml` | The items of one seller, from their name in the market; closing it goes back |
+| `CMarketShopWindow` | `market_shop.rml` | The items of one seller, from their name in the market (closing it goes back) or from their stall |
 | `CMarketSellWindow` | `market_sell.rml` | Puts an item on the market: drag it there or right-click it in the inventory |
 | `CMarketSalesWindow` | `market_sales.rml` | The own items for sale, the expired ones to collect, and the history |
 
@@ -33,9 +35,20 @@ her window or one of the market's windows is open (`UI/Market/MarketConversation
   slot and forgets it when the item there changes.
 - After every purchase, listing and withdrawal the open windows ask the server again.
 
+## Stalls
+
+Every character with items for sale has a stall in Loren Market, also while the seller is offline: the
+server shows the character with its equipment there. For the client it is a character of the map whose
+shop title says how many items it sells (`UI/Market/MarketStalls`). The mark is kept with the title, so
+it ends when the character leaves the view.
+
+A click on a stall, or the purchase command, opens the items of its seller in `CMarketShopWindow`. The
+player can buy them there while the stall is in view. Nothing happens beside a trade or the window of
+an NPC like the vault.
+
 ## Code
 
-`GameLogic/Market/Market` reads the server's messages (code F5, sub codes 13, 15, 17 and 19) into one
+`GameLogic/Market/Market` reads the server's messages (code F5, sub codes 13, 15, 17, 19 and 1B) into one
 store, whose revisions tell the windows when to update. The requests are in
 `Dotnet/PacketFunctions_Custom`. `UI/Market/MarketItems` makes the rows of the listings, their live
 icons and their tooltip for every window which lists items.

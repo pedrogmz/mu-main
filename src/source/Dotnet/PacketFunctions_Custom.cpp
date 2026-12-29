@@ -162,6 +162,7 @@ constexpr BYTE MarketHistoryRequestSubCode = 0x1E;
 constexpr BYTE MarketListItemRequestSubCode = 0x20;
 constexpr BYTE MarketBuyRequestSubCode = 0x22;
 constexpr BYTE MarketTakeBackRequestSubCode = 0x24;
+constexpr BYTE MarketStallRequestSubCode = 0x26;
 
 constexpr size_t MarketSearchTextOffset = 11;
 constexpr size_t MaxSmallPacketSize = 0xFF;
@@ -206,6 +207,13 @@ void PacketFunctions_ClientToServer_Custom::SendMarketSellerRequest(const std::s
 {
     BYTE packet[4 + MarketSellerNameLength] = {0xC1, sizeof(packet), MarketCode, MarketSellerRequestSubCode};
     std::copy_n(sellerName.begin(), (std::min)(sellerName.size(), MarketSellerNameLength), packet + 4);
+    Connection_SendRaw(this->GetHandle(), packet, sizeof(packet));
+}
+
+void PacketFunctions_ClientToServer_Custom::SendMarketStallRequest(uint16_t characterKey)
+{
+    BYTE packet[6] = {0xC1, sizeof(packet), MarketCode, MarketStallRequestSubCode};
+    WriteUInt16LittleEndian(packet + 4, characterKey);
     Connection_SendRaw(this->GetHandle(), packet, sizeof(packet));
 }
 

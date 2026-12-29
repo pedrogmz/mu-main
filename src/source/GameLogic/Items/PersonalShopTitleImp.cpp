@@ -65,6 +65,19 @@ bool CPersonalShopTitleImp::AddShopTitle(int key, CHARACTER* pPlayer, const std:
 
     return true;
 }
+void CPersonalShopTitleImp::MarkAsMarketStall(CHARACTER* pPlayer)
+{
+    const auto mi = m_listShopTitleDrawObj.find(pPlayer);
+    if (mi != m_listShopTitleDrawObj.end())
+    {
+        mi->second->MarkAsMarketStall();
+    }
+}
+bool CPersonalShopTitleImp::IsMarketStall(CHARACTER* pPlayer) const
+{
+    const auto mi = m_listShopTitleDrawObj.find(pPlayer);
+    return mi != m_listShopTitleDrawObj.end() && mi->second->IsMarketStall();
+}
 void CPersonalShopTitleImp::RemoveShopTitle(CHARACTER* pPlayer)
 {
     auto mi = m_listShopTitleDrawObj.find(pPlayer);
@@ -485,6 +498,15 @@ void CPersonalShopTitleImp::CShopTitleDrawObj::GetBoxRect(RECT& rect)
 void CPersonalShopTitleImp::CShopTitleDrawObj::GetFullTitle(std::wstring& title)
 {
     title = m_fulltitle;
+}
+
+void CPersonalShopTitleImp::CShopTitleDrawObj::MarkAsMarketStall()
+{
+    m_isMarketStall = true;
+}
+bool CPersonalShopTitleImp::CShopTitleDrawObj::IsMarketStall() const
+{
+    return m_isMarketStall;
 }
 
 void CPersonalShopTitleImp::CShopTitleDrawObj::EnableDraw()

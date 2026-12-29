@@ -51,6 +51,9 @@ class CPersonalShopTitleImp
         void DisableDraw();
         bool IsVisible() const;
 
+        void MarkAsMarketStall();
+        bool IsMarketStall() const;
+
         void EnableHighlight();
         void DisableHighlight();
         bool IsHighlight() const;
@@ -73,12 +76,16 @@ class CPersonalShopTitleImp
         POINT m_pos;
         SIZE m_size, m_icon;
         bool m_bHighlight;
+        bool m_isMarketStall = false;
     };
 
 public:
     ~CPersonalShopTitleImp();
 
     bool AddShopTitle(int key, CHARACTER* pPlayer, const std::wstring& title);
+    // The character stands for a seller of the market (docs/market.md). It lasts as long as the title.
+    void MarkAsMarketStall(CHARACTER* pPlayer);
+    bool IsMarketStall(CHARACTER* pPlayer) const;
     void RemoveShopTitle(CHARACTER* pPlayer);
     void RemoveAllShopTitle();
     void RemoveAllShopTitleExceptHero();

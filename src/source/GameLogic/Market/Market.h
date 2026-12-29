@@ -145,11 +145,20 @@ struct ActionResult
     ResultCode result = ResultCode::Failed;
 };
 
+// A seller's stall on the market map: a character of the map which stands for the seller.
+struct Stall
+{
+    uint16_t characterKey = 0;
+    uint16_t itemCount = 0;
+};
+
 // These read a message of the server. They return nothing when it is shorter than it says.
 std::optional<State> ReadState(const uint8_t* data, int32_t size);
 std::optional<Listings> ReadListings(const uint8_t* data, int32_t size);
 std::optional<std::vector<HistoryEntry>> ReadHistory(const uint8_t* data, int32_t size);
 std::optional<ActionResult> ReadActionResult(const uint8_t* data, int32_t size);
+// MarketStallsExtended (C2 F5 1B). It isn't stored: the characters of the map are marked with it.
+std::optional<std::vector<Stall>> ReadStalls(const uint8_t* data, int32_t size);
 
 // The most recent answers of the server. The revisions grow with every answer, so that a window sees that its copy
 // is out of date.
