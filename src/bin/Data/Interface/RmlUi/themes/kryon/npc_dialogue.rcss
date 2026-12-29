@@ -88,10 +88,12 @@
 .nd-btn-exit { left: 13px; }
 
 
-/* ---- handmade/npc_dialogue.rcss: the Kryon look, appended so it wins by source order. ---- */
-/* The NPC's name on one centred line (two for the longest names) between the diamond and the
-   divider. base.rcss's box is 31px short of the rail, room for a corner close button this theme does
-   not draw, which put the name left of the centre. */
+/* ---- handmade/shared/npc_header.rcss: the Kryon look, appended so it wins by source order. ---- */
+/* Kryon header of the windows an NPC opens (NPC dialogue, Blood Castle and Devil Square entries):
+   the NPC's name on one centred line (two for the longest names) between the diamond and the
+   divider. The document has the px header rail: .modern-header-rail-px with .modern-joint-px and
+   .modern-header-text-px > .modern-header-title-px. base.rcss's text box is 31px short of the rail,
+   room for a corner close button this theme does not draw, which put the name left of the centre. */
 .modern-header-text-px {
 	top: 5px;
 	margin-top: 0;
@@ -107,6 +109,7 @@
 	letter-spacing: calc(0.55px * var(--root-scale, 1));
 }
 
+/* ---- handmade/npc_dialogue.rcss: the Kryon look, appended so it wins by source order. ---- */
 /* The text grows with the panel (21px at 1080p) and fills its width. The width and the font size
    must keep the same factor, --root-scale: CNPCDialogue wraps by their ratio (NativeWrapWidth), so
    the wrap is right even in the layout made before the scale is set. 15.6px lines give 7 lines over

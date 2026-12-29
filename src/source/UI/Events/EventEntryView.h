@@ -24,6 +24,11 @@ public:
     {
         std::wstring label;
         bool enabled = false;
+        // The label in two parts, for a theme that lists the rooms as rows: "Castle 1", "15 - 80",
+        // "Level 15 - 80".
+        std::wstring room;
+        std::wstring levels;
+        std::wstring levelsNamed;
     };
 
     EventEntryView(const char* modelName, const char* documentPath);
@@ -32,9 +37,13 @@ public:
     // Unloads the document; from the window's own Release().
     void Release() { m_View.Release(); }
 
-    // Complete translated content, set when the window opens. The theme owns its layout.
-    void SetContent(const wchar_t* title, const std::vector<std::wstring>& lines,
+    // Complete translated content, set when the window opens. The theme owns its layout, and heads
+    // the window with the original's title or with the NPC's name.
+    void SetContent(const wchar_t* title, const wchar_t* npcName, const std::vector<std::wstring>& lines,
                     const std::vector<Button>& buttons);
+
+    // A room's row texts; both limits 0 for the master level room.
+    static void SetRoom(Button& button, const wchar_t* roomName, int number, int minLevel, int maxLevel);
 
     // Per frame, inside the window's CManager transform scope.
     void Sync(bool visible);

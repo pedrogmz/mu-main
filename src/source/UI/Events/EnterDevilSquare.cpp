@@ -6,6 +6,7 @@
 #include "UI/Core/WindowSystem.h"
 #include "UI/Core/WindowGeometry.h"
 #include "Engine/Object/ZzzCharacter.h"
+#include "Engine/Object/ZzzInfomation.h"
 #include "Character/CharacterManager.h"
 #include "Audio/DSPlaySound.h"
 #include "UI/RmlBridge/RmlTheme.h"
@@ -183,9 +184,13 @@ void CEnterDevilSquare::OpenningProcess()
                     m_iDevilSquareLimitLevel[(iLimitLVIndex * MAX_ENTER_GRADE) + i][0],
                     m_iDevilSquareLimitLevel[(iLimitLVIndex * MAX_ENTER_GRADE) + i][1]);
         buttons[i].label = sztext;
+        EventEntryView::SetRoom(buttons[i], I18N::Game::Square, i + 1,
+                                m_iDevilSquareLimitLevel[(iLimitLVIndex * MAX_ENTER_GRADE) + i][0],
+                                m_iDevilSquareLimitLevel[(iLimitLVIndex * MAX_ENTER_GRADE) + i][1]);
     }
     mu_swprintf(sztext, I18N::Game::SquareNoDMasterLevel, 7);
     buttons[MAX_ENTER_GRADE - 1].label = sztext;
+    EventEntryView::SetRoom(buttons[MAX_ENTER_GRADE - 1], I18N::Game::Square, MAX_ENTER_GRADE, 0, 0);
     buttons[m_iNumActiveBtn].enabled = true;
 
     SetViewContent(buttons);
@@ -209,5 +214,5 @@ void CEnterDevilSquare::SetViewContent(const std::vector<EventEntryView::Button>
         I18N::Game::OnlyYourBraveryAndStrengthWillKeepYouAlive,
     };
 
-    m_View.SetContent(I18N::Game::DevilSquare, lines, buttons);
+    m_View.SetContent(I18N::Game::DevilSquare, getMonsterName(MONSTER_CHARON), lines, buttons);
 }

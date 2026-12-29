@@ -1,0 +1,44 @@
+<rml>
+<head>
+	<title>Devil Square entry</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="docked_panel_frame.rcss"/>
+	<link type="text/rcss" href="event_entry.rcss"/>
+	<link type="text/rcss" href="devil_square_enter.rcss"/>
+</head>
+<body>
+	<!-- Kryon's own copy: the NPC's name in the header the NPC windows share
+	     (shared/npc_header.rcss), and the rooms as a list whose only button is the hero's room.
+	     blood_castle_enter.rml and devil_square_enter.rml differ in the title and data model only.
+	     Keep the data model and event names in sync with ../../devil_square_enter.rml. -->
+	<div id="panel" data-model="devil_square_enter">
+		<div class="modern-header-rail-px docked-header-rail-fill">
+			<div class="modern-joint-px"></div>
+			<div class="modern-header-text-px">
+				<div class="modern-header-title-px">{{npc_name}}</div>
+			</div>
+		</div>
+
+		<div class="ee-body">
+			<div class="ee-say scroll-pane">
+				<span class="ee-line" data-for="line : lines">{{line.text}} </span>
+			</div>
+			<div class="ee-divider"></div>
+			<div class="ee-room" data-for="b, i : buttons" data-class-enabled="b.enabled"
+			     data-event-click="entry_press(i)">
+				<div class="ee-room-text">
+					<div class="ee-room-name">{{b.room}}</div>
+					<div class="ee-room-levels">{{b.levels}}</div>
+					<div class="ee-room-levels-named">{{b.levels_named}}</div>
+				</div>
+				<div class="ee-room-enter">{{enter_text}}</div>
+			</div>
+		</div>
+
+		<div id="btn_exit" class="modern-icon-btn-px" data-event-click="entry_exit" data-attr-data-hint="exit_tooltip">
+			<span class="modern-icon-btn-icon-px icon-close"></span>
+		</div>
+		<div id="frame_corner_close" data-event-click="entry_exit"></div>
+	</div>
+</body>
+</rml>

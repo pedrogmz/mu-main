@@ -18,7 +18,12 @@ struct EventEntryLineEntry
 // the others (frame 0, grey label) and never let them hover.
 struct EventEntryButtonEntry
 {
+    // The whole text in one line, or the same in two parts: a theme shows one or the other.
+    // levelsNamed is levels with the word, for where the numbers stand alone: "Level 15 - 80".
     Rml::String label;
+    Rml::String room;
+    Rml::String levels;
+    Rml::String levelsNamed;
     bool enabled = false;
 
     bool operator==(const EventEntryButtonEntry&) const = default;
@@ -31,6 +36,8 @@ struct EventEntryRmlModel
     float boldTextPx = 0.f;
 
     Rml::String titleText;
+    Rml::String npcName;
+    Rml::String enterText;
     Rml::String exitTooltip;
     std::vector<EventEntryLineEntry> lines;
     std::vector<EventEntryButtonEntry> buttons;

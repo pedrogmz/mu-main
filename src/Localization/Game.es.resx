@@ -3042,6 +3042,9 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="Castle" xml:space="preserve">
     <value>Castillo</value>
   </data>
+  <data name="Square" xml:space="preserve">
+    <value>Plaza</value>
+  </data>
   <data name="Castle2" xml:space="preserve">
     <value>Castillo2</value>
   </data>
