@@ -1,0 +1,48 @@
+/* The NPC's name on one centred line (two for the longest names) between the diamond and the
+   divider. base.rcss's box is 31px short of the rail, room for a corner close button this theme does
+   not draw, which put the name left of the centre. */
+.modern-header-text-px {
+	top: 5px;
+	margin-top: 0;
+	width: calc(100% * var(--root-scale, 1));
+	height: calc(33px * var(--root-scale, 1));
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.modern-header-title-px {
+	font-size: calc(11.1px * var(--root-scale, 1));
+	line-height: calc(13.9px * var(--root-scale, 1));
+	letter-spacing: calc(0.55px * var(--root-scale, 1));
+}
+
+/* The text grows with the panel (21px at 1080p) and fills its width. The width and the font size
+   must keep the same factor, --root-scale: CNPCDialogue wraps by their ratio (NativeWrapWidth), so
+   the wrap is right even in the layout made before the scale is set. 15.6px lines give 7 lines over
+   the first pager, as many as the original (ND_NPC_MAX_LINE_PER_PAGE), and the original's 11
+   answers over the second. */
+.nd-npc-lines, .nd-answers {
+	width: calc(164px * var(--root-scale, 1));
+	font-size: calc(11.67px * var(--root-scale, 1));
+	line-height: calc(15.6px * var(--root-scale, 1));
+}
+.nd-npc-lines { top: 54px; }
+.nd-answers { top: 190px; }
+.nd-answer-row { margin-bottom: calc(1px * var(--root-scale, 1)); }
+
+/* The gens contribution, left of the pager: the original's place is under the title, inside the
+   header, where the name now is. */
+.nd-contribute {
+	left: 13px;
+	top: 165px;
+	width: calc(114px * var(--root-scale, 1));
+	height: calc(18px * var(--root-scale, 1));
+	line-height: calc(18px * var(--root-scale, 1));
+	font-size: calc(10px * var(--root-scale, 1));
+	text-align: left;
+	white-space: nowrap;
+	color: token(kryon-title);
+	decorator: none;
+	transform-origin: left top;
+	transform: scale(calc(1 / var(--root-scale, 1)));
+}
