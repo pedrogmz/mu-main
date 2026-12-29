@@ -29,6 +29,7 @@
 
 #include <RmlUi/Core/ElementDocument.h>
 #include "Render/Text/CUIRenderText.h"
+#include "UI/Market/MarketStalls.h"
 
 using namespace SEASON3B;
 using namespace mu::ui::window;
@@ -457,6 +458,9 @@ bool mu::ui::window::CCommandWindow::CommandPurchase(CHARACTER* pSelectedCha)
 {
     if (pSelectedCha == nullptr)
         return false;
+
+    if (UI::Market::OpenStall(pSelectedCha))
+        return true;
 
     SocketClient->ToGameServer()->SendPlayerShopItemListRequest(pSelectedCha->Key, MU_C16(pSelectedCha->ID));
 

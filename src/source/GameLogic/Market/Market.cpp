@@ -60,6 +60,12 @@ constexpr int32_t ActionResultSize = 22;
 constexpr int32_t ActionOffset = 4;
 constexpr int32_t ResultOffset = 5;
 
+// Offsets of MarketStallsExtended (C2 header with sub code) and of one of its entries.
+constexpr int32_t StallCountOffset = 5;
+constexpr int32_t StallsOffset = 6;
+constexpr int32_t StallSize = 4;
+constexpr int32_t StallItemCountOffset = 2;
+
 // The server stores a price as a signed 32-bit value.
 constexpr uint64_t MaxPrice = std::numeric_limits<int32_t>::max();
 constexpr uint64_t DecimalBase = 10;
@@ -275,6 +281,23 @@ void Store::Reset()
     history.clear();
     ++historyRevision;
     results.clear();
+}
+
+std::optional<std::vector<Stall>> ReadStalls(const uint8_t* data, int32_t size)
+{
+    if (data == nullptr || size < StallsOffset || size < StallsOffset + data[StallCountOffset] * StallSize)
+    {
+        return std::nullopt;
+    }
+
+    std::vector<Stall> result;
+    for (int i = 0; i < data[StallCountOffset]; ++i)
+    {
+        const uint8_t* entry = data + StallsOffset + i * StallSize;
+        result.push_back({ReadUInt16(entry), ReadUInt16(entry + StallItemCountOffset)});
+    }
+
+    return result;
 }
 
 Store& Received()

@@ -152,6 +152,22 @@ TEST_CASE("the result of an action is stored until it is shown")
     CHECK_FALSE(Receive(0x0F, packet.data(), SizeOf(packet)));
 }
 
+TEST_CASE("the stalls of the market map are read")
+{
+    Packet packet{0xC2, 0, 14, 0xF5, 0x1B, 2, 0x34, 0x12, 3, 0, 0x35, 0x12, 0x2C, 0x01};
+    const auto stalls = ReadStalls(packet.data(), SizeOf(packet));
+    REQUIRE(stalls);
+    REQUIRE(stalls->size() == 2);
+    CHECK(stalls->at(0).characterKey == 0x1234);
+    CHECK(stalls->at(0).itemCount == 3);
+    CHECK(stalls->at(1).characterKey == 0x1235);
+    CHECK(stalls->at(1).itemCount == 300);
+
+    packet.pop_back();
+    CHECK_FALSE(ReadStalls(packet.data(), SizeOf(packet)));
+    CHECK_FALSE(ReadStalls(packet.data(), 5));
+}
+
 TEST_CASE("every kind of listings has its own place")
 {
     Received().Reset();

@@ -71,6 +71,7 @@
 #include "GameLogic/Quests/CSQuest.h"
 #include "GameLogic/Items/JewelBank.h"
 #include "GameLogic/Market/Market.h"
+#include "UI/Market/MarketStalls.h"
 #include "GameLogic/Items/PersonalShopTitleImp.h"
 #include "GameLogic/NPCs/npcBreeder.h"
 #include "GameLogic/Pets/GIPetManager.h"
@@ -14488,6 +14489,18 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
             else
             {
                 g_ConsoleDebug->Write(MCD_RECEIVE, L"Recv [0xF5][0x0F] (too short: %d bytes)", Size);
+            }
+        }
+        else if (subcode == 0x1B && !bIsC1C3)
+        {
+            // The characters in view which are stalls of the market's sellers.
+            if (const auto stalls = GameLogic::Market::ReadStalls(ReceiveBuffer, Size))
+            {
+                UI::Market::ShowStalls(*stalls);
+            }
+            else
+            {
+                g_ConsoleDebug->Write(MCD_RECEIVE, L"Recv [0xF5][0x1B] (too short: %d bytes)", Size);
             }
         }
         else if (GameLogic::Market::Receive(subcode, ReceiveBuffer, Size))

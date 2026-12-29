@@ -41,7 +41,19 @@ void CMarketShopWindow::ReleaseDocument()
 
 void CMarketShopWindow::Open(const std::string& sellerName)
 {
-    m_SellerName = sellerName;
+    m_StallKey.reset();
+    ShowSeller(sellerName);
+}
+
+void CMarketShopWindow::OpenStall(uint16_t stallKey, const wchar_t* sellerName)
+{
+    m_StallKey = stallKey;
+    ShowSeller(ForModel(sellerName));
+}
+
+void CMarketShopWindow::ShowSeller(std::string sellerName)
+{
+    m_SellerName = std::move(sellerName);
     // The items of the seller shown before are no answer for this one.
     Market::Received().seller = {};
     ++Market::Received().sellerRevision;
@@ -50,6 +62,12 @@ void CMarketShopWindow::Open(const std::string& sellerName)
 
 void CMarketShopWindow::Close()
 {
+    if (m_StallKey)
+    {
+        CMarketWindowBase::Close();
+        return;
+    }
+
     g_pNewUISystem->Show(INTERFACE_MARKET);
 }
 
@@ -88,6 +106,12 @@ void CMarketShopWindow::BindRmlModel(Rml::DataModelConstructor& c, MarketShopRml
 
 void CMarketShopWindow::Request()
 {
+    if (m_StallKey)
+    {
+        SocketClient->ToGameServer()->SendMarketStallRequest(*m_StallKey);
+        return;
+    }
+
     SocketClient->ToGameServer()->SendMarketSellerRequest(m_SellerName);
 }
 

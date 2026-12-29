@@ -118,6 +118,13 @@ public:
     void SendMarketSellerRequest(const std::string& sellerName);
 
     /// <summary>
+    /// Sends a MarketStallRequest (C1 F5 26): the server answers with the listings of the stall's seller, which can be
+    /// bought without talking to the NPC of the market.
+    /// </summary>
+    /// <param name="characterKey">The key of the character which stands for the stall.</param>
+    void SendMarketStallRequest(uint16_t characterKey);
+
+    /// <summary>
     /// Sends a MarketOwnListingsRequest (C1 F5 1C): the server answers with the listings of the account.
     /// </summary>
     void SendMarketOwnListingsRequest();

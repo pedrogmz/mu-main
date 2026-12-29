@@ -40,6 +40,7 @@
 
 #include "GameLogic/Events/MatchEvent.h"
 #include "GameLogic/Items/PersonalShopTitleImp.h"
+#include "UI/Market/MarketStalls.h"
 #include "Data/GameData/MapData/WarpDatabase.h"
 #include "Data/GameData/MapData/WarpMessages.h"
 #include "Data/GameData/MonsterData/MonsterDatabase.h"
@@ -132,6 +133,16 @@ int   MouseUpdateTimeMax = 6;
 // same click can't fall through to ground movement and instantly close the NPC window.
 // A fresh press (e.g. deliberately clicking the ground to walk away) still works normally.
 static bool s_bIgnoreHeldClickAfterNpcTalk = false;
+
+// Asks for the personal shop of a player, or for the items of a seller's stall in Loren Market.
+static void RequestPersonalShop(CHARACTER* c)
+{
+    if (!UI::Market::OpenStall(c))
+    {
+        SocketClient->ToGameServer()->SendPlayerShopItemListRequest(c->Key, MU_C16(c->ID));
+    }
+}
+
 bool  WhisperEnable = true;
 bool  ChatWindowEnable = true;
 int   InputFrame = 0;
@@ -2212,7 +2223,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                 OBJECT* o = &c->Object;
                 if (o->Kind == KIND_PLAYER && c != Hero && (o->Type == MODEL_PLAYER || c->Change))
                 {
-                    SocketClient->ToGameServer()->SendPlayerShopItemListRequest(c->Key, MU_C16(c->ID));
+                    RequestPersonalShop(c);
                 }
             }
             else
@@ -2224,7 +2235,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                     {
                         if (wcscmp(c->ID, szId) == 0)
                         {
-                            SocketClient->ToGameServer()->SendPlayerShopItemListRequest(c->Key, MU_C16(c->ID));
+                            RequestPersonalShop(c);
                         }
                     }
                     else
@@ -2236,7 +2247,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                             BYTE Dir2 = (BYTE)((Hero->Object.Angle[2] + 22.5f) / 360.f * 8.f + 1.f) % 8;
                             if (abs(Dir1 - Dir2) == 4)
                             {
-                                SocketClient->ToGameServer()->SendPlayerShopItemListRequest(c->Key, MU_C16(c->ID));
+                                RequestPersonalShop(c);
                                 break;
                             }
                         }
@@ -3353,6 +3364,12 @@ void MoveHero()
                         }
                     }
                 }
+            }
+            else if (UI::Market::IsClickableStall(SelectedCharacter))
+            {
+                // As with an NPC, the held button must not walk the hero away behind the window.
+                s_bIgnoreHeldClickAfterNpcTalk = true;
+                UI::Market::OpenStall(&CharactersClient[SelectedCharacter]);
             }
             // Riders can operate objects too: the rider check here (as in the Season 6
             // client) was always true.
