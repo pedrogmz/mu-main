@@ -4,6 +4,8 @@
 #include "stdafx.h"
 #include "Core/Input/KeyState.h"
 
+#include <algorithm>
+#include <cmath>
 #include <iterator>
 
 #ifndef M_PI
@@ -725,6 +727,18 @@ void DefaultCamera::UpdateCustomCameraDistance()
 void DefaultCamera::ResetView()
 {
     m_PlayerZoomLevel = PLAYER_ZOOM_LEVEL_DEFAULT;
+}
+
+void DefaultCamera::SetZoomPercent(float percent)
+{
+    constexpr double FullPercent = 100.0;
+    if (percent <= 0.f)
+        return;
+    const double wanted = PlayerZoomLevel(PLAYER_ZOOM_LEVEL_DEFAULT).distance * FullPercent / percent;
+    const auto& levels = Data::CameraData::CurrentPlayerZoom().levels;
+    const auto nearest = std::ranges::min_element(
+        levels, {}, [wanted](const Data::CameraData::ZoomLevel& level) { return std::abs(level.distance - wanted); });
+    m_PlayerZoomLevel = static_cast<int>(std::distance(levels.begin(), nearest));
 }
 
 void DefaultCamera::HandleWheelZoom()

@@ -4,6 +4,7 @@
 #include "Render/Text/CUIRenderTextSDLTtf.h"
 #include "UI/RmlBridge/RmlNativeTextSize.h"
 #include "UI/HUD/ChatLogWindow.h"
+#include "UI/Chat/MessageFeed.h"
 #include "UI/Chat/ChatLineMeasure.h"
 #include "UI/Chat/ChatLineSplit.h"
 #include "UI/Core/WindowManager.h"
@@ -113,6 +114,7 @@ void mu::ui::window::CChatLogWindow::AddText(const type_string& strID, const typ
     {
         return;
     }
+    UI::Chat::Feed().Add(strID, strText, MsgType);
 
     // A message may add several lines, so more than one may have to go.
     while (GetNumberOfLines(MsgType) >= MAX_NUMBER_OF_LINES)
@@ -1040,6 +1042,8 @@ void mu::ui::window::CSystemLogWindow::AddText(const type_string& strText, MESSA
     {
         return;
     }
+
+    UI::Chat::Feed().Add(L"", strText, MsgType);
 
     type_vector_msgs* pvecMsgs = &m_vecAllMsgs;
     if (pvecMsgs == nullptr)

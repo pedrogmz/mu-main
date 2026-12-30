@@ -1740,19 +1740,20 @@ void CSystem::SyncMainSceneHudVisibility()
     // world/hero data is actually ready, so this mirrors MainScene.cpp's own "not really in
     // MAIN_SCENE yet" check to avoid showing the HUD documents too early.
     const bool sceneAllowsShow = (SceneFlag == MAIN_SCENE) && (LoadingWorld < 30);
+    const bool showsPlayHud = sceneAllowsShow && mu::ui::ShowsPlayHudFor(mu::ui::UiExtensions());
 
     if (m_pMuHelperBar)
-        m_pMuHelperBar->SyncDocVisibility(sceneAllowsShow);
+        m_pMuHelperBar->SyncDocVisibility(showsPlayHud);
     if (m_pBuffStrip)
         m_pBuffStrip->SyncDocVisibility(sceneAllowsShow);
     if (m_pNewItemEnduranceInfo)
-        m_pNewItemEnduranceInfo->SyncDocVisibility(sceneAllowsShow);
+        m_pNewItemEnduranceInfo->SyncDocVisibility(showsPlayHud);
     if (m_pNewMainFrameWindow)
-        m_pNewMainFrameWindow->SyncDocVisibility(sceneAllowsShow);
+        m_pNewMainFrameWindow->SyncDocVisibility(showsPlayHud);
     if (m_pNewChatLogWindow)
-        m_pNewChatLogWindow->SyncDocVisibility(sceneAllowsShow);
+        m_pNewChatLogWindow->SyncDocVisibility(showsPlayHud);
     if (m_pNewSystemLogWindow)
-        m_pNewSystemLogWindow->SyncDocVisibility(sceneAllowsShow);
+        m_pNewSystemLogWindow->SyncDocVisibility(showsPlayHud);
     mu::ui::NotifyHudVisibility(sceneAllowsShow);
 }
 

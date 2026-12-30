@@ -398,96 +398,94 @@ bool mu::ui::window::CChatInputBox::UpdateKeyEvent()
 // Sends what the fields hold -- Enter in the message field, or the send button -- then closes the box.
 void mu::ui::window::CChatInputBox::SendChatMessage()
 {
-    const uint64_t currentTickCount = GetTickCount64();
-    if (m_lastChatTime >= currentTickCount - ChatCooldownMs)
+    type_string text, whisperId;
+    GetChatText(text);
+    GetWhsprID(whisperId);
+    if (!SendText(text, m_bWhisperSend ? whisperId : type_string(), m_iInputMsgType))
         return;
-    m_lastChatTime = currentTickCount;
 
-    wchar_t	szChatText[MAX_CHAT_SIZE + 1] = { '\0' };
-    wchar_t	szWhisperID[MAX_USERNAME_SIZE + 1] = { '\0' };
-
-    {
-        type_string strChat, strWhisper;
-        GetChatText(strChat);
-        GetWhsprID(strWhisper);
-        wcsncpy(szChatText, strChat.c_str(), MAX_CHAT_SIZE);
-        szChatText[MAX_CHAT_SIZE] = L'\0';
-        wcsncpy(szWhisperID, strWhisper.c_str(), MAX_USERNAME_SIZE);
-        szWhisperID[MAX_USERNAME_SIZE] = L'\0';
-    }
-
-    //for (int i = 0; i < MAX_CHAT_SIZE; i++)
-    //    szReceivedChat[i] = g_pMultiLanguage->ConvertFulltoHalfWidthChar(szReceivedChat[i]);
-
-    std::wstring wstrText = L"";
-
-    if (szChatText[0] != 0x002F)
-    {
-        switch (m_iInputMsgType) {
-        case INPUT_PARTY_MESSAGE:
-            wstrText = L"~";
-            break;
-        case INPUT_GUILD_MESSAGE:
-            wstrText = L"@";
-            break;
-        case INPUT_GENS_MESSAGE:
-            wstrText = L"$";
-            break;
-        default:
-            break;
-        }
-    }
-    wstrText.append(szChatText);
-
-    if (wcslen(szChatText) != 0)
-    {
-        if (!CheckCommand(szChatText))
-        {
-            {
-                //if (CheckAbuseFilter(szChatText))
-                //{
-                //    wstrText = I18N::Game::PwnedByTheFilter;
-                //}
-
-                if (m_bWhisperSend && wcslen(szChatText) && wcslen(szWhisperID) > 0)
-                {
-                    SocketClient->ToGameServer()->SendWhisperMessage(MU_C16(szWhisperID), MU_C16(wstrText.c_str()));
-                    g_pChatListBox->AddText(Hero->ID, szChatText, mu::ui::window::TYPE_WHISPER_MESSAGE);
-                    AddWhsprIDHistory(szWhisperID);
-                }
-                else if (wcsncmp(szChatText, I18N::Game::Warp, wcslen(I18N::Game::Warp)) == 0)
-                {
-                    wchar_t* pszMapName = szChatText + wcslen(I18N::Game::Warp) + 1;
-                    int iMapIndex = g_pMoveCommandWindow->GetMapIndexFromMovereq(pszMapName);
-
-                    // A warp can end the session here (a map on another game server): the settings the
-                    // server keeps go first. A name of no warp moves nowhere, so nothing is saved.
-                    if (iMapIndex != -1)
-                    {
-                        SaveOptionsIfInGame();
-                    }
-
-                    SocketClient->ToGameServer()->SendWarpCommandRequest(g_pMoveCommandWindow->GetMoveCommandKey(), iMapIndex);
-                }
-                else
-                {
-                    if (CanUseChatEmote())
-                    {
-                        UI::Chat::CheckChatText(szChatText);
-                    }
-
-                    SocketClient->ToGameServer()->SendPublicChatMessage(MU_C16(Hero->ID), MU_C16(wstrText.c_str()));
-                    AddChatHistory(wstrText);
-                }
-            }
-        }
-    }
     SetFieldText("chat_field", L"");
     m_iCurChatHistory = m_iCurWhisperIDHistory = 0;
 
     SaveIMEStatus();
 
     g_pNewUISystem->Hide(mu::ui::window::INTERFACE_CHATINPUTBOX);
+}
+
+bool mu::ui::window::CChatInputBox::SendText(const type_string& fullText, const type_string& fullWhisperId,
+                                             int inputMsgType)
+{
+    const uint64_t currentTickCount = GetTickCount64();
+    if (m_lastChatTime >= currentTickCount - ChatCooldownMs)
+        return false;
+    m_lastChatTime = currentTickCount;
+
+    type_string text = fullText.substr(0, MAX_CHAT_SIZE);
+    if (text.empty() || CheckCommand(text.data()))
+        return true;
+
+    //if (CheckAbuseFilter(szChatText))
+    //{
+    //    wstrText = I18N::Game::PwnedByTheFilter;
+    //}
+
+    const type_string line = ChannelPrefix(text, inputMsgType) + text;
+    const type_string whisperId = fullWhisperId.substr(0, MAX_USERNAME_SIZE);
+    if (!whisperId.empty())
+    {
+        SocketClient->ToGameServer()->SendWhisperMessage(MU_C16(whisperId.c_str()), MU_C16(line.c_str()));
+        g_pChatListBox->AddText(Hero->ID, text, mu::ui::window::TYPE_WHISPER_MESSAGE);
+        AddWhsprIDHistory(whisperId);
+    }
+    else if (text.starts_with(I18N::Game::Warp))
+    {
+        SendWarpCommand(text);
+    }
+    else
+    {
+        if (CanUseChatEmote())
+        {
+            UI::Chat::CheckChatText(text.data());
+        }
+
+        SocketClient->ToGameServer()->SendPublicChatMessage(MU_C16(Hero->ID), MU_C16(line.c_str()));
+        AddChatHistory(line);
+    }
+    return true;
+}
+
+// The character that sends a message to a group; a command goes without.
+std::wstring mu::ui::window::CChatInputBox::ChannelPrefix(const type_string& text, int inputMsgType)
+{
+    if (text.starts_with(L'/'))
+        return L"";
+    switch (inputMsgType)
+    {
+    case INPUT_PARTY_MESSAGE:
+        return L"~";
+    case INPUT_GUILD_MESSAGE:
+        return L"@";
+    case INPUT_GENS_MESSAGE:
+        return L"$";
+    default:
+        return L"";
+    }
+}
+
+void mu::ui::window::CChatInputBox::SendWarpCommand(const type_string& text)
+{
+    const size_t nameStart = std::min(text.size(), wcslen(I18N::Game::Warp) + 1);
+    type_string mapName = text.substr(nameStart);
+    const int iMapIndex = g_pMoveCommandWindow->GetMapIndexFromMovereq(mapName.data());
+
+    // A warp can end the session here (a map on another game server): the settings the
+    // server keeps go first. A name of no warp moves nowhere, so nothing is saved.
+    if (iMapIndex != -1)
+    {
+        SaveOptionsIfInGame();
+    }
+
+    SocketClient->ToGameServer()->SendWarpCommandRequest(g_pMoveCommandWindow->GetMoveCommandKey(), iMapIndex);
 }
 
 bool mu::ui::window::CChatInputBox::Update()

@@ -16,6 +16,8 @@
 #include "Engine/Object/ZzzObject.h"
 #include "Character/CharacterManager.h"
 #include "Engine/Object/ZzzCharacter.h"
+#include "Engine/Object/Movement/FrameTime.h"
+#include "GameLogic/Automation/PadController.h"
 #include "GameLogic/Events/CSChaosCastle.h"
 #include "Render/Terrain/ZzzLodTerrain.h"
 #include "Engine/Object/ZzzInterface.h"
@@ -328,6 +330,7 @@ static void UpdateGameEntities()
     UpdatePersonalShopTitleImp();
     {
         Render::Lighting::LightSourceScope characterLights(Render::Lighting::LightSource::Character);
+        GameLogic::Automation::Pad().Update(Engine::Characters::FrameSeconds());
         MoveHero();
         MoveCharactersClient();
     }

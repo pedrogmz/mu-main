@@ -96,6 +96,8 @@ namespace mu::ui::window
         void SetFieldText(const char* id, const type_string& text);
         void FocusField(const char* id);
         void SendChatMessage();
+        static type_string ChannelPrefix(const type_string& text, int inputMsgType);
+        static void SendWarpCommand(const type_string& text);
 
         void BindRmlModel(Rml::DataModelConstructor& c, ChatInputRmlModel& model);
         void OnRmlReloaded();
@@ -131,6 +133,10 @@ namespace mu::ui::window
             GetChatText(text);
             return text.empty();
         }
+
+        // Sends a line as the box does, commands included: to `whisperId` when given, else to the group of
+        // `inputMsgType` (INPUT_MESSAGE_TYPE). False when it comes too soon after the last one.
+        bool SendText(const std::wstring& text, const std::wstring& whisperId, int inputMsgType);
 
         void AddChatHistory(const type_string& strText);
         void RemoveChatHistory(int index);

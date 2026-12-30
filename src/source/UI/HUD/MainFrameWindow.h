@@ -109,6 +109,8 @@ namespace mu::ui::window
             bool chaInfoAlert = false, friendAlert = false;
         };
         TopButtonsState GetTopButtonsState() const;
+        // How far the hero is into the level, 0..100, as the experience bar shows it.
+        float GetExperiencePercent() const;
         // Hides main_frame_top.rml's button row while another bar draws those buttons.
         void SetTopButtonsExternal(bool external);
 

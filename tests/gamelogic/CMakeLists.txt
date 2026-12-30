@@ -33,6 +33,14 @@ mu_add_test(
         MuClient
 )
 
+# The rules of a touch pad's buttons, without the game.
+mu_add_test(
+    NAME test_pad_slots
+    SOURCES
+        test_pad_slots.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/GameLogic/Automation/PadSlots.cpp
+)
+
 mu_add_test(
     NAME test_wasd_movement
     SOURCES

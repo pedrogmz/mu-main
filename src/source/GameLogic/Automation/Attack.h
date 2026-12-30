@@ -52,6 +52,9 @@ inline constexpr float BasicAttackRangeBow = 6.0f;
     return spearEquipped ? BasicAttackRangeSpear : BasicAttackRangeDefault;
 }
 
+// The reach of whatever is in the character's hands right now.
+[[nodiscard]] float EquippedAttackRange();
+
 [[nodiscard]] constexpr std::string_view ResultName(AttackResult result)
 {
     switch (result)

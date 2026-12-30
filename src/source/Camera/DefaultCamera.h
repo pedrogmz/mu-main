@@ -31,6 +31,10 @@ public:
     // Phase 5: Scene-specific reset
     void ResetForScene(EGameScene scene);
 
+    // The rung of the zoom ladder whose view is nearest to `percent` of the default rung's: below 100 shows more.
+    // Works with the zoom locked; ResetView() goes back to the default.
+    void SetZoomPercent(float percent);
+
     // Current mount camera offset (smoothly lerped). Used by OrbitalCamera
     // to apply the same lift without duplicating the lerp logic.
     float GetMountCameraOffset() const { return m_CurrentMountOffset; }

@@ -11,7 +11,7 @@ struct Step
     int y = 9;
 };
 
-Step StepFor(int forward, int strafe, float yawDeg)
+Step StepFor(float forward, float strafe, float yawDeg)
 {
     Step s;
     Engine::Characters::ComputeWasdTileStep(forward, strafe, yawDeg, s.x, s.y);
@@ -62,4 +62,16 @@ TEST_CASE("WASD: two keys walk the diagonal, snapped to a tile direction")
     const Step w10 = StepFor(1, 0, 10.f);
     CHECK(w10.x == 0);
     CHECK(w10.y == 1);
+}
+
+TEST_CASE("WASD: a stick between two directions walks the nearer one")
+{
+    // Yaw 0: forward is +Y, right is +X.
+    const Step almostForward = StepFor(0.9f, 0.2f, 0.f);
+    CHECK(almostForward.x == 0);
+    CHECK(almostForward.y == 1);
+
+    const Step diagonal = StepFor(0.6f, 0.5f, 0.f);
+    CHECK(diagonal.x == 1);
+    CHECK(diagonal.y == 1);
 }

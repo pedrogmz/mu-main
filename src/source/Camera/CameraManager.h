@@ -73,6 +73,11 @@ public:
     }
 
     /**
+     * @brief Zoom of the third-person camera, as DefaultCamera::SetZoomPercent takes it.
+     */
+    void SetZoomPercent(float percent);
+
+    /**
      * @brief Resets the active camera's user-facing view (F11 key).
      */
     void ResetActiveView()
