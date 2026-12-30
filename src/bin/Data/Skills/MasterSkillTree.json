@@ -1,5 +1,689 @@
 {
   "formatVersion": 1,
+  "valueTables": {
+    "bladeMastery": [
+      1.08,
+      1.69,
+      2.26,
+      2.78,
+      3.27,
+      3.72,
+      4.14,
+      4.52,
+      4.87,
+      5.18,
+      5.47,
+      5.73,
+      5.96,
+      6.16,
+      6.34,
+      6.5,
+      6.64,
+      6.75,
+      6.85,
+      6.94
+    ],
+    "bladeStrengthener": [
+      18.12,
+      25.68,
+      33.91,
+      42.78,
+      52.25,
+      62.3,
+      72.88,
+      83.97,
+      95.53,
+      107.53,
+      119.94,
+      132.73,
+      145.86,
+      159.3,
+      173.01,
+      186.98,
+      201.15,
+      215.51,
+      230.01,
+      244.63
+    ],
+    "fivePerLevel": [
+      5,
+      10,
+      15,
+      20,
+      25,
+      30,
+      35,
+      40,
+      45,
+      50,
+      55,
+      60,
+      65,
+      70,
+      75,
+      80,
+      85,
+      90,
+      95,
+      100
+    ],
+    "growth1": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "growth10235": [
+      102.35,
+      171.53,
+      235.95,
+      295.77,
+      351.16,
+      402.29,
+      449.33,
+      492.45,
+      531.83,
+      567.63,
+      600.03,
+      629.18,
+      655.27,
+      678.47,
+      698.94,
+      716.85,
+      732.38,
+      745.69,
+      756.97,
+      766.36
+    ],
+    "growth1154": [
+      11.54,
+      19.68,
+      27.26,
+      34.3,
+      40.81,
+      46.83,
+      52.36,
+      57.44,
+      62.07,
+      66.28,
+      70.09,
+      73.52,
+      76.59,
+      79.32,
+      81.73,
+      83.84,
+      85.66,
+      87.23,
+      88.55,
+      89.66
+    ],
+    "growth120": [
+      1.2,
+      2.02,
+      2.78,
+      3.48,
+      4.13,
+      4.73,
+      5.29,
+      5.79,
+      6.26,
+      6.68,
+      7.06,
+      7.4,
+      7.71,
+      7.98,
+      8.22,
+      8.43,
+      8.62,
+      8.77,
+      8.91,
+      9.02
+    ],
+    "growth1204": [
+      12.04,
+      20.18,
+      27.76,
+      34.8,
+      41.31,
+      47.33,
+      52.86,
+      57.94,
+      62.57,
+      66.78,
+      70.59,
+      74.02,
+      77.09,
+      79.82,
+      82.23,
+      84.34,
+      86.16,
+      87.73,
+      89.05,
+      90.16
+    ],
+    "growth1806": [
+      18.06,
+      30.27,
+      41.64,
+      52.19,
+      61.97,
+      70.99,
+      79.29,
+      86.9,
+      93.85,
+      100.17,
+      105.89,
+      111.03,
+      115.64,
+      119.73,
+      123.34,
+      126.5,
+      129.24,
+      131.59,
+      133.58,
+      135.24
+    ],
+    "growth181": [
+      1.81,
+      3.03,
+      4.16,
+      5.22,
+      6.2,
+      7.1,
+      7.93,
+      8.69,
+      9.39,
+      10.02,
+      10.59,
+      11.1,
+      11.56,
+      11.97,
+      12.33,
+      12.65,
+      12.92,
+      13.16,
+      13.36,
+      13.52
+    ],
+    "growth20469": [
+      204.69,
+      343.07,
+      471.9,
+      591.54,
+      702.31,
+      804.58,
+      898.66,
+      984.91,
+      1063.66,
+      1135.26,
+      1200.05,
+      1258.36,
+      1310.54,
+      1356.93,
+      1397.87,
+      1433.7,
+      1464.76,
+      1491.39,
+      1513.93,
+      1532.73
+    ],
+    "growth25587": [
+      255.87,
+      428.83,
+      589.88,
+      739.42,
+      877.89,
+      1005.72,
+      1123.33,
+      1231.14,
+      1329.58,
+      1419.08,
+      1500.06,
+      1572.95,
+      1638.18,
+      1696.17,
+      1747.34,
+      1792.13,
+      1830.95,
+      1864.24,
+      1892.41,
+      1915.91
+    ],
+    "growth30704": [
+      307.04,
+      514.6,
+      707.85,
+      887.3,
+      1053.47,
+      1206.86,
+      1347.99,
+      1477.36,
+      1595.5,
+      1702.9,
+      1800.08,
+      1887.55,
+      1965.82,
+      2035.4,
+      2096.81,
+      2150.55,
+      2197.14,
+      2237.08,
+      2270.9,
+      2299.09
+    ],
+    "growth32751": [
+      327.51,
+      548.91,
+      755.04,
+      946.46,
+      1123.7,
+      1287.32,
+      1437.86,
+      1575.86,
+      1701.86,
+      1816.42,
+      1920.08,
+      2013.38,
+      2096.87,
+      2171.09,
+      2236.6,
+      2293.92,
+      2343.62,
+      2386.22,
+      2422.29,
+      2452.36
+    ],
+    "growth3371": [
+      33.71,
+      56.51,
+      77.72,
+      97.43,
+      115.68,
+      132.52,
+      148.01,
+      162.22,
+      175.19,
+      186.98,
+      197.66,
+      207.26,
+      215.85,
+      223.49,
+      230.24,
+      236.14,
+      241.25,
+      245.64,
+      249.35,
+      252.45
+    ],
+    "growth3822": [
+      38.22,
+      24.82,
+      19.41,
+      16.5,
+      14.68,
+      13.45,
+      12.57,
+      11.9,
+      11.39,
+      10.99,
+      10.67,
+      10.4,
+      10.19,
+      10.01,
+      9.86,
+      9.74,
+      9.64,
+      9.56,
+      9.49,
+      9.44
+    ],
+    "growth4319": [
+      43.19,
+      25.77,
+      18.73,
+      14.94,
+      12.59,
+      10.99,
+      9.84,
+      8.98,
+      8.31,
+      7.79,
+      7.37,
+      7.02,
+      6.75,
+      6.51,
+      6.32,
+      6.17,
+      6.04,
+      5.93,
+      5.84,
+      5.77
+    ],
+    "growth502": [
+      5.02,
+      9.09,
+      12.88,
+      16.4,
+      19.66,
+      22.66,
+      25.43,
+      27.97,
+      30.28,
+      32.39,
+      34.3,
+      36.01,
+      37.55,
+      38.91,
+      40.11,
+      41.17,
+      42.08,
+      42.86,
+      43.53,
+      44.08
+    ],
+    "growth51173": [
+      511.73,
+      857.67,
+      1179.75,
+      1478.84,
+      1755.79,
+      2011.44,
+      2246.65,
+      2462.27,
+      2659.16,
+      2838.16,
+      3000.13,
+      3145.91,
+      3276.36,
+      3392.33,
+      3494.68,
+      3584.25,
+      3661.9,
+      3728.47,
+      3784.83,
+      3831.81
+    ],
+    "growth5418": [
+      54.18,
+      90.81,
+      124.91,
+      156.58,
+      185.91,
+      212.98,
+      237.88,
+      260.71,
+      281.56,
+      300.51,
+      317.66,
+      333.1,
+      346.91,
+      359.19,
+      370.03,
+      379.51,
+      387.73,
+      394.78,
+      400.75,
+      405.72
+    ],
+    "growth6020": [
+      60.2,
+      100.9,
+      138.79,
+      173.98,
+      206.56,
+      236.64,
+      264.31,
+      289.68,
+      312.84,
+      333.9,
+      352.96,
+      370.11,
+      385.45,
+      399.1,
+      411.14,
+      421.68,
+      430.81,
+      438.64,
+      445.27,
+      450.8
+    ],
+    "growth61408": [
+      614.08,
+      1029.2,
+      1415.7,
+      1774.61,
+      2106.94,
+      2413.73,
+      2695.98,
+      2954.73,
+      3190.99,
+      3405.79,
+      3600.15,
+      3775.09,
+      3931.63,
+      4070.8,
+      4193.62,
+      4301.1,
+      4394.28,
+      4474.17,
+      4541.79,
+      4598.18
+    ],
+    "growth632": [
+      6.32,
+      11.21,
+      15.76,
+      19.98,
+      23.89,
+      27.5,
+      30.82,
+      33.86,
+      36.64,
+      39.17,
+      41.45,
+      43.51,
+      45.35,
+      46.99,
+      48.44,
+      49.7,
+      50.8,
+      51.74,
+      52.53,
+      53.2
+    ],
+    "growth722": [
+      7.22,
+      12.11,
+      16.66,
+      20.88,
+      24.79,
+      28.4,
+      31.72,
+      34.76,
+      37.54,
+      40.07,
+      42.35,
+      44.41,
+      46.25,
+      47.89,
+      49.34,
+      50.6,
+      51.7,
+      52.64,
+      53.43,
+      54.1
+    ],
+    "growth803": [
+      8.03,
+      14.54,
+      20.61,
+      26.24,
+      31.45,
+      36.26,
+      40.69,
+      44.75,
+      48.45,
+      51.82,
+      54.87,
+      57.62,
+      60.07,
+      62.26,
+      64.18,
+      65.87,
+      67.33,
+      68.58,
+      69.64,
+      70.53
+    ],
+    "growth81877": [
+      818.77,
+      1372.26,
+      1887.6,
+      2366.15,
+      2809.26,
+      3218.3,
+      3594.64,
+      3939.64,
+      4254.66,
+      4541.06,
+      4800.2,
+      5033.45,
+      5242.18,
+      5427.74,
+      5591.49,
+      5734.8,
+      5859.04,
+      5965.56,
+      6055.72,
+      6130.9
+    ],
+    "growth883": [
+      8.83,
+      15.34,
+      21.41,
+      27.04,
+      32.25,
+      37.06,
+      41.49,
+      45.55,
+      49.25,
+      52.62,
+      55.67,
+      58.42,
+      60.87,
+      63.06,
+      64.98,
+      66.67,
+      68.13,
+      69.38,
+      70.44,
+      71.33
+    ],
+    "growth914": [
+      9.14,
+      5.45,
+      3.96,
+      3.16,
+      2.66,
+      2.32,
+      2.08,
+      1.9,
+      1.76,
+      1.65,
+      1.56,
+      1.49,
+      1.43,
+      1.38,
+      1.34,
+      1.3,
+      1.28,
+      1.25,
+      1.24,
+      1.22
+    ],
+    "illusionKnightStrengthener": [
+      3.35,
+      4.92,
+      6.64,
+      8.48,
+      10.46,
+      12.55,
+      14.75,
+      17.06,
+      19.47,
+      21.97,
+      24.55,
+      27.22,
+      29.95,
+      32.75,
+      35.61,
+      38.51,
+      41.47,
+      44.46,
+      47.48,
+      50.52
+    ],
+    "oneAndAHalfPerLevel": [
+      1.5,
+      3,
+      4.5,
+      6,
+      7.5,
+      9,
+      10.5,
+      12,
+      13.5,
+      15,
+      16.5,
+      18,
+      19.5,
+      21,
+      22.5,
+      24,
+      25.5,
+      27,
+      28.5,
+      30
+    ],
+    "weaponMastery": [
+      5.76,
+      9.5,
+      13.02,
+      16.33,
+      19.43,
+      22.33,
+      25.04,
+      27.56,
+      29.9,
+      32.07,
+      34.07,
+      35.91,
+      37.6,
+      39.14,
+      40.54,
+      41.81,
+      42.95,
+      43.97,
+      44.88,
+      45.68
+    ]
+  },
   "nodes": [
     {
       "classes": [
@@ -12,7 +696,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 4,
-      "defaultValue": 12.04
+      "defaultValue": 12.04,
+      "values": "growth1204"
     },
     {
       "classes": [
@@ -24,7 +709,8 @@
       "skill": 301,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 614.08
+      "defaultValue": 614.08,
+      "values": "growth61408"
     },
     {
       "classes": [
@@ -37,7 +723,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 511.73
+      "defaultValue": 511.73,
+      "values": "growth51173"
     },
     {
       "classes": [
@@ -50,7 +737,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 1.81
+      "defaultValue": 1.81,
+      "values": "growth181"
     },
     {
       "classes": [
@@ -63,7 +751,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -79,7 +768,8 @@
       "requiredSkills": [
         300
       ],
-      "defaultValue": 12.04
+      "defaultValue": 12.04,
+      "values": "growth1204"
     },
     {
       "classes": [
@@ -94,7 +784,8 @@
       "requiredSkills": [
         302
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -110,7 +801,8 @@
       "requiredSkills": [
         303
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -126,7 +818,8 @@
       "requiredSkills": [
         304
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -139,7 +832,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 60.2
+      "defaultValue": 60.2,
+      "values": "growth6020"
     },
     {
       "classes": [
@@ -154,7 +848,8 @@
       "requiredSkills": [
         307
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -169,7 +864,8 @@
       "requiredSkills": [
         308
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -184,7 +880,8 @@
       "requiredSkills": [
         305
       ],
-      "defaultValue": 12.04
+      "defaultValue": 12.04,
+      "values": "growth1204"
     },
     {
       "classes": [
@@ -199,7 +896,8 @@
       "requiredSkills": [
         309
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -212,7 +910,8 @@
       "skill": 325,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 511.73
+      "defaultValue": 511.73,
+      "values": "growth51173"
     },
     {
       "classes": [
@@ -223,7 +922,8 @@
       "skill": 326,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -234,7 +934,8 @@
       "skill": 327,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 8.83
+      "defaultValue": 8.83,
+      "values": "growth632"
     },
     {
       "classes": [
@@ -245,7 +946,8 @@
       "skill": 328,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 8.83
+      "defaultValue": 8.83,
+      "values": "growth632"
     },
     {
       "classes": [
@@ -257,7 +959,8 @@
       "skill": 329,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 8.83
+      "defaultValue": 8.83,
+      "values": "growth632"
     },
     {
       "classes": [
@@ -269,7 +972,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 8.83
+      "defaultValue": 8.83,
+      "values": "growth632"
     },
     {
       "classes": [
@@ -281,7 +985,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -295,7 +1000,8 @@
       "requiredSkills": [
         330
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -309,7 +1015,8 @@
       "requiredSkills": [
         331
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -323,7 +1030,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 102.35
+      "defaultValue": 102.35,
+      "values": "growth10235"
     },
     {
       "classes": [
@@ -335,7 +1043,8 @@
       "skill": 335,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -346,7 +1055,8 @@
       "skill": 336,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -357,7 +1067,8 @@
       "skill": 337,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -373,7 +1084,8 @@
       "requiredSkills": [
         334
       ],
-      "defaultValue": 102.35
+      "defaultValue": 102.35,
+      "values": "growth10235"
     },
     {
       "classes": [
@@ -386,7 +1098,8 @@
       "skill": 347,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 818.77
+      "defaultValue": 818.77,
+      "values": "growth81877"
     },
     {
       "classes": [
@@ -398,7 +1111,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 8.83
+      "defaultValue": 8.83,
+      "values": "growth883"
     },
     {
       "classes": [
@@ -410,7 +1124,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -422,7 +1137,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth632"
     },
     {
       "classes": [
@@ -434,7 +1150,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth632"
     },
     {
       "classes": [
@@ -448,7 +1165,8 @@
       "requiredSkills": [
         348
       ],
-      "defaultValue": 11.54
+      "defaultValue": 11.54,
+      "values": "growth1154"
     },
     {
       "classes": [
@@ -462,7 +1180,8 @@
       "requiredSkills": [
         349
       ],
-      "defaultValue": 1
+      "defaultValue": 1,
+      "values": "growth1"
     },
     {
       "classes": [
@@ -476,7 +1195,8 @@
       "requiredSkills": [
         350
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -490,7 +1210,8 @@
       "requiredSkills": [
         351
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -502,7 +1223,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 1.81
+      "defaultValue": 1.81,
+      "values": "growth181"
     },
     {
       "classes": [
@@ -515,7 +1237,8 @@
       "skill": 357,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 7.22
+      "defaultValue": 7.22,
+      "values": "growth722"
     },
     {
       "classes": [
@@ -528,7 +1251,8 @@
       "skill": 358,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 9.14
+      "defaultValue": 9.14,
+      "values": "growth914"
     },
     {
       "classes": [
@@ -542,7 +1266,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 43.19
+      "defaultValue": 43.19,
+      "values": "growth4319"
     },
     {
       "classes": [
@@ -556,7 +1281,8 @@
       "requiredSkills": [
         356
       ],
-      "defaultValue": 1.81
+      "defaultValue": 1.81,
+      "values": "growth181"
     },
     {
       "classes": [
@@ -569,7 +1295,8 @@
       "skill": 361,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -585,7 +1312,8 @@
       "requiredSkills": [
         359
       ],
-      "defaultValue": 43.19
+      "defaultValue": 43.19,
+      "values": "growth4319"
     },
     {
       "classes": [
@@ -597,7 +1325,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 4,
-      "defaultValue": 12.04
+      "defaultValue": 12.04,
+      "values": "growth1204"
     },
     {
       "classes": [
@@ -608,7 +1337,8 @@
       "skill": 301,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 614.08
+      "defaultValue": 614.08,
+      "values": "growth61408"
     },
     {
       "classes": [
@@ -620,7 +1350,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 511.73
+      "defaultValue": 511.73,
+      "values": "growth51173"
     },
     {
       "classes": [
@@ -632,7 +1363,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 1.81
+      "defaultValue": 1.81,
+      "values": "growth181"
     },
     {
       "classes": [
@@ -644,7 +1376,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -659,7 +1392,8 @@
       "requiredSkills": [
         300
       ],
-      "defaultValue": 12.04
+      "defaultValue": 12.04,
+      "values": "growth1204"
     },
     {
       "classes": [
@@ -673,7 +1407,8 @@
       "requiredSkills": [
         302
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -688,7 +1423,8 @@
       "requiredSkills": [
         303
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -703,7 +1439,8 @@
       "requiredSkills": [
         304
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -715,7 +1452,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 60.2
+      "defaultValue": 60.2,
+      "values": "growth6020"
     },
     {
       "classes": [
@@ -729,7 +1467,8 @@
       "requiredSkills": [
         307
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -743,7 +1482,8 @@
       "requiredSkills": [
         308
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -757,7 +1497,8 @@
       "requiredSkills": [
         305
       ],
-      "defaultValue": 12.04
+      "defaultValue": 12.04,
+      "values": "growth1204"
     },
     {
       "classes": [
@@ -771,7 +1512,8 @@
       "requiredSkills": [
         309
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -783,7 +1525,8 @@
       "skill": 325,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 511.73
+      "defaultValue": 511.73,
+      "values": "growth51173"
     },
     {
       "classes": [
@@ -796,7 +1539,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 8.83
+      "defaultValue": 8.83,
+      "values": "growth632"
     },
     {
       "classes": [
@@ -808,7 +1552,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 8.83
+      "defaultValue": 8.83,
+      "values": "growth632"
     },
     {
       "classes": [
@@ -821,7 +1566,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -836,7 +1582,8 @@
       "requiredSkills": [
         378
       ],
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -850,7 +1597,8 @@
       "requiredSkills": [
         379
       ],
-      "defaultValue": 8.83
+      "defaultValue": 8.83,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -865,7 +1613,8 @@
       "requiredSkills": [
         380
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -877,7 +1626,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth632"
     },
     {
       "classes": [
@@ -889,7 +1639,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 1,
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -903,7 +1654,8 @@
       "requiredSkills": [
         385
       ],
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -916,7 +1668,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 102.35
+      "defaultValue": 102.35,
+      "values": "growth10235"
     },
     {
       "classes": [
@@ -930,7 +1683,8 @@
       "requiredSkills": [
         384
       ],
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -941,7 +1695,8 @@
       "skill": 388,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth632"
     },
     {
       "classes": [
@@ -956,7 +1711,8 @@
       "requiredSkills": [
         334
       ],
-      "defaultValue": 102.35
+      "defaultValue": 102.35,
+      "values": "growth10235"
     },
     {
       "classes": [
@@ -967,7 +1723,8 @@
       "skill": 389,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth632"
     },
     {
       "classes": [
@@ -979,7 +1736,8 @@
       "skill": 347,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 818.77
+      "defaultValue": 818.77,
+      "values": "growth81877"
     },
     {
       "classes": [
@@ -991,7 +1749,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -1003,7 +1762,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 8.83
+      "defaultValue": 8.83,
+      "values": "growth883"
     },
     {
       "classes": [
@@ -1016,7 +1776,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 8.03
+      "defaultValue": 8.03,
+      "values": "growth803"
     },
     {
       "classes": [
@@ -1030,7 +1791,8 @@
       "requiredSkills": [
         397
       ],
-      "defaultValue": 1
+      "defaultValue": 1,
+      "values": "growth1"
     },
     {
       "classes": [
@@ -1044,7 +1806,8 @@
       "requiredSkills": [
         398
       ],
-      "defaultValue": 11.54
+      "defaultValue": 11.54,
+      "values": "growth1154"
     },
     {
       "classes": [
@@ -1059,7 +1822,8 @@
       "requiredSkills": [
         399
       ],
-      "defaultValue": 12.04
+      "defaultValue": 12.04,
+      "values": "growth1204"
     },
     {
       "classes": [
@@ -1071,7 +1835,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 1.81
+      "defaultValue": 1.81,
+      "values": "growth181"
     },
     {
       "classes": [
@@ -1083,7 +1848,8 @@
       "skill": 357,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 7.22
+      "defaultValue": 7.22,
+      "values": "growth722"
     },
     {
       "classes": [
@@ -1095,7 +1861,8 @@
       "skill": 358,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 9.14
+      "defaultValue": 9.14,
+      "values": "growth914"
     },
     {
       "classes": [
@@ -1108,7 +1875,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 43.19
+      "defaultValue": 43.19,
+      "values": "growth4319"
     },
     {
       "classes": [
@@ -1122,7 +1890,8 @@
       "requiredSkills": [
         403
       ],
-      "defaultValue": 8.03
+      "defaultValue": 8.03,
+      "values": "growth803"
     },
     {
       "classes": [
@@ -1134,7 +1903,8 @@
       "skill": 405,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -1149,7 +1919,8 @@
       "requiredSkills": [
         359
       ],
-      "defaultValue": 43.19
+      "defaultValue": 43.19,
+      "values": "growth4319"
     },
     {
       "classes": [
@@ -1160,7 +1931,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 4,
-      "defaultValue": 12.04
+      "defaultValue": 12.04,
+      "values": "growth1204"
     },
     {
       "classes": [
@@ -1170,7 +1942,8 @@
       "skill": 301,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 614.08
+      "defaultValue": 614.08,
+      "values": "growth61408"
     },
     {
       "classes": [
@@ -1181,7 +1954,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 511.73
+      "defaultValue": 511.73,
+      "values": "growth51173"
     },
     {
       "classes": [
@@ -1192,7 +1966,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 1.81
+      "defaultValue": 1.81,
+      "values": "growth181"
     },
     {
       "classes": [
@@ -1203,7 +1978,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -1217,7 +1993,8 @@
       "requiredSkills": [
         300
       ],
-      "defaultValue": 12.04
+      "defaultValue": 12.04,
+      "values": "growth1204"
     },
     {
       "classes": [
@@ -1230,7 +2007,8 @@
       "requiredSkills": [
         302
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -1244,7 +2022,8 @@
       "requiredSkills": [
         303
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -1258,7 +2037,8 @@
       "requiredSkills": [
         304
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -1269,7 +2049,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 60.2
+      "defaultValue": 60.2,
+      "values": "growth6020"
     },
     {
       "classes": [
@@ -1282,7 +2063,8 @@
       "requiredSkills": [
         307
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -1295,7 +2077,8 @@
       "requiredSkills": [
         308
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -1308,7 +2091,8 @@
       "requiredSkills": [
         305
       ],
-      "defaultValue": 12.04
+      "defaultValue": 12.04,
+      "values": "growth1204"
     },
     {
       "classes": [
@@ -1321,7 +2105,8 @@
       "requiredSkills": [
         309
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -1332,7 +2117,8 @@
       "skill": 325,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 511.73
+      "defaultValue": 511.73,
+      "values": "growth51173"
     },
     {
       "classes": [
@@ -1343,7 +2129,8 @@
       "skill": 413,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -1355,7 +2142,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -1367,7 +2155,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 60.2
+      "defaultValue": 60.2,
+      "values": "growth6020"
     },
     {
       "classes": [
@@ -1378,7 +2167,8 @@
       "skill": 416,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -1390,7 +2180,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 4,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -1418,7 +2209,8 @@
       "requiredSkills": [
         415
       ],
-      "defaultValue": 60.2
+      "defaultValue": 60.2,
+      "values": "growth6020"
     },
     {
       "classes": [
@@ -1430,7 +2222,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -1441,7 +2234,8 @@
       "skill": 421,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -1453,7 +2247,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 102.35
+      "defaultValue": 102.35,
+      "values": "growth10235"
     },
     {
       "classes": [
@@ -1467,7 +2262,8 @@
       "requiredSkills": [
         420
       ],
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -1481,7 +2277,8 @@
       "requiredSkills": [
         417
       ],
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -1492,7 +2289,8 @@
       "skill": 424,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -1506,7 +2304,8 @@
       "requiredSkills": [
         334
       ],
-      "defaultValue": 102.35
+      "defaultValue": 102.35,
+      "values": "growth10235"
     },
     {
       "classes": [
@@ -1517,7 +2316,8 @@
       "skill": 347,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 818.77
+      "defaultValue": 818.77,
+      "values": "growth81877"
     },
     {
       "classes": [
@@ -1529,7 +2329,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -1541,7 +2342,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth632"
     },
     {
       "classes": [
@@ -1553,7 +2355,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 8.03
+      "defaultValue": 8.03,
+      "values": "growth803"
     },
     {
       "classes": [
@@ -1567,7 +2370,8 @@
       "requiredSkills": [
         435
       ],
-      "defaultValue": 1
+      "defaultValue": 1,
+      "values": "growth1"
     },
     {
       "classes": [
@@ -1581,7 +2385,8 @@
       "requiredSkills": [
         436
       ],
-      "defaultValue": 11.54
+      "defaultValue": 11.54,
+      "values": "growth1154"
     },
     {
       "classes": [
@@ -1595,7 +2400,8 @@
       "requiredSkills": [
         437
       ],
-      "defaultValue": 18.06
+      "defaultValue": 18.06,
+      "values": "growth1806"
     },
     {
       "classes": [
@@ -1606,7 +2412,8 @@
       "skill": 357,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 7.22
+      "defaultValue": 7.22,
+      "values": "growth722"
     },
     {
       "classes": [
@@ -1617,7 +2424,8 @@
       "skill": 358,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 9.14
+      "defaultValue": 9.14,
+      "values": "growth914"
     },
     {
       "classes": [
@@ -1629,7 +2437,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 43.19
+      "defaultValue": 43.19,
+      "values": "growth4319"
     },
     {
       "classes": [
@@ -1640,7 +2449,8 @@
       "skill": 441,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -1651,7 +2461,8 @@
       "skill": 442,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -1665,7 +2476,8 @@
       "requiredSkills": [
         359
       ],
-      "defaultValue": 43.19
+      "defaultValue": 43.19,
+      "values": "growth4319"
     },
     {
       "classes": [
@@ -1676,7 +2488,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 4,
-      "defaultValue": 12.04
+      "defaultValue": 12.04,
+      "values": "growth1204"
     },
     {
       "classes": [
@@ -1686,7 +2499,8 @@
       "skill": 301,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 614.08
+      "defaultValue": 614.08,
+      "values": "growth61408"
     },
     {
       "classes": [
@@ -1697,7 +2511,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 511.73
+      "defaultValue": 511.73,
+      "values": "growth51173"
     },
     {
       "classes": [
@@ -1708,7 +2523,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 1.81
+      "defaultValue": 1.81,
+      "values": "growth181"
     },
     {
       "classes": [
@@ -1719,7 +2535,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -1733,7 +2550,8 @@
       "requiredSkills": [
         300
       ],
-      "defaultValue": 12.04
+      "defaultValue": 12.04,
+      "values": "growth1204"
     },
     {
       "classes": [
@@ -1746,7 +2564,8 @@
       "requiredSkills": [
         302
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -1760,7 +2579,8 @@
       "requiredSkills": [
         303
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -1774,7 +2594,8 @@
       "requiredSkills": [
         304
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -1785,7 +2606,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 60.2
+      "defaultValue": 60.2,
+      "values": "growth6020"
     },
     {
       "classes": [
@@ -1798,7 +2620,8 @@
       "requiredSkills": [
         307
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -1811,7 +2634,8 @@
       "requiredSkills": [
         308
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -1824,7 +2648,8 @@
       "requiredSkills": [
         305
       ],
-      "defaultValue": 12.04
+      "defaultValue": 12.04,
+      "values": "growth1204"
     },
     {
       "classes": [
@@ -1837,7 +2662,8 @@
       "requiredSkills": [
         309
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -1848,7 +2674,8 @@
       "skill": 325,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 511.73
+      "defaultValue": 511.73,
+      "values": "growth51173"
     },
     {
       "classes": [
@@ -1860,7 +2687,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth632"
     },
     {
       "classes": [
@@ -1872,7 +2700,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth632"
     },
     {
       "classes": [
@@ -1884,7 +2713,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth632"
     },
     {
       "classes": [
@@ -1898,7 +2728,8 @@
       "requiredSkills": [
         448
       ],
-      "defaultValue": 1.81
+      "defaultValue": 1.81,
+      "values": "growth181"
     },
     {
       "classes": [
@@ -1912,7 +2743,8 @@
       "requiredSkills": [
         449
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -1926,7 +2758,8 @@
       "requiredSkills": [
         450
       ],
-      "defaultValue": 1.81
+      "defaultValue": 1.81,
+      "values": "growth181"
     },
     {
       "classes": [
@@ -1937,7 +2770,8 @@
       "skill": 454,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -1948,7 +2782,8 @@
       "skill": 455,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -1959,7 +2794,8 @@
       "skill": 456,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -1971,7 +2807,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 102.35
+      "defaultValue": 102.35,
+      "values": "growth10235"
     },
     {
       "classes": [
@@ -1982,7 +2819,8 @@
       "skill": 457,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -1993,7 +2831,8 @@
       "skill": 458,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -2007,7 +2846,8 @@
       "requiredSkills": [
         334
       ],
-      "defaultValue": 102.35
+      "defaultValue": 102.35,
+      "values": "growth10235"
     },
     {
       "classes": [
@@ -2018,7 +2858,8 @@
       "skill": 347,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 818.77
+      "defaultValue": 818.77,
+      "values": "growth81877"
     },
     {
       "classes": [
@@ -2030,7 +2871,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -2042,7 +2884,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth632"
     },
     {
       "classes": [
@@ -2056,7 +2899,8 @@
       "requiredSkills": [
         465
       ],
-      "defaultValue": 11.54
+      "defaultValue": 11.54,
+      "values": "growth1154"
     },
     {
       "classes": [
@@ -2070,7 +2914,8 @@
       "requiredSkills": [
         466
       ],
-      "defaultValue": 1
+      "defaultValue": 1,
+      "values": "growth1"
     },
     {
       "classes": [
@@ -2082,7 +2927,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 1.81
+      "defaultValue": 1.81,
+      "values": "growth181"
     },
     {
       "classes": [
@@ -2093,7 +2939,8 @@
       "skill": 357,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 7.22
+      "defaultValue": 7.22,
+      "values": "growth722"
     },
     {
       "classes": [
@@ -2104,7 +2951,8 @@
       "skill": 358,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 9.14
+      "defaultValue": 9.14,
+      "values": "growth914"
     },
     {
       "classes": [
@@ -2116,7 +2964,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 43.19
+      "defaultValue": 43.19,
+      "values": "growth4319"
     },
     {
       "classes": [
@@ -2130,7 +2979,8 @@
       "requiredSkills": [
         469
       ],
-      "defaultValue": 1.81
+      "defaultValue": 1.81,
+      "values": "growth181"
     },
     {
       "classes": [
@@ -2141,7 +2991,8 @@
       "skill": 471,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -2155,7 +3006,8 @@
       "requiredSkills": [
         359
       ],
-      "defaultValue": 43.19
+      "defaultValue": 43.19,
+      "values": "growth4319"
     },
     {
       "classes": [
@@ -2166,7 +3018,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 4,
-      "defaultValue": 12.04
+      "defaultValue": 12.04,
+      "values": "growth1204"
     },
     {
       "classes": [
@@ -2176,7 +3029,8 @@
       "skill": 301,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 614.08
+      "defaultValue": 614.08,
+      "values": "growth61408"
     },
     {
       "classes": [
@@ -2187,7 +3041,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 511.73
+      "defaultValue": 511.73,
+      "values": "growth51173"
     },
     {
       "classes": [
@@ -2198,7 +3053,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 1.81
+      "defaultValue": 1.81,
+      "values": "growth181"
     },
     {
       "classes": [
@@ -2209,7 +3065,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -2223,7 +3080,8 @@
       "requiredSkills": [
         300
       ],
-      "defaultValue": 12.04
+      "defaultValue": 12.04,
+      "values": "growth1204"
     },
     {
       "classes": [
@@ -2236,7 +3094,8 @@
       "requiredSkills": [
         302
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -2250,7 +3109,8 @@
       "requiredSkills": [
         303
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -2264,7 +3124,8 @@
       "requiredSkills": [
         304
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -2275,7 +3136,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 60.2
+      "defaultValue": 60.2,
+      "values": "growth6020"
     },
     {
       "classes": [
@@ -2288,7 +3150,8 @@
       "requiredSkills": [
         307
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -2301,7 +3164,8 @@
       "requiredSkills": [
         308
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -2314,7 +3178,8 @@
       "requiredSkills": [
         305
       ],
-      "defaultValue": 12.04
+      "defaultValue": 12.04,
+      "values": "growth1204"
     },
     {
       "classes": [
@@ -2327,7 +3192,8 @@
       "requiredSkills": [
         309
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -2338,7 +3204,8 @@
       "skill": 325,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 511.73
+      "defaultValue": 511.73,
+      "values": "growth51173"
     },
     {
       "classes": [
@@ -2349,7 +3216,8 @@
       "skill": 479,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -2361,7 +3229,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth632"
     },
     {
       "classes": [
@@ -2373,7 +3242,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 7,
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth632"
     },
     {
       "classes": [
@@ -2385,7 +3255,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth632"
     },
     {
       "classes": [
@@ -2397,7 +3268,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth632"
     },
     {
       "classes": [
@@ -2411,7 +3283,8 @@
       "requiredSkills": [
         480
       ],
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -2426,7 +3299,8 @@
         481,
         482
       ],
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -2440,7 +3314,8 @@
       "requiredSkills": [
         483
       ],
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -2452,7 +3327,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 1,
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -2466,7 +3342,8 @@
       "requiredSkills": [
         487
       ],
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -2478,7 +3355,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 102.35
+      "defaultValue": 102.35,
+      "values": "growth10235"
     },
     {
       "classes": [
@@ -2489,7 +3367,8 @@
       "skill": 490,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -2500,7 +3379,8 @@
       "skill": 489,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth632"
     },
     {
       "classes": [
@@ -2514,7 +3394,8 @@
       "requiredSkills": [
         334
       ],
-      "defaultValue": 102.35
+      "defaultValue": 102.35,
+      "values": "growth10235"
     },
     {
       "classes": [
@@ -2525,7 +3406,8 @@
       "skill": 347,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 818.77
+      "defaultValue": 818.77,
+      "values": "growth81877"
     },
     {
       "classes": [
@@ -2537,7 +3419,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 8.83
+      "defaultValue": 8.83,
+      "values": "growth883"
     },
     {
       "classes": [
@@ -2549,7 +3432,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -2561,7 +3445,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -2573,7 +3458,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 8.83
+      "defaultValue": 8.83,
+      "values": "growth883"
     },
     {
       "classes": [
@@ -2587,7 +3473,8 @@
       "requiredSkills": [
         348
       ],
-      "defaultValue": 11.54
+      "defaultValue": 11.54,
+      "values": "growth1154"
     },
     {
       "classes": [
@@ -2601,7 +3488,8 @@
       "requiredSkills": [
         349
       ],
-      "defaultValue": 1
+      "defaultValue": 1,
+      "values": "growth1"
     },
     {
       "classes": [
@@ -2615,7 +3503,8 @@
       "requiredSkills": [
         397
       ],
-      "defaultValue": 1
+      "defaultValue": 1,
+      "values": "growth1"
     },
     {
       "classes": [
@@ -2629,7 +3518,8 @@
       "requiredSkills": [
         398
       ],
-      "defaultValue": 11.54
+      "defaultValue": 11.54,
+      "values": "growth1154"
     },
     {
       "classes": [
@@ -2640,7 +3530,8 @@
       "skill": 357,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 7.22
+      "defaultValue": 7.22,
+      "values": "growth722"
     },
     {
       "classes": [
@@ -2651,7 +3542,8 @@
       "skill": 358,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 9.14
+      "defaultValue": 9.14,
+      "values": "growth914"
     },
     {
       "classes": [
@@ -2663,7 +3555,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 43.19
+      "defaultValue": 43.19,
+      "values": "growth4319"
     },
     {
       "classes": [
@@ -2674,7 +3567,8 @@
       "skill": 405,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -2685,7 +3579,8 @@
       "skill": 361,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -2699,7 +3594,8 @@
       "requiredSkills": [
         359
       ],
-      "defaultValue": 43.19
+      "defaultValue": 43.19,
+      "values": "growth4319"
     },
     {
       "classes": [
@@ -2710,7 +3606,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 4,
-      "defaultValue": 12.04
+      "defaultValue": 12.04,
+      "values": "growth1204"
     },
     {
       "classes": [
@@ -2720,7 +3617,8 @@
       "skill": 301,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 614.08
+      "defaultValue": 614.08,
+      "values": "growth61408"
     },
     {
       "classes": [
@@ -2731,7 +3629,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 511.73
+      "defaultValue": 511.73,
+      "values": "growth51173"
     },
     {
       "classes": [
@@ -2742,7 +3641,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 1.81
+      "defaultValue": 1.81,
+      "values": "growth181"
     },
     {
       "classes": [
@@ -2753,7 +3653,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -2767,7 +3668,8 @@
       "requiredSkills": [
         300
       ],
-      "defaultValue": 12.04
+      "defaultValue": 12.04,
+      "values": "growth1204"
     },
     {
       "classes": [
@@ -2780,7 +3682,8 @@
       "requiredSkills": [
         302
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -2794,7 +3697,8 @@
       "requiredSkills": [
         303
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -2808,7 +3712,8 @@
       "requiredSkills": [
         304
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -2819,7 +3724,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 60.2
+      "defaultValue": 60.2,
+      "values": "growth6020"
     },
     {
       "classes": [
@@ -2832,7 +3738,8 @@
       "requiredSkills": [
         307
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -2845,7 +3752,8 @@
       "requiredSkills": [
         308
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -2858,7 +3766,8 @@
       "requiredSkills": [
         305
       ],
-      "defaultValue": 12.04
+      "defaultValue": 12.04,
+      "values": "growth1204"
     },
     {
       "classes": [
@@ -2871,7 +3780,8 @@
       "requiredSkills": [
         309
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -2882,7 +3792,8 @@
       "skill": 325,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 511.73
+      "defaultValue": 511.73,
+      "values": "growth51173"
     },
     {
       "classes": [
@@ -2894,7 +3805,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 4,
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -2905,7 +3817,8 @@
       "skill": 509,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 8.83
+      "defaultValue": 8.83,
+      "values": "growth632"
     },
     {
       "classes": [
@@ -2917,7 +3830,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 12.04
+      "defaultValue": 12.04,
+      "values": "growth1204"
     },
     {
       "classes": [
@@ -2929,7 +3843,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth632"
     },
     {
       "classes": [
@@ -2944,7 +3859,8 @@
       "requiredSkills": [
         510
       ],
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -2955,7 +3871,8 @@
       "skill": 513,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -2969,7 +3886,8 @@
       "requiredSkills": [
         508
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -2984,7 +3902,8 @@
       "requiredSkills": [
         511
       ],
-      "defaultValue": 8.03
+      "defaultValue": 8.03,
+      "values": "growth803"
     },
     {
       "classes": [
@@ -2998,7 +3917,8 @@
       "requiredSkills": [
         512
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -3010,7 +3930,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 102.35
+      "defaultValue": 102.35,
+      "values": "growth10235"
     },
     {
       "classes": [
@@ -3024,7 +3945,8 @@
       "requiredSkills": [
         515
       ],
-      "defaultValue": 1.81
+      "defaultValue": 1.81,
+      "values": "growth181"
     },
     {
       "classes": [
@@ -3035,7 +3957,8 @@
       "skill": 518,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -3049,7 +3972,8 @@
       "requiredSkills": [
         334
       ],
-      "defaultValue": 102.35
+      "defaultValue": 102.35,
+      "values": "growth10235"
     },
     {
       "classes": [
@@ -3060,7 +3984,8 @@
       "skill": 347,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 818.77
+      "defaultValue": 818.77,
+      "values": "growth81877"
     },
     {
       "classes": [
@@ -3072,7 +3997,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth632"
     },
     {
       "classes": [
@@ -3084,7 +4010,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -3096,7 +4023,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 8.03
+      "defaultValue": 8.03,
+      "values": "growth803"
     },
     {
       "classes": [
@@ -3108,7 +4036,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth632"
     },
     {
       "classes": [
@@ -3123,7 +4052,8 @@
       "requiredSkills": [
         526
       ],
-      "defaultValue": 1.81
+      "defaultValue": 1.81,
+      "values": "growth181"
     },
     {
       "classes": [
@@ -3137,7 +4067,8 @@
       "requiredSkills": [
         527
       ],
-      "defaultValue": 11.54
+      "defaultValue": 11.54,
+      "values": "growth1154"
     },
     {
       "classes": [
@@ -3151,7 +4082,8 @@
       "requiredSkills": [
         528
       ],
-      "defaultValue": 12.04
+      "defaultValue": 12.04,
+      "values": "growth1204"
     },
     {
       "classes": [
@@ -3165,7 +4097,8 @@
       "requiredSkills": [
         529
       ],
-      "defaultValue": 38.22
+      "defaultValue": 38.22,
+      "values": "growth3822"
     },
     {
       "classes": [
@@ -3176,7 +4109,8 @@
       "skill": 357,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 7.22
+      "defaultValue": 7.22,
+      "values": "growth722"
     },
     {
       "classes": [
@@ -3187,7 +4121,8 @@
       "skill": 358,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 9.14
+      "defaultValue": 9.14,
+      "values": "growth914"
     },
     {
       "classes": [
@@ -3199,7 +4134,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 43.19
+      "defaultValue": 43.19,
+      "values": "growth4319"
     },
     {
       "classes": [
@@ -3213,7 +4149,8 @@
       "requiredSkills": [
         530
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -3224,7 +4161,8 @@
       "skill": 535,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 12.04
+      "defaultValue": 12.04,
+      "values": "growth1204"
     },
     {
       "classes": [
@@ -3235,7 +4173,8 @@
       "skill": 361,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -3249,7 +4188,8 @@
       "requiredSkills": [
         359
       ],
-      "defaultValue": 43.19
+      "defaultValue": 43.19,
+      "values": "growth4319"
     },
     {
       "classes": [
@@ -3260,7 +4200,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 4,
-      "defaultValue": 12.04
+      "defaultValue": 12.04,
+      "values": "growth1204"
     },
     {
       "classes": [
@@ -3270,7 +4211,8 @@
       "skill": 579,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 255.87
+      "defaultValue": 255.87,
+      "values": "growth25587"
     },
     {
       "classes": [
@@ -3281,7 +4223,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 307.04
+      "defaultValue": 307.04,
+      "values": "growth30704"
     },
     {
       "classes": [
@@ -3292,7 +4235,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 1.81
+      "defaultValue": 1.81,
+      "values": "growth181"
     },
     {
       "classes": [
@@ -3303,7 +4247,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -3317,7 +4262,8 @@
       "requiredSkills": [
         578
       ],
-      "defaultValue": 12.04
+      "defaultValue": 12.04,
+      "values": "growth1204"
     },
     {
       "classes": [
@@ -3330,7 +4276,8 @@
       "requiredSkills": [
         580
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -3344,7 +4291,8 @@
       "requiredSkills": [
         581
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -3358,7 +4306,8 @@
       "requiredSkills": [
         582
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -3369,7 +4318,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 33.71
+      "defaultValue": 33.71,
+      "values": "growth3371"
     },
     {
       "classes": [
@@ -3382,7 +4332,8 @@
       "requiredSkills": [
         585
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -3395,7 +4346,8 @@
       "requiredSkills": [
         586
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -3408,7 +4360,8 @@
       "requiredSkills": [
         583
       ],
-      "defaultValue": 12.04
+      "defaultValue": 12.04,
+      "values": "growth1204"
     },
     {
       "classes": [
@@ -3421,7 +4374,8 @@
       "requiredSkills": [
         587
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -3432,7 +4386,8 @@
       "skill": 599,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 204.69
+      "defaultValue": 204.69,
+      "values": "growth20469"
     },
     {
       "classes": [
@@ -3444,7 +4399,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -3456,7 +4412,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -3470,7 +4427,8 @@
       "requiredSkills": [
         551
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -3484,7 +4442,8 @@
       "requiredSkills": [
         552
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -3496,7 +4455,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 54.18
+      "defaultValue": 54.18,
+      "values": "growth5418"
     },
     {
       "classes": [
@@ -3507,7 +4467,8 @@
       "skill": 557,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -3518,7 +4479,8 @@
       "skill": 558,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -3529,7 +4491,8 @@
       "skill": 559,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -3543,7 +4506,8 @@
       "requiredSkills": [
         600
       ],
-      "defaultValue": 54.18
+      "defaultValue": 54.18,
+      "values": "growth5418"
     },
     {
       "classes": [
@@ -3554,7 +4518,8 @@
       "skill": 560,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -3565,7 +4530,8 @@
       "skill": 603,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 327.51
+      "defaultValue": 327.51,
+      "values": "growth32751"
     },
     {
       "classes": [
@@ -3577,7 +4543,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -3589,7 +4556,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -3603,7 +4571,8 @@
       "requiredSkills": [
         568
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -3617,7 +4586,8 @@
       "requiredSkills": [
         569
       ],
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -3628,7 +4598,8 @@
       "skill": 573,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 11.54
+      "defaultValue": 11.54,
+      "values": "growth1154"
     },
     {
       "classes": [
@@ -3639,7 +4610,8 @@
       "skill": 604,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 7.22
+      "defaultValue": 7.22,
+      "values": "growth722"
     },
     {
       "classes": [
@@ -3650,7 +4622,8 @@
       "skill": 605,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 9.14
+      "defaultValue": 9.14,
+      "values": "growth914"
     },
     {
       "classes": [
@@ -3662,7 +4635,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 43.19
+      "defaultValue": 43.19,
+      "values": "growth4319"
     },
     {
       "classes": [
@@ -3673,7 +4647,8 @@
       "skill": 607,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.02
+      "defaultValue": 5.02,
+      "values": "growth502"
     },
     {
       "classes": [
@@ -3687,7 +4662,8 @@
       "requiredSkills": [
         606
       ],
-      "defaultValue": 43.19
+      "defaultValue": 43.19,
+      "values": "growth4319"
     },
     {
       "classes": [
@@ -3699,7 +4675,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 4,
-      "defaultValue": 6.32
+      "defaultValue": 6.32,
+      "values": "growth632"
     },
     {
       "classes": [
@@ -3711,7 +4688,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 4,
-      "defaultValue": 8.83
+      "defaultValue": 8.83,
+      "values": "growth883"
     },
     {
       "classes": [
@@ -3722,7 +4700,8 @@
       "skill": 542,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.76
+      "defaultValue": 5.76,
+      "values": "weaponMastery"
     },
     {
       "classes": [
@@ -3736,7 +4715,8 @@
       "requiredSkills": [
         540
       ],
-      "defaultValue": 8.83
+      "defaultValue": 8.83,
+      "values": "growth883"
     },
     {
       "classes": [
@@ -3750,7 +4730,8 @@
       "requiredSkills": [
         541
       ],
-      "defaultValue": 8.83
+      "defaultValue": 8.83,
+      "values": "growth883"
     },
     {
       "classes": [
@@ -3761,7 +4742,8 @@
       "skill": 545,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 7.22
+      "defaultValue": 7.22,
+      "values": "growth722"
     },
     {
       "classes": [
@@ -3772,7 +4754,8 @@
       "skill": 546,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 8.83
+      "defaultValue": 8.83,
+      "values": "growth883"
     },
     {
       "classes": [
@@ -3783,7 +4766,8 @@
       "skill": 547,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 8.83
+      "defaultValue": 8.83,
+      "values": "growth883"
     },
     {
       "classes": [
@@ -3795,7 +4779,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 5.76
+      "defaultValue": 5.76,
+      "values": "weaponMastery"
     },
     {
       "classes": [
@@ -3807,7 +4792,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 8.03
+      "defaultValue": 8.03,
+      "values": "growth803"
     },
     {
       "classes": [
@@ -3821,7 +4807,8 @@
       "requiredSkills": [
         548
       ],
-      "defaultValue": 1.2
+      "defaultValue": 1.2,
+      "values": "growth120"
     },
     {
       "classes": [
@@ -3835,7 +4822,8 @@
       "requiredSkills": [
         549
       ],
-      "defaultValue": 12.04
+      "defaultValue": 12.04,
+      "values": "growth1204"
     },
     {
       "classes": [
@@ -3846,7 +4834,8 @@
       "skill": 556,
       "requiredPoints": 1,
       "maxLevel": 10,
-      "defaultValue": 1.5
+      "defaultValue": 1.5,
+      "values": "oneAndAHalfPerLevel"
     },
     {
       "classes": [
@@ -3857,7 +4846,8 @@
       "skill": 561,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.76
+      "defaultValue": 5.76,
+      "values": "weaponMastery"
     },
     {
       "classes": [
@@ -3869,7 +4859,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 5.76
+      "defaultValue": 5.76,
+      "values": "weaponMastery"
     },
     {
       "classes": [
@@ -3883,7 +4874,8 @@
       "requiredSkills": [
         562
       ],
-      "defaultValue": 5.76
+      "defaultValue": 5.76,
+      "values": "weaponMastery"
     },
     {
       "classes": [
@@ -3895,7 +4887,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 1
+      "defaultValue": 1,
+      "values": "growth1"
     },
     {
       "classes": [
@@ -3907,7 +4900,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 1
+      "defaultValue": 1,
+      "values": "growth1"
     },
     {
       "classes": [
@@ -3918,7 +4912,8 @@
       "skill": 566,
       "requiredPoints": 1,
       "maxLevel": 20,
-      "defaultValue": 5.76
+      "defaultValue": 5.76,
+      "values": "weaponMastery"
     },
     {
       "classes": [
@@ -3932,7 +4927,8 @@
       "requiredSkills": [
         564
       ],
-      "defaultValue": 1.5
+      "defaultValue": 1.5,
+      "values": "oneAndAHalfPerLevel"
     },
     {
       "classes": [
@@ -3946,7 +4942,8 @@
       "requiredSkills": [
         565
       ],
-      "defaultValue": 1.5
+      "defaultValue": 1.5,
+      "values": "oneAndAHalfPerLevel"
     },
     {
       "classes": [
@@ -3958,7 +4955,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 3.35
+      "defaultValue": 3.35,
+      "values": "illusionKnightStrengthener"
     },
     {
       "classes": [
@@ -3972,7 +4970,8 @@
       "requiredSkills": [
         574
       ],
-      "defaultValue": 3.35
+      "defaultValue": 3.35,
+      "values": "illusionKnightStrengthener"
     },
     {
       "classes": [
@@ -3984,7 +4983,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 3.35
+      "defaultValue": 3.35,
+      "values": "illusionKnightStrengthener"
     },
     {
       "classes": [
@@ -3998,7 +4998,8 @@
       "requiredSkills": [
         576
       ],
-      "defaultValue": 3.35
+      "defaultValue": 3.35,
+      "values": "illusionKnightStrengthener"
     },
     {
       "classes": [
@@ -4010,7 +5011,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 5
+      "defaultValue": 5,
+      "values": "fivePerLevel"
     },
     {
       "classes": [
@@ -4024,7 +5026,8 @@
       "requiredSkills": [
         593
       ],
-      "defaultValue": 1
+      "defaultValue": 1,
+      "values": "growth1"
     },
     {
       "classes": [
@@ -4035,7 +5038,8 @@
       "skill": 595,
       "requiredPoints": 1,
       "maxLevel": 10,
-      "defaultValue": 8.83
+      "defaultValue": 8.83,
+      "values": "growth883"
     },
     {
       "classes": [
@@ -4047,7 +5051,8 @@
       "requiredPoints": 1,
       "maxLevel": 20,
       "arrow": 3,
-      "defaultValue": 18.12
+      "defaultValue": 18.12,
+      "values": "bladeStrengthener"
     },
     {
       "classes": [
@@ -4061,7 +5066,8 @@
       "requiredSkills": [
         596
       ],
-      "defaultValue": 1.08
+      "defaultValue": 1.08,
+      "values": "bladeMastery"
     }
   ]
 }

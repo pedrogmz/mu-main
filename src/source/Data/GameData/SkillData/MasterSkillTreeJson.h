@@ -13,11 +13,12 @@
 namespace Data::Skills
 {
 // Appends the file's nodes to `nodes` and its problems to `issues`; a node with a fatal problem is left out, and so
-// is a node at a place of a class's tree that an earlier one already takes.
+// is a node at a place of a class's tree that an earlier one already takes. A node that names no value table of the
+// file, or one without a value for each of its levels, is a fatal problem.
 void ReadMasterSkillTreeJson(std::string_view text, const std::string& source, std::vector<MasterTreeNode>& nodes,
-                             std::vector<Items::ItemDataIssue>& issues);
+                             MasterValueTables& valueTables, std::vector<Items::ItemDataIssue>& issues);
 
-std::string WriteMasterSkillTreeJson(std::span<const MasterTreeNode> nodes);
+std::string WriteMasterSkillTreeJson(std::span<const MasterTreeNode> nodes, const MasterValueTables& valueTables);
 
 // Appends the file's tooltips to `tooltips` and its problems to `issues`, as ReadMasterSkillTreeJson. An English
 // text the tooltip can't format safely (IsSafeTooltipText) is fatal; such a translation is left out with a warning.

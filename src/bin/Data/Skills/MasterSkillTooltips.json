@@ -18,7 +18,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Durability reduction speed#of the weapons and armor equipped#decreases by %0.2f%%.#(excluding Cash items)"
+        "en": "Durability reduction speed#of the weapons and armor equipped#decreases by %0.2f%%.#(excluding Cash items)",
+        "es": "Las armas y armaduras se desgastan un %0.2f%% menos.#(excepto objetos de la tienda)"
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -41,7 +42,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "PvP defense rate increases by %0.2f."
+        "en": "PvP defense rate increases by %0.2f.",
+        "es": "Tasa de defensa contra jugadores +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -64,7 +66,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Max SD increases by %0.2f."
+        "en": "Max SD increases by %0.2f.",
+        "es": "SD máximo +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -90,7 +93,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Automatic Mana regeneration increases by %0.2f%%."
+        "en": "Automatic Mana regeneration increases by %0.2f%%.",
+        "es": "Recuperación automática de maná +%0.2f%%."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -116,7 +120,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Poison resistance increases by %0.2f%%."
+        "en": "Poison resistance increases by %0.2f%%.",
+        "es": "Resistencia al veneno +%0.2f%%."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -142,7 +147,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Durability reduction speed#of the equipped accessories (necklace & rings)#decreases by %0.2f%%.#(excluding Cash items)"
+        "en": "Durability reduction speed#of the equipped accessories (necklace & rings)#decreases by %0.2f%%.#(excluding Cash items)",
+        "es": "El collar y los anillos se desgastan un %0.2f%% menos.#(excepto objetos de la tienda)"
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -171,7 +177,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Automatic SD recovery increases by %0.2f%%."
+        "en": "Automatic SD recovery increases by %0.2f%%.",
+        "es": "Recuperación automática de SD +%0.2f%%."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -200,7 +207,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Automatic HP recovery increases by %0.2f%%."
+        "en": "Automatic HP recovery increases by %0.2f%%.",
+        "es": "Recuperación automática de vida +%0.2f%%."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -232,7 +240,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Lightning resistance increases by %0.2f%%."
+        "en": "Lightning resistance increases by %0.2f%%.",
+        "es": "Resistencia al rayo +%0.2f%%."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -261,7 +270,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Defense increases by %0.2f."
+        "en": "Defense increases by %0.2f.",
+        "es": "Defensa +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -287,7 +297,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Automatic AG recovery increases by %0.2f%%."
+        "en": "Automatic AG recovery increases by %0.2f%%.",
+        "es": "Recuperación automática de AG +%0.2f%%."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -319,7 +330,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Ice resistance increases by %0.2f%%."
+        "en": "Ice resistance increases by %0.2f%%.",
+        "es": "Resistencia al hielo +%0.2f%%."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -351,7 +363,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Durability reduction speed#of the consumable items#(Satan, Guardian Angel, Dinorant & Penril)#decreases by %0.2f%%. #(excluding Cash items)"
+        "en": "Durability reduction speed#of the consumable items#(Satan, Guardian Angel, Dinorant & Penril)#decreases by %0.2f%%. #(excluding Cash items)",
+        "es": "Satan, Guardian Angel, Dinorant y Fenrir se desgastan un %0.2f%% menos.#(excepto objetos de la tienda)"
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -380,7 +393,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Defense success rate increases by %0.2f%%."
+        "en": "Defense success rate increases by %0.2f%%.",
+        "es": "Tasa de éxito de defensa +%0.2f%%."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -646,7 +660,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Attack success rate increases by %0.2f."
+        "en": "Attack success rate increases by %0.2f.",
+        "es": "Tasa de éxito de ataque +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -661,7 +676,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Cyclone skill damage increases by %0.2f."
+        "en": "Cyclone skill damage increases by %0.2f.",
+        "es": "Daño de Ciclón +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -682,7 +698,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Slash skill damage increases by %0.2f."
+        "en": "Slash skill damage increases by %0.2f.",
+        "es": "Daño de Azote +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -703,7 +720,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Falling Slash skill damage increases by %0.2f."
+        "en": "Falling Slash skill damage increases by %0.2f.",
+        "es": "Daño de Azote descendente +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -725,7 +743,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Lunge skill damage increases by %0.2f."
+        "en": "Lunge skill damage increases by %0.2f.",
+        "es": "Daño de Arremetida +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -746,7 +765,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Twisting Slash skill damage increases by %0.2f."
+        "en": "Twisting Slash skill damage increases by %0.2f.",
+        "es": "Daño de Azote Tornado +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -767,7 +787,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Rageful Blow skill damage increases by %0.2f."
+        "en": "Rageful Blow skill damage increases by %0.2f.",
+        "es": "Daño de Golpe Furioso +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -788,7 +809,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "The victim of Twisting Slash will be pushed 2 tiles backward with %0.2f%% chance. "
+        "en": "The victim of Twisting Slash will be pushed 2 tiles backward with %0.2f%% chance. ",
+        "es": "Azote Tornado empuja 2 casillas al objetivo con un %0.2f%% de probabilidad."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -812,7 +834,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "%0.2f%% chance to decrease the durability of one of the target's armor parts by 10%%."
+        "en": "%0.2f%% chance to decrease the durability of one of the target's armor parts by 10%%.",
+        "es": "%0.2f%% de probabilidad de gastar un 10%% la durabilidad de una pieza de armadura del objetivo."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -841,7 +864,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Max HP increases by %0.2f."
+        "en": "Max HP increases by %0.2f.",
+        "es": "Vida máxima +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -860,7 +884,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Physical attack power increases by %0.2f."
+        "en": "Physical attack power increases by %0.2f.",
+        "es": "Ataque físico +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -878,7 +903,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Death Stab skill damage increases by %0.2f."
+        "en": "Death Stab skill damage increases by %0.2f.",
+        "es": "Daño de Puñalada de la Muerte +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -899,7 +925,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Strike of Destruction skill damage increases by %0.2f."
+        "en": "Strike of Destruction skill damage increases by %0.2f.",
+        "es": "Daño de Ataque de Destrucción +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -928,7 +955,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Max Mana increases by %0.2f."
+        "en": "Max Mana increases by %0.2f.",
+        "es": "Maná máximo +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -1133,7 +1161,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "PvP attack success rate increases by %0.2f."
+        "en": "PvP attack success rate increases by %0.2f.",
+        "es": "Tasa de éxito de ataque contra jugadores +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -1149,7 +1178,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Physical attack power increases by %0.2f while equipping Two-handed Sword."
+        "en": "Physical attack power increases by %0.2f while equipping Two-handed Sword.",
+        "es": "Ataque físico +%0.2f con espada a dos manos."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -1168,7 +1198,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Physical attack power increases by %0.2f while equipping One-handed Sword.#(When equipping 2 swords, 50%% increment will be applied to each one.)"
+        "en": "Physical attack power increases by %0.2f while equipping One-handed Sword.#(When equipping 2 swords, 50%% increment will be applied to each one.)",
+        "es": "Ataque físico +%0.2f con espada a una mano.#(Con dos espadas, cada una aporta la mitad.)"
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -1186,7 +1217,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Physical attack power increases by %0.2f while equipping Mace.#(When equipping 2 Maces, 50%% increment will be applied to each one.)"
+        "en": "Physical attack power increases by %0.2f while equipping Mace.#(When equipping 2 Maces, 50%% increment will be applied to each one.)",
+        "es": "Ataque físico +%0.2f con maza.#(Con dos mazas, cada una aporta la mitad.)"
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -1204,7 +1236,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Physical attack power increases by %0.2f while equipping Spear."
+        "en": "Physical attack power increases by %0.2f while equipping Spear.",
+        "es": "Ataque físico +%0.2f con lanza."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -1223,7 +1256,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "%0.2f PvP attack power bonus will be added while equipping Two-handed Sword."
+        "en": "%0.2f PvP attack power bonus will be added while equipping Two-handed Sword.",
+        "es": "Ataque contra jugadores +%0.2f con espada a dos manos."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -1248,7 +1282,8 @@
         "en": "Rank %d, Skill Level: %d/10"
       },
       "effect": {
-        "en": "Attack speed increases by %0.2f while equipping One-handed Sword."
+        "en": "Attack speed increases by %0.2f while equipping One-handed Sword.",
+        "es": "Velocidad de ataque +%0.2f con espada a una mano."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -1272,7 +1307,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "%0.2f%% chance to stun the target for 2 seconds while equipping Mace."
+        "en": "%0.2f%% chance to stun the target for 2 seconds while equipping Mace.",
+        "es": "%0.2f%% de probabilidad de aturdir al objetivo 2 segundos con maza."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -1293,7 +1329,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Double Damage rate increases by %0.2f%% while equipping Spear."
+        "en": "Double Damage rate increases by %0.2f%% while equipping Spear.",
+        "es": "Probabilidad de daño doble +%0.2f%% con lanza."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -1314,7 +1351,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Stamina buff effect increases by %0.2f%%."
+        "en": "Stamina buff effect increases by %0.2f%%.",
+        "es": "Efecto de Aumentar Vida +%0.2f%%."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -1343,7 +1381,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Mana cost decreases by %0.2f%%."
+        "en": "Mana cost decreases by %0.2f%%.",
+        "es": "Las habilidades cuestan un %0.2f%% menos de maná."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -1369,7 +1408,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Recovers SD by max SD/%0.2f when killing a monster."
+        "en": "Recovers SD by max SD/%0.2f when killing a monster.",
+        "es": "Al matar un monstruo recuperas tu SD máximo dividido entre %0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -1395,7 +1435,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Restores HP by max HP/%0.2f when killing a monster."
+        "en": "Restores HP by max HP/%0.2f when killing a monster.",
+        "es": "Al matar un monstruo recuperas tu vida máxima dividida entre %0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -1413,7 +1454,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Swell Life skill increases Max Mana by additional %0.2f%%."
+        "en": "Swell Life skill increases Max Mana by additional %0.2f%%.",
+        "es": "Aumentar Vida también sube el maná máximo un %0.2f%%."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -1438,7 +1480,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Min. attack power increases by %0.2f."
+        "en": "Min. attack power increases by %0.2f.",
+        "es": "Ataque mínimo +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -1464,7 +1507,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Recovers Mana by max mana/%0.2f when killing a monster."
+        "en": "Recovers Mana by max mana/%0.2f when killing a monster.",
+        "es": "Al matar un monstruo recuperas tu maná máximo dividido entre %0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -1846,7 +1890,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Flame skill damage increases by %0.2f."
+        "en": "Flame skill damage increases by %0.2f.",
+        "es": "Daño de Llama +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -1867,7 +1912,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Lightning skill damage increases by %0.2f."
+        "en": "Lightning skill damage increases by %0.2f.",
+        "es": "Daño de Relámpago +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -1889,7 +1935,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Expansion of Wizardry increases max. Wizardry by %0.2f%%."
+        "en": "Expansion of Wizardry increases max. Wizardry by %0.2f%%.",
+        "es": "Expansión de Magia sube la magia máxima un %0.2f%%."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -1911,7 +1958,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Inferno skill damage increases by %0.2f."
+        "en": "Inferno skill damage increases by %0.2f.",
+        "es": "Daño de Infierno +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -1935,7 +1983,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Cometfall skill damage increases by %0.2f."
+        "en": "Cometfall skill damage increases by %0.2f.",
+        "es": "Daño de Caída de Cometa +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -1960,7 +2009,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Expansion of Wizardry skill increases critical damage rate by %0.2f%%."
+        "en": "Expansion of Wizardry skill increases critical damage rate by %0.2f%%.",
+        "es": "Expansión de Magia sube la probabilidad de daño crítico un %0.2f%%."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -1984,7 +2034,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Poison skill increases poison damage over time by %0.2f."
+        "en": "Poison skill increases poison damage over time by %0.2f.",
+        "es": "Daño por segundo de Veneno +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -2005,7 +2056,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Evil Spirit skill damage increases by %0.2f."
+        "en": "Evil Spirit skill damage increases by %0.2f.",
+        "es": "Daño de Espíritu Maligno +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -2026,7 +2078,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Wizardry increases by %0.2f."
+        "en": "Wizardry increases by %0.2f.",
+        "es": "Magia +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -2047,7 +2100,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Decay skill damage increases by %0.2f."
+        "en": "Decay skill damage increases by %0.2f.",
+        "es": "Daño de Decadencia +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -2074,7 +2128,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Hellfire skill damage increases by %0.2f."
+        "en": "Hellfire skill damage increases by %0.2f.",
+        "es": "Daño de Fuego infernal +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -2095,7 +2150,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Ice skill damage increases by %0.2f."
+        "en": "Ice skill damage increases by %0.2f.",
+        "es": "Daño de Hielo +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -2277,7 +2333,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Wizardry increases by %0.2f while equipping One-handed Staff."
+        "en": "Wizardry increases by %0.2f while equipping One-handed Staff.",
+        "es": "Magia +%0.2f con bastón a una mano."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -2296,7 +2353,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Wizardry increases by %0.2f while equipping Two-handed Staff."
+        "en": "Wizardry increases by %0.2f while equipping Two-handed Staff.",
+        "es": "Magia +%0.2f con bastón a dos manos."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -2315,7 +2373,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Defense increases by %0.2f while equipping Shield."
+        "en": "Defense increases by %0.2f while equipping Shield.",
+        "es": "Defensa +%0.2f con escudo."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -2334,7 +2393,8 @@
         "en": "Rank %d, Skill Level: %d/10"
       },
       "effect": {
-        "en": "Attack speed increases by %0.2f while equipping One-handed Staff."
+        "en": "Attack speed increases by %0.2f while equipping One-handed Staff.",
+        "es": "Velocidad de ataque +%0.2f con bastón a una mano."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -2359,7 +2419,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "PvP attack power increases by additional %0.2f while equipping Two-handed Staff."
+        "en": "PvP attack power increases by additional %0.2f while equipping Two-handed Staff.",
+        "es": "Ataque contra jugadores +%0.2f con bastón a dos manos."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -2384,7 +2445,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Defense increases by %0.2f while equipping a Shield."
+        "en": "Defense increases by %0.2f while equipping a Shield.",
+        "es": "Defensa +%0.2f con escudo."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -2405,7 +2467,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Damage Reduction increases by additional %0.2f%%."
+        "en": "Damage Reduction increases by additional %0.2f%%.",
+        "es": "Reducción de daño +%0.2f%%."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -2426,7 +2489,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Skill duration increases by %0.2f second(s)."
+        "en": "Skill duration increases by %0.2f second(s).",
+        "es": "Duración de la habilidad +%0.2f segundos."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -2449,7 +2513,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Min. Wizardry increases by %0.2f."
+        "en": "Min. Wizardry increases by %0.2f.",
+        "es": "Magia mínima +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -2609,7 +2674,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Healing increases by %0.2f%%."
+        "en": "Healing increases by %0.2f%%.",
+        "es": "Curación +%0.2f%%."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -2630,7 +2696,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Triple Shot skill damage increases by %0.2f."
+        "en": "Triple Shot skill damage increases by %0.2f.",
+        "es": "Daño de Disparo Triple +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -2651,7 +2718,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Summoned monster's HP increases by %0.2f%%."
+        "en": "Summoned monster's HP increases by %0.2f%%.",
+        "es": "Vida de la criatura invocada +%0.2f%%."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -2669,7 +2737,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Penetration skill damage increases by %0.2f."
+        "en": "Penetration skill damage increases by %0.2f.",
+        "es": "Daño de Penetración +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -2690,7 +2759,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Defense buff effect increases by %0.2f%%."
+        "en": "Defense buff effect increases by %0.2f%%.",
+        "es": "Efecto de Mayor Defensa +%0.2f%%."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -2711,7 +2781,8 @@
         "en": "Rank %d, Skill Level: %d/10"
       },
       "effect": {
-        "en": "One more arrow will be fired with Triple Shot skill.#(Consumed at once by 10 points, you will learn this skill.)"
+        "en": "One more arrow will be fired with Triple Shot skill.#(Consumed at once by 10 points, you will learn this skill.)",
+        "es": "Disparo Triple lanza una flecha más.#(Se aprende de una vez con 10 puntos.)"
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -2732,7 +2803,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Summoned monster's Defense increases by %0.2f%%."
+        "en": "Summoned monster's Defense increases by %0.2f%%.",
+        "es": "Defensa de la criatura invocada +%0.2f%%."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -2756,7 +2828,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Damage buff effect increases by %0.2f%%."
+        "en": "Damage buff effect increases by %0.2f%%.",
+        "es": "Efecto de Mayor Daño +%0.2f%%."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -2777,7 +2850,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Physical attack power increases by %0.2f."
+        "en": "Physical attack power increases by %0.2f.",
+        "es": "Ataque físico +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -2795,7 +2869,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Attack Increase skill effect increases by %0.2f%%, and skill duration increases per skill level."
+        "en": "Attack Increase skill effect increases by %0.2f%%, and skill duration increases per skill level.",
+        "es": "Efecto de Mayor Daño +%0.2f%%. Su duración también sube con cada nivel."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -2819,7 +2894,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Defense Increase skill effect increases by %0.2f%%, and skill duration increases per skill level."
+        "en": "Defense Increase skill effect increases by %0.2f%%, and skill duration increases per skill level.",
+        "es": "Efecto de Mayor Defensa +%0.2f%%. Su duración también sube con cada nivel."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -2843,7 +2919,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Ice Arrow skill damage increases by %0.2f."
+        "en": "Ice Arrow skill damage increases by %0.2f.",
+        "es": "Daño de Flecha de Hielo +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3077,7 +3154,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Damage increases by %0.2f while equipping Bow."
+        "en": "Damage increases by %0.2f while equipping Bow.",
+        "es": "Daño +%0.2f con arco."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3095,7 +3173,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Damage increases by %0.2f while equipping Crossbow."
+        "en": "Damage increases by %0.2f while equipping Crossbow.",
+        "es": "Daño +%0.2f con ballesta."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3113,7 +3192,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Defense increases by %0.2f while equipping Shield."
+        "en": "Defense increases by %0.2f while equipping Shield.",
+        "es": "Defensa +%0.2f con escudo."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3131,7 +3211,8 @@
         "en": "Rank %d, Skill Level: %d/10"
       },
       "effect": {
-        "en": "Attack speed increases by %0.2f while equipping Bow."
+        "en": "Attack speed increases by %0.2f while equipping Bow.",
+        "es": "Velocidad de ataque +%0.2f con arco."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3152,7 +3233,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "PvP attack power increases by additional %0.2f while equipping Crossbow."
+        "en": "PvP attack power increases by additional %0.2f while equipping Crossbow.",
+        "es": "Ataque contra jugadores +%0.2f con ballesta."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3173,7 +3255,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Defense increases by %0.2f while equipping Shield."
+        "en": "Defense increases by %0.2f while equipping Shield.",
+        "es": "Defensa +%0.2f con escudo."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3194,7 +3277,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Infinity Arrow damage increases by %0.2f%%."
+        "en": "Infinity Arrow damage increases by %0.2f%%.",
+        "es": "Daño de Flecha Infinita +%0.2f%%."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3215,7 +3299,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Min. Physical attack power increases by %0.2f."
+        "en": "Min. Physical attack power increases by %0.2f.",
+        "es": "Ataque físico mínimo +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3335,7 +3420,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Fire Tome skill increase damage by %0.2f."
+        "en": "Fire Tome skill increase damage by %0.2f.",
+        "es": "Daño del tomo de fuego +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3353,7 +3439,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Wind Tome skill increases damage by %0.2f."
+        "en": "Wind Tome skill increases damage by %0.2f.",
+        "es": "Daño del tomo de viento +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3371,7 +3458,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Lightning Tome skill increases damage by %0.2f."
+        "en": "Lightning Tome skill increases damage by %0.2f.",
+        "es": "Daño del tomo de rayo +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3389,7 +3477,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Fire Tome skill increases damage over time by %0.2f%%."
+        "en": "Fire Tome skill increases damage over time by %0.2f%%.",
+        "es": "Daño por segundo del tomo de fuego +%0.2f%%."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3410,7 +3499,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Wind Tome skill stuns the victim for 2 seconds with %0.2f%% chance."
+        "en": "Wind Tome skill stuns the victim for 2 seconds with %0.2f%% chance.",
+        "es": "El tomo de viento aturde al objetivo 2 segundos con un %0.2f%% de probabilidad."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3431,7 +3521,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Lightning Tome skill pushes the victim 2 tiles backward with %0.2f%% chance."
+        "en": "Lightning Tome skill pushes the victim 2 tiles backward with %0.2f%% chance.",
+        "es": "El tomo de rayo empuja 2 casillas al objetivo con un %0.2f%% de probabilidad."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3455,7 +3546,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Sleep skill damage increases by %0.2f%%."
+        "en": "Sleep skill damage increases by %0.2f%%.",
+        "es": "Efecto de Dormir +%0.2f%%."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3476,7 +3568,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Chain Lightning skill damage increases by %0.2f."
+        "en": "Chain Lightning skill damage increases by %0.2f.",
+        "es": "Daño de Relámpago Encadenado +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3497,7 +3590,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Lightning Shock skill damage increases by %0.2f."
+        "en": "Lightning Shock skill damage increases by %0.2f.",
+        "es": "Daño de Descarga de Relámpagos +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3518,7 +3612,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Wizardry and Curse increase by %0.2f."
+        "en": "Wizardry and Curse increase by %0.2f.",
+        "es": "Magia y maldición +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3536,7 +3631,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Drain Life skill damage and the amount of health absorbed increases by %0.2f."
+        "en": "Drain Life skill damage and the amount of health absorbed increases by %0.2f.",
+        "es": "Daño de Drenar Vida y vida absorbida +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3668,7 +3764,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Wizardry increases by %0.2f while equipping Stick."
+        "en": "Wizardry increases by %0.2f while equipping Stick.",
+        "es": "Magia +%0.2f con vara."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3686,7 +3783,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Curse increase by %0.2f while equipping the Other World Tome."
+        "en": "Curse increase by %0.2f while equipping the Other World Tome.",
+        "es": "Maldición +%0.2f con tomo del otro mundo."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3704,7 +3802,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "PvP attack power increases by additional %0.2f while equipping Stick."
+        "en": "PvP attack power increases by additional %0.2f while equipping Stick.",
+        "es": "Ataque contra jugadores +%0.2f con vara."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3725,7 +3824,8 @@
         "en": "Rank %d, Skill Level: %d/10"
       },
       "effect": {
-        "en": "Attack speed increases by %0.2f while equipping the Other World Tome."
+        "en": "Attack speed increases by %0.2f while equipping the Other World Tome.",
+        "es": "Velocidad de ataque +%0.2f con tomo del otro mundo."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3749,7 +3849,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Berserker skill increases Curse by additional %0.2f%%."
+        "en": "Berserker skill increases Curse by additional %0.2f%%.",
+        "es": "Energúmeno sube la maldición un %0.2f%% más."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3770,7 +3871,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Berserker skill increases Attack speed and Wizardry by additional %0.2f%%."
+        "en": "Berserker skill increases Attack speed and Wizardry by additional %0.2f%%.",
+        "es": "Energúmeno sube la velocidad de ataque y la magia un %0.2f%% más."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3791,7 +3893,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Minimum Wizardry and Curse increases by %0.2f."
+        "en": "Minimum Wizardry and Curse increases by %0.2f.",
+        "es": "Magia y maldición mínimas +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3950,7 +4053,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Cyclone skill damage increases by %0.2f."
+        "en": "Cyclone skill damage increases by %0.2f.",
+        "es": "Daño de Ciclón +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3971,7 +4075,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Lightning skill damage increases by %0.2f."
+        "en": "Lightning skill damage increases by %0.2f.",
+        "es": "Daño de Relámpago +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -3992,7 +4097,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Twisting Slash skill damage increases by %0.2f."
+        "en": "Twisting Slash skill damage increases by %0.2f.",
+        "es": "Daño de Azote Tornado +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4013,7 +4119,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Power Slash skill damage increases by %0.2f."
+        "en": "Power Slash skill damage increases by %0.2f.",
+        "es": "Daño de Azote de Poder +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4034,7 +4141,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Flame skill damage increases by %0.2f."
+        "en": "Flame skill damage increases by %0.2f.",
+        "es": "Daño de Llama +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4055,7 +4163,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Cometfall skill damage increases by %0.2f."
+        "en": "Cometfall skill damage increases by %0.2f.",
+        "es": "Daño de Caída de Cometa +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4082,7 +4191,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Attack power increases by %0.2f."
+        "en": "Attack power increases by %0.2f.",
+        "es": "Poder de ataque +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4106,7 +4216,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Inferno skill damage increases by %0.2f."
+        "en": "Inferno skill damage increases by %0.2f.",
+        "es": "Daño de Infierno +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4130,7 +4241,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Evil Spirit skill damage increases by %0.2f."
+        "en": "Evil Spirit skill damage increases by %0.2f.",
+        "es": "Daño de Espíritu Maligno +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4151,7 +4263,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Wizardry increases by %0.2f."
+        "en": "Wizardry increases by %0.2f.",
+        "es": "Magia +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4172,7 +4285,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Ice skill damage increases by %0.2f."
+        "en": "Ice skill damage increases by %0.2f.",
+        "es": "Daño de Hielo +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4193,7 +4307,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Fire Slash skill damage increases by %0.2f. & Skill"
+        "en": "Fire Slash skill damage increases by %0.2f. & Skill",
+        "es": "Daño de Azote de Fuego +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4471,7 +4586,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Fire Burst skill damage increases by %0.2f."
+        "en": "Fire Burst skill damage increases by %0.2f.",
+        "es": "Daño de Explosión de Fuego +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4492,7 +4608,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Force Wave skill damage increases by %0.2f."
+        "en": "Force Wave skill damage increases by %0.2f.",
+        "es": "Daño de Onda de Fuerza +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4513,7 +4630,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Defense increases by %0.2f while equipping Dark Horse."
+        "en": "Defense increases by %0.2f while equipping Dark Horse.",
+        "es": "Defensa +%0.2f con Dark Horse."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4531,7 +4649,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Critical Damage Increase skill increases critical damage by %0.2f."
+        "en": "Critical Damage Increase skill increases critical damage by %0.2f.",
+        "es": "Incremento Daño Crítico sube el daño crítico %0.2f más."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4552,7 +4671,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Earthshake skill damage increases by %0.2f."
+        "en": "Earthshake skill damage increases by %0.2f.",
+        "es": "Daño de Sismo +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4573,7 +4693,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Attack power increases by %0.2f."
+        "en": "Attack power increases by %0.2f.",
+        "es": "Poder de ataque +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4591,7 +4712,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "%0.2f%% chance to stun the target for 2 seconds."
+        "en": "%0.2f%% chance to stun the target for 2 seconds.",
+        "es": "%0.2f%% de probabilidad de aturdir al objetivo 2 segundos."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4612,7 +4734,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Effect duration increases by %0.2f."
+        "en": "Effect duration increases by %0.2f.",
+        "es": "Duración del efecto +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4636,7 +4759,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Earthshake victim gets stunned for 2 seconds with %0.2f%% chance."
+        "en": "Earthshake victim gets stunned for 2 seconds with %0.2f%% chance.",
+        "es": "Sismo aturde al objetivo 2 segundos con un %0.2f%% de probabilidad."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4660,7 +4784,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Critical Damage Increase skill increases Critical damage rate by additional %0.2f%%."
+        "en": "Critical Damage Increase skill increases Critical damage rate by additional %0.2f%%.",
+        "es": "Incremento Daño Crítico sube la probabilidad de daño crítico un %0.2f%% más."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4684,7 +4809,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Fire Scream skill damage increases by %0.2f."
+        "en": "Fire Scream skill damage increases by %0.2f.",
+        "es": "Daño de Alarido de Fuego +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4834,7 +4960,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Dark Spirit's attack power increases by %0.2f."
+        "en": "Dark Spirit's attack power increases by %0.2f.",
+        "es": "Ataque del Dark Spirit +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4852,7 +4979,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Attack power increases by %0.2f while equipping Scepter."
+        "en": "Attack power increases by %0.2f while equipping Scepter.",
+        "es": "Poder de ataque +%0.2f con cetro."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4870,7 +4998,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Defense increases by %0.2f while equipping Shield."
+        "en": "Defense increases by %0.2f while equipping Shield.",
+        "es": "Defensa +%0.2f con escudo."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4888,7 +5017,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Dark Spirit's attack power increases by %0.2f while equipping Scepter."
+        "en": "Dark Spirit's attack power increases by %0.2f while equipping Scepter.",
+        "es": "Ataque del Dark Spirit +%0.2f con cetro."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4906,7 +5036,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Dark Spirit's critical damage rate increases by additional %0.2f%%."
+        "en": "Dark Spirit's critical damage rate increases by additional %0.2f%%.",
+        "es": "Probabilidad de daño crítico del Dark Spirit +%0.2f%%."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4927,7 +5058,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "PvP attack power increases by additional %0.2f while equipping Scepter."
+        "en": "PvP attack power increases by additional %0.2f while equipping Scepter.",
+        "es": "Ataque contra jugadores +%0.2f con cetro."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4948,7 +5080,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Defense increases by %0.2f while equipping Shield."
+        "en": "Defense increases by %0.2f while equipping Shield.",
+        "es": "Defensa +%0.2f con escudo."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4969,7 +5102,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Gets additional 1 Defense per %0.2f Command stat while equipping Scepter."
+        "en": "Gets additional 1 Defense per %0.2f Command stat while equipping Scepter.",
+        "es": "Con cetro, 1 de defensa por cada %0.2f puntos de mando."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -4993,7 +5127,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Dark Spirit's excellent damage rate increases by additional %0.2f%%."
+        "en": "Dark Spirit's excellent damage rate increases by additional %0.2f%%.",
+        "es": "Probabilidad de daño excelente del Dark Spirit +%0.2f%%."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -5017,7 +5152,8 @@
         "en": "Rank %d, Skill Level: %d/20"
       },
       "effect": {
-        "en": "Pet's life reduction speed decreases by %0.2f%%."
+        "en": "Pet's life reduction speed decreases by %0.2f%%.",
+        "es": "La vida de la mascota baja un %0.2f%% más despacio."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -6973,7 +7109,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Spin Step skill damage increases by %0.2f."
+        "en": "Spin Step skill damage increases by %0.2f.",
+        "es": "Daño de Paso Giratorio +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -6994,7 +7131,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Harsh Strike skill damage increases by %0.2f."
+        "en": "Harsh Strike skill damage increases by %0.2f.",
+        "es": "Daño de Golpe Feroz +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7015,7 +7153,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Physical attack power increases by %0.2f."
+        "en": "Physical attack power increases by %0.2f.",
+        "es": "Ataque físico +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7033,7 +7172,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Spin Step skill damage increases by additional %0.2f."
+        "en": "Spin Step skill damage increases by additional %0.2f.",
+        "es": "Daño de Paso Giratorio +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7054,7 +7194,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Harsh Strike skill damage increases by additional %0.2f."
+        "en": "Harsh Strike skill damage increases by additional %0.2f.",
+        "es": "Daño de Golpe Feroz +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7075,7 +7216,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Obsidian increases skill damage by additional %0.2f."
+        "en": "Obsidian increases skill damage by additional %0.2f.",
+        "es": "Obsidiana sube el daño de las habilidades %0.2f más."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7096,7 +7238,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Magic Pin skill damage increases by %0.2f."
+        "en": "Magic Pin skill damage increases by %0.2f.",
+        "es": "Daño de Púa Mágica +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7117,7 +7260,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Breche skill damage increases by %0.2f."
+        "en": "Breche skill damage increases by %0.2f.",
+        "es": "Daño de Brecha +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7138,7 +7282,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Attack power increases by %0.2f while equipping a Lance."
+        "en": "Attack power increases by %0.2f while equipping a Lance.",
+        "es": "Poder de ataque +%0.2f con lanza."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7156,7 +7301,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Defense increases by %0.2f while equipping a Shield."
+        "en": "Defense increases by %0.2f while equipping a Shield.",
+        "es": "Defensa +%0.2f con escudo."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7174,7 +7320,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Double damage rate increases by %0.2f%% while equipping a Lance."
+        "en": "Double damage rate increases by %0.2f%% while equipping a Lance.",
+        "es": "Probabilidad de daño doble +%0.2f%% con lanza."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7195,7 +7342,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Defense success rate increases by %0.2f while equipping a Shield."
+        "en": "Defense success rate increases by %0.2f while equipping a Shield.",
+        "es": "Tasa de éxito de defensa +%0.2f con escudo."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7216,7 +7364,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Wrath increases attack power by additional %0.2f."
+        "en": "Wrath increases attack power by additional %0.2f.",
+        "es": "Ira sube el poder de ataque %0.2f más."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7237,7 +7386,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Runic Spear skill damage increases by %0.2f."
+        "en": "Runic Spear skill damage increases by %0.2f.",
+        "es": "Daño de Lanza Rúnica +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7258,7 +7408,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Magic Arrow skill damage increases by %0.2f."
+        "en": "Magic Arrow skill damage increases by %0.2f.",
+        "es": "Daño de Flecha Mágica +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7279,7 +7430,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Magic Arrow skill damage increases by additional %0.2f."
+        "en": "Magic Arrow skill damage increases by additional %0.2f.",
+        "es": "Daño de Flecha Mágica +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7300,7 +7452,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Burst duration increases by %0.2f second(s)."
+        "en": "Burst duration increases by %0.2f second(s).",
+        "es": "Duración de Ráfaga +%0.2f segundos."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7321,7 +7474,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Haste duration increases by %0.2f second(s)."
+        "en": "Haste duration increases by %0.2f second(s).",
+        "es": "Duración de Celeridad +%0.2f segundos."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7342,7 +7496,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Wizardry increases by %0.2f."
+        "en": "Wizardry increases by %0.2f.",
+        "es": "Magia +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7360,7 +7515,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Burst increases skill damage by additional %0.2f."
+        "en": "Burst increases skill damage by additional %0.2f.",
+        "es": "Ráfaga sube el daño de las habilidades %0.2f más."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7381,7 +7537,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Haste increases attack speed by additional %0.2f."
+        "en": "Haste increases attack speed by additional %0.2f.",
+        "es": "Celeridad sube la velocidad de ataque %0.2f más."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7402,7 +7559,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Charge Slash skill damage increases by %0.2f."
+        "en": "Charge Slash skill damage increases by %0.2f.",
+        "es": "Daño de Tajo Cargado +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7423,7 +7581,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Charge Slash skill damage increases by additional %0.2f."
+        "en": "Charge Slash skill damage increases by additional %0.2f.",
+        "es": "Daño de Tajo Cargado +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7444,7 +7603,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Wind Glaive skill damage increases by %0.2f."
+        "en": "Wind Glaive skill damage increases by %0.2f.",
+        "es": "Daño de Guja de Viento +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7465,7 +7625,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Wind Glaive skill damage increases by additional %0.2f."
+        "en": "Wind Glaive skill damage increases by additional %0.2f.",
+        "es": "Daño de Guja de Viento +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7486,7 +7647,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Illusion Blade increases attack speed by additional %0.2f."
+        "en": "Illusion Blade increases attack speed by additional %0.2f.",
+        "es": "Hoja Ilusoria sube la velocidad de ataque %0.2f más."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7507,7 +7669,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Illusion Blade increases attack speed by additional %0.2f."
+        "en": "Illusion Blade increases attack speed by additional %0.2f.",
+        "es": "Hoja Ilusoria sube la velocidad de ataque %0.2f más."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7528,7 +7691,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Illusion Avatar skill damage increases by %0.2f."
+        "en": "Illusion Avatar skill damage increases by %0.2f.",
+        "es": "Daño de Avatar Ilusorio +%0.2f."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7549,7 +7713,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Attack power increases by %0.2f while equipping a Blade."
+        "en": "Attack power increases by %0.2f while equipping a Blade.",
+        "es": "Poder de ataque +%0.2f con hoja."
       },
       "pointsLine": {
         "en": "Required Point: %d point"
@@ -7567,7 +7732,8 @@
         "en": "Rank %d, Skill Level: %d/%d"
       },
       "effect": {
-        "en": "Attack speed increases by %0.2f while equipping a Blade."
+        "en": "Attack speed increases by %0.2f while equipping a Blade.",
+        "es": "Velocidad de ataque +%0.2f con hoja."
       },
       "pointsLine": {
         "en": "Required Point: %d point"

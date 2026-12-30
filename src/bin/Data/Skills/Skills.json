@@ -1841,7 +1841,8 @@
     {
       "number": 260,
       "displayName": {
-        "en": "Killing Blow"
+        "en": "Killing Blow",
+        "es": "Golpe Asesino"
       },
       "mana": 9,
       "distance": 2,
@@ -1854,7 +1855,8 @@
     {
       "number": 261,
       "displayName": {
-        "en": "Beast Uppercut"
+        "en": "Beast Uppercut",
+        "es": "Gancho de la Bestia"
       },
       "mana": 9,
       "distance": 2,
@@ -1867,7 +1869,8 @@
     {
       "number": 262,
       "displayName": {
-        "en": "Chain Drive"
+        "en": "Chain Drive",
+        "es": "Impulso en Cadena"
       },
       "requirements": {
         "level": 150
@@ -1885,7 +1888,8 @@
     {
       "number": 263,
       "displayName": {
-        "en": "Dark Side"
+        "en": "Dark Side",
+        "es": "Lado Oscuro"
       },
       "requirements": {
         "level": 180
@@ -1901,7 +1905,8 @@
     {
       "number": 264,
       "displayName": {
-        "en": "Dragon Roar"
+        "en": "Dragon Roar",
+        "es": "Rugido del Dragón"
       },
       "requirements": {
         "level": 150
@@ -1956,7 +1961,8 @@
     {
       "number": 267,
       "displayName": {
-        "en": "Increase Health"
+        "en": "Increase Health",
+        "es": "Incremento de Vida"
       },
       "requirements": {
         "level": 80
@@ -1975,7 +1981,8 @@
     {
       "number": 268,
       "displayName": {
-        "en": "Increase Block"
+        "en": "Increase Block",
+        "es": "Incremento de Bloqueo"
       },
       "requirements": {
         "level": 50
@@ -2477,7 +2484,8 @@
     {
       "number": 300,
       "displayName": {
-        "en": "Durability Reduction (1)"
+        "en": "Durability Reduction (1)",
+        "es": "Desgaste reducido (1)"
       },
       "damage": 17,
       "classRequirements": {
@@ -2493,7 +2501,8 @@
     {
       "number": 301,
       "displayName": {
-        "en": "PvP Defence Rate Increase"
+        "en": "PvP Defence Rate Increase",
+        "es": "Defensa PvP"
       },
       "damage": 12,
       "classRequirements": {
@@ -2509,7 +2518,8 @@
     {
       "number": 302,
       "displayName": {
-        "en": "Maximum SD increase"
+        "en": "Maximum SD increase",
+        "es": "SD máximo"
       },
       "damage": 13,
       "classRequirements": {
@@ -2525,7 +2535,8 @@
     {
       "number": 303,
       "displayName": {
-        "en": "Automatic Mana Recovery Increase"
+        "en": "Automatic Mana Recovery Increase",
+        "es": "Recuperación de maná"
       },
       "damage": 7,
       "classRequirements": {
@@ -2541,7 +2552,8 @@
     {
       "number": 304,
       "displayName": {
-        "en": "Poison Resistance Increase"
+        "en": "Poison Resistance Increase",
+        "es": "Resistencia al veneno"
       },
       "damage": 1,
       "classRequirements": {
@@ -2558,7 +2570,8 @@
     {
       "number": 305,
       "displayName": {
-        "en": "Durability Reduction (2)"
+        "en": "Durability Reduction (2)",
+        "es": "Desgaste reducido (2)"
       },
       "damage": 17,
       "classRequirements": {
@@ -2574,7 +2587,8 @@
     {
       "number": 306,
       "displayName": {
-        "en": "SD Recovery Speed Increase"
+        "en": "SD Recovery Speed Increase",
+        "es": "Recuperación de SD"
       },
       "damage": 1,
       "classRequirements": {
@@ -2590,7 +2604,8 @@
     {
       "number": 307,
       "displayName": {
-        "en": "Automatic HP Recovery Increase"
+        "en": "Automatic HP Recovery Increase",
+        "es": "Recuperación de vida"
       },
       "damage": 1,
       "classRequirements": {
@@ -2606,7 +2621,8 @@
     {
       "number": 308,
       "displayName": {
-        "en": "Lightning Resistance Increase"
+        "en": "Lightning Resistance Increase",
+        "es": "Resistencia al rayo"
       },
       "damage": 1,
       "classRequirements": {
@@ -2623,7 +2639,8 @@
     {
       "number": 309,
       "displayName": {
-        "en": "Defense Increase"
+        "en": "Defense Increase",
+        "es": "Defensa"
       },
       "damage": 16,
       "classRequirements": {
@@ -2639,7 +2656,8 @@
     {
       "number": 310,
       "displayName": {
-        "en": "Automatic AG Recovery Increase"
+        "en": "Automatic AG Recovery Increase",
+        "es": "Recuperación de AG"
       },
       "damage": 1,
       "classRequirements": {
@@ -2655,7 +2673,8 @@
     {
       "number": 311,
       "displayName": {
-        "en": "Ice Resistance Increase"
+        "en": "Ice Resistance Increase",
+        "es": "Resistencia al hielo"
       },
       "damage": 1,
       "classRequirements": {
@@ -2672,7 +2691,8 @@
     {
       "number": 312,
       "displayName": {
-        "en": "Durability Reduction (3)"
+        "en": "Durability Reduction (3)",
+        "es": "Desgaste reducido (3)"
       },
       "damage": 17,
       "classRequirements": {
@@ -2688,7 +2708,8 @@
     {
       "number": 313,
       "displayName": {
-        "en": "Defense Success Rate Increase"
+        "en": "Defense Success Rate Increase",
+        "es": "Éxito de defensa"
       },
       "damage": 1,
       "classRequirements": {
@@ -2872,7 +2893,8 @@
     {
       "number": 325,
       "displayName": {
-        "en": "Attack Success Rate Increase"
+        "en": "Attack Success Rate Increase",
+        "es": "Éxito de ataque"
       },
       "damage": 13,
       "classRequirements": {
@@ -2888,7 +2910,8 @@
     {
       "number": 326,
       "displayName": {
-        "en": "Cyclone Strengthener"
+        "en": "Cyclone Strengthener",
+        "es": "Mejora de Ciclón"
       },
       "damage": 3,
       "mana": 9,
@@ -2902,7 +2925,8 @@
     {
       "number": 327,
       "displayName": {
-        "en": "Slash Strengthener"
+        "en": "Slash Strengthener",
+        "es": "Mejora de Azote"
       },
       "damage": 4,
       "mana": 10,
@@ -2916,7 +2940,8 @@
     {
       "number": 328,
       "displayName": {
-        "en": "Falling Slash Strengthener"
+        "en": "Falling Slash Strengthener",
+        "es": "Mejora de Azote descendente"
       },
       "damage": 4,
       "mana": 9,
@@ -2930,7 +2955,8 @@
     {
       "number": 329,
       "displayName": {
-        "en": "Lunge Strengthener"
+        "en": "Lunge Strengthener",
+        "es": "Mejora de Arremetida"
       },
       "damage": 4,
       "mana": 9,
@@ -2944,7 +2970,8 @@
     {
       "number": 330,
       "displayName": {
-        "en": "Twisting Slash Strengthener"
+        "en": "Twisting Slash Strengthener",
+        "es": "Mejora de Azote Tornado"
       },
       "damage": 4,
       "mana": 10,
@@ -2959,7 +2986,8 @@
     {
       "number": 331,
       "displayName": {
-        "en": "Rageful Blow Strengthener"
+        "en": "Rageful Blow Strengthener",
+        "es": "Mejora de Golpe Furioso"
       },
       "requirements": {
         "level": 170
@@ -2977,7 +3005,8 @@
     {
       "number": 332,
       "displayName": {
-        "en": "Twisting Slash Mastery"
+        "en": "Twisting Slash Mastery",
+        "es": "Maestría de Azote Tornado"
       },
       "damage": 1,
       "mana": 22,
@@ -2992,7 +3021,8 @@
     {
       "number": 333,
       "displayName": {
-        "en": "Rageful Blow Mastery"
+        "en": "Rageful Blow Mastery",
+        "es": "Maestría de Golpe Furioso"
       },
       "requirements": {
         "level": 170
@@ -3011,7 +3041,8 @@
     {
       "number": 334,
       "displayName": {
-        "en": "Maximum Life Increase"
+        "en": "Maximum Life Increase",
+        "es": "Vida máxima"
       },
       "damage": 9,
       "classRequirements": {
@@ -3027,7 +3058,8 @@
     {
       "number": 335,
       "displayName": {
-        "en": "Weapon Mastery"
+        "en": "Weapon Mastery",
+        "es": "Maestría de armas"
       },
       "damage": 22,
       "classRequirements": {
@@ -3038,7 +3070,8 @@
     {
       "number": 336,
       "displayName": {
-        "en": "Slash Strengthener"
+        "en": "Slash Strengthener",
+        "es": "Mejora de Puñalada de la Muerte"
       },
       "requirements": {
         "level": 160
@@ -3057,7 +3090,8 @@
     {
       "number": 337,
       "displayName": {
-        "en": "Strike of Destruction Strengthener"
+        "en": "Strike of Destruction Strengthener",
+        "es": "Mejora de Ataque de Destrucción"
       },
       "requirements": {
         "level": 29285
@@ -3075,7 +3109,8 @@
     {
       "number": 338,
       "displayName": {
-        "en": "Maximum Mana Increase"
+        "en": "Maximum Mana Increase",
+        "es": "Maná máximo"
       },
       "damage": 9,
       "classRequirements": {
@@ -3229,7 +3264,8 @@
     {
       "number": 347,
       "displayName": {
-        "en": "Attack Rate"
+        "en": "Attack Rate",
+        "es": "Ataque PvP"
       },
       "damage": 14,
       "classRequirements": {
@@ -3245,7 +3281,8 @@
     {
       "number": 348,
       "displayName": {
-        "en": "Two-handed Sword Strengthener"
+        "en": "Two-handed Sword Strengthener",
+        "es": "Mejora de espada a dos manos"
       },
       "damage": 4,
       "classRequirements": {
@@ -3258,7 +3295,8 @@
     {
       "number": 349,
       "displayName": {
-        "en": "One-handed Sword Strengthener"
+        "en": "One-handed Sword Strengthener",
+        "es": "Mejora de espada a una mano"
       },
       "damage": 22,
       "classRequirements": {
@@ -3271,7 +3309,8 @@
     {
       "number": 350,
       "displayName": {
-        "en": "Mace Strengthener"
+        "en": "Mace Strengthener",
+        "es": "Mejora de maza"
       },
       "damage": 3,
       "classRequirements": {
@@ -3283,7 +3322,8 @@
     {
       "number": 351,
       "displayName": {
-        "en": "Spear Strengthener"
+        "en": "Spear Strengthener",
+        "es": "Mejora de lanza"
       },
       "damage": 3,
       "classRequirements": {
@@ -3295,7 +3335,8 @@
     {
       "number": 352,
       "displayName": {
-        "en": "Two-handed Sword Mastery"
+        "en": "Two-handed Sword Mastery",
+        "es": "Maestría de espada a dos manos"
       },
       "damage": 5,
       "classRequirements": {
@@ -3308,7 +3349,8 @@
     {
       "number": 353,
       "displayName": {
-        "en": "One-handed Sword Mastery"
+        "en": "One-handed Sword Mastery",
+        "es": "Maestría de espada a una mano"
       },
       "damage": 23,
       "classRequirements": {
@@ -3321,7 +3363,8 @@
     {
       "number": 354,
       "displayName": {
-        "en": "Mace Mastery"
+        "en": "Mace Mastery",
+        "es": "Maestría de maza"
       },
       "damage": 1,
       "classRequirements": {
@@ -3333,7 +3376,8 @@
     {
       "number": 355,
       "displayName": {
-        "en": "Spear Mastery"
+        "en": "Spear Mastery",
+        "es": "Maestría de lanza"
       },
       "damage": 1,
       "classRequirements": {
@@ -3345,7 +3389,8 @@
     {
       "number": 356,
       "displayName": {
-        "en": "Swell Life Strengthener"
+        "en": "Swell Life Strengthener",
+        "es": "Mejora de Aumentar Vida"
       },
       "requirements": {
         "level": 120
@@ -3363,7 +3408,8 @@
     {
       "number": 357,
       "displayName": {
-        "en": "Mana Reduction"
+        "en": "Mana Reduction",
+        "es": "Menor coste de maná"
       },
       "damage": 18,
       "classRequirements": {
@@ -3379,7 +3425,8 @@
     {
       "number": 358,
       "displayName": {
-        "en": "Monster Attack SD Increment"
+        "en": "Monster Attack SD Increment",
+        "es": "SD al matar monstruos"
       },
       "damage": 11,
       "classRequirements": {
@@ -3395,7 +3442,8 @@
     {
       "number": 359,
       "displayName": {
-        "en": "Monster Attack Life Increment"
+        "en": "Monster Attack Life Increment",
+        "es": "Vida al matar monstruos"
       },
       "damage": 6,
       "classRequirements": {
@@ -3411,7 +3459,8 @@
     {
       "number": 360,
       "displayName": {
-        "en": "Swell Life Proficiency"
+        "en": "Swell Life Proficiency",
+        "es": "Maestría de Aumentar Vida"
       },
       "requirements": {
         "level": 120
@@ -3429,7 +3478,8 @@
     {
       "number": 361,
       "displayName": {
-        "en": "Minimum Attack Power Increase"
+        "en": "Minimum Attack Power Increase",
+        "es": "Ataque mínimo"
       },
       "damage": 22,
       "classRequirements": {
@@ -3443,7 +3493,8 @@
     {
       "number": 362,
       "displayName": {
-        "en": "Monster Attack Mana Increment"
+        "en": "Monster Attack Mana Increment",
+        "es": "Maná al matar monstruos"
       },
       "damage": 6,
       "classRequirements": {
@@ -3659,7 +3710,8 @@
     {
       "number": 378,
       "displayName": {
-        "en": "Flame Strengthener"
+        "en": "Flame Strengthener",
+        "es": "Mejora de Llama"
       },
       "requirements": {
         "level": 35
@@ -3678,7 +3730,8 @@
     {
       "number": 379,
       "displayName": {
-        "en": "Lightning Strengthener"
+        "en": "Lightning Strengthener",
+        "es": "Mejora de Relámpago"
       },
       "requirements": {
         "level": 13
@@ -3697,7 +3750,8 @@
     {
       "number": 380,
       "displayName": {
-        "en": "Expansion of Wizardry Strengthener"
+        "en": "Expansion of Wizardry Strengthener",
+        "es": "Mejora de Expansión de Magia"
       },
       "requirements": {
         "level": 29285
@@ -3716,7 +3770,8 @@
     {
       "number": 381,
       "displayName": {
-        "en": "Inferno Strengthener"
+        "en": "Inferno Strengthener",
+        "es": "Mejora de Infierno"
       },
       "requirements": {
         "level": 88
@@ -3734,7 +3789,8 @@
     {
       "number": 382,
       "displayName": {
-        "en": "Blast Strengthener"
+        "en": "Blast Strengthener",
+        "es": "Mejora de Caída de Cometa"
       },
       "requirements": {
         "level": 80
@@ -3753,7 +3809,8 @@
     {
       "number": 383,
       "displayName": {
-        "en": "Expansion of Wizardry Mastery"
+        "en": "Expansion of Wizardry Mastery",
+        "es": "Maestría de Expansión de Magia"
       },
       "requirements": {
         "level": 220
@@ -3773,7 +3830,8 @@
     {
       "number": 384,
       "displayName": {
-        "en": "Poison Strengthener"
+        "en": "Poison Strengthener",
+        "es": "Mejora de Veneno"
       },
       "requirements": {
         "level": 30
@@ -3792,7 +3850,8 @@
     {
       "number": 385,
       "displayName": {
-        "en": "Evil Spirit Strengthener"
+        "en": "Evil Spirit Strengthener",
+        "es": "Mejora de Espíritu Maligno"
       },
       "requirements": {
         "level": 50
@@ -3810,7 +3869,8 @@
     {
       "number": 386,
       "displayName": {
-        "en": "Magic Mastery"
+        "en": "Magic Mastery",
+        "es": "Maestría mágica"
       },
       "requirements": {
         "level": 50
@@ -3824,7 +3884,8 @@
     {
       "number": 387,
       "displayName": {
-        "en": "Decay Strengthener"
+        "en": "Decay Strengthener",
+        "es": "Mejora de Decadencia"
       },
       "requirements": {
         "level": 96
@@ -3844,7 +3905,8 @@
     {
       "number": 388,
       "displayName": {
-        "en": "Hellfire Strengthener"
+        "en": "Hellfire Strengthener",
+        "es": "Mejora de Fuego infernal"
       },
       "requirements": {
         "level": 60
@@ -3862,7 +3924,8 @@
     {
       "number": 389,
       "displayName": {
-        "en": "Ice Strengthener"
+        "en": "Ice Strengthener",
+        "es": "Mejora de Hielo"
       },
       "requirements": {
         "level": 25
@@ -4005,7 +4068,8 @@
     {
       "number": 397,
       "displayName": {
-        "en": "One-handed Staff Strengthener"
+        "en": "One-handed Staff Strengthener",
+        "es": "Mejora de bastón a una mano"
       },
       "damage": 22,
       "classRequirements": {
@@ -4018,7 +4082,8 @@
     {
       "number": 398,
       "displayName": {
-        "en": "Two-handed Staff Strengthener"
+        "en": "Two-handed Staff Strengthener",
+        "es": "Mejora de bastón a dos manos"
       },
       "damage": 4,
       "classRequirements": {
@@ -4031,7 +4096,8 @@
     {
       "number": 399,
       "displayName": {
-        "en": "Shield Strengthener"
+        "en": "Shield Strengthener",
+        "es": "Mejora de escudo"
       },
       "damage": 10,
       "classRequirements": {
@@ -4042,7 +4108,8 @@
     {
       "number": 400,
       "displayName": {
-        "en": "One-handed Staff Mastery"
+        "en": "One-handed Staff Mastery",
+        "es": "Maestría de bastón a una mano"
       },
       "damage": 23,
       "classRequirements": {
@@ -4054,7 +4121,8 @@
     {
       "number": 401,
       "displayName": {
-        "en": "Two-handed Staff Mastery"
+        "en": "Two-handed Staff Mastery",
+        "es": "Maestría de bastón a dos manos"
       },
       "damage": 5,
       "classRequirements": {
@@ -4067,7 +4135,8 @@
     {
       "number": 402,
       "displayName": {
-        "en": "Shield Mastery"
+        "en": "Shield Mastery",
+        "es": "Maestría de escudo"
       },
       "damage": 17,
       "classRequirements": {
@@ -4078,7 +4147,8 @@
     {
       "number": 403,
       "displayName": {
-        "en": "Soul Barrier Strengthener"
+        "en": "Soul Barrier Strengthener",
+        "es": "Mejora de Barrera de Almas"
       },
       "requirements": {
         "level": 77
@@ -4098,7 +4168,8 @@
     {
       "number": 404,
       "displayName": {
-        "en": "Soul Barrier Proficiency"
+        "en": "Soul Barrier Proficiency",
+        "es": "Maestría de Barrera de Almas"
       },
       "requirements": {
         "level": 77
@@ -4118,7 +4189,8 @@
     {
       "number": 405,
       "displayName": {
-        "en": "Minimum Wizardry Increase"
+        "en": "Minimum Wizardry Increase",
+        "es": "Magia mínima"
       },
       "damage": 22,
       "classRequirements": {
@@ -4221,7 +4293,8 @@
     {
       "number": 413,
       "displayName": {
-        "en": "Heal Strengthener"
+        "en": "Heal Strengthener",
+        "es": "Mejora de Curar"
       },
       "requirements": {
         "level": 8
@@ -4239,7 +4312,8 @@
     {
       "number": 414,
       "displayName": {
-        "en": "Triple Shot Strengthener"
+        "en": "Triple Shot Strengthener",
+        "es": "Mejora de Disparo Triple"
       },
       "damage": 3,
       "mana": 5,
@@ -4253,7 +4327,8 @@
     {
       "number": 415,
       "displayName": {
-        "en": "Summoned Monster Strengthener (1)"
+        "en": "Summoned Monster Strengthener (1)",
+        "es": "Mejora de invocación (1)"
       },
       "requirements": {
         "level": 41
@@ -4267,7 +4342,8 @@
     {
       "number": 416,
       "displayName": {
-        "en": "Penetration Strengthener"
+        "en": "Penetration Strengthener",
+        "es": "Mejora de Penetración"
       },
       "requirements": {
         "level": 130
@@ -4286,7 +4362,8 @@
     {
       "number": 417,
       "displayName": {
-        "en": "Defense Increase Strengthener"
+        "en": "Defense Increase Strengthener",
+        "es": "Mejora de Mayor Defensa"
       },
       "requirements": {
         "level": 13
@@ -4305,7 +4382,8 @@
     {
       "number": 418,
       "displayName": {
-        "en": "Triple Shot Mastery"
+        "en": "Triple Shot Mastery",
+        "es": "Maestría de Disparo Triple"
       },
       "mana": 9,
       "distance": 6,
@@ -4318,7 +4396,8 @@
     {
       "number": 419,
       "displayName": {
-        "en": "Summoned Monster Strengthener (2)"
+        "en": "Summoned Monster Strengthener (2)",
+        "es": "Mejora de invocación (2)"
       },
       "requirements": {
         "level": 41
@@ -4332,7 +4411,8 @@
     {
       "number": 420,
       "displayName": {
-        "en": "Attack Increase Strengthener"
+        "en": "Attack Increase Strengthener",
+        "es": "Mejora de Mayor Daño"
       },
       "requirements": {
         "level": 18
@@ -4351,7 +4431,8 @@
     {
       "number": 421,
       "displayName": {
-        "en": "Weapon Mastery"
+        "en": "Weapon Mastery",
+        "es": "Maestría de armas"
       },
       "damage": 22,
       "classRequirements": {
@@ -4362,7 +4443,8 @@
     {
       "number": 422,
       "displayName": {
-        "en": "Attack Increase Mastery"
+        "en": "Attack Increase Mastery",
+        "es": "Maestría de Mayor Daño"
       },
       "requirements": {
         "level": 18
@@ -4381,7 +4463,8 @@
     {
       "number": 423,
       "displayName": {
-        "en": "Defense Increase Mastery"
+        "en": "Defense Increase Mastery",
+        "es": "Maestría de Mayor Defensa"
       },
       "requirements": {
         "level": 13
@@ -4400,7 +4483,8 @@
     {
       "number": 424,
       "displayName": {
-        "en": "Ice Arrow Strengthener"
+        "en": "Ice Arrow Strengthener",
+        "es": "Mejora de Flecha de Hielo"
       },
       "damage": 22,
       "mana": 15,
@@ -4593,7 +4677,8 @@
     {
       "number": 435,
       "displayName": {
-        "en": "Bow Strengthener"
+        "en": "Bow Strengthener",
+        "es": "Mejora de arco"
       },
       "damage": 3,
       "classRequirements": {
@@ -4604,7 +4689,8 @@
     {
       "number": 436,
       "displayName": {
-        "en": "Crossbow Strengthener"
+        "en": "Crossbow Strengthener",
+        "es": "Mejora de ballesta"
       },
       "damage": 3,
       "classRequirements": {
@@ -4615,7 +4701,8 @@
     {
       "number": 437,
       "displayName": {
-        "en": "Shield Strengthener"
+        "en": "Shield Strengthener",
+        "es": "Mejora de escudo"
       },
       "damage": 10,
       "classRequirements": {
@@ -4626,7 +4713,8 @@
     {
       "number": 438,
       "displayName": {
-        "en": "Bow Mastery"
+        "en": "Bow Mastery",
+        "es": "Maestría de arco"
       },
       "damage": 23,
       "classRequirements": {
@@ -4637,7 +4725,8 @@
     {
       "number": 439,
       "displayName": {
-        "en": "Crossbow Mastery"
+        "en": "Crossbow Mastery",
+        "es": "Maestría de ballesta"
       },
       "damage": 5,
       "classRequirements": {
@@ -4648,7 +4737,8 @@
     {
       "number": 440,
       "displayName": {
-        "en": "Shield Mastery"
+        "en": "Shield Mastery",
+        "es": "Maestría de escudo"
       },
       "damage": 15,
       "classRequirements": {
@@ -4659,7 +4749,8 @@
     {
       "number": 441,
       "displayName": {
-        "en": "Infinity Arrow Strengthener"
+        "en": "Infinity Arrow Strengthener",
+        "es": "Mejora de Flecha Infinita"
       },
       "requirements": {
         "level": 220
@@ -4679,7 +4770,8 @@
     {
       "number": 442,
       "displayName": {
-        "en": "Minimum Attack Power Increase"
+        "en": "Minimum Attack Power Increase",
+        "es": "Ataque mínimo"
       },
       "damage": 22,
       "classRequirements": {
@@ -4742,7 +4834,8 @@
     {
       "number": 448,
       "displayName": {
-        "en": "Fire Tome Strengthener"
+        "en": "Fire Tome Strengthener",
+        "es": "Mejora de tomo de fuego"
       },
       "damage": 3,
       "classRequirements": {
@@ -4755,7 +4848,8 @@
     {
       "number": 449,
       "displayName": {
-        "en": "Wind Tome Strengthener"
+        "en": "Wind Tome Strengthener",
+        "es": "Mejora de tomo de viento"
       },
       "damage": 3,
       "classRequirements": {
@@ -4768,7 +4862,8 @@
     {
       "number": 450,
       "displayName": {
-        "en": "Lightning Tome Strengthener"
+        "en": "Lightning Tome Strengthener",
+        "es": "Mejora de tomo de rayo"
       },
       "damage": 3,
       "classRequirements": {
@@ -4781,7 +4876,8 @@
     {
       "number": 451,
       "displayName": {
-        "en": "Fire Tome Mastery"
+        "en": "Fire Tome Mastery",
+        "es": "Maestría de tomo de fuego"
       },
       "damage": 7,
       "classRequirements": {
@@ -4795,7 +4891,8 @@
     {
       "number": 452,
       "displayName": {
-        "en": "Wind Tome Mastery"
+        "en": "Wind Tome Mastery",
+        "es": "Maestría de tomo de viento"
       },
       "damage": 1,
       "classRequirements": {
@@ -4806,7 +4903,8 @@
     {
       "number": 453,
       "displayName": {
-        "en": "Lightning Tome Mastery"
+        "en": "Lightning Tome Mastery",
+        "es": "Maestría de tomo de rayo"
       },
       "damage": 7,
       "classRequirements": {
@@ -4819,7 +4917,8 @@
     {
       "number": 454,
       "displayName": {
-        "en": "Sleep Strengthener"
+        "en": "Sleep Strengthener",
+        "es": "Mejora de Dormir"
       },
       "requirements": {
         "level": 40
@@ -4838,7 +4937,8 @@
     {
       "number": 455,
       "displayName": {
-        "en": "Chain Lightning Strengthener"
+        "en": "Chain Lightning Strengthener",
+        "es": "Mejora de Relámpago Encadenado"
       },
       "requirements": {
         "level": 75
@@ -4857,7 +4957,8 @@
     {
       "number": 456,
       "displayName": {
-        "en": "Lightning Shock Strengthener"
+        "en": "Lightning Shock Strengthener",
+        "es": "Mejora de Descarga de Relámpagos"
       },
       "requirements": {
         "level": 93
@@ -4877,7 +4978,8 @@
     {
       "number": 457,
       "displayName": {
-        "en": "Magic Mastery"
+        "en": "Magic Mastery",
+        "es": "Maestría mágica"
       },
       "damage": 22,
       "classRequirements": {
@@ -4889,7 +4991,8 @@
     {
       "number": 458,
       "displayName": {
-        "en": "Drain Life Strengthener"
+        "en": "Drain Life Strengthener",
+        "es": "Mejora de Drenar Vida"
       },
       "requirements": {
         "level": 35
@@ -5009,7 +5112,8 @@
     {
       "number": 465,
       "displayName": {
-        "en": "Stick Strengthener"
+        "en": "Stick Strengthener",
+        "es": "Mejora de vara"
       },
       "damage": 22,
       "classRequirements": {
@@ -5021,7 +5125,8 @@
     {
       "number": 466,
       "displayName": {
-        "en": "Other World Tome Strengthener"
+        "en": "Other World Tome Strengthener",
+        "es": "Mejora de tomo del otro mundo"
       },
       "damage": 3,
       "classRequirements": {
@@ -5033,7 +5138,8 @@
     {
       "number": 467,
       "displayName": {
-        "en": "Stick Mastery"
+        "en": "Stick Mastery",
+        "es": "Maestría de vara"
       },
       "damage": 5,
       "classRequirements": {
@@ -5045,7 +5151,8 @@
     {
       "number": 468,
       "displayName": {
-        "en": "Other World Tome Mastery"
+        "en": "Other World Tome Mastery",
+        "es": "Maestría de tomo del otro mundo"
       },
       "damage": 23,
       "classRequirements": {
@@ -5056,7 +5163,8 @@
     {
       "number": 469,
       "displayName": {
-        "en": "Berserker Strengthener"
+        "en": "Berserker Strengthener",
+        "es": "Mejora de Energúmeno"
       },
       "requirements": {
         "level": 83
@@ -5077,7 +5185,8 @@
     {
       "number": 470,
       "displayName": {
-        "en": "Berserker Proficiency"
+        "en": "Berserker Proficiency",
+        "es": "Maestría de Energúmeno"
       },
       "requirements": {
         "level": 83
@@ -5098,7 +5207,8 @@
     {
       "number": 471,
       "displayName": {
-        "en": "Minimum Wizardry/Curse Increase"
+        "en": "Minimum Wizardry/Curse Increase",
+        "es": "Magia y maldición mínimas"
       },
       "damage": 22,
       "classRequirements": {
@@ -5181,7 +5291,8 @@
     {
       "number": 479,
       "displayName": {
-        "en": "Cyclone Strengthener"
+        "en": "Cyclone Strengthener",
+        "es": "Mejora de Ciclón"
       },
       "damage": 3,
       "mana": 9,
@@ -5195,7 +5306,8 @@
     {
       "number": 480,
       "displayName": {
-        "en": "Lightning Strengthener"
+        "en": "Lightning Strengthener",
+        "es": "Mejora de Relámpago"
       },
       "requirements": {
         "level": 13
@@ -5214,7 +5326,8 @@
     {
       "number": 481,
       "displayName": {
-        "en": "Twisting Slash Strengthener"
+        "en": "Twisting Slash Strengthener",
+        "es": "Mejora de Azote Tornado"
       },
       "damage": 3,
       "mana": 10,
@@ -5229,7 +5342,8 @@
     {
       "number": 482,
       "displayName": {
-        "en": "Power Slash Strengthener"
+        "en": "Power Slash Strengthener",
+        "es": "Mejora de Azote de Poder"
       },
       "requirements": {
         "energy": 100
@@ -5246,7 +5360,8 @@
     {
       "number": 483,
       "displayName": {
-        "en": "Flame Strengthener"
+        "en": "Flame Strengthener",
+        "es": "Mejora de Llama"
       },
       "requirements": {
         "level": 35
@@ -5265,7 +5380,8 @@
     {
       "number": 484,
       "displayName": {
-        "en": "Blast Strengthener"
+        "en": "Blast Strengthener",
+        "es": "Mejora de Caída de Cometa"
       },
       "requirements": {
         "level": 80
@@ -5284,7 +5400,8 @@
     {
       "number": 485,
       "displayName": {
-        "en": "Weapon Mastery"
+        "en": "Weapon Mastery",
+        "es": "Maestría de armas"
       },
       "damage": 22,
       "classRequirements": {
@@ -5295,7 +5412,8 @@
     {
       "number": 486,
       "displayName": {
-        "en": "Inferno Strengthener"
+        "en": "Inferno Strengthener",
+        "es": "Mejora de Infierno"
       },
       "requirements": {
         "level": 88
@@ -5313,7 +5431,8 @@
     {
       "number": 487,
       "displayName": {
-        "en": "Evil Spirit Strengthener"
+        "en": "Evil Spirit Strengthener",
+        "es": "Mejora de Espíritu Maligno"
       },
       "requirements": {
         "level": 50
@@ -5331,7 +5450,8 @@
     {
       "number": 488,
       "displayName": {
-        "en": "Magic Mastery"
+        "en": "Magic Mastery",
+        "es": "Maestría mágica"
       },
       "damage": 22,
       "classRequirements": {
@@ -5342,7 +5462,8 @@
     {
       "number": 489,
       "displayName": {
-        "en": "Ice Strengthener"
+        "en": "Ice Strengthener",
+        "es": "Mejora de Hielo"
       },
       "requirements": {
         "level": 25
@@ -5361,7 +5482,8 @@
     {
       "number": 490,
       "displayName": {
-        "en": "Blood Attack Strengthener"
+        "en": "Blood Attack Strengthener",
+        "es": "Mejora de Azote de Fuego"
       },
       "damage": 22,
       "mana": 15,
@@ -5559,7 +5681,8 @@
     {
       "number": 508,
       "displayName": {
-        "en": "Fire Burst Strengthener"
+        "en": "Fire Burst Strengthener",
+        "es": "Mejora de Explosión de Fuego"
       },
       "requirements": {
         "level": 74
@@ -5577,7 +5700,8 @@
     {
       "number": 509,
       "displayName": {
-        "en": "Force Wave Strengthener"
+        "en": "Force Wave Strengthener",
+        "es": "Mejora de Onda de Fuerza"
       },
       "damage": 4,
       "mana": 15,
@@ -5591,7 +5715,8 @@
     {
       "number": 510,
       "displayName": {
-        "en": "Dark Horse Strengthener (1)"
+        "en": "Dark Horse Strengthener (1)",
+        "es": "Mejora de Dark Horse"
       },
       "damage": 17,
       "classRequirements": {
@@ -5602,7 +5727,8 @@
     {
       "number": 511,
       "displayName": {
-        "en": "Critical DMG Increase PowUp"
+        "en": "Critical DMG Increase PowUp",
+        "es": "Mejora de Daño Crítico (1)"
       },
       "requirements": {
         "level": 82,
@@ -5622,7 +5748,8 @@
     {
       "number": 512,
       "displayName": {
-        "en": "Earthshake Strengthener"
+        "en": "Earthshake Strengthener",
+        "es": "Mejora de Sismo"
       },
       "damage": 22,
       "abilityGauge": 75,
@@ -5638,7 +5765,8 @@
     {
       "number": 513,
       "displayName": {
-        "en": "Weapon Mastery"
+        "en": "Weapon Mastery",
+        "es": "Maestría de armas"
       },
       "damage": 22,
       "classRequirements": {
@@ -5649,7 +5777,8 @@
     {
       "number": 514,
       "displayName": {
-        "en": "Fire Burst Mastery"
+        "en": "Fire Burst Mastery",
+        "es": "Maestría de Explosión de Fuego"
       },
       "requirements": {
         "level": 74
@@ -5667,7 +5796,8 @@
     {
       "number": 515,
       "displayName": {
-        "en": "Critical DMG Increase PowUp (2)"
+        "en": "Critical DMG Increase PowUp (2)",
+        "es": "Mejora de Daño Crítico (2)"
       },
       "requirements": {
         "level": 82,
@@ -5687,7 +5817,8 @@
     {
       "number": 516,
       "displayName": {
-        "en": "Earthshake Mastery"
+        "en": "Earthshake Mastery",
+        "es": "Maestría de Sismo"
       },
       "damage": 1,
       "abilityGauge": 75,
@@ -5703,7 +5834,8 @@
     {
       "number": 517,
       "displayName": {
-        "en": "Critical DMG Increase PowUp (3)"
+        "en": "Critical DMG Increase PowUp (3)",
+        "es": "Mejora de Daño Crítico (3)"
       },
       "requirements": {
         "level": 82,
@@ -5723,7 +5855,8 @@
     {
       "number": 518,
       "displayName": {
-        "en": "Fire Scream Strengthener"
+        "en": "Fire Scream Strengthener",
+        "es": "Mejora de Alarido de Fuego"
       },
       "requirements": {
         "level": 102,
@@ -5855,7 +5988,8 @@
     {
       "number": 526,
       "displayName": {
-        "en": "Dark Spirit Strengthener"
+        "en": "Dark Spirit Strengthener",
+        "es": "Mejora de Dark Spirit (1)"
       },
       "damage": 3,
       "classRequirements": {
@@ -5866,7 +6000,8 @@
     {
       "number": 527,
       "displayName": {
-        "en": "Scepter Strengthener"
+        "en": "Scepter Strengthener",
+        "es": "Mejora de cetro"
       },
       "damage": 22,
       "classRequirements": {
@@ -5878,7 +6013,8 @@
     {
       "number": 528,
       "displayName": {
-        "en": "Shield Strengthener"
+        "en": "Shield Strengthener",
+        "es": "Mejora de escudo"
       },
       "damage": 10,
       "classRequirements": {
@@ -5889,7 +6025,8 @@
     {
       "number": 529,
       "displayName": {
-        "en": "Use Scepter : Pet Strengthener"
+        "en": "Use Scepter : Pet Strengthener",
+        "es": "Mejora de mascota con cetro"
       },
       "damage": 3,
       "classRequirements": {
@@ -5900,7 +6037,8 @@
     {
       "number": 530,
       "displayName": {
-        "en": "Dark Spirit Strengthener (2)"
+        "en": "Dark Spirit Strengthener (2)",
+        "es": "Mejora de Dark Spirit (2)"
       },
       "damage": 7,
       "classRequirements": {
@@ -5911,7 +6049,8 @@
     {
       "number": 531,
       "displayName": {
-        "en": "Scepter Mastery"
+        "en": "Scepter Mastery",
+        "es": "Maestría de cetro"
       },
       "damage": 5,
       "classRequirements": {
@@ -5922,7 +6061,8 @@
     {
       "number": 532,
       "displayName": {
-        "en": "Shield Mastery"
+        "en": "Shield Mastery",
+        "es": "Maestría de escudo"
       },
       "damage": 17,
       "classRequirements": {
@@ -5933,7 +6073,8 @@
     {
       "number": 533,
       "displayName": {
-        "en": "Command Attack Increase"
+        "en": "Command Attack Increase",
+        "es": "Defensa por mando"
       },
       "damage": 20,
       "classRequirements": {
@@ -5944,7 +6085,8 @@
     {
       "number": 534,
       "displayName": {
-        "en": "Dark Spirit Strengthener (3)"
+        "en": "Dark Spirit Strengthener (3)",
+        "es": "Mejora de Dark Spirit (3)"
       },
       "damage": 1,
       "classRequirements": {
@@ -5955,7 +6097,8 @@
     {
       "number": 535,
       "displayName": {
-        "en": "Pet Durability Strengthener"
+        "en": "Pet Durability Strengthener",
+        "es": "Resistencia de la mascota"
       },
       "damage": 17,
       "classRequirements": {
@@ -5999,7 +6142,8 @@
     {
       "number": 540,
       "displayName": {
-        "en": "Spin Step Strengthener"
+        "en": "Spin Step Strengthener",
+        "es": "Mejora de Paso Giratorio"
       },
       "requirements": {
         "level": 83
@@ -6015,7 +6159,8 @@
     {
       "number": 541,
       "displayName": {
-        "en": "Harsh Strike Strengthener"
+        "en": "Harsh Strike Strengthener",
+        "es": "Mejora de Golpe Feroz"
       },
       "requirements": {
         "level": 74
@@ -6030,7 +6175,8 @@
     {
       "number": 542,
       "displayName": {
-        "en": "Weapon Mastery"
+        "en": "Weapon Mastery",
+        "es": "Maestría de armas"
       },
       "damage": 22,
       "useType": "masterTree"
@@ -6038,7 +6184,8 @@
     {
       "number": 543,
       "displayName": {
-        "en": "Spin Step Mastery"
+        "en": "Spin Step Mastery",
+        "es": "Maestría de Paso Giratorio"
       },
       "requirements": {
         "level": 83
@@ -6054,7 +6201,8 @@
     {
       "number": 544,
       "displayName": {
-        "en": "Harsh Strike Mastery"
+        "en": "Harsh Strike Mastery",
+        "es": "Maestría de Golpe Feroz"
       },
       "requirements": {
         "level": 74
@@ -6069,7 +6217,8 @@
     {
       "number": 545,
       "displayName": {
-        "en": "Obsidian Strengthener"
+        "en": "Obsidian Strengthener",
+        "es": "Mejora de Obsidiana"
       },
       "requirements": {
         "level": 74
@@ -6087,7 +6236,8 @@
     {
       "number": 546,
       "displayName": {
-        "en": "Magic Pin Strengthener"
+        "en": "Magic Pin Strengthener",
+        "es": "Mejora de Púa Mágica"
       },
       "requirements": {
         "level": 30
@@ -6103,7 +6253,8 @@
     {
       "number": 547,
       "displayName": {
-        "en": "Breche Strengthener"
+        "en": "Breche Strengthener",
+        "es": "Mejora de Brecha"
       },
       "requirements": {
         "level": 300
@@ -6121,7 +6272,8 @@
     {
       "number": 548,
       "displayName": {
-        "en": "Spear Strengthener"
+        "en": "Spear Strengthener",
+        "es": "Mejora de lanza"
       },
       "damage": 3,
       "useType": "masterTree"
@@ -6129,7 +6281,8 @@
     {
       "number": 549,
       "displayName": {
-        "en": "Shield Strengthener"
+        "en": "Shield Strengthener",
+        "es": "Mejora de escudo"
       },
       "damage": 10,
       "useType": "masterTree"
@@ -6137,7 +6290,8 @@
     {
       "number": 550,
       "displayName": {
-        "en": "Spear Mastery"
+        "en": "Spear Mastery",
+        "es": "Maestría de lanza"
       },
       "damage": 1,
       "useType": "masterTree"
@@ -6145,7 +6299,8 @@
     {
       "number": 551,
       "displayName": {
-        "en": "Killing Blow Strengthener"
+        "en": "Killing Blow Strengthener",
+        "es": "Mejora de Golpe Asesino"
       },
       "damage": 22,
       "mana": 10,
@@ -6160,7 +6315,8 @@
     {
       "number": 552,
       "displayName": {
-        "en": "Beast Uppercut Strengthener"
+        "en": "Beast Uppercut Strengthener",
+        "es": "Mejora de Gancho de la Bestia"
       },
       "damage": 22,
       "mana": 10,
@@ -6175,7 +6331,8 @@
     {
       "number": 553,
       "displayName": {
-        "en": "Shield Mastery"
+        "en": "Shield Mastery",
+        "es": "Maestría de escudo"
       },
       "damage": 17,
       "useType": "masterTree"
@@ -6183,7 +6340,8 @@
     {
       "number": 554,
       "displayName": {
-        "en": "Killing Blow Mastery"
+        "en": "Killing Blow Mastery",
+        "es": "Maestría de Golpe Asesino"
       },
       "damage": 1,
       "mana": 10,
@@ -6198,7 +6356,8 @@
     {
       "number": 555,
       "displayName": {
-        "en": "Beast Uppercut Mastery"
+        "en": "Beast Uppercut Mastery",
+        "es": "Maestría de Gancho de la Bestia"
       },
       "damage": 1,
       "mana": 10,
@@ -6213,7 +6372,8 @@
     {
       "number": 556,
       "displayName": {
-        "en": "Wrath Strengthener"
+        "en": "Wrath Strengthener",
+        "es": "Mejora de Ira"
       },
       "requirements": {
         "level": 66
@@ -6230,7 +6390,8 @@
     {
       "number": 557,
       "displayName": {
-        "en": "Weapon Mastery"
+        "en": "Weapon Mastery",
+        "es": "Maestría de armas"
       },
       "damage": 22,
       "classRequirements": {
@@ -6241,7 +6402,8 @@
     {
       "number": 558,
       "displayName": {
-        "en": "Chain Drive Strengthener"
+        "en": "Chain Drive Strengthener",
+        "es": "Mejora de Impulso en Cadena"
       },
       "requirements": {
         "level": 150
@@ -6261,7 +6423,8 @@
     {
       "number": 559,
       "displayName": {
-        "en": "Dark Side Strengthener"
+        "en": "Dark Side Strengthener",
+        "es": "Mejora de Lado Oscuro"
       },
       "requirements": {
         "level": 180
@@ -6279,7 +6442,8 @@
     {
       "number": 560,
       "displayName": {
-        "en": "Dragon Roar Strengthener"
+        "en": "Dragon Roar Strengthener",
+        "es": "Mejora de Rugido del Dragón"
       },
       "requirements": {
         "level": 150
@@ -6299,7 +6463,8 @@
     {
       "number": 561,
       "displayName": {
-        "en": "Runic Spear Strengthener"
+        "en": "Runic Spear Strengthener",
+        "es": "Mejora de Lanza Rúnica"
       },
       "requirements": {
         "level": 140
@@ -6318,7 +6483,8 @@
     {
       "number": 562,
       "displayName": {
-        "en": "Magic Arrow Strengthener"
+        "en": "Magic Arrow Strengthener",
+        "es": "Mejora de Flecha Mágica"
       },
       "requirements": {
         "level": 50
@@ -6335,7 +6501,8 @@
     {
       "number": 563,
       "displayName": {
-        "en": "Magic Arrow Mastery"
+        "en": "Magic Arrow Mastery",
+        "es": "Maestría de Flecha Mágica"
       },
       "requirements": {
         "level": 50
@@ -6352,7 +6519,8 @@
     {
       "number": 564,
       "displayName": {
-        "en": "Burst Strengthener"
+        "en": "Burst Strengthener",
+        "es": "Mejora de Ráfaga"
       },
       "requirements": {
         "level": 200
@@ -6368,7 +6536,8 @@
     {
       "number": 565,
       "displayName": {
-        "en": "Haste Strengthener"
+        "en": "Haste Strengthener",
+        "es": "Mejora de Celeridad"
       },
       "requirements": {
         "level": 400
@@ -6384,7 +6553,8 @@
     {
       "number": 566,
       "displayName": {
-        "en": "Magic Mastery"
+        "en": "Magic Mastery",
+        "es": "Maestría mágica"
       },
       "damage": 22,
       "useType": "masterTree"
@@ -6392,7 +6562,8 @@
     {
       "number": 567,
       "displayName": {
-        "en": "Burst Mastery"
+        "en": "Burst Mastery",
+        "es": "Maestría de Ráfaga"
       },
       "requirements": {
         "level": 200
@@ -6409,7 +6580,8 @@
     {
       "number": 568,
       "displayName": {
-        "en": "Equipped Weapon Strengthener"
+        "en": "Equipped Weapon Strengthener",
+        "es": "Mejora de arma equipada"
       },
       "damage": 22,
       "classRequirements": {
@@ -6420,7 +6592,8 @@
     {
       "number": 569,
       "displayName": {
-        "en": "Def SuccessRate Increase PowUp"
+        "en": "Def SuccessRate Increase PowUp",
+        "es": "Mejora de Incremento de Bloqueo"
       },
       "requirements": {
         "level": 50
@@ -6441,7 +6614,8 @@
     {
       "number": 570,
       "displayName": {
-        "en": "Haste Mastery"
+        "en": "Haste Mastery",
+        "es": "Maestría de Celeridad"
       },
       "requirements": {
         "level": 400
@@ -6458,7 +6632,8 @@
     {
       "number": 571,
       "displayName": {
-        "en": "Equipped Weapon Mastery"
+        "en": "Equipped Weapon Mastery",
+        "es": "Maestría de arma equipada"
       },
       "damage": 1,
       "classRequirements": {
@@ -6469,7 +6644,8 @@
     {
       "number": 572,
       "displayName": {
-        "en": "DefSuccessRate Increase Mastery"
+        "en": "DefSuccessRate Increase Mastery",
+        "es": "Maestría de Incremento de Bloqueo"
       },
       "requirements": {
         "level": 50
@@ -6490,7 +6666,8 @@
     {
       "number": 573,
       "displayName": {
-        "en": "Stamina Increase Strengthener"
+        "en": "Stamina Increase Strengthener",
+        "es": "Mejora de Incremento de Vida"
       },
       "requirements": {
         "level": 80
@@ -6511,7 +6688,8 @@
     {
       "number": 574,
       "displayName": {
-        "en": "Charge Slash Strengthener"
+        "en": "Charge Slash Strengthener",
+        "es": "Mejora de Tajo Cargado"
       },
       "requirements": {
         "level": 25
@@ -6524,7 +6702,8 @@
     {
       "number": 575,
       "displayName": {
-        "en": "Charge Slash Mastery"
+        "en": "Charge Slash Mastery",
+        "es": "Maestría de Tajo Cargado"
       },
       "requirements": {
         "level": 25
@@ -6537,7 +6716,8 @@
     {
       "number": 576,
       "displayName": {
-        "en": "Wind Glaive Strengthener"
+        "en": "Wind Glaive Strengthener",
+        "es": "Mejora de Guja de Viento"
       },
       "requirements": {
         "level": 45
@@ -6551,7 +6731,8 @@
     {
       "number": 577,
       "displayName": {
-        "en": "Wind Glaive Mastery"
+        "en": "Wind Glaive Mastery",
+        "es": "Maestría de Guja de Viento"
       },
       "requirements": {
         "level": 45
@@ -6763,7 +6944,8 @@
     {
       "number": 593,
       "displayName": {
-        "en": "Illusion Blade Strengthener"
+        "en": "Illusion Blade Strengthener",
+        "es": "Mejora de Hoja Ilusoria"
       },
       "requirements": {
         "level": 25
@@ -6777,7 +6959,8 @@
     {
       "number": 594,
       "displayName": {
-        "en": "Illusion Blade Mastery"
+        "en": "Illusion Blade Mastery",
+        "es": "Maestría de Hoja Ilusoria"
       },
       "requirements": {
         "level": 25
@@ -6791,7 +6974,8 @@
     {
       "number": 595,
       "displayName": {
-        "en": "Illusion Avatar Strengthener"
+        "en": "Illusion Avatar Strengthener",
+        "es": "Mejora de Avatar Ilusorio"
       },
       "requirements": {
         "level": 100
@@ -6804,7 +6988,8 @@
     {
       "number": 596,
       "displayName": {
-        "en": "Blade Strengthener"
+        "en": "Blade Strengthener",
+        "es": "Mejora de hoja"
       },
       "damage": 3,
       "useType": "masterTree"
@@ -6812,7 +6997,8 @@
     {
       "number": 597,
       "displayName": {
-        "en": "Blade Mastery"
+        "en": "Blade Mastery",
+        "es": "Maestría de hoja"
       },
       "damage": 1,
       "useType": "masterTree"

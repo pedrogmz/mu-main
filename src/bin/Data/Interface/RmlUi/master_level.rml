@@ -19,6 +19,15 @@
 	     in tree order, so later nodes paint over the arrows of earlier ones; then the close button
 	     and the header text. The black the original's padded background leaves below the tree is
 	     master_level_band.rml, under the bottom HUD. -->
+	<!-- `plan` and its events are for a theme with its own document and the MasterTreePlan capability. -->
+	<!-- rml-contract-optional-callback: master_plan_column: this tree shows every column -->
+	<!-- rml-contract-optional-callback: master_plan_node: the hint of a node describes it -->
+	<!-- rml-contract-optional-callback: master_plan_add: master_node_press raises a node -->
+	<!-- rml-contract-optional-callback: master_plan_opening: master_node_press raises a node -->
+	<!-- rml-contract-optional-callback: master_plan_maximum: master_node_press raises a node -->
+	<!-- rml-contract-optional-callback: master_plan_remove: a point is spent at once -->
+	<!-- rml-contract-optional-callback: master_plan_discard: a point is spent at once -->
+	<!-- rml-contract-optional-callback: master_plan_apply: a point is spent at once -->
 	<div class="hud-board">
 		<div id="panel">
 			<div id="back_left"></div>

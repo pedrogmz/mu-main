@@ -1,6 +1,9 @@
 #pragma once
 
 #include <array>
+#include <map>
+#include <string>
+#include <vector>
 
 // A class's master skill tree, by the bit its nodes and tooltips name it with.
 enum MASTER_SKILL_TREE_CLASS : WORD
@@ -45,7 +48,12 @@ struct MasterTreeNode
     std::array<int, MasterTreeRequiredSkillCount> requiredSkills{};
     // The value the tooltip shows before the skill is learned; -1 for a tooltip without a value.
     float defaultValue = 0.0f;
+    // The value table of the skill (MasterValueTables), the values the server gives its levels; empty for none.
+    std::string values;
 
     bool operator==(const MasterTreeNode& other) const = default;
 };
+
+// The value of a master skill at each level, from level 1, by the name the nodes use.
+using MasterValueTables = std::map<std::string, std::vector<float>>;
 } // namespace Data::Skills
