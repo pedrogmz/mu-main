@@ -1032,6 +1032,7 @@ int CSItemOption::RenderSetOptionListInItem(const ITEM* ip, int TextNum, bool bI
     mu_swprintf(TextList[TNum], L"\n"); TNum++;
     mu_swprintf(TextList[TNum], L"%ls %ls", I18N::Game::Set, I18N::Game::ItemOptionInfo);
     TextListColor[TNum] = TEXT_COLOR_YELLOW;
+    TextListPart[TNum] = ItemTooltipPart::SetTitle;
     TNum++;
 
     mu_swprintf(TextList[TNum], L"\n"); TNum++;
@@ -1070,12 +1071,14 @@ std::uint8_t  CSItemOption::RenderSetOptionList(const SET_SEARCH_RESULT_OPT& set
             if (!bIsEquippedItem || !option.IsActive)
             {
                 TextListColor[textIndex] = TEXT_COLOR_GRAY;
+                TextListPart[textIndex] = ItemTooltipPart::InactiveSetOption;
             }
             else
             {
                 TextListColor[textIndex] = option.IsFullOption ? TEXT_COLOR_YELLOW
                                             : option.IsExtOption ? TEXT_COLOR_GREEN
                                             : TEXT_COLOR_BLUE;
+                TextListPart[textIndex] = ItemTooltipPart::SetOption;
             }
 
             TextBold[textIndex] = false;

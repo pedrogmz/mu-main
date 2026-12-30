@@ -5,6 +5,8 @@
 #include <string>
 #include <vector>
 
+#include "Engine/Object/ItemTooltipParts.h"
+
 enum _COLUMN_TYPE
 {
     _COLUMN_TYPE_LEVEL = 0,
@@ -99,10 +101,12 @@ constexpr int MaxTextListRows = 50 + MaxItemDescriptionRows + MaxItemAddedLineRo
 extern wchar_t TextList[MaxTextListRows][100];
 extern int TextListColor[MaxTextListRows];
 extern int TextBold[MaxTextListRows];
+// What each row of an item's tooltip says (Other for the other tooltips' rows).
+extern ItemTooltipPart TextListPart[MaxTextListRows];
 extern SIZE Size[MaxTextListRows];
-// Starts a list of tooltip rows: every one of the MaxTextListRows rows empty, white and not bold. The rows are shared
-// by all tooltips, and a row that sets only its text (the Horn of Fenrir's colour lines) or its text and colour would
-// otherwise keep the bold or colour of the tooltip drawn before.
+// Starts a list of tooltip rows: every one of the MaxTextListRows rows empty, white, not bold and of no part. The rows
+// are shared by all tooltips, and a row that sets only its text (the Horn of Fenrir's colour lines) or its text and
+// colour would otherwise keep the bold or colour of the tooltip drawn before.
 void ClearTooltipRows();
 
 namespace Data::Items
@@ -267,6 +271,9 @@ struct ItemTooltipLine
     std::wstring text;
     int color = 0;
     bool bold = false;
+    ItemTooltipPart part = ItemTooltipPart::Other;
+
+    bool operator==(const ItemTooltipLine&) const = default;
 };
 // The name row of an item's tooltip (always bold): its text in the item names' language, its TEXT_COLOR_*, and the name
 // line of the item data that gives them (its index in nameLines; none for the standard name and color).

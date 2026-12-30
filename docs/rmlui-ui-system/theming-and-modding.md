@@ -532,6 +532,12 @@ by `var(--text-scale, 1)`, so the text size setting (`[UI] TextScalePercent`) re
   the items into `#igs_items` (over the `.igs-package-item` boxes), `#igs_detail_item` and
   `#igs_storage_items` (over the `.igs-storage-item` boxes). `kryon` sets it; the other themes keep
   `in_game_shop.rml`'s pages.
+- **`ItemTooltip`** shows an item's information in `item_tooltip.rml`, in sections (its own values, options,
+  sockets, rarities, ancient set), beside the window the item is in, instead of as one centred list in the
+  shared `tooltip.rml`. The rows are `UI/Tooltip/ItemTooltipRows.h`'s; the theme's own `item_tooltip.rcss`
+  draws them by their `row-`, `tone-` and `role-` classes. An item too tall for the screen gets the `.dense`
+  look, and then its set's inactive options in one running text. The Dark Lord's pets and the repair tooltip
+  stay in the shared one. `kryon` sets it; it is the only theme with that stylesheet.
 - **RmlUi renders last in the frame**, so native content that must sit *in* a window's stacking
   goes into a `UI::RmlBridge::RenderTarget` the document shows: live 3D and a window's remaining
   native 2D alike, so every document is in the one RmlUi context.
