@@ -2309,8 +2309,8 @@
       "classRequirements": {
         "illusionKnight": 1
       },
-      "castSound": "SOUND_ILLUSIONKNIGHT_CHARGE_SLASH",
-      "castVisual": "ikChargeSlash"
+      "castVisual": "ikChargeSlash",
+      "hitVisual": "ikChargeSlashHit"
     },
     {
       "number": 289,
@@ -2329,8 +2329,8 @@
         "illusionKnight": 1
       },
       "castType": "area",
-      "castSound": "SOUND_ILLUSIONKNIGHT_WIND_GLAIVE",
-      "castVisual": "ikWindGlaive"
+      "castVisual": "ikWindGlaive",
+      "hitVisual": "ikWindGlaiveHit"
     },
     {
       "number": 290,
@@ -2351,7 +2351,8 @@
       },
       "castType": "area",
       "castSound": "SOUND_ILLUSIONKNIGHT_BLADE_STORM",
-      "castVisual": "ikBladeStorm"
+      "castVisual": "ikBladeStorm",
+      "hitVisual": "ikBladeStormHit"
     },
     {
       "number": 291,
