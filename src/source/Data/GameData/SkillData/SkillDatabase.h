@@ -50,6 +50,12 @@ public:
         return skill >= 0 && skill < Count() ? static_cast<SkillCastType>(m_castTypes[skill]) : SkillCastType::Direct;
     }
 
+    // Whether the area skill is sent with the tile it was aimed at instead of the caster's.
+    bool AimsAtTile(int skill) const
+    {
+        return skill >= 0 && skill < Count() && m_aimsAtTile[skill] != 0;
+    }
+
     // The sound a cast of the skill plays (Skills.json's castSound); none past the table or for a skill without one.
     std::optional<ESound> CastSound(int skill) const
     {
@@ -109,6 +115,8 @@ private:
     std::vector<SKILL_ATTRIBUTE> m_rows;
     // By skill number: the server's SkillType (SkillCastType); 0 for a number without a skill.
     std::vector<BYTE> m_castTypes;
+    // By skill number: 1 for an area skill that is sent with the tile it was aimed at.
+    std::vector<BYTE> m_aimsAtTile;
     // By skill number: the castSound's SOUND_ name, as the file has it, and its id; empty and none for no sound.
     std::vector<std::string> m_castSoundNames;
     std::vector<std::optional<ESound>> m_castSounds;

@@ -2226,6 +2226,7 @@
       "mana": 120,
       "abilityGauge": 35,
       "distance": 8,
+      "delay": 4000,
       "classRequirements": {
         "runeWizard": 1
       },
@@ -2253,6 +2254,7 @@
         "runeWizard": 3
       },
       "castType": "area",
+      "aimsAtTile": true,
       "castSound": "SOUND_RUNEWIZARD_LIGHTNING_STORM_CAST",
       "castVisual": "rwLightningStorm",
       "hitVisual": "rwLightningStormHit"
@@ -2444,6 +2446,7 @@
         "runeWizard": 2
       },
       "castType": "area",
+      "aimsAtTile": true,
       "castSound": "SOUND_RUNEWIZARD_RUNIC_SPHERE",
       "castVisual": "rwRunicSpear",
       "hitVisual": "rwRunicSpearHit"
@@ -6307,6 +6310,7 @@
       "distance": 7,
       "useType": "masterTreeCast",
       "castType": "area",
+      "aimsAtTile": true,
       "castSound": "SOUND_RUNEWIZARD_RUNIC_SPHERE",
       "castVisual": "rwRunicSpear",
       "hitVisual": "rwRunicSpearHit"
