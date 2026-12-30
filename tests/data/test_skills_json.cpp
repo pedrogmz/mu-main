@@ -245,6 +245,23 @@ TEST_CASE("Skills.json: an icon names an atlas and a cell in it")
           "skills[0].icon.atlas");
 }
 
+TEST_CASE("Skills.json: aimsAtTile belongs to an area skill and is left out when false")
+{
+    const ReadResult aimed = Read(R"({"number": 1, "displayName": "A", "castType": "area", "aimsAtTile": true})");
+    REQUIRE(aimed.skills.size() == 1);
+    CHECK(aimed.skills.front().aimsAtTile);
+    CHECK(Data::Skills::WriteSkillsJson(aimed.skills).find(R"("aimsAtTile": true)") != std::string::npos);
+
+    const ReadResult atCaster = Read(R"({"number": 1, "displayName": "A", "castType": "area"})");
+    REQUIRE(atCaster.skills.size() == 1);
+    CHECK_FALSE(atCaster.skills.front().aimsAtTile);
+    CHECK(Data::Skills::WriteSkillsJson(atCaster.skills).find("aimsAtTile") == std::string::npos);
+
+    CHECK(FatalField(Read(R"({"number": 1, "displayName": "A", "aimsAtTile": true})")) == "skills[0].aimsAtTile");
+    CHECK(FatalField(Read(R"({"number": 1, "displayName": "A", "castType": "area", "aimsAtTile": 1})")) ==
+          "skills[0].aimsAtTile");
+}
+
 TEST_CASE("Skills.json: castType names the server's skill type and is left out for a direct hit")
 {
     const ReadResult area = Read(R"({"number": 1, "displayName": "A", "castType": "area"})");

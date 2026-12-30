@@ -34,6 +34,7 @@ constexpr const char* Energy = "energy";
 constexpr const char* EnergyPerLevel = "energyPerLevel";
 constexpr const char* Level = "level";
 constexpr const char* CastType = "castType";
+constexpr const char* AimsAtTile = "aimsAtTile";
 constexpr const char* CastSound = "castSound";
 constexpr const char* CastVisual = "castVisual";
 constexpr const char* HitVisual = "hitVisual";
@@ -143,6 +144,7 @@ Items::Json::KeySet MakeEntryKeys()
                              Keys::EnergyPerLevel,
                              Keys::ClassRequirements,
                              Keys::CastType,
+                             Keys::AimsAtTile,
                              Keys::CastSound,
                              Keys::CastVisual,
                              Keys::HitVisual,
@@ -230,7 +232,8 @@ public:
                          [&](const NamedField& field, BYTE& value) { valid = valid && ReadNamed(json, field, value); });
         if (valid)
         {
-            valid = ReadCastType(json, skill.castType) && ReadCastSound(json, skill.castSound) &&
+            valid = ReadCastType(json, skill.castType) && ReadAimsAtTile(json, skill) &&
+                    ReadCastSound(json, skill.castSound) &&
                     ReadVisual(json, Keys::CastVisual, skill.castVisual) &&
                     ReadVisual(json, Keys::HitVisual, skill.hitVisual);
         }
@@ -363,6 +366,27 @@ private:
             return Fail(Keys::CastType, "must be one of direct, area, areaTarget");
         }
         value = name->type;
+        return true;
+    }
+
+    // "aimsAtTile": true or false, only for an area skill; false when left out.
+    bool ReadAimsAtTile(const OrderedJson& json, SkillDefinition& skill)
+    {
+        const auto found = json.find(Keys::AimsAtTile);
+        if (found == json.end())
+        {
+            skill.aimsAtTile = false;
+            return true;
+        }
+        if (!found->is_boolean())
+        {
+            return Fail(Keys::AimsAtTile, "must be true or false");
+        }
+        skill.aimsAtTile = found->get<bool>();
+        if (skill.aimsAtTile && skill.castType != SkillCastType::Area)
+        {
+            return Fail(Keys::AimsAtTile, "needs castType area");
+        }
         return true;
     }
 
@@ -580,6 +604,10 @@ OrderedJson WriteEntry(const SkillDefinition& definition)
     if (definition.castType != SkillCastType::Direct)
     {
         json[Keys::CastType] = CastTypeNameOf(definition.castType);
+    }
+    if (definition.aimsAtTile)
+    {
+        json[Keys::AimsAtTile] = true;
     }
     if (!definition.castSound.empty())
     {

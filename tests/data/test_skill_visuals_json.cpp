@@ -10,6 +10,7 @@
 #include "Data/GameData/SkillData/SkillsJson.h"
 
 #include <algorithm>
+#include <array>
 #include <filesystem>
 #include <string>
 #include <string_view>
@@ -70,6 +71,11 @@ bool IsParticleType(std::string_view name)
 bool IsJointType(std::string_view name)
 {
     return name == "pinLight";
+}
+
+bool IsEffectType(std::string_view name)
+{
+    return name == "stone";
 }
 } // namespace
 
@@ -249,15 +255,76 @@ TEST_CASE("SkillVisuals.json: sprites, particles and trails name types of the ef
     const ReadResult result = Read(R"({"formatVersion": 1, "textures": [{"name": "ring", "file": "Effect/Ring.jpg"}],
         "visuals": [{"name": "v", "parts": [{"sprite": "ring"}, {"sprite": "flare"}, {"particle": "spark"},
                                             {"sprite": "nothing"}, {"particle": "flare"}, {"trail": "pinLight"},
-                                            {"trail": "spark"}]}]})");
+                                            {"trail": "spark"}, {"effect": "stone"}, {"effect": "spark"}]}]})");
     REQUIRE(result.issues.empty());
     std::vector<ItemDataIssue> issues;
-    Data::Skills::ValidateSkillVisualEffectTypes(result.data, IsSpriteType, IsParticleType, IsJointType,
-                                                 "SkillVisuals.json", issues);
-    REQUIRE(issues.size() == 3);
+    Data::Skills::ValidateSkillVisualEffectTypes(
+        result.data, {IsSpriteType, IsParticleType, IsJointType, IsEffectType}, "SkillVisuals.json", issues);
+    REQUIRE(issues.size() == 4);
     CHECK(issues[0].field == "visuals[0].parts[3].sprite");
     CHECK(issues[1].field == "visuals[0].parts[4].particle");
     CHECK(issues[2].field == "visuals[0].parts[6].trail");
+    CHECK(issues[3].field == "visuals[0].parts[8].effect");
+}
+
+TEST_CASE("SkillVisuals.json: a visual's parts can fly at a speed and burst on arrival [data][skills]")
+{
+    const std::string visual = R"({"name": "v", "speed": 300, "speedUp": 1.2, "parts": [)";
+    const std::string flight = R"({"ribbon": "floor", "travel": true, "goalHeight": 100, "bend": [50, 0, 40], )"
+                               R"("scale": 30, "scroll": -2, "tail": 0.2, "repeat": 3, "jitter": 15})";
+    const std::string burst = R"({"effect": "stone", "at": "target", "onArrival": true, "firstOnly": true})";
+    const ReadResult result = Read(R"({"formatVersion": 1, "textures": [{"name": "floor", "file": "Effect/Floor.jpg"}],
+        "visuals": [)" + visual + flight + ", " + burst + "]}]}");
+    REQUIRE(result.issues.empty());
+    const Data::Skills::SkillVisual& read = result.data.visuals.front();
+    CHECK(read.speed == doctest::Approx(300));
+    CHECK(read.speedUp == doctest::Approx(1.2));
+    CHECK(read.parts[0].kind == VisualPartKind::Ribbon);
+    CHECK(read.parts[0].goalHeight.value_or(0) == doctest::Approx(100));
+    CHECK(read.parts[0].tail == doctest::Approx(0.2));
+    CHECK(read.parts[0].repeat == doctest::Approx(3));
+    CHECK(read.parts[0].jitter == doctest::Approx(15));
+    CHECK(read.parts[1].kind == VisualPartKind::Effect);
+    CHECK(read.parts[1].onArrival);
+    CHECK(read.parts[1].firstOnly);
+    const std::string text = Data::Skills::WriteSkillVisualsJson(result.data);
+    CHECK(text.find(flight) != std::string::npos);
+    CHECK(text.find(burst) != std::string::npos);
+    CHECK(Read(text).data == result.data);
+}
+
+TEST_CASE("SkillVisuals.json: a hit can start at the source the cast left [data][skills]")
+{
+    const std::string source = R"({"model": "ring", "source": true, "velocity": [0, 50, 0], "speedUp": 1.1, )"
+                               R"("orbit": 90, "center": [0, 100, 0], "glow": true, )"
+                               R"("meshColors": [[1, 0.2, 0.6], [0, 0, 0]], "scroll": 0.5})";
+    const std::string ray = R"({"ribbon": "floor", "at": "source"})";
+    const ReadResult result = ReadParts(source + ", " + ray);
+    REQUIRE(result.issues.empty());
+    const std::vector<VisualPart>& parts = result.data.visuals.front().parts;
+    CHECK(parts[0].source);
+    CHECK(parts[0].speedUp == doctest::Approx(1.1));
+    CHECK(parts[0].center == std::array<double, 3>{0, 100, 0});
+    REQUIRE(parts[0].meshColors.size() == 2);
+    CHECK(parts[0].meshColors[0][1] == doctest::Approx(0.2));
+    CHECK(parts[1].anchor == VisualAnchor::Source);
+    const std::string text = Data::Skills::WriteSkillVisualsJson(result.data);
+    CHECK(text.find(source) != std::string::npos);
+    CHECK(text.find(ray) != std::string::npos);
+    CHECK(Read(text).data == result.data);
+}
+
+TEST_CASE("SkillVisuals.json: the fields of flights, ribbons and meshes only go where they work [data][skills]")
+{
+    CHECK(FatalField(ReadParts(R"({"model": "ring", "onArrival": true})").issues) == "visuals[0].parts[0].onArrival");
+    CHECK(FatalField(ReadParts(R"({"model": "ring", "speedUp": 0})").issues) == "visuals[0].parts[0].speedUp");
+    CHECK(FatalField(ReadParts(R"({"model": "ring", "speedUp": 2.5})").issues) == "visuals[0].parts[0].speedUp");
+    CHECK(FatalField(ReadParts(R"({"model": "ring", "tail": 1})").issues) == "visuals[0].parts[0].tail");
+    CHECK(FatalField(ReadParts(R"({"model": "ring", "meshColors": [[1, 1, 1]]})").issues) ==
+          "visuals[0].parts[0].meshColors");
+    CHECK(FatalField(ReadParts(R"({"model": "ring", "glow": true, "meshColors": [[1, 1]]})").issues) ==
+          "visuals[0].parts[0].meshColors");
+    CHECK(FatalField(ReadParts(R"({"ribbon": "ring"})").issues) == "visuals[0].parts[0].ribbon");
 }
 
 TEST_CASE("SkillVisuals.json: a part can move on its own and go through a middle value [data][skills]")
@@ -357,9 +424,11 @@ TEST_CASE("SkillVisuals.json: the shipped file reads without problems and saves 
         };
     };
     std::vector<ItemDataIssue> issues;
-    Data::Skills::ValidateSkillVisualEffectTypes(result.data, named(Data::Effects::EffectKind::Sprite),
-                                                 named(Data::Effects::EffectKind::Particle),
-                                                 named(Data::Effects::EffectKind::Joint), "SkillVisuals.json", issues);
+    Data::Skills::ValidateSkillVisualEffectTypes(
+        result.data,
+        {named(Data::Effects::EffectKind::Sprite), named(Data::Effects::EffectKind::Particle),
+         named(Data::Effects::EffectKind::Joint), named(Data::Effects::EffectKind::Effect)},
+        "SkillVisuals.json", issues);
     for (const ItemDataIssue& issue : issues)
     {
         CHECK_MESSAGE(false, issue.ToString());

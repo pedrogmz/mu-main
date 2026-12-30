@@ -1021,6 +1021,7 @@ enum ESound : int
     SOUND_RUNEWIZARD_PLASMA_BALL_HIT, // RuneMage/Plasma_Ball_Hit_01.wav
     SOUND_RUNEWIZARD_RUNIC_PHRASES, // RuneMage/RunicPhrases.wav
     SOUND_RUNEWIZARD_RUNIC_SPHERE, // RuneMage/RunicSphere.wav
+    SOUND_RUNEWIZARD_SWELL_OF_MAGIC_POWER, // RuneMage/SwellofMagicPower.wav
     SOUND_ILLUSIONKNIGHT_BLADE_STORM, // IllusionKnight/BladeStorm.wav
     SOUND_ILLUSIONKNIGHT_CHARGE_SLASH, // IllusionKnight/ChargeSlash.wav
     SOUND_ILLUSIONKNIGHT_ILLUSION_AVATAR, // IllusionKnight/IllusionAvatar.wav

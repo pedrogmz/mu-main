@@ -2208,7 +2208,8 @@
         "runeWizard": 1
       },
       "castSound": "SOUND_RUNEWIZARD_MAGIC_ARROW_CAST",
-      "castVisual": "rwMagicArrow"
+      "castVisual": "rwMagicArrow",
+      "hitVisual": "rwMagicArrowHit"
     },
     {
       "number": 284,
@@ -2225,12 +2226,14 @@
       "mana": 120,
       "abilityGauge": 35,
       "distance": 8,
+      "delay": 4000,
       "classRequirements": {
         "runeWizard": 1
       },
       "castType": "area",
       "castSound": "SOUND_RUNEWIZARD_PLASMA_BALL_CAST",
-      "castVisual": "rwPlasmaBall"
+      "castVisual": "rwPlasmaBall",
+      "hitVisual": "rwPlasmaBallHit"
     },
     {
       "number": 285,
@@ -2251,8 +2254,10 @@
         "runeWizard": 3
       },
       "castType": "area",
+      "aimsAtTile": true,
       "castSound": "SOUND_RUNEWIZARD_LIGHTNING_STORM_CAST",
-      "castVisual": "rwLightningStorm"
+      "castVisual": "rwLightningStorm",
+      "hitVisual": "rwLightningStormHit"
     },
     {
       "number": 286,
@@ -2267,7 +2272,9 @@
       "mana": 50,
       "delay": 120000,
       "buff": 172,
-      "type": "buff"
+      "type": "buff",
+      "castSound": "SOUND_RUNEWIZARD_SWELL_OF_MAGIC_POWER",
+      "castVisual": "rwBurst"
     },
     {
       "number": 287,
@@ -2282,7 +2289,9 @@
       "abilityGauge": 50,
       "delay": 120000,
       "buff": 173,
-      "type": "buff"
+      "type": "buff",
+      "castSound": "SOUND_RUNEWIZARD_SWELL_OF_MAGIC_POWER",
+      "castVisual": "rwHaste"
     },
     {
       "number": 288,
@@ -2437,7 +2446,10 @@
         "runeWizard": 2
       },
       "castType": "area",
-      "castVisual": "rwRunicSpear"
+      "aimsAtTile": true,
+      "castSound": "SOUND_RUNEWIZARD_RUNIC_SPHERE",
+      "castVisual": "rwRunicSpear",
+      "hitVisual": "rwRunicSpearHit"
     },
     {
       "number": 296,
@@ -2459,7 +2471,8 @@
       },
       "castType": "area",
       "castSound": "SOUND_RUNEWIZARD_RUNIC_PHRASES",
-      "castVisual": "rwRunePhrase"
+      "castVisual": "rwRunePhrase",
+      "hitVisual": "rwRunePhraseHit"
     },
     {
       "number": 300,
@@ -6296,7 +6309,11 @@
       "mana": 15,
       "distance": 7,
       "useType": "masterTreeCast",
-      "castType": "area"
+      "castType": "area",
+      "aimsAtTile": true,
+      "castSound": "SOUND_RUNEWIZARD_RUNIC_SPHERE",
+      "castVisual": "rwRunicSpear",
+      "hitVisual": "rwRunicSpearHit"
     },
     {
       "number": 562,
@@ -6310,7 +6327,10 @@
       "damage": 4,
       "mana": 5,
       "distance": 8,
-      "useType": "masterTreeCast"
+      "useType": "masterTreeCast",
+      "castSound": "SOUND_RUNEWIZARD_MAGIC_ARROW_CAST",
+      "castVisual": "rwMagicArrow",
+      "hitVisual": "rwMagicArrowHit"
     },
     {
       "number": 563,
@@ -6324,7 +6344,10 @@
       "damage": 1,
       "mana": 5,
       "distance": 8,
-      "useType": "masterTreeCast"
+      "useType": "masterTreeCast",
+      "castSound": "SOUND_RUNEWIZARD_MAGIC_ARROW_CAST",
+      "castVisual": "rwMagicArrowMastery",
+      "hitVisual": "rwMagicArrowHit"
     },
     {
       "number": 564,
@@ -6338,7 +6361,9 @@
       "delay": 120000,
       "buff": 172,
       "type": "buff",
-      "useType": "masterTreeCast"
+      "useType": "masterTreeCast",
+      "castSound": "SOUND_RUNEWIZARD_SWELL_OF_MAGIC_POWER",
+      "castVisual": "rwBurst"
     },
     {
       "number": 565,
@@ -6352,7 +6377,9 @@
       "delay": 120000,
       "buff": 173,
       "type": "buff",
-      "useType": "masterTreeCast"
+      "useType": "masterTreeCast",
+      "castSound": "SOUND_RUNEWIZARD_SWELL_OF_MAGIC_POWER",
+      "castVisual": "rwHaste"
     },
     {
       "number": 566,
@@ -6375,7 +6402,9 @@
       "delay": 120000,
       "buff": 172,
       "type": "buff",
-      "useType": "masterTreeCast"
+      "useType": "masterTreeCast",
+      "castSound": "SOUND_RUNEWIZARD_SWELL_OF_MAGIC_POWER",
+      "castVisual": "rwBurst"
     },
     {
       "number": 568,
@@ -6422,7 +6451,9 @@
       "delay": 120000,
       "buff": 173,
       "type": "buff",
-      "useType": "masterTreeCast"
+      "useType": "masterTreeCast",
+      "castSound": "SOUND_RUNEWIZARD_SWELL_OF_MAGIC_POWER",
+      "castVisual": "rwHaste"
     },
     {
       "number": 571,

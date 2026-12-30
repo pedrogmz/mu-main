@@ -414,6 +414,7 @@
     {"id": "SOUND_RUNEWIZARD_PLASMA_BALL_HIT", "file": "Data/Sound/RuneMage/Plasma_Ball_Hit_01.wav", "channels": 2, "spatial": true},
     {"id": "SOUND_RUNEWIZARD_RUNIC_PHRASES", "file": "Data/Sound/RuneMage/RunicPhrases.wav", "channels": 2, "spatial": true},
     {"id": "SOUND_RUNEWIZARD_RUNIC_SPHERE", "file": "Data/Sound/RuneMage/RunicSphere.wav", "channels": 2, "spatial": true},
+    {"id": "SOUND_RUNEWIZARD_SWELL_OF_MAGIC_POWER", "file": "Data/Sound/RuneMage/SwellofMagicPower.wav", "channels": 2, "spatial": true},
     {"id": "SOUND_ILLUSIONKNIGHT_BLADE_STORM", "file": "Data/Sound/IllusionKnight/BladeStorm.wav", "channels": 2, "spatial": true},
     {"id": "SOUND_ILLUSIONKNIGHT_CHARGE_SLASH", "file": "Data/Sound/IllusionKnight/ChargeSlash.wav", "channels": 2, "spatial": true},
     {"id": "SOUND_ILLUSIONKNIGHT_ILLUSION_AVATAR", "file": "Data/Sound/IllusionKnight/IllusionAvatar.wav", "channels": 2, "spatial": true},
