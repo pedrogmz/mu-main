@@ -53,9 +53,12 @@ SkillVisualsLoadResult LoadSkillVisualsFile(const std::filesystem::path& file)
     ReadSkillVisualsJson(*text, source, result.data, result.issues);
     const auto isType = [](Effects::EffectKind kind)
     { return [kind](std::string_view name) { return g_EffectTypeCatalogue.FindType(kind, name).has_value(); }; };
-    ValidateSkillVisualEffectTypes(result.data, isType(Effects::EffectKind::Sprite),
-                                   isType(Effects::EffectKind::Particle), isType(Effects::EffectKind::Joint), source,
-                                   result.issues);
+    ValidateSkillVisualEffectTypes(result.data,
+                                   {.isSprite = isType(Effects::EffectKind::Sprite),
+                                    .isParticle = isType(Effects::EffectKind::Particle),
+                                    .isJoint = isType(Effects::EffectKind::Joint),
+                                    .isEffect = isType(Effects::EffectKind::Effect)},
+                                   source, result.issues);
     return result;
 }
 

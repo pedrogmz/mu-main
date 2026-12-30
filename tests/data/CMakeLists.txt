@@ -307,6 +307,7 @@ mu_add_test(
         test_skill_damage_types.cpp
         test_skill_database.cpp
         test_skill_rows.cpp
+        test_skill_visual_motion.cpp
         test_skill_visuals_json.cpp
         test_skills_json.cpp
         ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp

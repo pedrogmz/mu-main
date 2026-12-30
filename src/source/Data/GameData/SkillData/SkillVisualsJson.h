@@ -35,13 +35,20 @@ void ReadSkillVisualsJson(std::string_view text, const std::string& source, Skil
 // in a fixed order and the ones with their default value left out.
 std::string WriteSkillVisualsJson(const SkillVisualsData& data);
 
-// Whether the effect catalogue has a type of that name (a sprite, a particle or a joint type).
-using EffectTypeExists = std::function<bool(std::string_view name)>;
+// Whether the effect catalogue has a type of that name, for each kind of type the parts name.
+struct EffectTypeLookups
+{
+    using Exists = std::function<bool(std::string_view name)>;
+
+    Exists isSprite;
+    Exists isParticle;
+    Exists isJoint;
+    Exists isEffect;
+};
 
 // The parts that name a type of the effect catalogue: a sprite that is no texture of the file must be a sprite type,
-// a particle a particle type and a trail a joint type; anything else is a fatal problem.
-void ValidateSkillVisualEffectTypes(const SkillVisualsData& data, const EffectTypeExists& isSprite,
-                                    const EffectTypeExists& isParticle, const EffectTypeExists& isJoint,
+// a particle a particle type, a trail a joint type and an effect an effect type; anything else is a fatal problem.
+void ValidateSkillVisualEffectTypes(const SkillVisualsData& data, const EffectTypeLookups& types,
                                     const std::string& source, std::vector<Items::ItemDataIssue>& issues);
 
 // The visual of that name, or nullptr.
