@@ -1,0 +1,28 @@
+<rml>
+<head>
+	<title>Kryon login scene lines</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="login_scene.rcss"/>
+</head>
+<body data-model="login_scene">
+	<!-- The shared login_scene.rml with Kryon's logo in place of the MU logo and a soft
+	     shadow in place of its glow. The lines are the shared document's. -->
+	<div id="logo" data-if="logo_visible">
+		<div id="logo-glow" data-style-opacity="glow_level"></div>
+		<img id="logo-image" src="brand/kryon_logo.tga" data-style-opacity="logo_level"
+		     data-style-image-color="logo_color"/>
+	</div>
+	<div class="line line--copyright" data-style-transform="'scale(' + font_scale + ')'">
+		<span class="line-text" data-style-font-size="text_px + 'px'"
+		      data-style-line-height="line_height_px + 'px'">{{copyright}}</span>
+	</div>
+	<div class="line line--rights" data-style-transform="'scale(' + font_scale + ')'">
+		<span class="line-text" data-style-font-size="text_px + 'px'"
+		      data-style-line-height="line_height_px + 'px'">{{rights}}</span>
+	</div>
+	<div class="line" data-style-transform="'scale(' + font_scale + ')'">
+		<span class="line-text" data-style-font-size="text_px + 'px'"
+		      data-style-line-height="line_height_px + 'px'">{{version}}</span>
+	</div>
+</body>
+</rml>

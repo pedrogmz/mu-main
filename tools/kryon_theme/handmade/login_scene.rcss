@@ -1,0 +1,27 @@
+/* Kryon's logo in place of the MU logo: sized from the window's height so it keeps its proportions
+   (557 x 332) at every window shape and stays above the server list and login cards. */
+#logo {
+	left: 50%;
+	top: 1.5vh;
+	width: 40.3vh;
+	height: 24vh;
+	margin-left: -20.15vh;
+}
+/* A soft shadow in place of the MU logo's glow: the camera passes bright scenery behind the logo,
+   where its pale "Season 6" line would be lost. */
+#logo-glow {
+	left: -20%;
+	top: -15%;
+	width: 140%;
+	height: 130%;
+	decorator: radial-gradient(ellipse closest-side at center, rgba(4, 6, 10, 215) 0%, rgba(4, 6, 10, 190) 55%, rgba(4, 6, 10, 0) 100%);
+}
+/* The cards keep a minimum size, so they take a larger share of a short window. */
+@media (max-height: 460px) {
+	#logo {
+		top: 1vh;
+		width: 33.6vh;
+		height: 20vh;
+		margin-left: -16.8vh;
+	}
+}
