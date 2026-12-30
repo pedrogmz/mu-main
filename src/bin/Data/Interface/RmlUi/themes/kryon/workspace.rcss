@@ -147,8 +147,7 @@ body {
 }
 
 /* ---- handmade/workspace.rcss: the Kryon look, appended so it wins by source order. ---- */
-/* The location bar sits 5dp (10px at a 2x UI) in from the corner, like the web shell's
-   #game-controls bar sits 10px in from its corner, so its outer gold rings are not cut by the
+/* The location bar sits 5dp (10px at a 2x UI) in from the corner, so its outer gold rings are not cut by the
    screen edge. A relative offset moves the slot (the game reads its final position) without
    growing the header. */
 #shell_header .slot[data-window="mu_helper_bar"] {

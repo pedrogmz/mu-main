@@ -1,6 +1,6 @@
 /* Kryon MU Helper: the centred card of mu_helper_config.rml (Kryon's fork). Drawn on the panel
-   stage, in its 640x480 reference px. The card, buttons and tabs repeat the web shell's Kryon
-   kit (index.html's #game-controls and .hud-btn); skill icons are the client's own atlases.
+   stage, in its 640x480 reference px. The card, buttons and tabs follow the Kryon
+   kit (obsidian cards, bronze buttons); skill icons are the client's own atlases.
 
    Sharp text: RmlUi rasterises glyphs at the computed font-size, so a #panel scaled by
    transform: scale(--root-scale) (base.rcss's #panel.slot-placed) stretched every glyph 1.5-2x

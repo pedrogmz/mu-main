@@ -1,0 +1,4 @@
+/* Kryon has no top-right button row: its windows open with their hotkeys. */
+#top_right_row {
+	display: none;
+}

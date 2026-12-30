@@ -62,3 +62,9 @@
 	pointer-events: none;
 }
 
+
+/* ---- handmade/main_frame_top.rcss: the Kryon look, appended so it wins by source order. ---- */
+/* Kryon has no top-right button row: its windows open with their hotkeys. */
+#top_right_row {
+	display: none;
+}
