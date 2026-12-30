@@ -20,14 +20,17 @@ public:
     RecordingExtension(std::string name, std::vector<std::string>& log) : m_name(std::move(name)), m_log(log) {}
 
     bool secondaryButton = true;
+    bool cursor = true;
     bool hints = true;
     bool monsterName = true;
+    bool showsPlayHud = true;
     bool focusesLogin = true;
     std::span<const UI::RmlBridge::DocumentPlacement> placements;
 
     void AdjustPointerCapabilities(mu::ui::PointerCapabilities& capabilities) const override
     {
         capabilities.secondaryButton = capabilities.secondaryButton && secondaryButton;
+        capabilities.cursor = capabilities.cursor && cursor;
     }
     [[nodiscard]] bool ShowsHoverHints() const override
     {
@@ -36,6 +39,10 @@ public:
     [[nodiscard]] bool ShowsSelectedMonsterName() const override
     {
         return monsterName;
+    }
+    [[nodiscard]] bool ShowsPlayHud() const override
+    {
+        return showsPlayHud;
     }
     [[nodiscard]] bool FocusesFilledInLogin() const override
     {
@@ -152,7 +159,7 @@ TEST_CASE("UI extensions run by order, then registration, and register once [ui]
     CHECK(log == std::vector<std::string>{"first:hud-shown", "late:hud-shown"});
 }
 
-TEST_CASE("each UI extension can take the right button and hover hints away [ui][ui_extension]")
+TEST_CASE("each UI extension can take the right button, the cursor and hover hints away [ui][ui_extension]")
 {
     std::vector<std::string> log;
     RecordingExtension keepsAll("keepsAll", log);
@@ -163,6 +170,9 @@ TEST_CASE("each UI extension can take the right button and hover hints away [ui]
     CHECK(mu::ui::PointerCapabilitiesFor(mu::ui::UiExtensions()).secondaryButton);
     mu::ui::RegisterUiExtension(&noRightButton);
     CHECK_FALSE(mu::ui::PointerCapabilitiesFor(mu::ui::UiExtensions()).secondaryButton);
+    CHECK(mu::ui::PointerCapabilitiesFor(mu::ui::UiExtensions()).cursor);
+    noRightButton.cursor = false;
+    CHECK_FALSE(mu::ui::PointerCapabilitiesFor(mu::ui::UiExtensions()).cursor);
 
     CHECK(mu::ui::ShowsHoverHintsFor(mu::ui::UiExtensions()));
     keepsAll.hints = false;
@@ -183,6 +193,20 @@ TEST_CASE("any UI extension can leave the selected monster's name out [ui][ui_ex
     // Asked every frame: saying yes again brings it back.
     drawsItsOwn.monsterName = true;
     CHECK(mu::ui::ShowsSelectedMonsterNameFor(mu::ui::UiExtensions()));
+}
+
+TEST_CASE("any UI extension can hide the play screen's HUD [ui][ui_extension]")
+{
+    std::vector<std::string> log;
+    RecordingExtension keeps("keeps", log);
+    RecordingExtension drawsItsOwn("drawsItsOwn", log);
+    Unregister unregister{{&keeps, &drawsItsOwn}};
+    CHECK(mu::ui::ShowsPlayHudFor(mu::ui::UiExtensions()));
+    mu::ui::RegisterUiExtension(&keeps);
+    mu::ui::RegisterUiExtension(&drawsItsOwn);
+    CHECK(mu::ui::ShowsPlayHudFor(mu::ui::UiExtensions()));
+    drawsItsOwn.showsPlayHud = false;
+    CHECK_FALSE(mu::ui::ShowsPlayHudFor(mu::ui::UiExtensions()));
 }
 
 TEST_CASE("any UI extension can keep a filled-in login window off its fields [ui][ui_extension]")

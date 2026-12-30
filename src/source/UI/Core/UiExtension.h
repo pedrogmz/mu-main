@@ -24,6 +24,8 @@ struct PointerCapabilities
 {
     // A right button exists, so right-click actions need no other way in.
     bool secondaryButton = true;
+    // It points at a place before it presses, so the game draws its cursor there (RenderCursor).
+    bool cursor = true;
 };
 
 // An answer to something the player did, for an extension that adds feedback of its own (a vibration, say). The game's
@@ -77,6 +79,13 @@ public:
     {
         return true;
     }
+    // Whether the game's own play-screen HUD shows: the main frame, the chat and system logs, the MU Helper bar and
+    // the item wear notice (CSystem::SyncMainSceneHudVisibility). False from any extension hides them, for an extension
+    // that draws its own. Asked every frame.
+    [[nodiscard]] virtual bool ShowsPlayHud() const
+    {
+        return true;
+    }
     // Whether the login window puts the caret in a field when the login and the password are both filled in (saved),
     // as a keyboard needs. False from any extension leaves it in none, for a platform whose focused field raises an
     // on-screen keyboard over the window; a click on a field still focuses it. Asked when the window shows.
@@ -121,6 +130,8 @@ void UnregisterUiExtension(UiExtension* extension);
 [[nodiscard]] bool ShowsHoverHintsFor(std::span<UiExtension* const> extensions);
 // Whether the selected monster's name shows: true unless an extension says no.
 [[nodiscard]] bool ShowsSelectedMonsterNameFor(std::span<UiExtension* const> extensions);
+// Whether the game's own play-screen HUD shows: true unless an extension says no.
+[[nodiscard]] bool ShowsPlayHudFor(std::span<UiExtension* const> extensions);
 // Whether a filled-in login window lands on a field: true unless an extension says no.
 [[nodiscard]] bool FocusesFilledInLoginFor(std::span<UiExtension* const> extensions);
 // The first placement named `documentName` among the extensions' own, in order; null when none has it.

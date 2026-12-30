@@ -80,6 +80,11 @@ bool ShowsSelectedMonsterNameFor(std::span<UiExtension* const> extensions)
     return std::ranges::all_of(extensions, [](const UiExtension* e) { return e->ShowsSelectedMonsterName(); });
 }
 
+bool ShowsPlayHudFor(std::span<UiExtension* const> extensions)
+{
+    return std::ranges::all_of(extensions, [](const UiExtension* e) { return e->ShowsPlayHud(); });
+}
+
 bool FocusesFilledInLoginFor(std::span<UiExtension* const> extensions)
 {
     return std::ranges::all_of(extensions, [](const UiExtension* e) { return e->FocusesFilledInLogin(); });

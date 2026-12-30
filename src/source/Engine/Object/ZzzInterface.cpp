@@ -9,6 +9,7 @@
 #include "Core/Input/KeyState.h"
 #include "Core/Platform/Imm.h"
 #include "UI/Core/UIManager.h"
+#include "UI/Core/UiExtension.h"
 #include "UI/Widgets/TextSearch.h"
 #include "Render/Renderer/MuRenderer.h"
 #include "Core/Input/UiInputRouter.h"
@@ -4024,7 +4025,7 @@ extern int g_iKeyPadEnable;
 
 void RenderCursor()
 {
-    if (!g_bRenderGameCursor)
+    if (!g_bRenderGameCursor || !mu::ui::PointerCapabilitiesFor(mu::ui::UiExtensions()).cursor)
         return;
 
     // The sprites below are placed in units around the pointer; drawn at one scale, not stretched to the window.
