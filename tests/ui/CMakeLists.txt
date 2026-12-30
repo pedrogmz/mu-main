@@ -178,6 +178,14 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME item_tooltip_rows_tests
+    SOURCES
+        test_item_tooltip_rows.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
+    LINK_LIBS MuClient
+)
+
+mu_add_test(
     NAME socket_list_selection_tests
     SOURCES
         test_socket_list_selection.cpp

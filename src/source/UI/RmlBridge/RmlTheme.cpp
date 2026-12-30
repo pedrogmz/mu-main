@@ -65,6 +65,7 @@ constexpr const char* TargetBarCapability = "TargetBar";
 constexpr const char* ChatPlateCapability = "ChatPlate";
 constexpr const char* CharacterStageCapability = "CharacterStage";
 constexpr const char* CashShopCatalogCapability = "CashShopCatalog";
+constexpr const char* ItemTooltipCapability = "ItemTooltip";
 
 bool ReadCapability(const std::string& themeName, const char* key)
 {
@@ -113,6 +114,12 @@ bool& HasCashShopCatalogStorage()
 {
     static bool hasCashShopCatalog = ReadCapability(ActiveThemeNameStorage(), CashShopCatalogCapability);
     return hasCashShopCatalog;
+}
+
+bool& HasItemTooltipStorage()
+{
+    static bool hasItemTooltip = ReadCapability(ActiveThemeNameStorage(), ItemTooltipCapability);
+    return hasItemTooltip;
 }
 
 // The active theme's chain, for its [Stacking] entries: read once per theme, not on every
@@ -204,6 +211,11 @@ bool ThemeHasCashShopCatalog()
     return HasCashShopCatalogStorage();
 }
 
+bool ThemeHasItemTooltip()
+{
+    return HasItemTooltipStorage();
+}
+
 void SetActiveThemeName(const std::string& themeName)
 {
     ActiveThemeNameStorage() = ToLower(themeName);
@@ -214,6 +226,7 @@ void SetActiveThemeName(const std::string& themeName)
     HasChatPlateStorage() = ReadCapability(ActiveThemeNameStorage(), ChatPlateCapability);
     HasCharacterStageStorage() = ReadCapability(ActiveThemeNameStorage(), CharacterStageCapability);
     HasCashShopCatalogStorage() = ReadCapability(ActiveThemeNameStorage(), CashShopCatalogCapability);
+    HasItemTooltipStorage() = ReadCapability(ActiveThemeNameStorage(), ItemTooltipCapability);
     ActiveThemeInheritanceStorage().reset();
 
     // Both themes deliberately reuse the same <template name="..."> for a shared concept

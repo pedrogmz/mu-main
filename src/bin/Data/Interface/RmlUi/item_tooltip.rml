@@ -1,0 +1,20 @@
+<rml>
+	<!-- bound-geometry: the tooltip follows the item pointed at (pos_x, pos_y) -->
+<head>
+	<title>Item Tooltip</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="item_tooltip.rcss"/>
+</head>
+<body data-model="item_tooltip">
+	<!-- An item's information in sections (UI/Tooltip/ItemTooltipView.h). Only a theme with ItemTooltip=1 in its
+	     theme.ini loads this document, and that theme's item_tooltip.rcss draws it: `row-<kind>` is a row's look
+	     (name, facts, text, gap, cut, section, option, note), `tone-<tone>` a text's color and `role-<role>` its
+	     place in the row (text, value, number, fact, need). A fact holds its value in it, so both stay on one
+	     line. .dense is the smaller text of an item too tall for the screen.
+	     Pointer input passes through. -->
+	<div id="item_tooltip" data-class-dense="dense" data-style-left="pos_x + 'px'" data-style-top="pos_y + 'px'">
+		<div class="joint"></div>
+		<div data-for="row : rows" data-attr-class="row.look"><span data-for="span : row.spans" data-attr-class="span.look">{{span.text}}<span data-if="span.value != ''" data-attr-class="span.value_look">{{span.value}}</span></span><div class="rule"></div></div>
+	</div>
+</body>
+</rml>

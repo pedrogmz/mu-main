@@ -314,16 +314,16 @@
       "zh-TW": "增加魔法傷害+{value}%"
     },
     "lifeAfterKill": {
-      "en": "Increases acquisition rate of Life after hunting monsters +life/{value}",
-      "de": "Erhöht die Lebensregeneration beim Jagen von Monstern +Leben/{value}",
-      "es": "Aumenta la tasa de adquisición de vida después de cazar monstruos +vida/{value}",
-      "id": "Meningkatkan tingkat perolehan Nyawa setelah berburu monster +nyawa/{value}",
+      "en": "Life after killing monsters +life/{value}",
+      "de": "Leben beim Töten von Monstern +Leben/{value}",
+      "es": "Vida al matar monstruos +vida/{value}",
+      "id": "Nyawa saat membunuh monster +nyawa/{value}",
       "ja": "獲得する生命増加 +生命/{value}",
-      "pl": "Zwiększa tempo zdobywania życia po upolowaniu potworów +życie/{value}",
-      "pt": "Aumenta a taxa de aquisição de Vida após caçar monstros +vida/{value}",
-      "ru": "Увеличивает скорость получения жизни после охоты на монстров +жизнь/{value}.",
-      "tl": "Pinapataas ang rate ng pagkuha ng Buhay pagkatapos manghuli ng mga halimaw +buhay/{value}",
-      "uk": "Збільшує швидкість отримання життя після полювання на монстрів + життя/{value}",
+      "pl": "Życie za zabicie potwora +życie/{value}",
+      "pt": "Vida ao matar monstros +vida/{value}",
+      "ru": "Жизнь за убийство монстров +жизнь/{value}",
+      "tl": "Buhay sa pagpatay ng halimaw +buhay/{value}",
+      "uk": "Життя за вбивство монстрів +життя/{value}",
       "zh-TW": "狩獵怪物後生命獲得率增加+life/{value}"
     },
     "luckCriticalDamage": {
@@ -353,16 +353,16 @@
       "zh-TW": "幸運（靈魂寶石成功率+25%）"
     },
     "manaAfterKill": {
-      "en": "Increases acquisition rate of Mana after hunting monsters +Mana/{value}",
-      "de": "Erhöht die Manaregeneration beim Jagen von Monstern +Mana/{value}",
-      "es": "Aumenta la tasa de adquisición de Mana después de cazar monstruos +Mana/{value}",
-      "id": "Meningkatkan tingkat perolehan Mana setelah berburu monster +Mana/{value}",
+      "en": "Mana after killing monsters +Mana/{value}",
+      "de": "Mana beim Töten von Monstern +Mana/{value}",
+      "es": "Maná al matar monstruos +maná/{value}",
+      "id": "Mana saat membunuh monster +Mana/{value}",
       "ja": "獲得するマナ増加 +マナ/{value}",
-      "pl": "Zwiększa szybkość zdobywania many po polowaniu na potwory +Mana/{value}",
-      "pt": "Aumenta a taxa de aquisição de Mana após caçar monstros +Mana/{value}",
-      "ru": "Увеличивает скорость получения маны после охоты на монстров +Мана/{value}.",
-      "tl": "Pinapataas ang rate ng pagkuha ng Mana pagkatapos manghuli ng mga halimaw +Mana/{value}",
-      "uk": "Збільшує швидкість отримання мани після полювання на монстрів +Мана/{value}",
+      "pl": "Mana za zabicie potwora +Mana/{value}",
+      "pt": "Mana ao matar monstros +Mana/{value}",
+      "ru": "Мана за убийство монстров +Мана/{value}",
+      "tl": "Mana sa pagpatay ng halimaw +Mana/{value}",
+      "uk": "Мана за вбивство монстрів +Мана/{value}",
       "zh-TW": "狩獵怪物後魔力獲取率增加+魔力/{value}"
     },
     "maxAgIncrease": {
@@ -457,16 +457,16 @@
       "zh-TW": "法力+{value}增加"
     },
     "zenAfterKill": {
-      "en": "Increases acquisition rate of Zen after hunting monsters +{value}%",
-      "de": "Erhöht den Zen-Ertrag beim Jagen von Monstern +{value}%",
-      "es": "Aumenta la tasa de adquisición de Zen después de cazar monstruos +{value}%",
-      "id": "Meningkatkan tingkat perolehan Zen setelah berburu monster +{value}%",
+      "en": "Zen from monsters +{value}%",
+      "de": "Zen von Monstern +{value}%",
+      "es": "Zen al matar monstruos +{value}%",
+      "id": "Zen dari monster +{value}%",
       "ja": "獲得ゼンの増加 +{value}%",
-      "pl": "Zwiększa szybkość zdobywania Zen po polowaniu na potwory +{value}%",
-      "pt": "Aumenta a taxa de aquisição de Zen após caçar monstros +{value}%",
-      "ru": "Увеличивает скорость получения Дзен после охоты на монстров +{value}%",
-      "tl": "Pinapataas ang rate ng pagkuha ng Zen pagkatapos ng pangangaso ng mga halimaw +{value}%",
-      "uk": "Збільшує швидкість отримання Дзен після полювання на монстрів +{value}%",
+      "pl": "Zen z potworów +{value}%",
+      "pt": "Zen ao matar monstros +{value}%",
+      "ru": "Дзен с монстров +{value}%",
+      "tl": "Zen mula sa mga halimaw +{value}%",
+      "uk": "Дзен з монстрів +{value}%",
       "zh-TW": "狩獵怪物後禪的獲得率增加+{value}%"
     }
   }

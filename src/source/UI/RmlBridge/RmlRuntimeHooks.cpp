@@ -23,6 +23,7 @@
 #include "UI/Core/WindowSystem.h"
 #include "UI/HUD/ChatLogWindow.h"
 #include "UI/Dialogs/ReconnectDialog.h"
+#include "UI/Tooltip/ItemTooltipView.h"
 
 namespace UI::RmlBridge
 {
@@ -64,6 +65,7 @@ void InstallRuntimeHooks()
         SuspendMainSceneDocumentsOutsideMainScene();
         ApplySceneStackingDepths();
         Tooltip::ExpireUnrefreshed();
+        UI::Items::Tooltip::ExpireUnrefreshed();
         if (Rml::Context* context = RmlUiRuntime::Instance().GetContext())
         {
             DocumentHints::Update(*context);

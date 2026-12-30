@@ -2569,7 +2569,7 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
     <value>Tasa de daño doble %d%%</value>
   </data>
   <data name="Ignore enemies defensive skill %d%%" xml:space="preserve">
-    <value>Ignorar la habilidad defensiva de los enemigos %d%%</value>
+    <value>Ignorar defensa del enemigo %d%%</value>
   </data>
   <data name="Ice attribute skill increase damage +%d" xml:space="preserve">
     <value>Habilidad de atributo de hielo aumenta el daño +%d</value>
@@ -5575,7 +5575,7 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
     <value>Daño adicional +%d</value>
   </data>
   <data name="Defense success rate increase +%d" xml:space="preserve">
-    <value>Aumento de la tasa de éxito de la defensa +%d</value>
+    <value>Tasa de éxito de la defensa +%d</value>
   </data>
   <data name="Defensive skill +%d" xml:space="preserve">
     <value>Habilidad defensiva +%d</value>
@@ -9863,5 +9863,53 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   </data>
   <data name="IllusionTempleResultText" xml:space="preserve">
     <value>Si te corresponde una recompensa, la recibes al cerrar esta ventana.</value>
+  </data>
+  <data name="ItemTooltipRequires" xml:space="preserve">
+    <value>Requiere</value>
+  </data>
+  <data name="ItemTooltipAnd" xml:space="preserve">
+    <value>y</value>
+  </data>
+  <data name="ItemTooltipLevel" xml:space="preserve">
+    <value>nivel</value>
+  </data>
+  <data name="ItemTooltipStrength" xml:space="preserve">
+    <value>fuerza</value>
+  </data>
+  <data name="ItemTooltipAgility" xml:space="preserve">
+    <value>agilidad</value>
+  </data>
+  <data name="ItemTooltipVitality" xml:space="preserve">
+    <value>resistencia</value>
+  </data>
+  <data name="ItemTooltipEnergy" xml:space="preserve">
+    <value>energía</value>
+  </data>
+  <data name="ItemTooltipCommand" xml:space="preserve">
+    <value>carisma</value>
+  </data>
+  <data name="ItemTooltipOptions" xml:space="preserve">
+    <value>Opciones</value>
+  </data>
+  <data name="ItemTooltipSockets" xml:space="preserve">
+    <value>Sockets</value>
+  </data>
+  <data name="ItemTooltipEmptySocket" xml:space="preserve">
+    <value>Vacío</value>
+  </data>
+  <data name="ItemTooltipSocketBonus" xml:space="preserve">
+    <value>Bonificación</value>
+  </data>
+  <data name="ItemTooltipSet" xml:space="preserve">
+    <value>Set</value>
+  </data>
+  <data name="ItemTooltipLuckSoul" xml:space="preserve">
+    <value>Suerte: Joya de Alma</value>
+  </data>
+  <data name="ItemTooltipLuckCritical" xml:space="preserve">
+    <value>crítico</value>
+  </data>
+  <data name="ItemTooltipInactive" xml:space="preserve">
+    <value>Sin activar</value>
   </data>
 </root>

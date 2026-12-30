@@ -1091,7 +1091,7 @@ TEST_CASE("The excellent options' tooltip lines come from their texts [data][ite
     CHECK(WriteDefinitionOptionLines(shield, 0, 0, MaxTextListRows) == 1);
     CHECK(std::wstring(TextList[0]) == L"Increase Max HP +4%");
     CHECK(WriteDefinitionOptionLines(shield, 1, 0, MaxTextListRows) == 1);
-    CHECK(std::wstring(TextList[0]) == L"Increases acquisition rate of Zen after hunting monsters +30%");
+    CHECK(std::wstring(TextList[0]) == L"Zen from monsters +30%");
 
     const ITEM kris = MakeItemWithExcellent(ITEM_KRIS, 0x1C);
     REQUIRE(kris.SpecialNum == 3);
@@ -1109,7 +1109,7 @@ TEST_CASE("The excellent options' tooltip lines come from their texts [data][ite
     const ITEM pendant = MakeItemWithExcellent(ITEM_PENDANT_OF_FIRE, 0x01);
     REQUIRE(pendant.SpecialNum >= 1);
     CHECK(WriteDefinitionOptionLines(pendant, pendant.SpecialNum - 1, 0, MaxTextListRows) == 1);
-    CHECK(std::wstring(TextList[0]) == L"Increases acquisition rate of Mana after hunting monsters +Mana/8");
+    CHECK(std::wstring(TextList[0]) == L"Mana after killing monsters +Mana/8");
     ItemOptionsScope restoreOptions;
     const Data::Items::ItemOptionDatabase& shipped = restoreOptions.Saved();
     std::vector<Data::Items::ItemOptionDefinition> definitions(shipped.GetDefinitions().begin(),

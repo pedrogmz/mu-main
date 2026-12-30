@@ -138,6 +138,7 @@ constexpr DocumentPlacement Placements[] = {
     // chat log, the friends window, the full map and the HUD hid its rows: an original
     // defect. Every tooltip draws above the windows instead, still under the message boxes.
     {"tooltip.rml", TooltipDepth, MainScene},
+    {"item_tooltip.rml", TooltipDepth, MainScene},
     {"message_box_view.rml", MessageBoxDepth, MainScene},
     // New-only dialogs that replace message boxes.
     {"generic_confirm_dialog.rml", MessageBoxDepth, MainScene},
