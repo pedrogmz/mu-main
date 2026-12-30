@@ -508,7 +508,8 @@
             }
           ],
           "sounds": [
-            "SOUND_RUNEWIZARD_RUNIC_SPHERE"
+            "SOUND_RUNEWIZARD_RUNIC_SPHERE",
+            "SOUND_RUNEWIZARD_SWELL_OF_MAGIC_POWER"
           ]
         },
         {
