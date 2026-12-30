@@ -41,6 +41,8 @@ bool s_wasdWalking = false;
 int s_wasdStepX = 0;
 int s_wasdStepY = 0;
 float s_wasdCooldownSec = 0.0f;
+float s_padForward = 0.0f;
+float s_padStrafe = 0.0f;
 
 bool IsTileWalkable(int x, int y)
 {
@@ -128,9 +130,9 @@ void StopWasdWalk(CHARACTER* c)
 }
 } // namespace
 
-void ComputeWasdTileStep(int forward, int strafe, float cameraYawDeg, int& outStepX, int& outStepY)
+void ComputeWasdTileStep(float forward, float strafe, float cameraYawDeg, int& outStepX, int& outStepY)
 {
-    if (forward == 0 && strafe == 0)
+    if (forward == 0.0f && strafe == 0.0f)
     {
         outStepX = 0;
         outStepY = 0;
@@ -141,13 +143,19 @@ void ComputeWasdTileStep(int forward, int strafe, float cameraYawDeg, int& outSt
     const float sinYaw = std::sin(yawRad);
     const float cosYaw = std::cos(yawRad);
 
-    const float worldX = static_cast<float>(forward) * sinYaw + static_cast<float>(strafe) * cosYaw;
-    const float worldY = static_cast<float>(forward) * cosYaw - static_cast<float>(strafe) * sinYaw;
+    const float worldX = forward * sinYaw + strafe * cosYaw;
+    const float worldY = forward * cosYaw - strafe * sinYaw;
 
     const float angle = std::atan2(worldY, worldX);
     const float snapped = std::round(angle / kOctantRad) * kOctantRad;
     outStepX = static_cast<int>(std::lround(std::cos(snapped)));
     outStepY = static_cast<int>(std::lround(std::sin(snapped)));
+}
+
+void SetPadWalk(float forward, float strafe)
+{
+    s_padForward = forward;
+    s_padStrafe = strafe;
 }
 
 void ResetWasdWalk()
@@ -177,19 +185,19 @@ bool UpdateWasdWalk(CHARACTER* c, OBJECT* o)
         return false;
     }
 
-    int forward = 0;
-    int strafe = 0;
+    float forward = s_padForward;
+    float strafe = s_padStrafe;
     // The walking actions have no key until the player gives them one (Options > Controls).
     if (Core::Input::IsActionDown(Core::Input::KeyAction::WalkForward))
-        forward += 1;
+        forward += 1.0f;
     if (Core::Input::IsActionDown(Core::Input::KeyAction::WalkBack))
-        forward -= 1;
+        forward -= 1.0f;
     if (Core::Input::IsActionDown(Core::Input::KeyAction::WalkRight))
-        strafe += 1;
+        strafe += 1.0f;
     if (Core::Input::IsActionDown(Core::Input::KeyAction::WalkLeft))
-        strafe -= 1;
+        strafe -= 1.0f;
 
-    if (forward == 0 && strafe == 0)
+    if (forward == 0.0f && strafe == 0.0f)
     {
         StopWasdWalk(c);
         return false;

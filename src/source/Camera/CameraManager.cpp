@@ -238,6 +238,12 @@ void CameraManager::TransitionToCamera(ICamera* pNewCamera)
     m_pActiveCamera = pNewCamera;
 }
 
+void CameraManager::SetZoomPercent(float percent)
+{
+    if (m_pDefaultCamera)
+        static_cast<DefaultCamera&>(*m_pDefaultCamera).SetZoomPercent(percent);
+}
+
 // Accessor for the editor and the renderer
 CameraManager& CameraManager_Instance()
 {
