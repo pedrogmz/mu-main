@@ -1029,6 +1029,13 @@ mu::ui::window::CMainFrameWindow::TopButtonsState mu::ui::window::CMainFrameWind
     return state;
 }
 
+float mu::ui::window::CMainFrameWindow::GetExperiencePercent() const
+{
+    constexpr float PercentPerDecile = 10.f;
+    const MainFrameRmlModel& model = m_RmlView.GetModel();
+    return (static_cast<float>(std::atoi(model.expDigit.c_str())) + model.expFraction) * PercentPerDecile;
+}
+
 void mu::ui::window::CMainFrameWindow::SetTopButtonsExternal(bool external)
 {
     if (m_RmlView.GetModel().topButtonsExternal == external)

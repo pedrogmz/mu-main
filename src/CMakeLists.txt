@@ -610,7 +610,7 @@ if (EMSCRIPTEN)
     "-sEXPORT_EXCEPTION_HANDLING_HELPERS"
     "-lwebsocket.js"
     "-sFORCE_FILESYSTEM=1"
-    "-sEXPORTED_RUNTIME_METHODS=ccall,cwrap,stringToUTF8,getExceptionMessage"
+    "-sEXPORTED_RUNTIME_METHODS=ccall,cwrap,stringToUTF8,getExceptionMessage,FS"
   )
 endif()
 # The target file's own link options for the executable, and the files they read, which relink it when they change.
