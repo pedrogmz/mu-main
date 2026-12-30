@@ -239,6 +239,13 @@ target_compile_definitions(rml_stacking_order_tests PRIVATE
 )
 
 mu_add_test(
+    NAME message_feed_tests
+    SOURCES
+        test_message_feed.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/UI/Chat/MessageFeed.cpp
+)
+
+mu_add_test(
     NAME ui_extension_tests
     SOURCES
         test_ui_extension.cpp
