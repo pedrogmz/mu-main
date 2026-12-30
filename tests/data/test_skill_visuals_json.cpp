@@ -327,6 +327,78 @@ TEST_CASE("SkillVisuals.json: the fields of flights, ribbons and meshes only go 
     CHECK(FatalField(ReadParts(R"({"ribbon": "ring"})").issues) == "visuals[0].parts[0].ribbon");
 }
 
+TEST_CASE("SkillVisuals.json: a part can darken, stand at a bone, pulse and whirl [data][skills]")
+{
+    const std::string model = R"({"model": "ring", "bone": 42, "swirl": 750, "pulses": 3, "color": [0, 1, 1], )"
+                              R"("subtract": true, "meshColors": [[0, 1, 1]], "jitter": 50})";
+    const std::string ribbon = R"({"ribbon": "floor", "travel": true, "goalBone": 42, "subtract": true, "tail": 0.4, )"
+                               R"("cross": true})";
+    const std::string sprite = R"({"sprite": "flare", "at": "target", "bone": "random"})";
+    const ReadResult result = ReadParts(model + ", " + ribbon + ", " + sprite);
+    REQUIRE(result.issues.empty());
+    const std::vector<VisualPart>& parts = result.data.visuals.front().parts;
+    REQUIRE(parts.size() == 3);
+    CHECK(parts[0].subtract);
+    CHECK(parts[0].bone == 42);
+    CHECK(parts[0].swirl == doctest::Approx(750));
+    CHECK(parts[0].pulses == 3);
+    CHECK(parts[1].goalBone == 42);
+    CHECK(parts[1].cross);
+    CHECK(parts[2].bone == Data::Skills::AnyBone);
+    const std::string text = Data::Skills::WriteSkillVisualsJson(result.data);
+    CHECK(text.find(model) != std::string::npos);
+    CHECK(text.find(ribbon) != std::string::npos);
+    CHECK(text.find(sprite) != std::string::npos);
+    CHECK(Read(text).data == result.data);
+}
+
+TEST_CASE("SkillVisuals.json: darkening, bones and pulses only go where they work [data][skills]")
+{
+    const auto fieldOf = [](const std::string& part) { return FatalField(ReadParts(part).issues); };
+    CHECK(fieldOf(R"({"model": "ring", "glow": true, "subtract": true})") == "visuals[0].parts[0].subtract");
+    CHECK(fieldOf(R"({"particle": "spark", "subtract": true})") == "visuals[0].parts[0].subtract");
+    CHECK(fieldOf(R"({"model": "ring", "bone": 200})") == "visuals[0].parts[0].bone");
+    CHECK(fieldOf(R"({"model": "ring", "bone": "hand"})") == "visuals[0].parts[0].bone");
+    CHECK(fieldOf(R"({"model": "ring", "goalBone": "random"})") == "visuals[0].parts[0].goalBone");
+    CHECK(fieldOf(R"({"model": "ring", "pulses": -1})") == "visuals[0].parts[0].pulses");
+    CHECK(fieldOf(R"({"model": "ring", "cross": true})") == "visuals[0].parts[0].cross");
+    CHECK(fieldOf(R"({"sprite": "flare", "jitter": 5})") == "visuals[0].parts[0].jitter");
+}
+
+TEST_CASE("SkillVisuals.json: a texture can be a sheet of pictures, a model can point along the arm [data][skills]")
+{
+    const std::string model = R"({"model": "ring", "bone": 42, "awayFrom": 36, "follow": true, "glow": true, )"
+                              R"("pictures": [4, 15, 12.5]})";
+    const ReadResult result = ReadParts(model + R"(, {"ribbon": "floor", "tail": 0.4, "repeat": -1})");
+    REQUIRE(result.issues.empty());
+    const std::vector<VisualPart>& parts = result.data.visuals.front().parts;
+    CHECK(parts[0].awayFrom == 36);
+    CHECK(parts[0].pictures == Data::Skills::VisualPictures{4, 15, 12.5});
+    CHECK(parts[1].repeat == doctest::Approx(-1));
+    const std::string text = Data::Skills::WriteSkillVisualsJson(result.data);
+    CHECK(text.find(model) != std::string::npos);
+    CHECK(Read(text).data == result.data);
+
+    const auto fieldOf = [](const std::string& part) { return FatalField(ReadParts(part).issues); };
+    CHECK(fieldOf(R"({"sprite": "flare", "pictures": [4, 17, 25]})") == "visuals[0].parts[0].pictures");
+    CHECK(fieldOf(R"({"sprite": "flare", "pictures": 4})") == "visuals[0].parts[0].pictures");
+    CHECK(fieldOf(R"({"model": "ring", "pictures": [4, 16, 25]})") == "visuals[0].parts[0].pictures");
+    CHECK(fieldOf(R"({"model": "ring", "awayFrom": 36})") == "visuals[0].parts[0].awayFrom");
+}
+
+TEST_CASE("SkillVisuals.json: a visual can show for as long as a buff lasts [data][skills]")
+{
+    const std::string head = R"({"formatVersion": 1, "visuals": [{"name": "v", "whileBuff": )";
+    const ReadResult result = Read(head + R"(174, "parts": [{"sprite": "flare", "follow": true}]}]})");
+    REQUIRE(result.issues.empty());
+    CHECK(result.data.visuals.front().whileBuff == 174);
+    const std::string text = Data::Skills::WriteSkillVisualsJson(result.data);
+    CHECK(text.find(R"("whileBuff": 174)") != std::string::npos);
+    CHECK(Read(text).data == result.data);
+    CHECK(FatalField(Read(head + R"(0, "parts": [{"sprite": "flare"}]}]})").issues) == "visuals[0].whileBuff");
+    CHECK(FatalField(Read(head + R"(174, "parts": [{"effect": "stone"}]}]})").issues) == "visuals[0].parts[0]");
+}
+
 TEST_CASE("SkillVisuals.json: a part can move on its own and go through a middle value [data][skills]")
 {
     const std::string part = R"({"model": "ring", "offset": [0, 10, 0], "velocity": [0, 1250, 0], )"

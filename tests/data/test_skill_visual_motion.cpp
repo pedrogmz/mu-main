@@ -76,3 +76,29 @@ TEST_CASE("Skill visuals: a jittered ribbon keeps its ends and the same seed giv
         CHECK(std::abs(point[0]) <= 15.f);
     }
 }
+
+TEST_CASE("Skill visuals: a part that pulses appears as often as it says, with breaks between [render][skills]")
+{
+    CHECK(PulseAt(0, 0.3) == doctest::Approx(1.0));
+    CHECK(PulseAt(1, 0.5) == doctest::Approx(1.0));
+    // Three times in five equal pieces of its life: on, off, on, off, on.
+    CHECK(PulseAt(3, 0.1) == doctest::Approx(1.0));
+    CHECK(PulseAt(3, 0.3) == doctest::Approx(0.0));
+    CHECK(PulseAt(3, 0.5) == doctest::Approx(1.0));
+    CHECK(PulseAt(3, 0.7) == doctest::Approx(0.0));
+    CHECK(PulseAt(3, 0.9) == doctest::Approx(1.0));
+}
+
+TEST_CASE("Skill visuals: a fixed ribbon is as wide as it says along its side, level to its way [render][skills]")
+{
+    const auto points = StraightWay();
+    const RibbonPoint side = LevelSide(points);
+    CHECK(std::abs(side[0]) == doctest::Approx(1.f));
+    CHECK(side[1] == doctest::Approx(0.f));
+    CHECK(side[2] == doctest::Approx(0.f));
+
+    std::array<mu::Vertex3D, RibbonVertexCount> vertices{};
+    BuildFixedRibbon(points, {30.f, 0.f, 1.f, 0xffffffffu}, {0.f, 0.f, 1.f}, vertices);
+    CHECK(std::abs(vertices[0].z - vertices[1].z) == doctest::Approx(30.f));
+    CHECK(vertices[0].x == doctest::Approx(vertices[1].x));
+}

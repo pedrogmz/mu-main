@@ -10,6 +10,7 @@ namespace Render::SkillVisuals
 namespace
 {
 constexpr double GameFramesPerSecond = 25.0;
+constexpr double Pi = 3.14159265358979323846;
 } // namespace
 
 double SecondsAtFirstSpeed(double seconds, double speedUp)
@@ -38,5 +39,14 @@ double SecondsToCover(double distance, double speed, double speedUp, double long
         return longest;
     }
     return std::min(std::log(growth) / std::log(speedUp) / GameFramesPerSecond, longest);
+}
+
+double PulseAt(int pulses, double t)
+{
+    if (pulses <= 0)
+    {
+        return 1.0;
+    }
+    return std::max(0.0, std::sin((2.0 * pulses - 1.0) * Pi * t));
 }
 } // namespace Render::SkillVisuals
