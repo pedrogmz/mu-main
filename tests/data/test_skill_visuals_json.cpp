@@ -367,12 +367,12 @@ TEST_CASE("SkillVisuals.json: darkening, bones and pulses only go where they wor
 
 TEST_CASE("SkillVisuals.json: a texture can be a sheet of pictures, a model can point along the arm [data][skills]")
 {
-    const std::string model = R"({"model": "ring", "bone": 42, "awayFrom": 36, "follow": true, "glow": true, )"
+    const std::string model = R"({"model": "ring", "bone": 42, "pointsTo": 36, "follow": true, "glow": true, )"
                               R"("pictures": [4, 15, 12.5]})";
     const ReadResult result = ReadParts(model + R"(, {"ribbon": "floor", "tail": 0.4, "repeat": -1})");
     REQUIRE(result.issues.empty());
     const std::vector<VisualPart>& parts = result.data.visuals.front().parts;
-    CHECK(parts[0].awayFrom == 36);
+    CHECK(parts[0].pointsTo == 36);
     CHECK(parts[0].pictures == Data::Skills::VisualPictures{4, 15, 12.5});
     CHECK(parts[1].repeat == doctest::Approx(-1));
     const std::string text = Data::Skills::WriteSkillVisualsJson(result.data);
@@ -383,7 +383,27 @@ TEST_CASE("SkillVisuals.json: a texture can be a sheet of pictures, a model can 
     CHECK(fieldOf(R"({"sprite": "flare", "pictures": [4, 17, 25]})") == "visuals[0].parts[0].pictures");
     CHECK(fieldOf(R"({"sprite": "flare", "pictures": 4})") == "visuals[0].parts[0].pictures");
     CHECK(fieldOf(R"({"model": "ring", "pictures": [4, 16, 25]})") == "visuals[0].parts[0].pictures");
-    CHECK(fieldOf(R"({"model": "ring", "awayFrom": 36})") == "visuals[0].parts[0].awayFrom");
+    CHECK(fieldOf(R"({"model": "ring", "pointsTo": 36})") == "visuals[0].parts[0].pointsTo");
+}
+
+TEST_CASE("SkillVisuals.json: a weapon shows again at a bone [data][skills]")
+{
+    const std::string weapon = R"({"weapon": "floor", "bone": 42, "follow": true, "color": [0.6, 0.6, 0.6], )"
+                               R"("scroll": 1})";
+    const ReadResult result = ReadParts(weapon + R"(, {"sprite": "flare", "onWeapon": 0.5})");
+    REQUIRE(result.issues.empty());
+    CHECK(result.data.visuals.front().parts[0].kind == VisualPartKind::Weapon);
+    CHECK(result.data.visuals.front().parts[1].onWeapon == doctest::Approx(0.5));
+    const std::string text = Data::Skills::WriteSkillVisualsJson(result.data);
+    CHECK(text.find(weapon) != std::string::npos);
+    CHECK(Read(text).data == result.data);
+
+    const auto fieldOf = [](const std::string& part) { return FatalField(ReadParts(part).issues); };
+    CHECK(fieldOf(R"({"sprite": "flare", "onWeapon": 1.5})") == "visuals[0].parts[0].onWeapon");
+    CHECK(fieldOf(R"({"ribbon": "floor", "onWeapon": 0.5})") == "visuals[0].parts[0].onWeapon");
+    CHECK(fieldOf(R"({"weapon": "floor"})") == "visuals[0].parts[0].bone");
+    CHECK(fieldOf(R"({"weapon": "floor", "bone": "random"})") == "visuals[0].parts[0].bone");
+    CHECK(fieldOf(R"({"weapon": "ring", "bone": 42})") == "visuals[0].parts[0].weapon");
 }
 
 TEST_CASE("SkillVisuals.json: a visual can show for as long as a buff lasts [data][skills]")

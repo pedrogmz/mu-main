@@ -49,7 +49,7 @@ The entries are sorted by number. A field whose value is 0 is left out.
 | `aimsAtTile` | `true` for an area skill that strikes the tile it was aimed at: the packet carries that tile, the server hits around it and the `castVisual` has it as its target. Left out (`false`), the packet carries the caster's tile. Only with `"castType": "area"`; anything else stops the game. |
 | `castSound` | The sound every player near the caster hears when the server says the skill was cast (packets 0x19 and 0x1E), by its `SOUND_` name in `Data/Audio/SoundFiles.json`: `"castSound": "SOUND_GROWLANCER_WRATH"`. The game loads these sounds right after the skill table. A name that is no `SOUND_` id stops the game. Left out for none: the skills of the original classes play their sounds from their own code. |
 | `castVisual` | What players see when the server says the skill was cast (packets 0x19 and 0x1E): the name of a visual of `Data/Skills/SkillVisuals.json` ([Skill visuals](#skill-visuals)), `"castVisual": "glWrath"`. A name that is no visual of that file stops the game. Left out for none. |
-| `hitVisual` | What players see at each target the server says the skill hit (packet BF 0A, which carries the targets of one attack): the name of a visual of the same file, `"hitVisual": "glBrecheHit"`. It adds to the `castVisual`. A name that is no visual of that file stops the game. Left out for none: the packet then shows the Chain Lightning ray. The server sends the packet only for the skills it lists (OpenMU: Chain Lightning, Breche and its strengthener, Oversting, Wild Breath, Lightning Storm, Runic Spear and its strengthener, Rune Phrase, for each strike of Plasma Ball, and for each arrow of Magic Arrow and its master skills), so a new skill with a `hitVisual` needs a change there too. |
+| `hitVisual` | What players see at each target the server says the skill hit (packet BF 0A, which carries the targets of one attack): the name of a visual of the same file, `"hitVisual": "glBrecheHit"`. It adds to the `castVisual`. A name that is no visual of that file stops the game. Left out for none: the packet then shows the Chain Lightning ray. The server sends the packet only for the skills it lists (OpenMU: Chain Lightning, Breche and its strengthener, Oversting, Wild Breath, Lightning Storm, Runic Spear and its strengthener, Rune Phrase, Charge Slash and Wind Glaive with their master skills, Blade Storm, for each strike of Plasma Ball, and for each arrow of Magic Arrow and its master skills), so a new skill with a `hitVisual` needs a change there too. |
 | `buff` | The buff the skill casts, by buff number (`Data/Buffs/Buffs.json`); a master skill without one casts the buff of the base skill it builds on. Left out for none. |
 | `damageType` | The kind of damage the server computes for the skill, by OpenMU's names (`DamageType`): `physical`, `wizardry`, `curse` or `fenrir`; left out for none (`none` reads the same). The skill tooltip picks its damage line by it (see below). |
 | `icon` | The icon the HUD draws: `{"atlas": "skill2", "column": 3, "row": 8}`, an atlas (`skill1`, `skill2`, `skill3`, `command`: 12 x 9 cells; `master`: 25 x 18) and a cell. Left out, the HUD picks the icon by its rule for the skill number. |
@@ -180,7 +180,7 @@ that has the buff, also one that comes into view with it, and ends with the buff
 ```
 
 A visual is a list of parts. All parts start together when the cast arrives, unless a part has a `delay`. Each part
-has one of these eight keys:
+has one of these nine keys:
 
 - `model`: a model of the list. It shows for `duration` seconds.
 - `sprite`: a texture of the list, or a sprite type of the effect catalogue (`Data/Effects/SpriteTypes.json`). It shows
@@ -193,6 +193,9 @@ has one of these eight keys:
 - `ribbon`: a texture of the list, drawn for `duration` seconds as a glowing strip that turns its flat side to the
   camera. With a `tail` it is the streak behind a part that moves. Without one it is a ray: the whole way from where the
   part stands to the target.
+- `weapon`: a texture of the list. The weapon in the right hand of the part's character is drawn a second time for
+  `duration` seconds, at the part's `bone`, which it needs: nearly black, with the texture running over it at `scroll`
+  and glowing in `color`. A character without a weapon there shows nothing.
 - `effect`: an effect type of the effect catalogue (`Data/Effects/EffectTypes.json`), such as stones that fly or a
   crater. It is made once and then lives on its own.
 - `sound`: a sound, by its `SOUND_` id (`Data/Audio/SoundFiles.json`), played once when the part starts. It is for a
@@ -204,7 +207,8 @@ The other fields of a part are all optional:
 |---|---|---|
 | `at` | `"caster"` | Where the part stands: `"caster"`, `"target"`, `"previous"` or `"source"` (see above; without a source that shows, the part doesn't show either). The target is the character the skill was cast on (0x19), or the tile it was aimed at (0x1E). With no target, the part stands at the caster. In a `hitVisual`, the target is the one that was hit, and `"previous"` is the target hit before it; for the first target, and in a `castVisual`, `"previous"` is the caster. |
 | `bone` | none | The bone of its character the part stands at, by its number, in place of the character's place on the ground; the `offset` is measured from it. The players' right hand is 33, the left one 42. `"random"` picks a bone when the visual starts, the same one for all its parts. |
-| `awayFrom` | none | For a model at a `bone`: the number of another bone, that the model's upright axis points away from, as a flame along the forearm. It takes the place of its `angle` and `spin`. |
+| `pointsTo` | none | For a model at a `bone`: the number of another bone, that the model's upright axis points to, as a flame along the forearm. It takes the place of its `angle` and `spin`. |
+| `onWeapon` | none | For a sprite in a visual with a `weapon` part: how far along that weapon it stands, from `0` at the grip to `1` at the tip. It shows only while the weapon is drawn, and only on a weapon model with the bones `grip` and `tip`. |
 | `follow` | `false` | Whether the part moves with its character. Without it, the part stays where the character was when the part started. |
 | `travel` | `false` | Whether the part goes from where it stands to the target over its `duration`, like a projectile: it follows the target if it moves, keeps the height of its `offset`, and faces the way it goes. Not for a part at the target. |
 | `goalHeight` | as `offset` | How high above the target a part that travels, or a ray, ends. |
@@ -230,7 +234,7 @@ The other fields of a part are all optional:
 | `glow` | `false` | Whether a model is drawn added to the scene, so it glows, rather than lit by the scene. |
 | `subtract` | `false` | Whether the part takes its colors from what is behind it, in place of adding them: it darkens (see below). Only for a model, sprite, ground part or ribbon, and not with `glow`. |
 | `meshColors` | none | A list of colors, one for each mesh of a model with `glow` or `subtract`, in place of `color`: `[[1, 0.2, 0.6], [0, 0, 0]]`. Meshes after the last one take the last color. |
-| `scroll` | `0` | How many times its own width the texture of a model with `glow` or `subtract`, or of a ribbon, moves along per second. |
+| `scroll` | `0` | How many times its own width the texture of a model with `glow` or `subtract`, of a ribbon or of a `weapon`, moves along per second. |
 | `tail` | `0` | How many seconds of its way a ribbon shows behind it, from 0 to 60. 0 is a ray. |
 | `repeat` | `1` | How many times a ribbon's texture repeats along it. It starts at the ribbon's end; below 0 it starts at its front, for a texture whose tip is on its left. |
 | `cross` | `false` | Whether a ribbon with a `tail` is two strips that cross, one lying and one upright, in place of one that turns to the camera. The trails of the original client are drawn this way. |
@@ -275,8 +279,9 @@ These problems stop the game:
 - A part with `onArrival` in a visual without a `speed`.
 - `meshColors` on a part that is not a model with `glow` or `subtract`, `tail`, `repeat` or `cross` on one that is not
   a ribbon, or `jitter` on one that is neither a ribbon nor a model.
-- `pictures` on a part that is neither a sprite nor a model with `glow` or `subtract`, or `awayFrom` on one that is not a
+- `pictures` on a part that is neither a sprite nor a model with `glow` or `subtract`, or `pointsTo` on one that is not a
   model with a `bone`.
+- `onWeapon` on a part that is not a sprite.
 - `subtract` with `glow`, or on a particle, trail, effect or sound.
 - A sound or an effect in a visual with `whileBuff`.
 - A skill whose `castVisual` or `hitVisual` names no visual of the file.
@@ -284,7 +289,7 @@ These problems stop the game:
 A field the game doesn't know is a warning. All these problems go to the log and show in the editor's Data Checks
 (area **Skills**).
 
-At most 384 parts show at once, and the game has room for 500 trails, which its other effects use too. A part that finds no free place doesn't show. All parts end when the map changes.
+At most 768 parts show at once, and the game has room for 500 trails, which its other effects use too. A part that finds no free place doesn't show. All parts end when the map changes.
 
 ## Master skills
 

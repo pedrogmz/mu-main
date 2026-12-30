@@ -19,11 +19,21 @@ CHARACTER* FindCharacterByKey(int Key);
 // when they arrive or fail to.
 void RemakeMonstersWhoseFilesArrived();
 
+// What covers a linked part in place of its own look: the part is nearly black, and a texture runs over it, glowing in
+// `color`; `u` and `v` are how far it has run each way, 0 to 1.
+struct LinkedPartCover
+{
+    int texture;
+    vec3_t color;
+    float u;
+    float v;
+};
 // A linked part's own scale and light, where they are not its owner's.
 struct LinkedPartLook
 {
     float ownerScale;
     const float* light;
+    const LinkedPartCover* cover = nullptr;
 };
 // Draws a linked part and returns the bones it posed it into.
 vec34_t* RenderLinkObject(float x, float y, float z, const CHARACTER* c, const PART_t* f, int Type, int Level,

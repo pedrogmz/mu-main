@@ -32,6 +32,7 @@
 #include <cmath>
 #include <optional>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace Render::SkillVisuals
@@ -45,7 +46,7 @@ using Data::Skills::VisualPart;
 using Data::Skills::VisualPartKind;
 
 // How many parts can show at once; a cast that finds no free place shows the parts that fit.
-constexpr size_t MaxInstances = 384;
+constexpr size_t MaxInstances = 768;
 constexpr double MillisecondsPerSecond = 1000.0;
 // The game frames per second the models' animation speeds count in.
 constexpr double AnimationFramesPerSecond = 25.0;
@@ -131,6 +132,17 @@ std::vector<int> s_hitVisuals;
 std::vector<int> s_buffVisuals;
 std::array<Instance, MaxInstances> s_instances;
 
+// Where a weapon drawn again was last drawn, for the sprites that stand on it.
+struct DrawnWeapon
+{
+    double time = 0.0;
+    vec3_t grip{};
+    vec3_t tip{};
+};
+
+// By the key of the character that holds it.
+std::unordered_map<int, DrawnWeapon> s_drawnWeapons;
+
 // "Effect/GrowLancer/gl_wratha01.bmd" -> the loader's folder "Data\Effect\GrowLancer\", the texture folder
 // "Effect\GrowLancer\" and the name "gl_wratha01".
 struct ModelFile
@@ -179,11 +191,14 @@ std::vector<int> LoadModels(const std::vector<VisualAsset>& models)
     return slots;
 }
 
-// Whether a ribbon draws the texture, which can then repeat and move along it.
-bool IsOnRibbon(const Data::Skills::SkillVisualsData& data, const std::string& texture)
+// Whether a ribbon or a weapon draws the texture, which can then repeat and move along it.
+bool RunsAlongPart(const Data::Skills::SkillVisualsData& data, const std::string& texture)
 {
     const auto draws = [&texture](const VisualPart& part)
-    { return part.kind == VisualPartKind::Ribbon && part.asset == texture; };
+    {
+        const bool runs = part.kind == VisualPartKind::Ribbon || part.kind == VisualPartKind::Weapon;
+        return runs && part.asset == texture;
+    };
     return std::ranges::any_of(data.visuals, [&draws](const SkillVisual& visual)
                                { return std::ranges::any_of(visual.parts, draws); });
 }
@@ -194,7 +209,7 @@ std::vector<int> LoadTextures(const Data::Skills::SkillVisualsData& data)
     for (const VisualAsset& texture : data.textures)
     {
         const GLuint index = Bitmaps.LoadImage(Data::Paths::ToLoaderPath("Data/" + texture.file), GL_LINEAR,
-                                               IsOnRibbon(data, texture.name) ? GL_REPEAT : GL_CLAMP_TO_EDGE);
+                                               RunsAlongPart(data, texture.name) ? GL_REPEAT : GL_CLAMP_TO_EDGE);
         if (index == NoTexture)
         {
             MU_LOG_WARN(mu::log::Get("data"), "Skill visuals: texture {} ({}) is not in the game folder; its parts draw nothing",
@@ -236,6 +251,7 @@ int ResolveType(const VisualPart& part, const Data::Skills::SkillVisualsData& da
     }
     case VisualPartKind::Ground:
     case VisualPartKind::Ribbon:
+    case VisualPartKind::Weapon:
     {
         const std::optional<size_t> texture = indexOf(data.textures);
         return texture ? textureIndices[*texture] : -1;
@@ -581,17 +597,17 @@ void JumpOffPlace(Instance& instance)
     VectorAdd(instance.object.Position, instance.jump, instance.object.Position);
 }
 
-// Turns the model so that its upright axis points from the bone it keeps away from to the one it stands at.
-void PointAwayFromBone(Instance& instance)
+// Turns the model so that its upright axis points from the bone it stands at to the part's other bone.
+void PointToBone(Instance& instance)
 {
     constexpr float DegreesPerHalfTurn = 180.f;
-    vec3_t from;
-    if (!BonePlace(instance.anchor, instance.resolved->part->awayFrom.value_or(-1), from))
+    vec3_t goal;
+    if (!BonePlace(instance.anchor, instance.resolved->part->pointsTo.value_or(-1), goal))
     {
         return;
     }
     vec3_t way;
-    VectorSubtract(instance.base, from, way);
+    VectorSubtract(goal, instance.base, way);
     const float level = std::hypot(way[0], way[1]);
     instance.object.Angle[0] = 0.f;
     instance.object.Angle[1] = std::atan2(level, way[2]) * DegreesPerHalfTurn / Q_PI;
@@ -634,9 +650,9 @@ void MoveModel(Instance& instance, double age, double t, const vec3_t position)
         o.Light[axis] = static_cast<float>(part.color[axis]);
     }
     o.Angle[2] += instance.facing;
-    if (part.awayFrom)
+    if (part.pointsTo)
     {
-        PointAwayFromBone(instance);
+        PointToBone(instance);
     }
     const BMD& model = Models[o.Type];
     const int keys = model.NumActions > 0 && model.Actions != nullptr ? model.Actions[0].NumAnimationKeys : 0;
@@ -662,6 +678,25 @@ void PlaceAtBone(Instance& instance, double now, vec3_t position)
     {
         VectorCopy(instance.bonePlace, position);
     }
+}
+
+// Puts a sprite on the weapon drawn again; false when that one doesn't show.
+bool PlaceOnWeapon(const Instance& instance, double now, vec3_t position)
+{
+    // How long after it was last drawn a weapon still counts as showing, in milliseconds.
+    constexpr double StillShows = 200.0;
+    const auto found = s_drawnWeapons.find(instance.anchorKey);
+    if (found == s_drawnWeapons.end() || now - found->second.time > StillShows)
+    {
+        return false;
+    }
+    const DrawnWeapon& weapon = found->second;
+    const float along = static_cast<float>(instance.resolved->part->onWeapon.value_or(0.0));
+    for (int axis = 0; axis < 3; ++axis)
+    {
+        position[axis] = weapon.grip[axis] + (weapon.tip[axis] - weapon.grip[axis]) * along;
+    }
+    return true;
 }
 
 // A sprite turns by its own angle; a ground part, like a model, on top of the way the parts face.
@@ -720,6 +755,11 @@ bool MoveInstance(Instance& instance, double now)
     if (part.atBones)
     {
         PlaceAtBone(instance, now, position);
+    }
+    if (part.onWeapon && !PlaceOnWeapon(instance, now, position))
+    {
+        instance.pictureReady = false;
+        return true;
     }
     if (part.kind == VisualPartKind::Model)
     {
@@ -1115,6 +1155,45 @@ void RenderGround(const Instance& instance)
                         instance.scale, instance.light, instance.rotation, 1.f, height));
     out.SetState({.blend = Blend::Off});
 }
+
+// Notes where the weapon's grip and tip are, for a model that names those bones.
+void NoteDrawnWeapon(int characterKey, BMD& model, vec34_t* bones)
+{
+    const int grip = model.FindBone("grip");
+    const int tip = model.FindBone("tip");
+    if (bones == nullptr || grip < 0 || tip < 0)
+    {
+        return;
+    }
+    DrawnWeapon& drawn = s_drawnWeapons[characterKey];
+    drawn.time = WorldTime;
+    vec3_t boneOrigin{};
+    model.TransformPosition(bones[grip], boneOrigin, drawn.grip, true);
+    model.TransformPosition(bones[tip], boneOrigin, drawn.tip, true);
+}
+
+// Draws the weapon in the right hand of the part's character again, at the part's bone and under its texture.
+void RenderWeapon(const Instance& instance)
+{
+    const CHARACTER* character = instance.anchor;
+    if (character == nullptr || character->Weapon[0].Type < 0 || !character->Object.Visible)
+    {
+        return;
+    }
+    const VisualPart& part = *instance.resolved->part;
+    const double run = part.scroll * (WorldTime - instance.start) / MillisecondsPerSecond;
+    LinkedPartCover cover{.texture = instance.resolved->type,
+                          .u = static_cast<float>(std::fmod(run, 1.0)),
+                          // Upwards at half the speed, as in the original client.
+                          .v = static_cast<float>(std::fmod(run * 0.5, 1.0))};
+    VectorCopy(instance.light, cover.color);
+    const LinkedPartLook look{character->Object.Scale, character->Light, &cover};
+    const PART_t& weapon = character->Weapon[0];
+    vec34_t* bones = RenderLinkObject(0.f, 0.f, 0.f, character, &weapon, weapon.Type, 0, 0, false, true, 0, true,
+                                      part.bone.value_or(weapon.LinkBone), &look);
+    NoteDrawnWeapon(character->Key, Models[weapon.Type], bones);
+}
+
 // Draws one picture of the part's sheet, as large as the whole sheet would be.
 void RenderPicture(const Instance& instance)
 {
@@ -1241,6 +1320,10 @@ void Render()
         {
             RenderGround(instance);
         }
+        else if (kind == VisualPartKind::Weapon && instance.pictureReady)
+        {
+            RenderWeapon(instance);
+        }
         else if (kind == VisualPartKind::Sprite && instance.pictureReady)
         {
             RenderSpritePart(instance);
@@ -1250,6 +1333,7 @@ void Render()
 
 void Clear()
 {
+    s_drawnWeapons.clear();
     for (Instance& instance : s_instances)
     {
         instance.live = false;

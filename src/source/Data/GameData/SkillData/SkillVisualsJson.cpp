@@ -39,12 +39,14 @@ constexpr const char* Particle = "particle";
 constexpr const char* Trail = "trail";
 constexpr const char* Ground = "ground";
 constexpr const char* Ribbon = "ribbon";
+constexpr const char* Weapon = "weapon";
 constexpr const char* Effect = "effect";
 constexpr const char* Sound = "sound";
 constexpr const char* WhileBuff = "whileBuff";
 constexpr const char* At = "at";
 constexpr const char* Bone = "bone";
-constexpr const char* AwayFrom = "awayFrom";
+constexpr const char* PointsTo = "pointsTo";
+constexpr const char* OnWeapon = "onWeapon";
 constexpr const char* Follow = "follow";
 constexpr const char* Travel = "travel";
 constexpr const char* GoalHeight = "goalHeight";
@@ -298,17 +300,18 @@ private:
         return false;
     }
 
-    // The one key of model, sprite, particle, trail, ground, ribbon, effect and sound the part has.
+    // The one key of model, sprite, particle, trail, ground, ribbon, weapon, effect and sound the part has.
     bool ReadKind(const OrderedJson& json, const std::string& field, const SkillVisualsData& data,
                   VisualPart& part) const
     {
-        constexpr std::array<std::pair<const char*, VisualPartKind>, 8> kinds{{
+        constexpr std::array<std::pair<const char*, VisualPartKind>, 9> kinds{{
             {Keys::Model, VisualPartKind::Model},
             {Keys::Sprite, VisualPartKind::Sprite},
             {Keys::Particle, VisualPartKind::Particle},
             {Keys::Trail, VisualPartKind::Trail},
             {Keys::Ground, VisualPartKind::Ground},
             {Keys::Ribbon, VisualPartKind::Ribbon},
+            {Keys::Weapon, VisualPartKind::Weapon},
             {Keys::Effect, VisualPartKind::Effect},
             {Keys::Sound, VisualPartKind::Sound},
         }};
@@ -332,7 +335,7 @@ private:
         }
         if (found != 1)
         {
-            Fatal(field, "must have one of model, sprite, particle, trail, ground, ribbon, effect and sound");
+            Fatal(field, "must have one of model, sprite, particle, trail, ground, ribbon, weapon, effect and sound");
             return false;
         }
         if (part.kind == VisualPartKind::Model)
@@ -346,6 +349,10 @@ private:
         if (part.kind == VisualPartKind::Ribbon)
         {
             return CheckListed(Keys::Ribbon, field, data.textures, part);
+        }
+        if (part.kind == VisualPartKind::Weapon)
+        {
+            return CheckListed(Keys::Weapon, field, data.textures, part);
         }
         return true;
     }
@@ -612,18 +619,47 @@ private:
         return true;
     }
 
-    // The bone a model at a bone points away from.
-    bool ReadAwayFrom(const OrderedJson& json, const std::string& field, VisualPart& part) const
+    // A weapon hangs from a bone of its own, picked by its number.
+    bool CheckWeaponBone(const std::string& field, const VisualPart& part) const
     {
-        if (!ReadBone(json, Keys::AwayFrom, field, false, part.awayFrom))
+        if (part.kind == VisualPartKind::Weapon && part.bone.value_or(AnyBone) == AnyBone)
+        {
+            Fatal(field + "." + Keys::Bone, "a weapon must have the number of the bone it hangs from");
+            return false;
+        }
+        return true;
+    }
+
+    // The bone a model at a bone points to.
+    bool ReadPointsTo(const OrderedJson& json, const std::string& field, VisualPart& part) const
+    {
+        if (!ReadBone(json, Keys::PointsTo, field, false, part.pointsTo))
         {
             return false;
         }
-        if (part.awayFrom && (part.kind != VisualPartKind::Model || !part.bone))
+        if (part.pointsTo && (part.kind != VisualPartKind::Model || !part.bone))
         {
-            Fatal(field + "." + Keys::AwayFrom, "is only for a model with a bone");
+            Fatal(field + "." + Keys::PointsTo, "is only for a model with a bone");
             return false;
         }
+        return true;
+    }
+
+    // How far along the weapon drawn again a sprite stands.
+    bool ReadOnWeapon(const OrderedJson& json, const std::string& field, VisualPart& part) const
+    {
+        const auto found = json.find(Keys::OnWeapon);
+        if (found == json.end())
+        {
+            return true;
+        }
+        const double along = found->is_number() ? found->get<double>() : -1.0;
+        if (part.kind != VisualPartKind::Sprite || along < 0.0 || along > 1.0)
+        {
+            Fatal(field + "." + Keys::OnWeapon, "is only for a sprite, and must be a number from 0 to 1");
+            return false;
+        }
+        part.onWeapon = along;
         return true;
     }
 
@@ -745,7 +781,9 @@ private:
         bool ok = ReadKind(json, field, data, part);
         ok = ReadAnchor(json, field, part.anchor) && ok;
         ok = ReadBone(json, Keys::Bone, field, true, part.bone) && ok;
-        ok = ReadAwayFrom(json, field, part) && ok;
+        ok = CheckWeaponBone(field, part) && ok;
+        ok = ReadPointsTo(json, field, part) && ok;
+        ok = ReadOnWeapon(json, field, part) && ok;
         ok = ReadBool(json, Keys::Follow, field, part.follow) && ok;
         ok = ReadBool(json, Keys::Travel, field, part.travel) && ok;
         if (part.travel && part.anchor == VisualAnchor::Target)
@@ -792,11 +830,12 @@ private:
                               Keys::Offset,   Keys::Angle,  Keys::Spin,           Keys::Scale,  Keys::Alpha,
                               Keys::Color,    Keys::Glow,   Keys::AnimationSpeed, Keys::Count,  Keys::SubType,
                               Keys::Trail,    Keys::Orbit,  Keys::Rate,           Keys::Spread, Keys::AngleSpread,
-                              Keys::Velocity, Keys::AtBones, Keys::Ribbon,        Keys::Effect, Keys::GoalHeight,
+                              Keys::Velocity, Keys::AtBones, Keys::OnWeapon, Keys::Ribbon,        Keys::Effect, Keys::GoalHeight,
                               Keys::Bend,     Keys::OnArrival, Keys::FirstOnly,   Keys::Source, Keys::SpeedUp,
                               Keys::MeshColors, Keys::Scroll, Keys::Tail,         Keys::Repeat, Keys::Jitter,
                               Keys::Center,   Keys::Bone,   Keys::GoalBone,       Keys::Swirl,  Keys::Pulses,
-                              Keys::Subtract, Keys::Cross,  Keys::AwayFrom,       Keys::Pictures});
+                              Keys::Subtract, Keys::Cross,  Keys::PointsTo,       Keys::Pictures,
+                              Keys::Weapon});
         return ok;
     }
 
@@ -818,6 +857,8 @@ const char* KindKey(VisualPartKind kind)
         return Keys::Ground;
     case VisualPartKind::Ribbon:
         return Keys::Ribbon;
+    case VisualPartKind::Weapon:
+        return Keys::Weapon;
     case VisualPartKind::Effect:
         return Keys::Effect;
     case VisualPartKind::Sound:
@@ -867,7 +908,11 @@ OrderedJson WritePart(const VisualPart& part)
         }
     };
     writeBone(Keys::Bone, part.bone);
-    writeBone(Keys::AwayFrom, part.awayFrom);
+    writeBone(Keys::PointsTo, part.pointsTo);
+    if (part.onWeapon)
+    {
+        json[Keys::OnWeapon] = Items::ModelJson::WriteNumber(*part.onWeapon);
+    }
     if (part.follow)
     {
         json[Keys::Follow] = true;

@@ -29,6 +29,9 @@ enum class VisualPartKind
     // A texture of the file's "textures", drawn every frame as a strip along a way: the one the part has just come (a
     // streak behind something that flies), or the whole one to the target (a ray).
     Ribbon,
+    // The weapon in its character's right hand, drawn a second time at the part's bone: nearly black, with a texture of
+    // the file's "textures" running over it.
+    Weapon,
     // Effects of an effect type of the effect catalogue, such as stones or a crater, made once when the part starts.
     Effect,
     // A sound, by its SOUND_ name, played once when the part starts.
@@ -94,9 +97,12 @@ struct VisualPart
     // The bone of its character it stands at, by its number, in place of the character's place on the ground; AnyBone for
     // one taken at random when the visual starts, the same for all of its parts.
     std::optional<int> bone;
-    // For a model at a bone: another bone of the character, that its upright axis points away from, as a flame along the
+    // For a model at a bone: another bone of the character, that its upright axis points to, as a flame up the
     // forearm; it takes the place of its angle and spin.
-    std::optional<int> awayFrom;
+    std::optional<int> pointsTo;
+    // For a sprite: how far along the weapon its visual draws again (VisualPartKind::Weapon) it stands, from 0 at the
+    // grip to 1 at the tip. It shows only while that weapon does.
+    std::optional<double> onWeapon;
     // Whether it moves with its character; else it stays where it started.
     bool follow = false;
     // Whether it goes from the caster to the target over its duration, following the target (a projectile); only for
@@ -148,13 +154,14 @@ struct VisualPart
     // A part that takes its colors from what is behind it, so it darkens: white makes black, and a color leaves its
     // opposite. For what is drawn every frame: models, sprites, ground parts and ribbons.
     bool subtract = false;
-    // A color for each mesh of a model that glows or subtracts, in place of `color`; the meshes after the last one take the last one's.
+    // A color for each mesh of a model that glows or subtracts, in place of `color`; the meshes after the last one take
+    // the last one's.
     std::vector<std::array<double, 3>> meshColors;
     // How many times its own width the texture of a model that glows or subtracts, or of a ribbon, moves along per second.
     double scroll = 0.0;
     // A ribbon: how many seconds of its way it shows, 0 for a ray, the whole way to the target; how many times the
-    // texture repeats on it, below 0 when it starts at the front in place of the end; and whether it is two strips that cross, one lying and one upright, in place of one that
-    // turns to the camera.
+    // texture repeats on it, below 0 when it starts at the front in place of the end; and whether it is two strips that
+    // cross, one lying and one upright, in place of one that turns to the camera.
     double tail = 0.0;
     double repeat = 1.0;
     bool cross = false;
