@@ -5527,6 +5527,230 @@
       "width": 1,
       "height": 1,
       "repairable": false
+    },
+    {
+      "number": 170,
+      "name": {
+        "en": "Jewel of Luck",
+        "de": "Juwel des Glücks",
+        "es": "Joya de Suerte",
+        "pl": "Klejnot Szczęścia",
+        "pt": "Joia de sorte"
+      },
+      "tags": ["jewel", "valuable"],
+      "description": [
+        {
+          "text": {
+            "en": "Adds luck to an item without it",
+            "de": "Fügt einem Gegenstand Glück hinzu",
+            "es": "Agrega suerte a un ítem que no la tiene",
+            "pl": "Dodaje szczęście do przedmiotu",
+            "pt": "Adiciona sorte a um item sem ela"
+          }
+        }
+      ],
+      "nameLines": [
+        {
+          "color": "yellow"
+        }
+      ],
+      "groundLabels": [{"style": "jewel"}],
+      "width": 1,
+      "height": 1,
+      "level": 72,
+      "repairable": false
+    },
+    {
+      "number": 171,
+      "name": {
+        "en": "Jewel of Excellent",
+        "de": "Juwel der Exzellenz",
+        "es": "Joya de Excelencia",
+        "pl": "Klejnot Doskonałości",
+        "pt": "Joia de excelência"
+      },
+      "tags": ["jewel", "valuable"],
+      "description": [
+        {
+          "text": {
+            "en": "Adds a missing excellent option to an item",
+            "de": "Fügt einem Gegenstand eine fehlende exzellente Option hinzu",
+            "es": "Agrega una opción excelente que le falta al ítem",
+            "pl": "Dodaje przedmiotowi brakującą opcję doskonałą",
+            "pt": "Adiciona uma opção excelente que falta ao item"
+          }
+        }
+      ],
+      "nameLines": [
+        {
+          "color": "yellow"
+        }
+      ],
+      "groundLabels": [{"style": "jewel"}],
+      "width": 1,
+      "height": 1,
+      "level": 72,
+      "repairable": false
+    },
+    {
+      "number": 172,
+      "name": {
+        "en": "Jewel of Socket",
+        "de": "Juwel der Fassung",
+        "es": "Joya de Socket",
+        "pl": "Klejnot Gniazda",
+        "pt": "Joia de engaste"
+      },
+      "tags": ["jewel", "valuable"],
+      "description": [
+        {
+          "text": {
+            "en": "Adds a socket to a piece of equipment or a pet",
+            "de": "Fügt Ausrüstung oder einem Begleiter eine Fassung hinzu",
+            "es": "Agrega un socket a un equipo o mascota",
+            "pl": "Dodaje gniazdo do ekwipunku lub zwierzaka",
+            "pt": "Adiciona um engaste a um equipamento ou mascote"
+          }
+        }
+      ],
+      "nameLines": [
+        {
+          "color": "yellow"
+        }
+      ],
+      "groundLabels": [{"style": "jewel"}],
+      "width": 1,
+      "height": 1,
+      "level": 72,
+      "repairable": false
+    },
+    {
+      "number": 173,
+      "name": {
+        "en": "Jewel of Level",
+        "de": "Juwel der Stufe",
+        "es": "Joya de Nivel",
+        "pl": "Klejnot Poziomu",
+        "pt": "Joia de nível"
+      },
+      "tags": ["jewel", "valuable"],
+      "description": [
+        {
+          "text": {
+            "en": "Raises the level of an item from +9 up to +15",
+            "de": "Erhöht die Stufe eines Gegenstands von +9 bis +15",
+            "es": "Sube el nivel de un ítem desde +9 hasta +15",
+            "pl": "Podnosi poziom przedmiotu od +9 do +15",
+            "pt": "Aumenta o nível de um item de +9 até +15"
+          }
+        }
+      ],
+      "nameLines": [
+        {
+          "color": "yellow"
+        }
+      ],
+      "groundLabels": [{"style": "jewel"}],
+      "width": 1,
+      "height": 1,
+      "level": 72,
+      "repairable": false
+    },
+    {
+      "number": 174,
+      "name": {
+        "en": "Jewel of Mystery",
+        "de": "Juwel des Mysteriums",
+        "es": "Joya de Misterio",
+        "pl": "Klejnot Tajemnicy",
+        "pt": "Joia de mistério"
+      },
+      "tags": ["jewel", "valuable"],
+      "description": [
+        {
+          "text": {
+            "en": "Gives a piece of equipment a random rarity (up to 2)",
+            "de": "Verleiht Ausrüstung eine zufällige Seltenheit (bis zu 2)",
+            "es": "Otorga una rareza al azar a un equipo (hasta 2)",
+            "pl": "Nadaje ekwipunkowi losową rzadkość (do 2)",
+            "pt": "Dá uma raridade aleatória a um equipamento (até 2)"
+          }
+        }
+      ],
+      "nameLines": [
+        {
+          "color": "yellow"
+        }
+      ],
+      "groundLabels": [{"style": "jewel"}],
+      "width": 1,
+      "height": 1,
+      "level": 72,
+      "repairable": false
+    },
+    {
+      "number": 175,
+      "name": {
+        "en": "Jewel of Rebirth",
+        "de": "Juwel der Wiedergeburt",
+        "es": "Joya de Renacimiento",
+        "pl": "Klejnot Odrodzenia",
+        "pt": "Joia de renascimento"
+      },
+      "tags": ["jewel", "valuable"],
+      "description": [
+        {
+          "text": {
+            "en": "Changes the value of the lowest rarity of an item",
+            "de": "Ändert den Wert der niedrigsten Seltenheit",
+            "es": "Cambia el valor de la rareza más baja del ítem",
+            "pl": "Zmienia wartość najniższej rzadkości przedmiotu",
+            "pt": "Muda o valor da raridade mais baixa do item"
+          }
+        }
+      ],
+      "nameLines": [
+        {
+          "color": "yellow"
+        }
+      ],
+      "groundLabels": [{"style": "jewel"}],
+      "width": 1,
+      "height": 1,
+      "level": 72,
+      "repairable": false
+    },
+    {
+      "number": 176,
+      "name": {
+        "en": "Jewel of Cleansing",
+        "de": "Juwel der Reinigung",
+        "es": "Joya de Purificación",
+        "pl": "Klejnot Oczyszczenia",
+        "pt": "Joia de purificação"
+      },
+      "tags": ["jewel", "valuable"],
+      "description": [
+        {
+          "text": {
+            "en": "Removes the lowest rarity of an item",
+            "de": "Entfernt die niedrigste Seltenheit eines Gegenstands",
+            "es": "Quita la rareza más baja del ítem",
+            "pl": "Usuwa najniższą rzadkość przedmiotu",
+            "pt": "Remove a raridade mais baixa do item"
+          }
+        }
+      ],
+      "nameLines": [
+        {
+          "color": "yellow"
+        }
+      ],
+      "groundLabels": [{"style": "jewel"}],
+      "width": 1,
+      "height": 1,
+      "level": 72,
+      "repairable": false
     }
   ]
 }

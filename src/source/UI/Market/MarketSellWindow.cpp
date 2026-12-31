@@ -1,5 +1,7 @@
 #include "stdafx.h"
 #include "UI/Market/MarketSellWindow.h"
+#include "GameLogic/Items/ItemRarities.h"
+#include "Render/Items/ScopedItemTint.h"
 
 #include "Engine/Object/ZzzInventory.h"
 #include "GameLogic/Market/Market.h"
@@ -337,6 +339,7 @@ void CMarketSellWindow::DrawItem(const Rml::Vector2f& offset, const Rml::Vector2
 {
     if (const ITEM* item = FindChosenItem())
     {
+        const Render::Items::ScopedItemTint tint(GameLogic::Items::ItemTintOf(*item));
         RenderItem3D(offset.x, offset.y, size.x, size.y, item->Type, item->Level, item->ExcellentFlags,
                      item->AncientDiscriminator, true);
     }

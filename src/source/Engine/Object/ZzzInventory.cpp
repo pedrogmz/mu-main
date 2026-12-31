@@ -49,6 +49,8 @@
 #include "Render/Items/ItemDisplay.h"
 #include "Render/Items/LookDrawing.h"
 #include "Render/Items/ScopedItemDrawScale.h"
+#include "Render/Items/ScopedItemTint.h"
+#include "GameLogic/Items/ItemRarities.h"
 #include <chrono>
 #include <cstring>
 #include "Data/GameData/ItemData/ItemModelSlots.h"
@@ -2492,6 +2494,7 @@ static ItemTooltipBuild BuildItemTooltipText(const ITEM* ip, bool Sell, int Inve
         TextNum = g_csItemOption.RenderSetOptionListInItem(ip, TextNum, bThisisEquippedItem);
 
         TextNum = g_SocketItemMgr.AttachToolTipForSocketItem(ip, TextNum);
+        TextNum = GameLogic::Items::AttachItemRarityTooltip(*ip, TextNum, SkipNum);
     }
 
     return ItemTooltipBuild::Lines;
@@ -3319,6 +3322,10 @@ void RenderObjectScreen(int Type, int ItemLevel, int excellentFlags, int ancient
     float  alpha = o->Alpha;
 
     Vector(1.f, 1.f, 1.f, Light);
+    if (const auto& tint = Render::Items::ItemTint())
+    {
+        VectorCopy(tint->data(), Light);
+    }
 
     RenderPartObject(o, Type, NULL, Light, alpha, ItemLevel, excellentFlags, ancientDiscriminator, true, true, true);
 }

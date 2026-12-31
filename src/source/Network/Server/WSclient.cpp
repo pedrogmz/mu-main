@@ -1953,6 +1953,12 @@ int CalcItemLength(std::span<const BYTE> ReceiveBuffer)
         size += socketCount;
     }
 
+    if (ReceiveBuffer[2] & ItemRaritiesFlag)
+    {
+        const int rarityCount = size < available ? ReceiveBuffer[size] : 0;
+        size += 1 + 2 * rarityCount;
+    }
+
     if (size > available)
     {
         g_ConsoleDebug->Write(MCD_ERROR, L"Item data cut short: %d of %d bytes", available, size);

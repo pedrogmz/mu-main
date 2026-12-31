@@ -52,6 +52,7 @@
 #include "GameLogic/Items/ChangeRingManager.h"
 #include "UI/HUD/GensRanking.h"
 #include "GameLogic/Items/ItemCategories.h"
+#include "GameLogic/Items/ItemRarities.h"
 
 // File-scope state still owned by ZzzInterface.cpp (no shared header yet).
 extern MovementSkill g_MovementSkill;
@@ -285,11 +286,29 @@ int LaterSeasonAttackAction(const CHARACTER* c, ActionSkillType skill)
 }
 
 // The attack skills of the classes of later seasons, which CastLaterSeasonAttack sends; the buffs are cast by
-// CastLaterSeasonBuff. A master skill that is cast takes the place of its base skill, and is sent the same way.
+// CastBuffOnHero. A master skill that is cast takes the place of its base skill, and is sent the same way.
 bool IsLaterSeasonAttackSkill(ActionSkillType skill)
 {
     return skill == AT_SKILL_MAGICAL_SHOT || (skill >= AT_SKILL_SPIN_STEP && skill <= AT_SKILL_RUNE_PHRASE) ||
            g_SkillDatabase.Get(skill).SkillUseType == SKILL_USE_TYPE_MASTERACTIVE;
+}
+
+// Whether the code of the class casts this skill, which a rarity of an item can also grant to all other classes.
+bool IsGrantableSkillOfClass(ActionSkillType skill, int classIndex)
+{
+    switch (skill)
+    {
+    case AT_SKILL_SWELL_LIFE:
+        return classIndex == CLASS_KNIGHT;
+    case AT_SKILL_SOUL_BARRIER:
+        return classIndex == CLASS_WIZARD;
+    case AT_SKILL_HEALING:
+    case AT_SKILL_ATTACK:
+    case AT_SKILL_DEFENSE:
+        return classIndex == CLASS_ELF;
+    default:
+        return true;
+    }
 }
 
 // An attack skill of a class of later seasons: the server's SkillType picks the packet (a direct hit goes to its
@@ -366,12 +385,13 @@ void CastLaterSeasonAttack(CHARACTER* c, ActionSkillType skill, float distance)
     c->SkillSuccess = true;
 }
 
-// The classes of later seasons have no cast code of their own yet (their animations and effects come later):
-// a buff skill is sent as a cast on the hero, which the server spreads to the party where the skill does.
-void CastLaterSeasonBuff(CHARACTER* c, ActionSkillType skill)
+// The classes of later seasons have no cast code of their own yet (their animations and effects come later), and no
+// class has any for a skill of another class which an item grants: such a buff skill is sent as a cast on the hero,
+// which the server spreads to the party where the skill does.
+void CastBuffOnHero(CHARACTER* c, ActionSkillType skill)
 {
     c->SkillSuccess = false;
-    if (!IsBuffSkill(skill) || !gSkillManager.CheckSkillDelay(Hero->CurrentSkill))
+    if (!gSkillManager.CheckSkillDelay(Hero->CurrentSkill))
     {
         return;
     }
@@ -390,7 +410,8 @@ int ExecuteSkill(CHARACTER* c, ActionSkillType Skill, float Distance)
     int ClassIndex = gCharacterManager.GetBaseClass(c->Class);
     const bool laterSeasonClass = !gCharacterManager.IsLegacyClass(static_cast<CLASS_TYPE>(ClassIndex));
     // Cast on the hero: it needs no aim, so the mouse tile must not send the hero walking.
-    const bool laterSeasonBuff = laterSeasonClass && IsBuffSkill(Skill);
+    const bool castsOnHero = (laterSeasonClass && IsBuffSkill(Skill)) ||
+                             (!IsGrantableSkillOfClass(Skill, ClassIndex) && GameLogic::Items::IsSkillGrantedToHero(Skill));
 
     if (!CanExecuteSkill(c, Skill, Distance))
     {
@@ -458,7 +479,7 @@ int ExecuteSkill(CHARACTER* c, ActionSkillType Skill, float Distance)
         {
             Attacking = -1;
         }
-        else if (laterSeasonBuff)
+        else if (castsOnHero)
         {
             Attacking = -1;
         }
@@ -492,7 +513,13 @@ int ExecuteSkill(CHARACTER* c, ActionSkillType Skill, float Distance)
         return 0;
     }
 
-    if (ClassIndex != CLASS_WIZARD && !laterSeasonBuff)
+    if (castsOnHero && !laterSeasonClass)
+    {
+        CastBuffOnHero(c, Skill);
+        return static_cast<int>(ExecuteSkillComplete(c));
+    }
+
+    if (ClassIndex != CLASS_WIZARD && !castsOnHero)
     {
         CheckTarget(c, Skill, Distance);
 
@@ -600,9 +627,9 @@ int ExecuteSkill(CHARACTER* c, ActionSkillType Skill, float Distance)
     }
     if (laterSeasonClass)
     {
-        if (IsBuffSkill(Skill))
+        if (castsOnHero)
         {
-            CastLaterSeasonBuff(c, Skill);
+            CastBuffOnHero(c, Skill);
         }
         else if (IsLaterSeasonAttackSkill(Skill))
         {

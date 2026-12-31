@@ -4,7 +4,9 @@
 
 #include "UI/Inventory/JewelDropRules.h"
 
+#include "Engine/Object/ZzzInventory.h"
 #include "GameLogic/Items/ItemCategories.h"
+#include "GameLogic/Items/ItemRarities.h"
 #include "Network/Server/SocketSystem.h"
 #include "UI/Core/UIManager.h"
 #include "UI/Inventory/UIJewelHarmony.h"
@@ -18,6 +20,9 @@ constexpr int LuckyItemRefinePotion = ITEM_POTION + 161;
 constexpr int BlessMaxTargetLevel = 6;
 constexpr int SoulMaxTargetLevel = 9;
 constexpr int FenrirFullDurability = 255;
+// The Jewel of Level raises an item from the first of these to the second.
+constexpr int LevelJewelMinTargetLevel = 9;
+constexpr int LevelJewelMaxTargetLevel = 15;
 
 bool IsJewelType(const ITEM* pJewel)
 {
@@ -61,6 +66,43 @@ bool LuckyItemPotionAppliesTo(const ITEM* pJewel, const ITEM* pItem)
     return false;
 }
 
+// The jewels which change any worn piece of equipment, also rings, pendants, pets and lucky items.
+bool IsEquipmentJewel(const ITEM* pJewel)
+{
+    return pJewel->Type >= ITEM_JEWEL_OF_LUCK && pJewel->Type <= ITEM_JEWEL_OF_CLEANSING;
+}
+
+// The server decides (OpenMU's EquipmentJewelConsumeHandlerPlugIn): an item which can't get luck or another excellent
+// option by its definition leaves the jewel unused.
+bool EquipmentJewelAppliesTo(const ITEM* pJewel, const ITEM* pItem)
+{
+    const int slot = ItemAttribute[pItem->Type].m_byItemSlot;
+    if (slot >= MAX_EQUIPMENT || GameLogic::Items::IsAmmunitionType(pItem->Type) || pItem->bPeriodItem)
+    {
+        return false;
+    }
+    const bool upgradable = slot < EQUIPMENT_HELPER && !GameLogic::Items::IsDarkLordPet(pItem);
+    switch (pJewel->Type)
+    {
+    case ITEM_JEWEL_OF_LUCK:
+        return upgradable && !pItem->HasLuck;
+    case ITEM_JEWEL_OF_EXCELLENT:
+        return slot != EQUIPMENT_HELPER && !GameLogic::Items::IsDarkLordPet(pItem);
+    case ITEM_JEWEL_OF_SOCKET:
+        return pItem->SocketCount < MAX_SOCKETS;
+    case ITEM_JEWEL_OF_LEVEL:
+        return upgradable && pItem->Level >= LevelJewelMinTargetLevel && pItem->Level < LevelJewelMaxTargetLevel;
+    case ITEM_JEWEL_OF_MYSTERY:
+        return pItem->RarityCount < MAX_ITEM_RARITIES;
+    case ITEM_JEWEL_OF_REBIRTH:
+        return GameLogic::Items::HasRerollableRarity(*pItem);
+    case ITEM_JEWEL_OF_CLEANSING:
+        return pItem->RarityCount > 0;
+    default:
+        return false;
+    }
+}
+
 bool IsJewelTarget(const ITEM* pItem)
 {
     if (pItem->Type > ITEM_WINGS_OF_DARKNESS && !GameLogic::Items::IsWingItem(pItem))
@@ -80,6 +122,10 @@ bool UI::Inventory::IsFenrirHornRepair(const ITEM* pJewel, const ITEM* pItem)
 
 bool UI::Inventory::JewelAppliesTo(const ITEM* pJewel, const ITEM* pItem)
 {
+    if (IsEquipmentJewel(pJewel))
+    {
+        return EquipmentJewelAppliesTo(pJewel, pItem);
+    }
     if (!IsJewelType(pJewel))
     {
         return false;

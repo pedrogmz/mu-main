@@ -3,6 +3,8 @@
 //*****************************************************************************
 #include "stdafx.h"
 #include "UI/Dialogs/GenericConfirmDialog.h"
+#include "GameLogic/Items/ItemRarities.h"
+#include "Render/Items/ScopedItemTint.h"
 
 #include "Audio/DSPlaySound.h"
 #include "Core/Globals/_enum.h"
@@ -509,6 +511,7 @@ void CGenericConfirmDialog::RenderItem3DInto(const Rml::Vector2f&, const Rml::Ve
     if (!m_bActive || !m_Active.item3D || !slot || !UI::RmlBridge::DrawnContentBox(*slot, offset, size))
         return;
     const ITEM& item = *m_Active.item3D;
+    const Render::Items::ScopedItemTint tint(GameLogic::Items::ItemTintOf(item));
     RenderItem3D(offset.x, offset.y, size.x, size.y, item.Type, item.Level, item.ExcellentFlags, item.AncientDiscriminator,
                  /*PickUp=*/true);
 }

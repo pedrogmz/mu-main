@@ -13,9 +13,10 @@ using namespace mu::ui::window;
 
 namespace
 {
-// The level byte of an item's data: the item level in the low 6 bits, and the period state of a time-limited
-// (rented) item in the two highest bits, like the bits 0x02 and 0x04 of byte 5 in the original item format.
-constexpr BYTE ItemLevelMask = 0x3F;
+// The level byte of an item's data: the item level in the low 5 bits, whether rarities follow at the end, and the
+// period state of a time-limited (rented) item in the two highest bits, like the bits 0x02 and 0x04 of byte 5 in the
+// original item format.
+constexpr BYTE ItemLevelMask = 0x1F;
 constexpr BYTE TimeLimitedItemFlag = 0x40;
 constexpr BYTE ExpiredItemFlag = 0x80;
 
@@ -40,6 +41,22 @@ void ReadSockets(std::span<const BYTE> itemData, size_t index, ItemCreationParam
     for (size_t i = 0; i < count; ++i)
     {
         params.SocketOptions[i] = itemData[first + i];
+    }
+}
+
+// The rarity count at `index` and two bytes per rarity after it, its number and its roll. The first ones an item has
+// room for are kept, and no more than the bytes there are.
+void ReadRarities(std::span<const BYTE> itemData, size_t index, ItemCreationParams& params)
+{
+    const size_t first = index + 1;
+    const size_t present = itemData.size() > first ? (itemData.size() - first) / 2 : 0;
+    const size_t count = std::min({static_cast<size_t>(ItemByteAt(itemData, index)),
+                                   static_cast<size_t>(MAX_ITEM_RARITIES), present});
+    params.RarityCount = static_cast<BYTE>(count);
+    for (size_t i = 0; i < count; ++i)
+    {
+        params.RarityNumbers[i] = itemData[first + 2 * i];
+        params.RarityRolls[i] = itemData[first + 2 * i + 1];
     }
 }
 } // namespace
@@ -99,6 +116,13 @@ ItemCreationParams ParseItemData(std::span<const BYTE> itemData)
     if (flags & ItemOptionFlags::HasSockets)
     {
         ReadSockets(itemData, 5 + offset, params);
+        // All sockets the item sent, also the ones past the most an item can have.
+        offset += 1 + (ItemByteAt(itemData, 5 + offset) & 0xF);
+    }
+
+    if (itemData[2] & ItemRaritiesFlag)
+    {
+        ReadRarities(itemData, 5 + offset, params);
     }
 
     return params;
@@ -126,7 +150,9 @@ ITEM* mu::ui::window::CItemMng::CreateItem(std::span<const BYTE> itemData)
 /// Layout:
 ///   Group:  4 bit
 ///   Number: 12 bit
-///   Level:  8 bit
+///   Level:  5 bit
+///   HasRarities: 1 bit
+///   Time-limited, Expired: 2 bit
 ///   Dura:   8 bit
 ///   OptFlags: 8 bit
 ///     HasOpt
@@ -147,8 +173,10 @@ ITEM* mu::ui::window::CItemMng::CreateItem(std::span<const BYTE> itemData)
 ///     Soc_Bon 4 bit
 ///     Soc_Cnt 4 bit
 ///     Sockets n * 8 bit
+///     Rarity count 8 bit
+///     Rarities n * (number 8 bit, roll 8 bit)
 ///
-///  Total: 5 ~ 15 bytes.
+///  Total: 5 ~ 20 bytes.
 /// </summary>
 ITEM* mu::ui::window::CItemMng::CreateItemExtended(std::span<const BYTE> itemData)
 {
@@ -180,6 +208,9 @@ void FillItemFromParameters(ITEM& item, const ItemCreationParams& parameters)
     item.Jewel_Of_Harmony_OptionLevel = parameters.HarmonyOptionLevel;
     item.option_380 = parameters.HasGuardianOption;
     ApplySocketParameters(item, parameters);
+    item.RarityCount = parameters.RarityCount;
+    std::ranges::copy(parameters.RarityNumbers, item.RarityNumber);
+    std::ranges::copy(parameters.RarityRolls, item.RarityRoll);
 
     item.byColorState = ITEM_COLOR_NORMAL;
 

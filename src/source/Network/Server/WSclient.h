@@ -76,6 +76,8 @@
 #define RECEIVE_CHANGE_PASSWORD_FAIL_PASSWORD   71
 
 #define PACKET_ITEM_LENGTH_EXTENDED_MIN  5
+// The room for an item in the quest packets. Elsewhere an item is as long as CalcItemLength says: one with rarities, which
+// no quest asks for or gives, has up to 20 bytes.
 #define PACKET_ITEM_LENGTH_EXTENDED_MAX  15
 
 #define EQUIPMENT_LENGTH_EXTENDED    25

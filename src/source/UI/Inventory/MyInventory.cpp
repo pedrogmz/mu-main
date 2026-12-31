@@ -1,6 +1,8 @@
 ﻿
 #include "stdafx.h"
 #include "UI/Inventory/MyInventory.h"
+#include "GameLogic/Items/ItemRarities.h"
+#include "Render/Items/ScopedItemTint.h"
 #include "UI/Placement/WindowPlacement.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Inventory/CarriedItems.h"
@@ -1156,6 +1158,7 @@ void CMyInventory::RenderWornItem(int iSlotIndex, const ITEM& item, float scale)
         UI::Items::WornItemDrawFor(UI::RmlBridge::ThemeFitsWornItems(), iSlotIndex == EQUIPMENT_ARMOR, slot.itemWidth,
                                    slot.itemHeight, scale, attribute.Width, attribute.Height);
     const Render::Items::ScopedItemDrawScale drawScale(draw.drawScale);
+    const Render::Items::ScopedItemTint tint(GameLogic::Items::ItemTintOf(item));
     RenderItem3D(slot.itemX, slot.itemY - draw.lift * scale, slot.itemWidth, slot.itemHeight, item.Type, item.Level,
                  item.ExcellentFlags, item.AncientDiscriminator, false);
 }
