@@ -8,6 +8,7 @@
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "UI/Core/WindowObject.h"
 #include "UI/HUD/MasterLevelRmlModel.h"
+#include "UI/HUD/Skills/MasterTreePlanPanel.h"
 #include "UI/RmlBridge/RmlThemedView.h"
 
 namespace Rml
@@ -30,6 +31,7 @@ struct _MASTER_SKILLTREE_DATA
     ActionSkillType RequireSkill[MAX_MASTER_SKILL_REQUIRES];
     ActionSkillType Skill;
     float DefValue;
+    std::string Values; // Data::Skills::MasterTreeNode::values
 };
 
 // A tooltip's texts in the display language (Data::Skills::MasterTooltipText).
@@ -67,10 +69,11 @@ public:
     bool Create(CManager* pNewUIMng);
     void Release();
 
-    // The tree of every class and the tooltips, from Data/Skills (Data::Skills::LoadMasterSkillTree); kept for
+    // The tree of every class, the tooltips and the value tables, from Data/Skills (Data::Skills::LoadMasterSkillTree); kept for
     // every window, as the data loads before the window exists.
     static void SetTreeData(std::vector<Data::Skills::MasterTreeNode> nodes,
-                            std::vector<Data::Skills::MasterSkillTooltip> tooltips);
+                            std::vector<Data::Skills::MasterSkillTooltip> tooltips,
+                            Data::Skills::MasterValueTables valueTables);
     void InitMasterSkillPoint();
     void SetMasterType(CLASS_TYPE Class);
 
@@ -111,6 +114,9 @@ private:
     int m_HoveredNodeId = -1;
     bool m_bExperienceHovered = false;
 
+    // The tree of a theme with the MasterTreePlan capability.
+    UI::Skills::MasterTree::PlanPanel m_PlanPanel;
+
     int SetDivideString(wchar_t* text, int isItemTollTip, int TextNum, int iTextColor, int iTextBold, bool isPercent);
     void LoadImages();
     void UnloadImages();
@@ -130,6 +136,13 @@ private:
 
     void ClearSkillTreeData();
     void ClearSkillTooltipData();
+
+    void BindPlanEvents(Rml::DataModelConstructor& c);
+    void SyncPlanPanel();
+    UI::Skills::MasterTree::PlanHeader MakePlanHeader() const;
+    UI::Skills::MasterTree::PlanNode MakePlanNode(const _MASTER_SKILLTREE_DATA& skillData);
+    UI::Skills::MasterTree::PlanSkill MakePlanSkill(const _MASTER_SKILLTREE_DATA& skillData) const;
+    void ApplyPlan();
 
     void BuildRmlUi();
     void SyncRmlModel();

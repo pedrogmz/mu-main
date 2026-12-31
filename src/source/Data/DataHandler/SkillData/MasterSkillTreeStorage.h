@@ -18,6 +18,7 @@ std::filesystem::path GetMasterSkillTooltipsFile();
 struct MasterSkillTreeLoadResult
 {
     std::vector<MasterTreeNode> nodes;
+    MasterValueTables valueTables;
     std::vector<MasterSkillTooltip> tooltips;
     std::vector<Items::ItemDataIssue> issues;
 };

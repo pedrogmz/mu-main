@@ -336,9 +336,12 @@ one entry per node, sorted by class and index:
 ```json
 {
   "formatVersion": 1,
+  "valueTables": {
+    "growth1204": [12.04, 13.24, 14.45]
+  },
   "nodes": [
     {"classes": ["darkKnight"], "index": 1, "skill": 300, "requiredPoints": 1, "maxLevel": 20, "arrow": 4,
-     "defaultValue": 12.04}
+     "defaultValue": 12.04, "values": "growth1204"}
   ]
 }
 ```
@@ -349,11 +352,20 @@ one entry per node, sorted by class and index:
 | `index` | The node's place in the tree (1 to 255), unique per class. The server names a learned node by it. |
 | `column` | The column, 0 to 2 from the left; left out for 0. |
 | `skill` | The master skill of the node, a skill of `Skills.json`. Its rank comes from `MasterSkills.json`. |
-| `requiredPoints` | The master level points one level costs. |
+| `requiredPoints` | The master level points the first level costs; the server gives as many levels for them. Every further level costs one. |
 | `maxLevel` | The highest level. |
 | `arrow` | The arrow the tree draws from the node; left out for none. |
 | `requiredSkills` | Up to two skills that need level 10 before this node can be learned; left out for none. |
 | `defaultValue` | The value the tooltip shows before the skill is learned; -1 for a tooltip without a value. |
+| `values` | The name of the skill's table in `valueTables`; left out when its values are unknown. |
+
+`valueTables` lists the value a skill has at each level, from level 1, as the
+server's formulas give them (OpenMU's `SkillsInitializer`), rounded to two
+decimals. The server only sends the values of a skill's current and next
+level; a theme that plans several points ahead (`MasterTreePlan`) takes the
+others from here, and shows none when the table does not agree with what the
+server sent. A node that names a missing table, or one shorter than its
+`maxLevel`, stops the game.
 
 `Data/Skills/MasterSkillTooltips.json` holds the tooltip texts of the nodes,
 one entry per skill and its `classes`, sorted by skill. The texts are printf

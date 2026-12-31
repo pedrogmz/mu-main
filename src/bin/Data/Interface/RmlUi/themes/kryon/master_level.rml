@@ -1,0 +1,121 @@
+<rml>
+<head>
+	<title>Master Skill Tree</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="master_skill_icons.rcss"/>
+	<link type="text/rcss" href="master_tree_plan.rcss"/>
+</head>
+<body data-model="master_level">
+	<!-- Kryon's own master skill tree, instead of ../../master_level.rml's three columns of bare icons: one
+	     column at a time as named cards, the picked skill's details beside them, and the points handed out in
+	     a plan that Apply sends at once.
+
+	     `plan` is UI/HUD/Skills/MasterTreePlanModel.h's (the theme's MasterTreePlan capability). The HUD board
+	     scales #panel; #body cancels that scale and sizes everything in reference px times --root-scale. Cards
+	     and link pieces carry their slot and rank as classes, which the stylesheet turns into places. -->
+	<!-- bound-geometry: the experience and level bars are gauges -->
+	<!-- rml-contract-optional-callback: master_node_press: master_plan_add plans points for the picked skill -->
+	<!-- rml-contract-optional-callback: master_node_hover: the details show beside the tree, not in a hint -->
+	<!-- rml-contract-optional-callback: master_experience_hover: the header shows the experience -->
+	<div class="hud-board">
+		<div id="panel" data-style---text-px="text_px + 'px'">
+			<div class="modern-header-rail-px">
+				<div class="modern-joint-px"></div>
+				<span class="sharp-text sharp-centre sharp-middle modern-header-title-px">{{plan.title}}</span>
+			</div>
+			<div id="btn_close" class="modern-icon-btn-px" data-event-click="master_close">
+				<span class="modern-icon-btn-icon-px icon-close"></span>
+			</div>
+
+			<div id="body" class="counter-scaled">
+				<div id="mt_head">
+					<span class="mt-class">{{plan.class_name}}</span>
+					<span class="mt-master-level">{{plan.master_level}}</span>
+					<div id="experience_area" class="mt-experience">
+						<div class="mt-muted">{{plan.experience}}</div>
+						<div class="mt-experience-bar"><div class="mt-experience-fill" data-style-width="plan.experience_share"></div></div>
+					</div>
+					<div class="mt-space"></div>
+					<span class="mt-free-label">{{plan.free_label}}</span>
+					<span class="mt-free">{{plan.free_points}}</span>
+				</div>
+
+				<div id="mt_branches">
+					<div class="mt-branch" data-for="branch, i : plan.branches" data-class-selected="branch.selected"
+					     data-event-click="master_plan_column(i)">{{branch.text}}</div>
+				</div>
+
+				<div id="mt_ranks">
+					<div class="mt-rank" data-for="rank : plan.ranks">{{rank}}</div>
+				</div>
+
+				<div id="mt_tree">
+					<div data-for="link : plan.links"
+					     data-attr-class="'mt-place slot-' + link.slot + ' rank-' + link.rank + (link.met ? ' met' : '')">
+						<div data-attr-class="'mt-link ' + link.kind"></div>
+					</div>
+					<div data-for="card : plan.cards"
+					     data-attr-class="'mt-place slot-' + card.slot + ' rank-' + card.rank">
+						<div class="mt-card" data-class-learned="card.learned" data-class-locked="card.locked"
+						     data-class-planned="card.has_plan" data-class-selected="card.selected"
+						     data-event-click="master_plan_node(card.id)">
+							<div class="mt-icon" data-style-decorator="card.icon"></div>
+							<div class="mt-card-text">
+								<div class="mt-card-name">{{card.name}}</div>
+								<div class="mt-card-level">{{card.level}}</div>
+								<div class="mt-bar">
+									<div class="mt-bar-reached" data-style-width="card.reached"></div>
+									<div class="mt-bar-planned" data-style-left="card.reached" data-style-width="card.planned"></div>
+									<div class="mt-bar-opening" data-style-left="card.opening"></div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div id="mt_detail" data-if="plan.has_skill">
+					<div class="mt-detail-head" data-class-locked="plan.skill_locked">
+						<div class="mt-icon" data-style-decorator="plan.icon"></div>
+						<div class="mt-detail-title">
+							<div class="mt-detail-name">{{plan.name}}</div>
+							<div class="mt-muted">{{plan.place}}</div>
+						</div>
+					</div>
+					<div id="mt_facts" class="scroll-pane">
+						<div class="mt-effect">{{plan.effect}}</div>
+						<div class="mt-block">
+							<div class="mt-value" data-for="value : plan.values" data-class-planned="value.planned">
+								<span class="mt-muted">{{value.label}}</span>
+								<span class="mt-value-number">{{value.value}}</span>
+							</div>
+						</div>
+						<div class="mt-block">
+							<div class="mt-requirement" data-for="requirement : plan.requirements" data-class-missing="!requirement.met">
+								<div class="mt-mark"><div class="mt-stroke-a"></div><div class="mt-stroke-b"></div></div>
+								<div class="mt-requirement-text">{{requirement.text}}</div>
+							</div>
+						</div>
+					</div>
+					<div class="mt-actions">
+						<div class="mt-row">
+							<div id="mt_remove" class="mt-btn quiet square" data-class-disabled="!plan.can_remove" data-event-click="master_plan_remove">-</div>
+							<div class="mt-planned">{{plan.planned}}</div>
+							<div id="mt_add" class="mt-btn square" data-class-disabled="!plan.can_add" data-event-click="master_plan_add(1)">+</div>
+						</div>
+						<div class="mt-row">
+							<div id="mt_opening" class="mt-btn quiet half" data-class-disabled="!plan.can_reach_opening" data-event-click="master_plan_opening">{{plan.opening_label}}</div>
+							<div id="mt_maximum" class="mt-btn quiet half" data-class-disabled="!plan.can_add" data-event-click="master_plan_maximum">{{plan.maximum_label}}</div>
+						</div>
+					</div>
+				</div>
+
+				<div id="mt_foot">
+					<div class="mt-message" data-class-planned="plan.can_apply">{{plan.message}}</div>
+					<div id="mt_discard" class="mt-btn quiet" data-class-disabled="!plan.can_apply" data-event-click="master_plan_discard">{{plan.discard_label}}</div>
+					<div id="mt_apply" class="mt-btn" data-class-disabled="!plan.can_apply" data-event-click="master_plan_apply">{{plan.apply_label}}</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</rml>

@@ -101,6 +101,10 @@ namespace UI::RmlBridge
     // Whether the active theme shows an item's information in sections, in a document of its own beside the item's
     // window (ItemTooltip=1; UI/Tooltip/ItemTooltipView.h), instead of as one list in the shared tooltip.
     bool ThemeHasItemTooltip();
+    // Whether the active theme shows one column of the master skill tree at a time and hands out the points in a plan
+    // the player applies at once (MasterTreePlan=1; UI/HUD/Skills/MasterTreePlanPanel.h), instead of the original's
+    // whole tree with a question for each point.
+    bool ThemeHasMasterTreePlan();
 
     // Builds the virtual source URL a themed document should be loaded against, e.g.
     // "Data/Interface/RmlUi/themes/modern/login.rml" -- this path need not exist on disk (the RML

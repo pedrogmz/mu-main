@@ -23,6 +23,7 @@
 #include "UI/RmlBridge/RmlTheme.h"
 #include "UI/RmlBridge/RmlElementBox.h"
 #include "UI/RmlBridge/RmlTooltip.h"
+#include "UI/HUD/Skills/MasterTreePlanPanel.h"
 #include "UI/Tooltip/LegacyTextListTooltip.h"
 #include "Data/GameData/SkillData/MasterSkillDatabase.h"
 #include "Data/GameData/SkillData/SkillDatabase.h"
@@ -207,6 +208,7 @@ void mu::ui::window::CMasterLevel::Release()
 // Every class's tree and tooltips: they load before the window exists.
 static std::vector<Data::Skills::MasterTreeNode> g_TreeNodes;
 static std::vector<Data::Skills::MasterSkillTooltip> g_Tooltips;
+static Data::Skills::MasterValueTables g_ValueTables;
 
 // Formats a tooltip text of the data, whose conversions may not match the values passed: cut at the buffer's end.
 template <size_t N, typename... Args>
@@ -220,10 +222,12 @@ static void FormatTooltipText(wchar_t (&buffer)[N], const std::wstring& format, 
 }
 
 void mu::ui::window::CMasterLevel::SetTreeData(std::vector<Data::Skills::MasterTreeNode> nodes,
-                                               std::vector<Data::Skills::MasterSkillTooltip> tooltips)
+                                               std::vector<Data::Skills::MasterSkillTooltip> tooltips,
+                                               Data::Skills::MasterValueTables valueTables)
 {
     g_TreeNodes = std::move(nodes);
     g_Tooltips = std::move(tooltips);
+    g_ValueTables = std::move(valueTables);
 }
 
 void mu::ui::window::CMasterLevel::InitMasterSkillPoint()
@@ -280,6 +284,8 @@ void mu::ui::window::CMasterLevel::SetMasterType(CLASS_TYPE Class)
 
     this->SetMasterSkillToolTipData();
 
+    m_PlanPanel.Reset();
+
     // A class without a master skill tree keeps the current texts.
     const MasterTreeHeaderTexts* headerTexts = GetHeaderTexts(Class);
     if (headerTexts == nullptr)
@@ -312,6 +318,7 @@ void mu::ui::window::CMasterLevel::SetMasterSkillTreeData()
         }
         data.Skill = static_cast<ActionSkillType>(node.skill);
         data.DefValue = node.defaultValue;
+        data.Values = node.values;
 
         this->map_masterData.emplace(static_cast<BYTE>(node.index), data);
     }
@@ -502,8 +509,134 @@ void mu::ui::window::CMasterLevel::BindRmlModel(Rml::DataModelConstructor& c, Ma
                             if (arguments.size() == 1)
                                 m_bExperienceHovered = arguments[0].Get<int>(0) != 0;
                         });
+    UI::Skills::MasterTree::BindPlanModel(c, model.plan);
+    BindPlanEvents(c);
     c.BindEventCallback("master_close", [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         { g_pNewUISystem->Hide(mu::ui::window::INTERFACE_MASTER_LEVEL); });
+}
+
+void mu::ui::window::CMasterLevel::BindPlanEvents(Rml::DataModelConstructor& c)
+{
+    using Panel = UI::Skills::MasterTree::PlanPanel;
+    const auto action = [this](void (Panel::*act)())
+    {
+        return [this, act](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { (m_PlanPanel.*act)(); };
+    };
+    const auto withNumber = [this](void (Panel::*act)(int))
+    {
+        return [this, act](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& arguments)
+        {
+            if (arguments.size() == 1)
+                (m_PlanPanel.*act)(arguments[0].Get<int>(-1));
+        };
+    };
+    c.BindEventCallback("master_plan_column", withNumber(&Panel::PickColumn));
+    c.BindEventCallback("master_plan_node", withNumber(&Panel::PickNode));
+    c.BindEventCallback("master_plan_add", withNumber(&Panel::Add));
+    c.BindEventCallback("master_plan_opening", action(&Panel::AddToOpening));
+    c.BindEventCallback("master_plan_maximum", action(&Panel::AddToMaximum));
+    c.BindEventCallback("master_plan_remove", action(&Panel::RemoveLast));
+    c.BindEventCallback("master_plan_discard", action(&Panel::Discard));
+    c.BindEventCallback("master_plan_apply",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { ApplyPlan(); });
+}
+
+void mu::ui::window::CMasterLevel::ApplyPlan()
+{
+    // The server raises a skill by one level for each request and answers each of them.
+    for (const auto& request : m_PlanPanel.Apply(UI::Skills::MasterTree::PlanPanel::Clock::now()))
+    {
+        for (int time = 0; time < request.times; ++time)
+            SocketClient->ToGameServer()->SendAddMasterSkillPoint(request.skill);
+    }
+}
+
+UI::Skills::MasterTree::PlanHeader mu::ui::window::CMasterLevel::MakePlanHeader() const
+{
+    UI::Skills::MasterTree::PlanHeader header;
+    header.masterLevel = Master_Level_Data.nMLevel;
+    header.freePoints = Master_Level_Data.nMLevelUpMPoint;
+    if (Master_Level_Data.lNext_MasterLevel_Experince != 0)
+        header.experiencePercent = UI::Skills::MasterTree::ExperiencePercent(
+            {Master_Level_Data.nMLevel, Master_Level_Data.lMasterLevel_Experince,
+             Master_Level_Data.lNext_MasterLevel_Experince});
+    if (this->HeaderTexts == nullptr)
+        return header;
+    header.className = *this->HeaderTexts->className;
+    for (const wchar_t* const* points : this->HeaderTexts->categoryPoints)
+        header.columns.emplace_back(*points);
+    return header;
+}
+
+UI::Skills::MasterTree::PlanNode
+mu::ui::window::CMasterLevel::MakePlanNode(const _MASTER_SKILLTREE_DATA& skillData)
+{
+    const Data::Skills::MasterSkillDefinition& master = g_MasterSkillDatabase.Get(skillData.Skill);
+    UI::Skills::MasterTree::PlanNode node;
+    node.index = skillData.Index;
+    node.column = skillData.Group;
+    node.slot = UI::Skills::MasterTree::SlotInRank(skillData.Index);
+    node.rank = master.rank;
+    node.skill = skillData.Skill;
+    node.level = g_MasterSkillLevels.Get(skillData.Skill).GetSkillLevel();
+    node.maxLevel = skillData.MaxLevel;
+    node.firstCost = skillData.RequiredPoints;
+    for (size_t at = 0; at < node.requiredSkills.size(); ++at)
+    {
+        // As CheckParentSkill(): only master skills count.
+        const int required = skillData.RequireSkill[at];
+        node.requiredSkills[at] = required >= AT_SKILL_MASTER_BEGIN ? required : 0;
+    }
+    node.baseSkill = Data::Skills::GetLearnedSkill(master.brand);
+    node.baseKnown = this->CheckBeforeSkill(skillData.Skill, static_cast<BYTE>(node.level));
+    node.weaponWorn = g_csItemOption.IsNonWeaponSkillOrIsSkillEquipped(skillData.Skill);
+    return node;
+}
+
+UI::Skills::MasterTree::PlanSkill
+mu::ui::window::CMasterLevel::MakePlanSkill(const _MASTER_SKILLTREE_DATA& skillData) const
+{
+    const Data::Skills::MasterSkillDefinition& master = g_MasterSkillDatabase.Get(skillData.Skill);
+    const CSkillTreeInfo& level = g_MasterSkillLevels.Get(skillData.Skill);
+    UI::Skills::MasterTree::PlanSkill skill;
+    skill.index = skillData.Index;
+    skill.magicIcon = master.magicIcon;
+    skill.name = g_SkillDatabase.Get(skillData.Skill).Name;
+    if (master.brand != 0)
+        skill.baseName = g_SkillDatabase.Get(Data::Skills::GetLearnedSkill(master.brand)).Name;
+    if (const auto tooltip = this->map_masterSkillToolTip.find(skillData.Skill);
+        tooltip != this->map_masterSkillToolTip.end())
+        skill.effect = tooltip->second.Info2;
+    skill.hasValue = skillData.DefValue != -1.0f;
+    skill.value = level.GetSkillValue();
+    skill.nextValue = level.GetSkillNextValue();
+    skill.firstValue = skillData.DefValue;
+    if (const auto table = g_ValueTables.find(skillData.Values); table != g_ValueTables.end())
+        skill.levelValues = table->second;
+    return skill;
+}
+
+void mu::ui::window::CMasterLevel::SyncPlanPanel()
+{
+    std::vector<UI::Skills::MasterTree::PlanNode> nodes;
+    for (const auto& [treeIndex, skillData] : this->map_masterData)
+    {
+        if (skillData.Group >= MAX_MASTER_SKILL_CATEGORY)
+            continue;
+        nodes.push_back(MakePlanNode(skillData));
+    }
+    if (!m_PlanPanel.HasSkillsOf(nodes))
+    {
+        std::vector<UI::Skills::MasterTree::PlanSkill> skills;
+        for (const auto& [treeIndex, skillData] : this->map_masterData)
+            skills.push_back(MakePlanSkill(skillData));
+        m_PlanPanel.SetSkills(std::move(skills));
+    }
+    m_PlanPanel.SetState(MakePlanHeader(), std::move(nodes), UI::Skills::MasterTree::PlanPanel::Clock::now());
+    if (!m_PlanPanel.IsDirty())
+        return;
+    m_RmlView.GetModel().plan = m_PlanPanel.MakeModel();
+    m_RmlView.MarkDirty("plan");
 }
 
 void mu::ui::window::CMasterLevel::BuildRmlUi()
@@ -523,7 +656,8 @@ void mu::ui::window::CMasterLevel::SyncRmlModel()
     // Show() pulls the tree to the front of the main context, above the HUD documents it covers,
     // as the original drew it over them.
     UI::RmlBridge::SyncDocumentVisibility(m_RmlView.Document(), visible);
-    SyncBackgroundVisibility(visible);
+    // The theme's own window leaves the world in view: no black below it.
+    SyncBackgroundVisibility(visible && !UI::RmlBridge::ThemeHasMasterTreePlan());
 
     if (!visible)
     {
@@ -533,6 +667,12 @@ void mu::ui::window::CMasterLevel::SyncRmlModel()
     }
 
     SyncTransform();
+    if (UI::RmlBridge::ThemeHasMasterTreePlan())
+    {
+        SyncPlanPanel();
+        return;
+    }
+
     SyncHeaderTexts();
     RebuildNodeModel();
 

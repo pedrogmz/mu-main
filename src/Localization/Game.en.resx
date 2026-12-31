@@ -10539,4 +10539,76 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="ItemTooltipInactive" xml:space="preserve">
     <value>Inactive</value>
   </data>
+  <data name="MasterTreeTitle" xml:space="preserve">
+    <value>Master Skill Tree</value>
+  </data>
+  <data name="MasterTreeExperience" xml:space="preserve">
+    <value>Experience %.2f%%</value>
+  </data>
+  <data name="MasterTreeFreePoints" xml:space="preserve">
+    <value>Free points</value>
+  </data>
+  <data name="MasterTreeRank" xml:space="preserve">
+    <value>Rank %ls</value>
+  </data>
+  <data name="MasterTreeLevel" xml:space="preserve">
+    <value>Level</value>
+  </data>
+  <data name="MasterTreeNow" xml:space="preserve">
+    <value>Now</value>
+  </data>
+  <data name="MasterTreeWithPlan" xml:space="preserve">
+    <value>With planned points</value>
+  </data>
+  <data name="MasterTreeNextLevel" xml:space="preserve">
+    <value>Next level</value>
+  </data>
+  <data name="MasterTreeFirstLevel" xml:space="preserve">
+    <value>At level 1</value>
+  </data>
+  <data name="MasterTreeKnows" xml:space="preserve">
+    <value>You know %ls</value>
+  </data>
+  <data name="MasterTreeLearn" xml:space="preserve">
+    <value>Learn %ls first</value>
+  </data>
+  <data name="MasterTreeWeapon" xml:space="preserve">
+    <value>Equip the weapon of this skill</value>
+  </data>
+  <data name="MasterTreeRankRequired" xml:space="preserve">
+    <value>A rank %ls skill at level %d (highest: %d)</value>
+  </data>
+  <data name="MasterTreeSkillRequired" xml:space="preserve">
+    <value>%ls at level %d (yours: %d)</value>
+  </data>
+  <data name="MasterTreeFirstCost" xml:space="preserve">
+    <value>Costs %d points at once</value>
+  </data>
+  <data name="MasterTreeUpTo" xml:space="preserve">
+    <value>Up to %d</value>
+  </data>
+  <data name="MasterTreeToMaximum" xml:space="preserve">
+    <value>To maximum</value>
+  </data>
+  <data name="MasterTreeDiscard" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="MasterTreeApply" xml:space="preserve">
+    <value>Apply points</value>
+  </data>
+  <data name="MasterTreeHint" xml:space="preserve">
+    <value>Hand out the points and apply them all together.</value>
+  </data>
+  <data name="MasterTreeSpending" xml:space="preserve">
+    <value>Points to spend: %d. Once applied, they cannot be recovered.</value>
+  </data>
+  <data name="MasterTreeApplying" xml:space="preserve">
+    <value>Applying the points...</value>
+  </data>
+  <data name="MasterTreeApplied" xml:space="preserve">
+    <value>Points applied: %d.</value>
+  </data>
+  <data name="MasterTreeUnconfirmed" xml:space="preserve">
+    <value>The server has not confirmed %d of the points.</value>
+  </data>
 </root>

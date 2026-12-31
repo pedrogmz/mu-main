@@ -30,6 +30,8 @@ constexpr const char* MaxLevel = "maxLevel";
 constexpr const char* Arrow = "arrow";
 constexpr const char* RequiredSkills = "requiredSkills";
 constexpr const char* DefaultValue = "defaultValue";
+constexpr const char* Values = "values";
+constexpr const char* ValueTables = "valueTables";
 } // namespace Keys
 
 // In the order of MasterTooltipText.
@@ -82,7 +84,8 @@ constexpr std::array<TextFormat, static_cast<size_t>(MasterTooltipText::Count)> 
 
 const Items::Json::KeySet NodeKeys{Keys::Classes, Keys::Index,          Keys::Column,
                                    Keys::Skill,   Keys::RequiredPoints, Keys::MaxLevel,
-                                   Keys::Arrow,   Keys::RequiredSkills, Keys::DefaultValue};
+                                   Keys::Arrow,   Keys::RequiredSkills, Keys::DefaultValue,
+                                   Keys::Values};
 
 void AddIssue(std::vector<ItemDataIssue>& issues, ItemDataIssueSeverity severity, const std::string& source,
               const std::string& field, const std::string& message)
@@ -193,15 +196,19 @@ OrderedJson WriteClasses(MASTER_SKILL_TREE_CLASS classes)
     return json;
 }
 
-// The file's version and its list `key`; nullptr, with a fatal problem added, without them.
+// The file's version and its list `key`; nullptr, with a fatal problem added, without them. `extraKeys` are the other
+// fields the file may have.
 const OrderedJson* ReadList(std::string_view text, const std::string& source, int formatVersion, const char* key,
-                            OrderedJson& root, std::vector<ItemDataIssue>& issues)
+                            OrderedJson& root, std::vector<ItemDataIssue>& issues,
+                            const Items::Json::KeySet& extraKeys = {})
 {
     if (!Items::Json::ReadFileVersion(text, source, formatVersion, root, issues))
     {
         return nullptr;
     }
-    Items::Json::WarnAboutUnknownKeys(root, {Items::Json::Keys::FormatVersion, key}, "",
+    Items::Json::KeySet keys{Items::Json::Keys::FormatVersion, key};
+    keys.insert(extraKeys.begin(), extraKeys.end());
+    Items::Json::WarnAboutUnknownKeys(root, keys, "",
                                       [&](const std::string& field, const std::string& message)
                                       { AddIssue(issues, ItemDataIssueSeverity::Warning, source, field, message); });
     const auto entries = root.find(key);
@@ -213,10 +220,14 @@ const OrderedJson* ReadList(std::string_view text, const std::string& source, in
     return &*entries;
 }
 
-std::string WriteList(int formatVersion, const char* key, OrderedJson entries)
+std::string WriteList(int formatVersion, const char* key, OrderedJson entries, OrderedJson valueTables = {})
 {
     OrderedJson root = OrderedJson::object();
     root[Items::Json::Keys::FormatVersion] = formatVersion;
+    if (!valueTables.is_null())
+    {
+        root[Keys::ValueTables] = std::move(valueTables);
+    }
     root[key] = std::move(entries);
     return root.dump(Items::Json::Indent, ' ', false, OrderedJson::error_handler_t::replace) + "\n";
 }
@@ -333,6 +344,84 @@ bool ReadDefaultValue(EntryReader& reader, MasterTreeNode& node)
     return true;
 }
 
+bool ReadValuesName(EntryReader& reader, MasterTreeNode& node)
+{
+    const auto found = reader.Json().find(Keys::Values);
+    if (found == reader.Json().end())
+    {
+        return true;
+    }
+    if (!found->is_string())
+    {
+        return reader.Fail(reader.Field(Keys::Values), "must be the name of a value table");
+    }
+    node.values = found->get<std::string>();
+    return true;
+}
+
+// The tables of the file, each a list of numbers; one with anything else is a fatal problem and left out.
+void ReadValueTables(const OrderedJson& root, const std::string& source, MasterValueTables& tables,
+                     std::vector<ItemDataIssue>& issues)
+{
+    const auto found = root.find(Keys::ValueTables);
+    if (found == root.end())
+    {
+        return;
+    }
+    if (!found->is_object())
+    {
+        AddIssue(issues, ItemDataIssueSeverity::Fatal, source, Keys::ValueTables, "must be an object of lists");
+        return;
+    }
+    for (const auto& [name, values] : found->items())
+    {
+        const auto isNumber = [](const OrderedJson& value) { return value.is_number(); };
+        if (!values.is_array() || values.empty() || !std::all_of(values.begin(), values.end(), isNumber))
+        {
+            AddIssue(issues, ItemDataIssueSeverity::Fatal, source, std::string(Keys::ValueTables) + "." + name,
+                     "must be a list with the value of each level");
+            continue;
+        }
+        tables[name] = values.get<std::vector<float>>();
+    }
+}
+
+OrderedJson WriteValueTables(const MasterValueTables& tables)
+{
+    OrderedJson json = OrderedJson::object();
+    for (const auto& [name, values] : tables)
+    {
+        OrderedJson list = OrderedJson::array();
+        for (const float value : values)
+        {
+            list.push_back(Data::Json::WriteFloat(value));
+        }
+        json[name] = std::move(list);
+    }
+    return json;
+}
+
+// A node's table must exist and have a value for each of its levels.
+void CheckValueTables(const std::vector<MasterTreeNode>& nodes, const MasterValueTables& tables,
+                      const std::string& source, std::vector<ItemDataIssue>& issues)
+{
+    for (const MasterTreeNode& node : nodes)
+    {
+        if (node.values.empty())
+        {
+            continue;
+        }
+        const auto table = tables.find(node.values);
+        if (table != tables.end() && static_cast<int>(table->second.size()) >= node.maxLevel)
+        {
+            continue;
+        }
+        AddIssue(issues, ItemDataIssueSeverity::Fatal, source,
+                 std::string(Keys::Nodes) + "[skill " + std::to_string(node.skill) + "]." + Keys::Values,
+                 "\"" + node.values + "\" is no value table of the file with a value for each level");
+    }
+}
+
 bool ReadNode(EntryReader& reader, MasterTreeNode& node)
 {
     if (!reader.Json().is_object())
@@ -345,7 +434,7 @@ bool ReadNode(EntryReader& reader, MasterTreeNode& node)
         !reader.Whole(Keys::RequiredPoints, 0, MaxByteValue, node.requiredPoints) ||
         !reader.Whole(Keys::MaxLevel, 0, MaxByteValue, node.maxLevel) ||
         !reader.Whole(Keys::Arrow, 0, MaxByteValue, node.arrow) || !ReadRequiredSkills(reader, node) ||
-        !ReadDefaultValue(reader, node))
+        !ReadDefaultValue(reader, node) || !ReadValuesName(reader, node))
     {
         return false;
     }
@@ -378,6 +467,10 @@ OrderedJson WriteNode(const MasterTreeNode& node)
     if (node.defaultValue != 0.0f)
     {
         json[Keys::DefaultValue] = Data::Json::WriteFloat(node.defaultValue);
+    }
+    if (!node.values.empty())
+    {
+        json[Keys::Values] = node.values;
     }
     return json;
 }
@@ -495,26 +588,30 @@ void ReadEntries(const OrderedJson& list, const char* name, const char* keyName,
 } // namespace
 
 void ReadMasterSkillTreeJson(std::string_view text, const std::string& source, std::vector<MasterTreeNode>& nodes,
-                             std::vector<ItemDataIssue>& issues)
+                             MasterValueTables& valueTables, std::vector<ItemDataIssue>& issues)
 {
     OrderedJson root;
-    const OrderedJson* list = ReadList(text, source, MasterSkillTreeFormatVersion, Keys::Nodes, root, issues);
+    const OrderedJson* list =
+        ReadList(text, source, MasterSkillTreeFormatVersion, Keys::Nodes, root, issues, {Keys::ValueTables});
     if (list == nullptr)
     {
         return;
     }
     ReadEntries(*list, Keys::Nodes, Keys::Index, source, nodes, issues, ReadNode,
                 [](const MasterTreeNode& node) { return node.index; });
+    ReadValueTables(root, source, valueTables, issues);
+    CheckValueTables(nodes, valueTables, source, issues);
 }
 
-std::string WriteMasterSkillTreeJson(std::span<const MasterTreeNode> nodes)
+std::string WriteMasterSkillTreeJson(std::span<const MasterTreeNode> nodes, const MasterValueTables& valueTables)
 {
     OrderedJson entries = OrderedJson::array();
     for (const MasterTreeNode& node : nodes)
     {
         entries.push_back(WriteNode(node));
     }
-    return WriteList(MasterSkillTreeFormatVersion, Keys::Nodes, std::move(entries));
+    OrderedJson tables = valueTables.empty() ? OrderedJson() : WriteValueTables(valueTables);
+    return WriteList(MasterSkillTreeFormatVersion, Keys::Nodes, std::move(entries), std::move(tables));
 }
 
 void ReadMasterSkillTooltipsJson(std::string_view text, const std::string& source,

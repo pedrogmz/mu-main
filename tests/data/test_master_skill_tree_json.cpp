@@ -40,8 +40,21 @@ const MasterSkillTooltip* FindTooltip(const std::vector<MasterSkillTooltip>& too
 std::vector<ItemDataIssue> ReadNodes(const std::string& entries, std::vector<MasterTreeNode>& nodes)
 {
     std::vector<ItemDataIssue> issues;
+    Data::Skills::MasterValueTables tables;
     Data::Skills::ReadMasterSkillTreeJson(R"({"formatVersion": 1, "nodes": [)" + entries + "]}", "MasterSkillTree.json",
-                                          nodes, issues);
+                                          nodes, tables, issues);
+    return issues;
+}
+
+// A node of three levels with the values "growth", in a file with these value tables.
+std::vector<ItemDataIssue> ReadValueTables(const std::string& valueTables, Data::Skills::MasterValueTables& tables)
+{
+    std::vector<ItemDataIssue> issues;
+    std::vector<MasterTreeNode> nodes;
+    Data::Skills::ReadMasterSkillTreeJson(R"({"formatVersion": 1, "valueTables": )" + valueTables +
+                                              R"(, "nodes": [{"classes": ["darkKnight"], "index": 1, "skill": 300,
+                                              "requiredPoints": 1, "maxLevel": 3, "values": "growth"}]})",
+                                          "MasterSkillTree.json", nodes, tables, issues);
     return issues;
 }
 
@@ -80,8 +93,33 @@ TEST_CASE(
     const std::optional<std::string> tooltips = Data::ReadTextFile(Data::Skills::GetMasterSkillTooltipsFile());
     REQUIRE(tree.has_value());
     REQUIRE(tooltips.has_value());
-    CHECK(Data::Skills::WriteMasterSkillTreeJson(loaded.nodes) == *tree);
+    CHECK(Data::Skills::WriteMasterSkillTreeJson(loaded.nodes, loaded.valueTables) == *tree);
     CHECK(Data::Skills::WriteMasterSkillTooltipsJson(loaded.tooltips) == *tooltips);
+}
+
+TEST_CASE("MasterSkillTree.json: a node's value table must be in the file and cover its levels")
+{
+    Data::Skills::MasterValueTables tables;
+    CHECK(ReadValueTables(R"({"growth": [1.5, 2, 3.25]})", tables).empty());
+    CHECK(tables["growth"] == std::vector{1.5f, 2.0f, 3.25f});
+
+    const std::string field = "nodes[skill 300].values";
+    CHECK(FirstField(ReadValueTables(R"({"growth": [1.5, 2]})", tables = {}), ItemDataIssueSeverity::Fatal) == field);
+    CHECK(FirstField(ReadValueTables(R"({"other": [1, 2, 3]})", tables = {}), ItemDataIssueSeverity::Fatal) == field);
+    CHECK(FirstField(ReadValueTables(R"({"growth": [1, "2", 3]})", tables = {}), ItemDataIssueSeverity::Fatal) ==
+          "valueTables.growth");
+}
+
+TEST_CASE("MasterSkillTree.json: the shipped tables start where the server's formulas do")
+{
+    ClientDataScope client(ClientDirectory);
+    const Data::Skills::MasterSkillTreeLoadResult loaded = Data::Skills::LoadMasterSkillTreeFiles();
+    // Only a skill whose effect has no value goes without a table.
+    for (const MasterTreeNode& node : loaded.nodes)
+    {
+        CHECK_MESSAGE(node.values.empty() == (node.defaultValue == -1.0f), "skill " << node.skill);
+    }
+    CHECK(loaded.valueTables.at("growth1204").front() == 12.04f);
 }
 
 TEST_CASE("MasterSkillTree.json: nodes have the values of MasterSkillTreeData.bmd")
