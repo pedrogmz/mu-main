@@ -856,7 +856,11 @@ twice, a sound field (`sounds`, `soundSlots`, `soundEvents`,
 `soundEventMaps`), a bitmap slot or
 part slot that does not exist, and a part `effect` that is not an effect
 type. Unknown fields and a model or part file that is not in the client
-folder are warnings; the shipped list has one, Molt's file.
+folder are warnings; the shipped list has two: Molt's file, and the Illusion
+Avatar's (918, the copy the Illusion Knight summons), which is not in the
+repository: a client operator adds `Data/Effect/IllusionKnight/Monster411.bmd`
+and its textures, as the files of the class's skill visuals. Without it the
+avatar has the unknown monsters' look.
 
 In the sound sets, fatal problems are a value of the wrong form (each names
 the set and the field), a name that is there twice, two sounds of a set with
@@ -873,7 +877,7 @@ its own, which plays the entry's), and a set that no monster plays, are
 warnings.
 
 An automated test loads the shipped monster list (it expects only the
-warning about 252), the shipped model list (only Molt's file) and the
+warning about 252), the shipped model list (only Molt's and the Illusion Avatar's file) and the
 shipped sound sets (no problem, also in what the files name of each other),
 so a pull request with broken monster data fails its checks. With a test build (`-DBUILD_TESTING=ON`):
 

@@ -1968,6 +1968,13 @@
       ]
     },
     {
+      "slot": "MONSTER_MODEL_ILLUSION_AVATAR",
+      "file": "Data/Effect/IllusionKnight/Monster411.bmd",
+      "textureFolders": ["Effect/IllusionKnight"],
+      "animations": {"attack1": 0.72, "attack2": 0.72},
+      "renderStyle": "illusionAvatar"
+    },
+    {
       "slot": "MODEL_MERCHANT_FEMALE",
       "file": "Data/NPC/Female01.glb",
       "textureFolders": ["NPC"],

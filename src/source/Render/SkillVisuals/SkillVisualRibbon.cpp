@@ -34,18 +34,12 @@ RibbonPoint Across(const RibbonPoint& along, const RibbonPoint& toCamera, float 
     const float scale = half / length;
     return {across[0] * scale, across[1] * scale, across[2] * scale};
 }
-} // namespace
 
-void BuildRibbon(std::span<const RibbonPoint, RibbonPointCount> points, const RibbonLook& look,
-                 const RibbonPoint& camera, std::span<mu::Vertex3D, RibbonVertexCount> vertices)
+// The quads between `points`, each point drawn as wide as its way across.
+void BuildStrip(std::span<const RibbonPoint, RibbonPointCount> points,
+                std::span<const RibbonPoint, RibbonPointCount> across, const RibbonLook& look,
+                std::span<mu::Vertex3D, RibbonVertexCount> vertices)
 {
-    std::array<RibbonPoint, RibbonPointCount> across;
-    for (std::size_t i = 0; i < RibbonPointCount; ++i)
-    {
-        const RibbonPoint& before = points[i > 0 ? i - 1 : 0];
-        const RibbonPoint& after = points[std::min(i + 1, RibbonPointCount - 1)];
-        across[i] = Across(Subtract(after, before), Subtract(camera, points[i]), look.width * 0.5f);
-    }
     const auto vertex = [&](std::size_t point, float side) -> mu::Vertex3D
     {
         const RibbonPoint& at = points[point];
@@ -63,6 +57,35 @@ void BuildRibbon(std::span<const RibbonPoint, RibbonPointCount> points, const Ri
         vertices[first + 2] = vertex(piece + 1, -1.f);
         vertices[first + 3] = vertex(piece + 1, 1.f);
     }
+}
+} // namespace
+
+void BuildRibbon(std::span<const RibbonPoint, RibbonPointCount> points, const RibbonLook& look,
+                 const RibbonPoint& camera, std::span<mu::Vertex3D, RibbonVertexCount> vertices)
+{
+    std::array<RibbonPoint, RibbonPointCount> across;
+    for (std::size_t i = 0; i < RibbonPointCount; ++i)
+    {
+        const RibbonPoint& before = points[i > 0 ? i - 1 : 0];
+        const RibbonPoint& after = points[std::min(i + 1, RibbonPointCount - 1)];
+        across[i] = Across(Subtract(after, before), Subtract(camera, points[i]), look.width * 0.5f);
+    }
+    BuildStrip(points, across, look, vertices);
+}
+
+void BuildFixedRibbon(std::span<const RibbonPoint, RibbonPointCount> points, const RibbonLook& look,
+                      const RibbonPoint& side, std::span<mu::Vertex3D, RibbonVertexCount> vertices)
+{
+    const float half = look.width * 0.5f;
+    std::array<RibbonPoint, RibbonPointCount> across;
+    across.fill({side[0] * half, side[1] * half, side[2] * half});
+    BuildStrip(points, across, look, vertices);
+}
+
+RibbonPoint LevelSide(std::span<const RibbonPoint, RibbonPointCount> points)
+{
+    constexpr RibbonPoint Up{0.f, 0.f, 1.f};
+    return Across(Subtract(points.back(), points.front()), Up, 1.f);
 }
 
 void JitterRibbon(std::span<RibbonPoint, RibbonPointCount> points, float most, std::uint32_t seed)

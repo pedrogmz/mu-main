@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <span>
 #include <memory>
+#include <ranges>
 #include "Render/Drawing/LegacyCalls.h"
 #include "UI/Chat/Chat.h"
 #include "Core/Globals/_enum.h"
@@ -7212,6 +7213,32 @@ void PoseLinkedPart(const CHARACTER* c, int Type, bool Link, const Engine::Objec
 }
 } // namespace
 
+namespace
+{
+// Draws the solid meshes of the posed part, without those of its own glow, nearly black, then the cover's texture over it twice: once run sideways, once upwards.
+void RenderCoveredPart(BMD& model, const LinkedPartCover& cover)
+{
+    // The light the original client leaves the part.
+    constexpr float NearlyBlack = 0.05f;
+    // Every mesh glows, whatever its texture.
+    constexpr int GlowAll = -2;
+    const auto isSolid = [&model](int mesh) { return !model.Meshs[mesh].NoneBlendMesh; };
+    model.BeginRender(1.f);
+    Vector(NearlyBlack, NearlyBlack, NearlyBlack, model.BodyLight);
+    for (int mesh : std::views::iota(0, static_cast<int>(model.NumMeshs)) | std::views::filter(isSolid))
+    {
+        model.RenderMesh(mesh, RENDER_TEXTURE);
+    }
+    VectorCopy(cover.color, model.BodyLight);
+    for (int mesh : std::views::iota(0, static_cast<int>(model.NumMeshs)) | std::views::filter(isSolid))
+    {
+        model.RenderMesh(mesh, RENDER_TEXTURE | RENDER_BRIGHT, 1.f, GlowAll, 1.f, cover.u, 0.f, cover.texture);
+        model.RenderMesh(mesh, RENDER_TEXTURE | RENDER_BRIGHT, 1.f, GlowAll, 1.f, 0.f, cover.v, cover.texture);
+    }
+    model.EndRender();
+}
+} // namespace
+
 vec34_t* RenderLinkObject(float x, float y, float z, const CHARACTER* c, const PART_t* f, int Type, int Level,
                           int Option1, bool Link, bool Translate, int RenderType, bool bRightHandItem, int linkBone,
                           const LinkedPartLook* look)
@@ -7309,6 +7336,13 @@ vec34_t* RenderLinkObject(float x, float y, float z, const CHARACTER* c, const P
     }
     else
         b->Transform(bones, Temp, Temp, &OBB, Translate);
+
+    if (look != nullptr && look->cover != nullptr)
+    {
+        RenderCoveredPart(*b, *look->cover);
+        SetActiveBoneTransform(savedActiveBones);
+        return bones;
+    }
 
     if (Type != MODEL_CAPE_OF_LORD // Cape of Lord
         && Type != MODEL_CAPE_OF_FIGHTER // Cape of Fighter

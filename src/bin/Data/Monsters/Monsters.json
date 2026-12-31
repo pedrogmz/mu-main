@@ -7449,6 +7449,17 @@
       "numbers": [
         {"number": 668, "maps": [45, 46, 47, 48, 49, 50]}
       ]
+    },
+    {
+      "name": {"en": "Illusion Avatar", "es": "Avatar Ilusorio", "pt": "Avatar Ilusório"},
+      "kind": "monster",
+      "model": "MONSTER_MODEL_ILLUSION_AVATAR",
+      "shadow": false,
+      "alphaTarget": 0.9,
+      "noBloodPool": true,
+      "numbers": [
+        {"number": 918}
+      ]
     }
   ]
 }

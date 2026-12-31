@@ -2309,8 +2309,8 @@
       "classRequirements": {
         "illusionKnight": 1
       },
-      "castSound": "SOUND_ILLUSIONKNIGHT_CHARGE_SLASH",
-      "castVisual": "ikChargeSlash"
+      "castVisual": "ikChargeSlash",
+      "hitVisual": "ikChargeSlashHit"
     },
     {
       "number": 289,
@@ -2329,8 +2329,8 @@
         "illusionKnight": 1
       },
       "castType": "area",
-      "castSound": "SOUND_ILLUSIONKNIGHT_WIND_GLAIVE",
-      "castVisual": "ikWindGlaive"
+      "castVisual": "ikWindGlaive",
+      "hitVisual": "ikWindGlaiveHit"
     },
     {
       "number": 290,
@@ -2351,7 +2351,8 @@
       },
       "castType": "area",
       "castSound": "SOUND_ILLUSIONKNIGHT_BLADE_STORM",
-      "castVisual": "ikBladeStorm"
+      "castVisual": "ikBladeStorm",
+      "hitVisual": "ikBladeStormHit"
     },
     {
       "number": 291,
@@ -2366,6 +2367,8 @@
       "damage": 200,
       "mana": 40,
       "distance": 6,
+      "castType": "area",
+      "aimsAtTile": true,
       "castSound": "SOUND_ILLUSIONKNIGHT_ILLUSION_AVATAR",
       "castVisual": "ikIllusionAvatar"
     },
@@ -6519,7 +6522,9 @@
       "damage": 4,
       "mana": 3,
       "distance": 6,
-      "useType": "masterTreeCast"
+      "useType": "masterTreeCast",
+      "castVisual": "ikChargeSlash",
+      "hitVisual": "ikChargeSlashHit"
     },
     {
       "number": 575,
@@ -6532,7 +6537,9 @@
       "damage": 1,
       "mana": 3,
       "distance": 6,
-      "useType": "masterTreeCast"
+      "useType": "masterTreeCast",
+      "castVisual": "ikChargeSlash",
+      "hitVisual": "ikChargeSlashHit"
     },
     {
       "number": 576,
@@ -6546,7 +6553,9 @@
       "mana": 6,
       "distance": 5,
       "useType": "masterTreeCast",
-      "castType": "area"
+      "castType": "area",
+      "castVisual": "ikWindGlaive",
+      "hitVisual": "ikWindGlaiveHit"
     },
     {
       "number": 577,
@@ -6560,7 +6569,9 @@
       "mana": 6,
       "distance": 5,
       "useType": "masterTreeCast",
-      "castType": "area"
+      "castType": "area",
+      "castVisual": "ikWindGlaive",
+      "hitVisual": "ikWindGlaiveHit"
     },
     {
       "number": 578,
@@ -6772,7 +6783,9 @@
       "mana": 40,
       "buff": 174,
       "type": "buff",
-      "useType": "masterTreeCast"
+      "useType": "masterTreeCast",
+      "castSound": "SOUND_ILLUSIONKNIGHT_ILLUSION_BLADE",
+      "castVisual": "ikIllusionBlade"
     },
     {
       "number": 594,
@@ -6786,7 +6799,9 @@
       "mana": 40,
       "buff": 174,
       "type": "buff",
-      "useType": "masterTreeCast"
+      "useType": "masterTreeCast",
+      "castSound": "SOUND_ILLUSIONKNIGHT_ILLUSION_BLADE",
+      "castVisual": "ikIllusionBlade"
     },
     {
       "number": 595,
@@ -6799,7 +6814,11 @@
       "damage": 4,
       "mana": 40,
       "distance": 6,
-      "useType": "masterTreeCast"
+      "useType": "masterTreeCast",
+      "castType": "area",
+      "aimsAtTile": true,
+      "castSound": "SOUND_ILLUSIONKNIGHT_ILLUSION_AVATAR",
+      "castVisual": "ikIllusionAvatar"
     },
     {
       "number": 596,
