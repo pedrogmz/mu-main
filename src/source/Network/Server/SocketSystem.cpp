@@ -220,6 +220,7 @@ int CSocketItemMgr::AttachToolTipForSocketItem(const ITEM* pItem, int iTextNum)
     mu_swprintf(TextList[iTextNum], L"%ls %ls", I18N::Game::Socket, I18N::Game::ItemOptionInfo);
     TextListColor[iTextNum] = TEXT_COLOR_PURPLE;
     TextBold[iTextNum] = false;
+    TextListPart[iTextNum] = ItemTooltipPart::SocketTitle;
     ++iTextNum;
     mu_swprintf(TextList[iTextNum], L"\n"); ++iTextNum; ++SkipNum;
 
@@ -232,11 +233,13 @@ int CSocketItemMgr::AttachToolTipForSocketItem(const ITEM* pItem, int iTextNum)
         {
             mu_swprintf(szOptionText, I18N::Game::NoItemApplication);
             TextListColor[iTextNum] = TEXT_COLOR_GRAY;
+            TextListPart[iTextNum] = ItemTooltipPart::EmptySocket;
         }
         else if (pItem->SocketSeedID[i] < MAX_SOCKET_OPTION)
         {
             CreateSocketOptionText(szOptionText, pItem->SocketSeedID[i], pItem->SocketSphereLv[i]);
             TextListColor[iTextNum] = TEXT_COLOR_BLUE;
+            TextListPart[iTextNum] = ItemTooltipPart::Socket;
         }
         else
         {
@@ -258,6 +261,7 @@ int CSocketItemMgr::AttachToolTipForSocketItem(const ITEM* pItem, int iTextNum)
             mu_swprintf(TextList[iTextNum], L"%ls", I18N::Game::BonusSocketOption);
             TextListColor[iTextNum] = TEXT_COLOR_PURPLE;
             TextBold[iTextNum] = false;
+            TextListPart[iTextNum] = ItemTooltipPart::SocketBonusTitle;
             ++iTextNum;
             mu_swprintf(TextList[iTextNum], L"\n"); ++iTextNum; ++SkipNum;
 
@@ -265,6 +269,7 @@ int CSocketItemMgr::AttachToolTipForSocketItem(const ITEM* pItem, int iTextNum)
             mu_swprintf(TextList[iTextNum], L"%ls %ls", pInfo->m_szOptionName, szOptionValueText);
             TextListColor[iTextNum] = TEXT_COLOR_BLUE;
             TextBold[iTextNum] = false;
+            TextListPart[iTextNum] = ItemTooltipPart::SocketBonus;
             ++iTextNum;
         }
     }

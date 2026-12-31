@@ -46,7 +46,8 @@ MasterSkillTreeLoadResult LoadMasterSkillTreeFiles()
     MasterSkillTreeLoadResult result;
     if (const auto text = ReadFile(GetMasterSkillTreeFile(), result.issues))
     {
-        ReadMasterSkillTreeJson(*text, GetMasterSkillTreeFile().generic_string(), result.nodes, result.issues);
+        ReadMasterSkillTreeJson(*text, GetMasterSkillTreeFile().generic_string(), result.nodes, result.valueTables,
+                                result.issues);
     }
     if (const auto text = ReadFile(GetMasterSkillTooltipsFile(), result.issues))
     {

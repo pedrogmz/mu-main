@@ -492,7 +492,8 @@ static void OpenMasterSkillTreeData()
         StopOnDataError("Master skill tree data error", errorMessage);
         return;
     }
-    mu::ui::window::CMasterLevel::SetTreeData(std::move(tree.nodes), std::move(tree.tooltips));
+    mu::ui::window::CMasterLevel::SetTreeData(std::move(tree.nodes), std::move(tree.tooltips),
+                                               std::move(tree.valueTables));
 }
 
 // Loads the effect types (Data/Effects) and builds the effect registry from

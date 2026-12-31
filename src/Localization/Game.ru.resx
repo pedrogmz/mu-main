@@ -2569,7 +2569,7 @@
     <value>Двойной коэффициент урона %d%%</value>
   </data>
   <data name="Ignore enemies defensive skill %d%%" xml:space="preserve">
-    <value>Игнорировать защитный навык врагов %d%%</value>
+    <value>Игнорировать защиту врага %d%%</value>
   </data>
   <data name="Ice attribute skill increase damage +%d" xml:space="preserve">
     <value>Навык ледяного атрибута увеличивает урон +%d</value>
@@ -5572,7 +5572,7 @@
     <value>Дополнительный урон +%d</value>
   </data>
   <data name="Defense success rate increase +%d" xml:space="preserve">
-    <value>Увеличение шанса успеха в защите +%d</value>
+    <value>Шанс успеха защиты +%d</value>
   </data>
   <data name="Defensive skill +%d" xml:space="preserve">
     <value>Защитный навык +%d</value>
@@ -9077,5 +9077,53 @@
   </data>
   <data name="SkillAssignTo" xml:space="preserve">
     <value>Назначить:</value>
+  </data>
+  <data name="ItemTooltipRequires" xml:space="preserve">
+    <value>Требуется:</value>
+  </data>
+  <data name="ItemTooltipAnd" xml:space="preserve">
+    <value>и</value>
+  </data>
+  <data name="ItemTooltipLevel" xml:space="preserve">
+    <value>уровень</value>
+  </data>
+  <data name="ItemTooltipStrength" xml:space="preserve">
+    <value>сила</value>
+  </data>
+  <data name="ItemTooltipAgility" xml:space="preserve">
+    <value>ловкость</value>
+  </data>
+  <data name="ItemTooltipVitality" xml:space="preserve">
+    <value>выносливость</value>
+  </data>
+  <data name="ItemTooltipEnergy" xml:space="preserve">
+    <value>энергия</value>
+  </data>
+  <data name="ItemTooltipCommand" xml:space="preserve">
+    <value>командование</value>
+  </data>
+  <data name="ItemTooltipOptions" xml:space="preserve">
+    <value>Опции</value>
+  </data>
+  <data name="ItemTooltipSockets" xml:space="preserve">
+    <value>Сокеты</value>
+  </data>
+  <data name="ItemTooltipEmptySocket" xml:space="preserve">
+    <value>Пусто</value>
+  </data>
+  <data name="ItemTooltipSocketBonus" xml:space="preserve">
+    <value>Бонус</value>
+  </data>
+  <data name="ItemTooltipSet" xml:space="preserve">
+    <value>Сет</value>
+  </data>
+  <data name="ItemTooltipLuckSoul" xml:space="preserve">
+    <value>Удача: Jewel of Soul</value>
+  </data>
+  <data name="ItemTooltipLuckCritical" xml:space="preserve">
+    <value>крит. урон</value>
+  </data>
+  <data name="ItemTooltipInactive" xml:space="preserve">
+    <value>Не активны</value>
   </data>
 </root>

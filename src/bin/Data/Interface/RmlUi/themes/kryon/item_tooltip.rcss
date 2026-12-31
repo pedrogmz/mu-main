@@ -1,0 +1,82 @@
+/* An item's information (item_tooltip.rml): the Kryon card with a diamond on top, one column of sections. The
+   sizes are the approved sketch's at its scale (1.96 pixels per dp). */
+body { pointer-events: none; }
+
+#item_tooltip {
+	position: absolute;
+	box-sizing: border-box;
+	width: 219dp;
+	padding: 0 10dp 8dp 10dp;
+	font-family: "token(font-body)";
+	font-size: calc(10.2dp * var(--text-scale, 1));
+	line-height: calc(12.8dp * var(--text-scale, 1));
+	color: token(kryon-field-text);
+	border: 1dp token(border-frame);
+	border-radius: 1.5dp;
+	decorator: linear-gradient(110deg, token(kryon-card-top) 0%, token(kryon-card-mid) 50%, token(kryon-card-bottom) 100%);
+	box-shadow: 0 0 0 2dp token(kryon-ring-outer), 0 0 0 3dp token(kryon-ring-gold);
+}
+
+.joint {
+	position: absolute;
+	left: 50%;
+	top: -6dp;
+	box-sizing: border-box;
+	width: 10dp;
+	height: 10dp;
+	margin-left: -5dp;
+	border: 1dp token(border-frame);
+	background-color: #0a0c0e;
+	transform: rotate(45deg);
+}
+
+.row { display: block; }
+.rule { display: none; }
+
+.row-name {
+	padding: 9dp 0 3dp 0;
+	text-align: center;
+	font-size: calc(11.7dp * var(--text-scale, 1));
+	line-height: calc(14.3dp * var(--text-scale, 1));
+	font-weight: bold;
+}
+.row-facts, .row-text { text-align: center; }
+.role-fact, .role-need { display: inline-block; white-space: nowrap; }
+.role-fact { margin: 0 5.5dp; }
+.role-need { margin: 0 1.3dp; }
+.fact-value { margin-left: 2.6dp; }
+.row-gap { height: 5dp; }
+.row-cut { height: 1dp; margin-top: 4.5dp; background-color: rgba(141, 116, 75, 115); }
+
+.row-section { display: flex; align-items: center; padding: 4.5dp 0 1.5dp 0; font-size: calc(9.7dp * var(--text-scale, 1)); }
+.row-section span { display: block; flex: 0 1 auto; }
+.row-section .rule { display: block; flex: 1 1 0; height: 1dp; margin-left: 5dp; background-color: rgba(141, 116, 75, 102); }
+
+.row-option { display: flex; }
+.row-option span { display: block; }
+.row-option .role-number { flex: 0 0 10dp; }
+.row-option .role-text { flex: 1 1 0; }
+.row-option .role-value { flex: 0 0 auto; margin-left: 7dp; }
+
+/* Only when the item does not fit the screen at the normal size. */
+.dense {
+	padding-bottom: 5dp;
+	font-size: calc(9.2dp * var(--text-scale, 1));
+	line-height: calc(10.7dp * var(--text-scale, 1));
+}
+.dense .row-name { padding: 7dp 0 1.5dp 0; }
+.dense .row-section { padding: 3dp 0 0.5dp 0; font-size: calc(9.2dp * var(--text-scale, 1)); }
+.dense .row-cut { margin-top: 3dp; }
+
+.tone-value { color: #f9d993; }
+.tone-title { color: token(kryon-label); }
+.tone-class { color: #5fd8cf; }
+.tone-blue { color: #8fbdf0; }
+.tone-green { color: #8ce6a0; }
+.tone-yellow { color: #ffd84a; }
+.tone-pink { color: #f0a0cf; }
+.tone-violet { color: #bd93f0; }
+.tone-orange { color: #f0884f; }
+.tone-red { color: #f0705f; }
+.tone-amber { color: #ecad4b; }
+.tone-off { color: #8a8272; }

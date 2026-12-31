@@ -69,6 +69,8 @@
 #include "UI/Dialogs/GenericConfirmDialog.h"
 #include "UI/Dialogs/CustomMessageBox.h"
 #include "UI/Inventory/InventoryCtrl.h"
+#include "UI/RmlBridge/RmlTheme.h"
+#include "UI/Tooltip/ItemTooltipView.h"
 #include "UI/Tooltip/LegacyTextListTooltip.h"
 #include "Engine/Object/ItemTooltipLayers.h"
 #include "UI/Scaling/UITransform.h"
@@ -215,6 +217,9 @@ int getLevelGeneration(int level, unsigned int* color)
 wchar_t TextList[MaxTextListRows][100];
 int TextListColor[MaxTextListRows];
 int TextBold[MaxTextListRows];
+ItemTooltipPart TextListPart[MaxTextListRows];
+// The classes that the item's tooltip has a row for.
+static std::vector<ItemTooltipClass> TooltipClasses;
 SIZE Size[MaxTextListRows];
 
 int RenderTextList(int sx, int sy, int TextNum, int Tab, int iSort = RT3_SORT_CENTER)
@@ -534,6 +539,16 @@ void ClearTooltipRows()
         TextList[row][0] = L'\0';
         TextListColor[row] = TEXT_COLOR_WHITE;
         TextBold[row] = false;
+        TextListPart[row] = ItemTooltipPart::Other;
+    }
+}
+
+// Says what the rows from `firstRow` on are.
+static void MarkTooltipRows(int firstRow, ItemTooltipPart part)
+{
+    for (int row = firstRow; row < std::min(TextNum, MaxTextListRows); ++row)
+    {
+        TextListPart[row] = part;
     }
 }
 
@@ -1583,6 +1598,7 @@ void WriteItemTooltipLayoutRow(const Data::Items::TooltipLayoutLine& line, const
     TextListColor[TextNum] =
         static_cast<int>(Engine::Items::TooltipValues::GetTooltipLineColor(line, item.Type, level, values));
     TextBold[TextNum] = line.bold;
+    TextListPart[TextNum] = Engine::Items::PartOfTooltipText(line.textName);
     TextNum++;
 }
 
@@ -1610,7 +1626,13 @@ void WriteItemTooltipClassRows(const Data::Items::TooltipLayoutLine& line, const
             continue;
         }
         classValues.classUsable = characterClass == heroClass && needed <= heroClassLevel;
+        const int row = TextNum;
         WriteItemTooltipLayoutRow(line, item, level, classValues);
+        if (TextNum > row)
+        {
+            MarkTooltipRows(row, ItemTooltipPart::Class);
+            TooltipClasses.push_back({classValues.className, classValues.classUsable});
+        }
     }
 }
 } // namespace
@@ -1885,6 +1907,26 @@ static void WriteItemLayerLines(const ITEM& item)
     }
 }
 
+// Which part of the tooltip the option in the item's slot `slot` is.
+static ItemTooltipPart PartOfSlotOption(const ITEM& item, int slot)
+{
+    const std::optional<GameLogic::Items::SlotOption> slotOption = GameLogic::Items::FindSlotOption(item, slot);
+    if (!slotOption || slotOption->definition == nullptr)
+    {
+        return ItemTooltipPart::Option;
+    }
+    switch (slotOption->definition->type)
+    {
+    case Data::Items::ItemOptionType::Luck:
+        return ItemTooltipPart::Luck;
+    case Data::Items::ItemOptionType::Excellent:
+    case Data::Items::ItemOptionType::Wing:
+        return ItemTooltipPart::Excellent;
+    default:
+        return ItemTooltipPart::Option;
+    }
+}
+
 // Writes the lines of an item's tooltip into TextList, TextListColor and TextBold (TextNum, SkipNum), without drawing
 // them; RenderItemInfo draws them.
 static ItemTooltipBuild BuildItemTooltipText(const ITEM* ip, bool Sell, int Inventype, bool bItemTextListBoxUse)
@@ -1895,6 +1937,7 @@ static ItemTooltipBuild BuildItemTooltipText(const ITEM* ip, bool Sell, int Inve
     TextNum = 0;
     SkipNum = 0;
     ClearTooltipRows();
+    TooltipClasses.clear();
 
     if (!Sell && (GameLogic::Items::IsDarkLordPet(ip)))
     {
@@ -1916,6 +1959,7 @@ static ItemTooltipBuild BuildItemTooltipText(const ITEM* ip, bool Sell, int Inve
 
     const ItemTooltipName name = GetItemTooltipName(*ip, Level, values);
     const int Color = name.color;
+    const int firstPriceRow = TextNum;
 
     if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCSHOP) && !GameLogic::Items::IsSellingBan(ip))
     {
@@ -2006,6 +2050,8 @@ static ItemTooltipBuild BuildItemTooltipText(const ITEM* ip, bool Sell, int Inve
         }
     }
 
+    MarkTooltipRows(firstPriceRow, ItemTooltipPart::Price);
+    TextListPart[TextNum] = ItemTooltipPart::Name;
     mu_swprintf(TextList[TextNum], L"%.*ls", static_cast<int>(std::size(TextList[0]) - 1), name.text.c_str());
     TextListColor[TextNum] = Color;
     TextBold[TextNum] = true;
@@ -2184,7 +2230,9 @@ static ItemTooltipBuild BuildItemTooltipText(const ITEM* ip, bool Sell, int Inve
             for (int i = 0; i < (int)Text380.size(); ++i)
             {
                 wcsncpy(TextList[TextNum], Text380[i].c_str(), 100);
-                TextListColor[TextNum] = TEXT_COLOR_REDPURPLE; TextBold[TextNum] = true; TextNum++;
+                TextListColor[TextNum] = TEXT_COLOR_REDPURPLE; TextBold[TextNum] = true;
+                TextListPart[TextNum] = ItemTooltipPart::Guardian;
+                TextNum++;
             }
 
             mu_swprintf(TextList[TextNum], L"\n"); TextNum++; SkipNum++;
@@ -2226,6 +2274,7 @@ static ItemTooltipBuild BuildItemTooltipText(const ITEM* ip, bool Sell, int Inve
                     if (Level >= ip->Jewel_Of_Harmony_OptionLevel) TextListColor[TextNum] = TEXT_COLOR_YELLOW;
                     else TextListColor[TextNum] = TEXT_COLOR_GRAY;
 
+                    TextListPart[TextNum] = ItemTooltipPart::Harmony;
                     TextBold[TextNum] = true; TextNum++;
 
                     mu_swprintf(TextList[TextNum], L"\n"); TextNum++; SkipNum++;
@@ -2254,14 +2303,18 @@ static ItemTooltipBuild BuildItemTooltipText(const ITEM* ip, bool Sell, int Inve
             }
         }
 
+    const int firstBonusRow = TextNum;
     TextNum = g_csItemOption.RenderDefaultOptionText(ip, TextNum);
+    MarkTooltipRows(firstBonusRow, ItemTooltipPart::AncientBonus);
 
     int iMana;
     for (int i = 0; i < ip->SpecialNum; i++)
     {
+        const int firstOptionRow = TextNum;
         if (const std::optional<int> rows = WriteDefinitionOptionLines(*ip, i, TextNum, MaxTextListRows))
         {
             TextNum += *rows;
+            MarkTooltipRows(firstOptionRow, PartOfSlotOption(*ip, i));
             continue;
         }
 
@@ -2284,6 +2337,7 @@ static ItemTooltipBuild BuildItemTooltipText(const ITEM* ip, bool Sell, int Inve
             mu_swprintf(TextList[TextNum], I18N::Game::DarkLordExclusiveSkill);
             TextListColor[TextNum] = TEXT_COLOR_DARKRED; TextBold[TextNum] = false; TextNum++;
         }
+        MarkTooltipRows(firstOptionRow, ItemTooltipPart::Option);
     }
 
     // The blank row after the options.
@@ -2292,6 +2346,7 @@ static ItemTooltipBuild BuildItemTooltipText(const ITEM* ip, bool Sell, int Inve
 
     if (ip->Type == ITEM_HORN_OF_FENRIR)
     {
+        const int firstFenrirRow = TextNum;
         GetSpecialOptionText(TextList[TextNum], AT_SKILL_PLASMA_STORM_FENRIR, 0, 0);
         TextListColor[TextNum] = TEXT_COLOR_BLUE;
         TextBold[TextNum] = false; TextNum++; SkipNum++;
@@ -2340,6 +2395,8 @@ static ItemTooltipBuild BuildItemTooltipText(const ITEM* ip, bool Sell, int Inve
             TextListColor[TextNum] = TEXT_COLOR_GREEN;
             TextNum++;
         }
+
+        MarkTooltipRows(firstFenrirRow, ItemTooltipPart::Option);
 
         mu_swprintf(TextList[TextNum], L"\n"); TextNum++; SkipNum++;
 
@@ -2500,19 +2557,41 @@ static ItemTooltipBuild BuildItemTooltipText(const ITEM* ip, bool Sell, int Inve
     return ItemTooltipBuild::Lines;
 }
 
-std::vector<ItemTooltipLine> BuildItemTooltipLines(ITEM* ip, bool Sell, int Inventype, bool bItemTextListBoxUse)
+static std::vector<ItemTooltipLine> CopyTooltipLines()
 {
     std::vector<ItemTooltipLine> lines;
-    if (BuildItemTooltipText(ip, Sell, Inventype, bItemTextListBoxUse) != ItemTooltipBuild::Lines)
-    {
-        return lines;
-    }
     lines.reserve(TextNum);
     for (int index = 0; index < TextNum; ++index)
     {
-        lines.push_back({TextList[index], TextListColor[index], TextBold[index] != 0});
+        lines.push_back({TextList[index], TextListColor[index], TextBold[index] != 0, TextListPart[index]});
     }
     return lines;
+}
+
+std::vector<ItemTooltipLine> BuildItemTooltipLines(ITEM* ip, bool Sell, int Inventype, bool bItemTextListBoxUse)
+{
+    if (BuildItemTooltipText(ip, Sell, Inventype, bItemTextListBoxUse) != ItemTooltipBuild::Lines)
+    {
+        return {};
+    }
+    return CopyTooltipLines();
+}
+
+// Shows the tooltip BuildItemTooltipText() wrote in the sections of a theme that has them; false in the others.
+static bool ShowItemTooltipSections(const ITEM& item, float anchorX, float anchorY)
+{
+    if (!UI::RmlBridge::ThemeHasItemTooltip())
+    {
+        return false;
+    }
+    UI::Items::Tooltip::Content content{CopyTooltipLines(), TooltipClasses, {}};
+    wchar_t setName[MAX_ITEM_SET_NAME + 1] = {};
+    if (g_csItemOption.GetSetItemName(setName, item.Type, item.AncientDiscriminator))
+    {
+        content.setName = setName;
+        content.setName.erase(content.setName.find_last_not_of(L' ') + 1);
+    }
+    return UI::Items::Tooltip::Show(std::move(content), anchorX, anchorY);
 }
 
 // (sx, sy) in the screen's 640x480 stretch, `screen`.
@@ -2546,6 +2625,12 @@ static void RenderItemInfo(const UI::Scaling::Transform& screen, int sx, int sy,
         }
 
         giPetManager::RenderPetItemInfo(screen, sx, sy, ip, Inventype);
+        return;
+    }
+
+    if (ShowItemTooltipSections(*ip, UI::Scaling::PositionX(screen, static_cast<float>(sx)),
+                                UI::Scaling::PositionY(screen, static_cast<float>(sy))))
+    {
         return;
     }
 

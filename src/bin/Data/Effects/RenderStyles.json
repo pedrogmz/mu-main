@@ -908,6 +908,12 @@
       ]
     },
     {
+      "name": "illusionAvatar",
+      "layers": [
+        {"kind": "texture", "opacity": "drawing", "light": {"tint": [0.6, 0.28, 0.26]}}
+      ]
+    },
+    {
       "name": "illusionSorcererCovenant",
       "layers": [
         {"kind": "texture", "blend": "asDrawing", "meshes": {"allBut": ["glass_R"]}, "opacity": 1},

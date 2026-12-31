@@ -178,6 +178,14 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME item_tooltip_rows_tests
+    SOURCES
+        test_item_tooltip_rows.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
+    LINK_LIBS MuClient
+)
+
+mu_add_test(
     NAME socket_list_selection_tests
     SOURCES
         test_socket_list_selection.cpp
@@ -342,6 +350,21 @@ mu_add_test(
         test_master_skill_tree_layout.cpp
     LINK_LIBS
         mu_test_master_skill_tree_layout
+)
+
+mu_add_test(
+    NAME master_tree_plan_tests
+    SOURCES
+        test_master_tree_plan.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/UI/HUD/Skills/MasterTreePlan.cpp
+)
+
+mu_add_test(
+    NAME master_tree_plan_panel_tests
+    SOURCES
+        test_master_tree_plan_panel.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
+    LINK_LIBS MuClient
 )
 
 mu_add_test(

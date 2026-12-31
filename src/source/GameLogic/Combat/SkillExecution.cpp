@@ -346,6 +346,11 @@ void CastLaterSeasonAttack(CHARACTER* c, ActionSkillType skill, float distance)
             return;
         }
 
+        if (!gSkillManager.CheckSkillDelay(Hero->CurrentSkill))
+        {
+            return;
+        }
+
         SendRequestMagic(skill, CharactersClient[SelectedCharacter].Key);
         SetAttackSpeed();
         SetAction(o, LaterSeasonAttackAction(c, skill));
@@ -370,6 +375,11 @@ void CastLaterSeasonAttack(CHARACTER* c, ActionSkillType skill, float distance)
         return;
     }
 
+    if (!gSkillManager.CheckSkillDelay(Hero->CurrentSkill))
+    {
+        return;
+    }
+
     const BYTE position = CalcTargetPos(o->Position[0], o->Position[1], c->TargetPosition[0], c->TargetPosition[1]);
     WORD targetKey = 0xffff;
     if (SelectedCharacter >= 0 && SelectedCharacter < MAX_CHARACTERS_CLIENT)
@@ -377,7 +387,9 @@ void CastLaterSeasonAttack(CHARACTER* c, ActionSkillType skill, float distance)
         targetKey = CharactersClient[SelectedCharacter].Key;
     }
 
-    SendRequestMagicContinue(skill, c->PositionX, c->PositionY,
+    // Most area skills start at the caster, and the server hits around the tile that the packet carries.
+    const bool aimsAtTile = g_SkillDatabase.AimsAtTile(skill);
+    SendRequestMagicContinue(skill, aimsAtTile ? targetX : c->PositionX, aimsAtTile ? targetY : c->PositionY,
                              static_cast<BYTE>(o->Angle[2] / 360.f * 256.f), 0, position, targetKey, 0);
     SetAttackSpeed();
     SetAction(o, LaterSeasonAttackAction(c, skill));

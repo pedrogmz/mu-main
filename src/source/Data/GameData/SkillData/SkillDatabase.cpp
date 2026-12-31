@@ -48,6 +48,7 @@ void SkillDatabase::Build(std::span<const SkillDefinition> skills, std::string_v
     }
     m_rows.assign(static_cast<size_t>(highest + 1), SKILL_ATTRIBUTE{});
     m_castTypes.assign(static_cast<size_t>(highest + 1), 0);
+    m_aimsAtTile.assign(static_cast<size_t>(highest + 1), 0);
     m_castSoundNames.assign(static_cast<size_t>(highest + 1), std::string{});
     m_castSounds.assign(static_cast<size_t>(highest + 1), std::nullopt);
     m_castVisuals.assign(static_cast<size_t>(highest + 1), std::string{});
@@ -58,6 +59,7 @@ void SkillDatabase::Build(std::span<const SkillDefinition> skills, std::string_v
     {
         m_rows[skill.number] = skill.attribute;
         m_castTypes[skill.number] = static_cast<BYTE>(skill.castType);
+        m_aimsAtTile[skill.number] = skill.aimsAtTile ? 1 : 0;
         m_castSoundNames[skill.number] = skill.castSound;
         m_castSounds[skill.number] = Audio::SoundIds::Find(skill.castSound);
         m_castVisuals[skill.number] = skill.castVisual;
@@ -93,6 +95,7 @@ void SkillDatabase::Swap(int first, int second)
     }
     std::swap(m_rows[first], m_rows[second]);
     std::swap(m_castTypes[first], m_castTypes[second]);
+    std::swap(m_aimsAtTile[first], m_aimsAtTile[second]);
     std::swap(m_castSoundNames[first], m_castSoundNames[second]);
     std::swap(m_castSounds[first], m_castSounds[second]);
     std::swap(m_castVisuals[first], m_castVisuals[second]);
@@ -116,6 +119,7 @@ std::vector<SkillDefinition> SkillDatabase::GetDefinitions() const
         skill.name = m_ids[number];
         skill.displayName = m_names[number];
         skill.castType = static_cast<SkillCastType>(m_castTypes[number]);
+        skill.aimsAtTile = m_aimsAtTile[number] != 0;
         skill.castSound = m_castSoundNames[number];
         skill.castVisual = m_castVisuals[number];
         skill.hitVisual = m_hitVisuals[number];
@@ -148,6 +152,7 @@ std::vector<SKILL_ATTRIBUTE> SkillDatabase::Replace(std::vector<SKILL_ATTRIBUTE>
 {
     std::swap(m_rows, rows);
     m_castTypes.assign(m_rows.size(), 0);
+    m_aimsAtTile.assign(m_rows.size(), 0);
     m_castSoundNames.assign(m_rows.size(), std::string{});
     m_castSounds.assign(m_rows.size(), std::nullopt);
     m_castVisuals.assign(m_rows.size(), std::string{});

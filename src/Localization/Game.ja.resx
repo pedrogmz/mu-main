@@ -7693,4 +7693,52 @@
   <data name="SkillAssignTo" xml:space="preserve">
     <value>割り当て:</value>
   </data>
+  <data name="ItemTooltipRequires" xml:space="preserve">
+    <value>必要:</value>
+  </data>
+  <data name="ItemTooltipAnd" xml:space="preserve">
+    <value>、</value>
+  </data>
+  <data name="ItemTooltipLevel" xml:space="preserve">
+    <value>レベル</value>
+  </data>
+  <data name="ItemTooltipStrength" xml:space="preserve">
+    <value>力</value>
+  </data>
+  <data name="ItemTooltipAgility" xml:space="preserve">
+    <value>敏捷</value>
+  </data>
+  <data name="ItemTooltipVitality" xml:space="preserve">
+    <value>体力</value>
+  </data>
+  <data name="ItemTooltipEnergy" xml:space="preserve">
+    <value>エネルギー</value>
+  </data>
+  <data name="ItemTooltipCommand" xml:space="preserve">
+    <value>統率</value>
+  </data>
+  <data name="ItemTooltipOptions" xml:space="preserve">
+    <value>オプション</value>
+  </data>
+  <data name="ItemTooltipSockets" xml:space="preserve">
+    <value>ソケット</value>
+  </data>
+  <data name="ItemTooltipEmptySocket" xml:space="preserve">
+    <value>空き</value>
+  </data>
+  <data name="ItemTooltipSocketBonus" xml:space="preserve">
+    <value>ボーナス</value>
+  </data>
+  <data name="ItemTooltipSet" xml:space="preserve">
+    <value>セット</value>
+  </data>
+  <data name="ItemTooltipLuckSoul" xml:space="preserve">
+    <value>幸運: 魂の宝石</value>
+  </data>
+  <data name="ItemTooltipLuckCritical" xml:space="preserve">
+    <value>クリティカル</value>
+  </data>
+  <data name="ItemTooltipInactive" xml:space="preserve">
+    <value>未発動</value>
+  </data>
 </root>

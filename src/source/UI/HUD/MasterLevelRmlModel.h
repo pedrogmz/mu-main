@@ -1,5 +1,7 @@
 #pragma once
 
+#include "UI/HUD/Skills/MasterTreePlanModel.h"
+
 #include <RmlUi/Core/Types.h>
 
 #include <vector>
@@ -36,5 +38,8 @@ struct MasterLevelRmlModel
     Rml::String closeHint;
 
     std::vector<MasterLevelNodeEntry> nodes;
+
+    // For a theme with the MasterTreePlan capability, instead of the fields above.
+    UI::Skills::MasterTree::PlanModel plan;
 };
 } // namespace mu::ui::window
