@@ -1,0 +1,30 @@
+<rml>
+<head>
+	<title>OX event</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="ox_quiz.rcss"/>
+</head>
+<body data-model="ox_quiz">
+	<!-- The question of the running OX event (UI::Events::OxQuizPanel) at the top of the screen: the round,
+	     the seconds left and the players left, the statement, the two answers and what it means for the
+	     hero. An answer is .chosen while the hero stands on its field, and .correct or .other once the
+	     answer is known. Pointer input passes through. -->
+	<div id="quiz" data-class-touch="touch">
+		<div id="head">
+			<div id="round">{{round}}</div>
+			<div id="time" data-class-imminent="imminent">{{seconds}}</div>
+			<div id="players">{{players}}</div>
+		</div>
+		<div id="text">{{text}}</div>
+		<div id="answers">
+			<div class="answer" id="answer_o" data-class-chosen="side == 'o'" data-class-correct="answer == 'o'" data-class-other="answer == 'x'">
+				<span class="mark">O</span> <span class="meaning">{{true_text}}</span>
+			</div>
+			<div class="answer" id="answer_x" data-class-chosen="side == 'x'" data-class-correct="answer == 'x'" data-class-other="answer == 'o'">
+				<span class="mark">X</span> <span class="meaning">{{false_text}}</span>
+			</div>
+		</div>
+		<div id="status" data-class-right="outcome == 'right'" data-class-wrong="outcome == 'wrong'">{{status}}</div>
+	</div>
+</body>
+</rml>

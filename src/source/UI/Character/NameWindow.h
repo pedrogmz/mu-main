@@ -9,6 +9,7 @@
 #include "UI/HUD/HudStatus.h"
 #include "UI/HUD/MatchStatus.h"
 #include "UI/HUD/TargetBar.h"
+#include "UI/Events/OxQuizPanel.h"
 
 namespace mu::ui::window
 {
@@ -56,6 +57,7 @@ namespace mu::ui::window
         UI::Hud::StatusTexts m_statusTexts;
         UI::Hud::MatchStatus m_matchStatus;
         UI::Hud::TargetBar m_targetBar;
+        UI::Events::OxQuizPanel m_oxQuizPanel;
 
         CManager* m_pNewUIMng;		// UI manager
 

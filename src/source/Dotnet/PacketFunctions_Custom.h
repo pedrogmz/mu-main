@@ -100,6 +100,11 @@ public:
     void SendJewelBankDepositAllRequest();
 
     /// <summary>
+    /// Sends an OxQuizEnterRequest (C1 F5 28): the player who talks to the Arena Guard wants to participate in the OX event.
+    /// </summary>
+    void SendOxQuizEnterRequest();
+
+    /// <summary>
     /// Sends a MarketStateRequest (C1 F5 16): the server answers with the MarketStateExtended.
     /// </summary>
     void SendMarketStateRequest();

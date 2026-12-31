@@ -79,6 +79,7 @@ CSystem::CSystem()
     m_pNewCatapultWindow = nullptr;
     m_pNewChaosCastleTime = nullptr;
     m_pDevilSquareTime = nullptr;
+    m_enterOxQuiz = nullptr;
     m_pNewBattleSoccerScore = nullptr;
     m_pNewCommandWindow = nullptr;
     m_pNewWindowMenu = nullptr;
@@ -347,6 +348,10 @@ bool CSystem::LoadMainSceneInterface()
     if (m_pNewChaosCastleTime->Create(m_pNewUIMng) == false)
         return false;
 
+    m_enterOxQuiz = new CEnterOxQuiz;
+    if (!m_enterOxQuiz->Create(m_pNewUIMng))
+        return false;
+
     m_pDevilSquareTime = new CDevilSquareTime;
     if (m_pDevilSquareTime->Create(m_pNewUIMng) == false)
         return false;
@@ -601,6 +606,7 @@ bool CSystem::LoadMainSceneInterface()
     slot(INTERFACE_NPCQUEST, "npc_quest", m_pNewNPCQuest, "npc_quest.rml");
     slot(INTERFACE_BLOODCASTLE, "blood_castle_entry", m_pNewEnterBloodCastle, "blood_castle_enter.rml");
     slot(INTERFACE_DEVILSQUARE, "devil_square_entry", m_pNewEnterDevilSquare, "devil_square_enter.rml");
+    slot(INTERFACE_OX_QUIZ, "ox_quiz_entry", m_enterOxQuiz, "ox_quiz_enter.rml");
     slot(INTERFACE_SENATUS, "castle", m_pNewCastleWindow, "castle_window.rml");
     slot(INTERFACE_GUARDSMAN, "guard", m_pNewGuardWindow, "guard_window.rml");
     slot(INTERFACE_GATEKEEPER, "gatekeeper", m_pNewGatemanWindow, "gateman.rml");
@@ -712,6 +718,7 @@ void CSystem::UnloadMainSceneInterface()
     SAFE_DELETE(m_pNewBloodCastle);
     SAFE_DELETE(m_pNewChaosCastleTime);
     SAFE_DELETE(m_pDevilSquareTime);
+    SAFE_DELETE(m_enterOxQuiz);
     SAFE_DELETE(m_pNewCommandWindow);
     SAFE_DELETE(m_pMuHelperBar);
     SAFE_DELETE(m_pMuHelperConfig);
@@ -941,6 +948,11 @@ void CSystem::Show(DWORD dwKey)
     {
         HideAllGroupA();
         g_pEnterDevilSquare->OpenningProcess();
+    }
+    else if (dwKey == INTERFACE_OX_QUIZ)
+    {
+        HideAllGroupA();
+        g_pEnterOxQuiz->OpeningProcess();
     }
     else if (dwKey == INTERFACE_CATAPULT)
     {
@@ -1388,6 +1400,10 @@ void CSystem::Hide(DWORD dwKey)
     else if (dwKey == INTERFACE_DEVILSQUARE)
     {
         g_pEnterDevilSquare->ClosingProcess();
+    }
+    else if (dwKey == INTERFACE_OX_QUIZ)
+    {
+        g_pEnterOxQuiz->ClosingProcess();
     }
     // NOTE: no INTERFACE_KANTURU2ND_ENTERNPC hook here by design. Hide() runs
     // on the Enter path (BtnProcess hides the dialog before the NPC animation
@@ -2042,6 +2058,10 @@ void CSystem::UpdateSendMoveInterface()
     {
         Hide(INTERFACE_DEVILSQUARE);
     }
+    if (IsVisible(INTERFACE_OX_QUIZ))
+    {
+        Hide(INTERFACE_OX_QUIZ);
+    }
     if (IsVisible(INTERFACE_BLOODCASTLE))
     {
         Hide(INTERFACE_BLOODCASTLE);
@@ -2297,6 +2317,11 @@ CCatapultWindow* CSystem::GetUI_NewCatapultWindow() const
 CChaosCastleTime* CSystem::GetUI_NewChaosCastleTime() const
 {
     return m_pNewChaosCastleTime;
+}
+
+CEnterOxQuiz* CSystem::GetUI_EnterOxQuiz() const
+{
+    return m_enterOxQuiz;
 }
 
 CDevilSquareTime* CSystem::GetUI_DevilSquareTime() const

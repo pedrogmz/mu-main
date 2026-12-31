@@ -57,6 +57,7 @@
 					<div class="slot" data-window="npc_quest"></div>
 					<div class="slot" data-window="blood_castle_entry"></div>
 					<div class="slot" data-window="devil_square_entry"></div>
+					<div class="slot" data-window="ox_quiz_entry"></div>
 					<div class="slot" data-window="castle"></div>
 					<div class="slot" data-window="guard"></div>
 					<div class="slot" data-window="gatekeeper"></div>

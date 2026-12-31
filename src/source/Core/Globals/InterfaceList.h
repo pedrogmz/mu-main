@@ -143,6 +143,9 @@ enum INTERFACE_LIST
     // CDevilSquareTime (UI/Events/DevilSquareTime.h), the progress of a Devil Square. Same reasoning as
     // INTERFACE_CREDITS above.
     INTERFACE_DEVILSQUARE_TIME,
+    // CEnterOxQuiz (UI/Events/EnterOxQuiz.h), the registration for the OX event. Same reasoning as
+    // INTERFACE_CREDITS above.
+    INTERFACE_OX_QUIZ,
     INTERFACE_END,
     INTERFACE_COUNT = INTERFACE_END - 2,
 };

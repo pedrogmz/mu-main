@@ -100,8 +100,9 @@ Implemented in both themes. These used the retired `CWin` toolkit; each window i
 
 | Component | Status | Note |
 |---|---|---|
-| `CEnterBloodCastle`, `CEnterDevilSquare` | Done | `UI/Events/EventEntryView` (`event_entry.rcss`); descriptions and level labels wrap in bounded scroll regions |
+| `CEnterBloodCastle`, `CEnterDevilSquare`, `CEnterOxQuiz` | Done | `UI/Events/EventEntryView` (`event_entry.rcss`); descriptions and level labels wrap in bounded scroll regions |
 | `CBloodCastle`, `CChaosCastleTime`, `CEmpireGuardianTimer`, `CDevilSquareTime` | Done | `UI/Events/EventTimerView`; event-HUD slots at the HUD's scale |
+| `UI::Events::OxQuizPanel` | New | `ox_quiz.rml`: the question of the OX event at the top of the screen, no pointer input; `$preview oxquestion`/`oxanswer` |
 | `CDoppelGangerFrame`, `CKanturuInfoWindow` | Done | Event-HUD slots at the HUD's scale |
 | `CCursedTempleEnter`, `CCursedTempleResult`, `CCursedTempleSystem` | Done | Panel stage (enter, result); the Illusion Temple HUD places itself |
 | `CCryWolf` | Done | Renders only in the event; seen through `$preview crywolf`/`crywolfresult`; its art is chosen in C++ (`README.md`'s Known limits) |
