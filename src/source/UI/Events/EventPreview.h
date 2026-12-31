@@ -31,6 +31,8 @@ enum class Event
     GuildWar,
     KanturuEntry,
     Notices,
+    OxQuestion,
+    OxAnswer,
 };
 
 // True while `event` is previewed: its window may draw off its map, and its close sends nothing.

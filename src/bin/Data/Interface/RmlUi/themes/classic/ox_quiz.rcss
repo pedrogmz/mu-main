@@ -1,0 +1,75 @@
+/* The question of the running OX event (ox_quiz.rml): a dark card at the top of the screen. The fields have
+   the colours of the board: red for the O, blue for the X. */
+body { pointer-events: none; }
+
+#quiz {
+	position: absolute;
+	left: 50%;
+	top: 30dp;
+	width: 380dp;
+	margin-left: -190dp;
+	padding: 7dp 12dp 7dp 12dp;
+	box-sizing: border-box;
+	background-color: rgba(10, 11, 12, 225);
+	border: 1dp #6a6048;
+	border-radius: 2dp;
+	color: #e6e2d6;
+	font-family: "token(font-body)";
+	font-size: calc(9dp * var(--text-scale, 1));
+}
+
+/* The touch controls have their orbs at the left of the top edge and their buttons at the right. */
+#quiz.touch { left: 19%; right: 34%; top: 8dp; width: auto; margin-left: 0; }
+
+#head { display: flex; align-items: center; height: 24dp; }
+#round, #players { display: block; flex: 1 1 0; white-space: nowrap; color: #b5b0a2; }
+#players { text-align: right; }
+#time {
+	display: block;
+	flex: 0 0 auto;
+	width: 60dp;
+	text-align: center;
+	font-size: calc(20dp * var(--text-scale, 1));
+	line-height: 24dp;
+	font-weight: bold;
+	color: #e6c069;
+}
+#time.imminent { color: #ff6a55; }
+
+#text {
+	display: block;
+	margin: 5dp 0 7dp 0;
+	text-align: center;
+	font-size: calc(12.5dp * var(--text-scale, 1));
+	line-height: calc(16dp * var(--text-scale, 1));
+	font-weight: bold;
+}
+
+#answers { display: flex; }
+.answer {
+	display: block;
+	flex: 1 1 0;
+	box-sizing: border-box;
+	height: 24dp;
+	line-height: 22dp;
+	text-align: center;
+	white-space: nowrap;
+	font-size: calc(10dp * var(--text-scale, 1));
+	border: 1dp #4a4438;
+	border-radius: 2dp;
+}
+#answer_o { margin-right: 4dp; background-color: #3a1512; }
+#answer_x { margin-left: 4dp; background-color: #14223d; }
+.mark { font-weight: bold; margin-right: 5dp; }
+#answer_o .mark { color: #ff8b72; }
+#answer_x .mark { color: #8ab4ff; }
+#answer_o.chosen { border-color: #ff8b72; background-color: #74261c; }
+#answer_x.chosen { border-color: #8ab4ff; background-color: #26457f; }
+.answer.correct { border-color: #f0cf86; color: #fff0c4; }
+#answer_o.correct { background-color: #74261c; }
+#answer_x.correct { background-color: #26457f; }
+.answer.other { opacity: 0.4; }
+
+#status { display: block; margin-top: 5dp; text-align: center; line-height: calc(12dp * var(--text-scale, 1)); color: #b5b0a2; }
+#status.right { color: #a9d77c; font-weight: bold; }
+#status.wrong { color: #ff8b72; font-weight: bold; }

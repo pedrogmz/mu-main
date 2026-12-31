@@ -12,6 +12,7 @@
 #include "UI/Events/BloodCastleTime.h"
 #include "UI/Events/ChaosCastleTime.h"
 #include "UI/Events/DevilSquareTime.h"
+#include "GameLogic/Events/OxQuizState.h"
 #include "UI/Events/CursedTempleResult.h"
 #include "UI/Events/CursedTempleSystem.h"
 #include "UI/Events/CursedTempleUpdates.h"
@@ -102,6 +103,8 @@ constexpr std::array kEntries = {
     Entry{L"kanturu", Event::KanturuEntry, mu::ui::window::INTERFACE_KANTURU2ND_ENTERNPC,
           L"Kanturu entry window, the tower open: its subject and two state texts"},
     Entry{L"notices", Event::Notices, kNoWindow, L"centre-screen notices, two gold and a green one"},
+    Entry{L"oxquestion", Event::OxQuestion, kNoWindow, L"OX event, question 3 of 10, 24 seconds and 12 players left"},
+    Entry{L"oxanswer", Event::OxAnswer, kNoWindow, L"OX event, the answer to question 3 is false, the hero is out"},
 };
 
 void Log(const std::wstring& text, mu::ui::window::MESSAGE_TYPE type = mu::ui::window::TYPE_SYSTEM_MESSAGE)
@@ -396,6 +399,30 @@ void SeedCashShop()
     }
 }
 
+GameLogic::OxQuiz::State OxQuizSample(GameLogic::OxQuiz::Phase phase)
+{
+    GameLogic::OxQuiz::State state;
+    state.phase = phase;
+    state.round = 3;
+    state.roundCount = 10;
+    state.remainingPlayers = 12;
+    state.remainingSeconds = 24;
+    state.isContestant = phase == GameLogic::OxQuiz::Phase::Question;
+    state.question = "The Dark Wizard starts his journey in Lorencia, and the Fairy Elf starts hers in the snow of Devias.";
+    return state;
+}
+
+void SeedOxQuestion()
+{
+    GameLogic::OxQuiz::Received().Apply(OxQuizSample(GameLogic::OxQuiz::Phase::Question), GetTickCount64());
+}
+
+void SeedOxAnswer()
+{
+    SeedOxQuestion();
+    GameLogic::OxQuiz::Received().Apply(OxQuizSample(GameLogic::OxQuiz::Phase::Answer), GetTickCount64());
+}
+
 void Seed(Event event)
 {
     switch (event)
@@ -417,6 +444,8 @@ void Seed(Event event)
     case Event::ChaosCastleResult: SeedChaosCastleResult(); break;
     case Event::DevilSquareRank: SeedDevilSquareRank(); break;
     case Event::GuildWar: SeedGuildWar(); break;
+    case Event::OxQuestion: SeedOxQuestion(); break;
+    case Event::OxAnswer: SeedOxAnswer(); break;
     case Event::KanturuEntry:
         g_pKanturu2ndEnterNpc->ReceiveKanturu3rdInfo(UI::Kanturu::Stage::Tower,
                                                      UI::Kanturu::Detail::TowerRevitalization, true, 0, 7200);
@@ -438,6 +467,8 @@ void Reset(Event event)
     {
     case Event::Temple: g_pCursedTempleWindow->ResetCursedTempleSystemInfo(); break;
     case Event::TempleResult: g_pCursedTempleResultWindow->ResetGameResultInfo(); break;
+    case Event::OxQuestion:
+    case Event::OxAnswer: GameLogic::OxQuiz::Received().Clear(); break;
     case Event::DuelSpectators: g_DuelMgr.RemoveAllDuelWatchUser(); break;
     case Event::DuelWatch: ResetDuelWatch(); break;
     case Event::CryWolf:

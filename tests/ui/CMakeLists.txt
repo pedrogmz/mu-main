@@ -112,6 +112,13 @@ mu_add_test(
 )
 
 mu_add_test(
+    NAME ox_quiz_state_tests
+    SOURCES
+        test_ox_quiz_state.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/GameLogic/Events/OxQuizState.cpp
+)
+
+mu_add_test(
     NAME buy_option_selection_tests
     SOURCES
         test_buy_option_selection.cpp

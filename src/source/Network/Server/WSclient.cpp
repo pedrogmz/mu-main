@@ -13,6 +13,7 @@
 #include "UI/Chat/IncomingFilters.h"
 #include "UI/Combat/SiegeUpdates.h"
 #include "UI/Events/DoppelgangerUpdates.h"
+#include "UI/Events/OxQuizUpdates.h"
 #include "UI/Events/EmpireGuardianUpdates.h"
 #include "UI/Events/CryWolfUpdates.h"
 #include "UI/Events/LuckyCoinUpdates.h"
@@ -61,6 +62,7 @@
 #include "Audio/DSPlaySound.h"
 
 #include "GameLogic/Events/MatchEvent.h"
+#include "GameLogic/Events/OxQuizState.h"
 #include "GameLogic/Monsters/MonsterAttackPlay.h"
 #include "GameLogic/Monsters/MonsterFacing.h"
 #include "Data/GameData/MonsterData/MonsterDatabase.h"
@@ -14519,6 +14521,30 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
             else
             {
                 g_ConsoleDebug->Write(MCD_RECEIVE, L"Recv [0xF5][0x1D] (too short: %d bytes)", Size);
+            }
+        }
+        else if (subcode == 0x1F && bIsC1C3)
+        {
+            // The Arena Guard was asked while the players can register for the OX event.
+            if (const auto registration = GameLogic::OxQuiz::ReadRegistration(ReceiveBuffer, Size))
+            {
+                UI::OxQuiz::OpenRegistration(*registration);
+            }
+            else
+            {
+                g_ConsoleDebug->Write(MCD_RECEIVE, L"Recv [0xF5][0x1F] (too short: %d bytes)", Size);
+            }
+        }
+        else if (subcode == 0x21 && !bIsC1C3)
+        {
+            // The next phase of the running OX event.
+            if (auto state = GameLogic::OxQuiz::ReadState(ReceiveBuffer, Size))
+            {
+                GameLogic::OxQuiz::Received().Apply(std::move(*state), GetTickCount64());
+            }
+            else
+            {
+                g_ConsoleDebug->Write(MCD_RECEIVE, L"Recv [0xF5][0x21] (unreadable: %d bytes)", Size);
             }
         }
         else if (GameLogic::Market::Receive(subcode, ReceiveBuffer, Size))

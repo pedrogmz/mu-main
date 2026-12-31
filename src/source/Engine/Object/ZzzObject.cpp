@@ -54,6 +54,7 @@
 #include "GameLogic/Events/Cinematic/CDirection.h"
 #include "GameLogic/Items/CComGem.h"
 #include "Render/Models/BoneManager.h"
+#include "GameLogic/Events/OxQuizState.h"
 #include "GameLogic/Events/w_CursedTemple.h"
 #include "Character/CharacterManager.h"
 #include "World/MapInfra/w_MapHeaders.h"
@@ -4686,6 +4687,14 @@ void MoveObject(OBJECT* o)
         case 38:
             o->HiddenMesh = -2;
             break;
+        case 53:
+        {
+            // The gate of the OX event's board is closed as long as the server blocks its tiles.
+            namespace OxQuiz = GameLogic::OxQuiz;
+            const WORD attribute = TerrainWall[TERRAIN_INDEX(OxQuiz::GateX, OxQuiz::GateY)];
+            o->HiddenMesh = (attribute & TW_NOMOVE) == TW_NOMOVE ? -1 : -2;
+            break;
+        }
         }
         break;
     case WD_7ATLANSE:

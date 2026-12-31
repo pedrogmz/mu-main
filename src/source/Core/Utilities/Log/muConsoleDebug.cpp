@@ -209,6 +209,7 @@ constexpr DebugWindowName kDebugWindows[] = {
     {L"bctime", mu::ui::window::INTERFACE_BLOODCASTLE_TIME},
     {L"cctime", mu::ui::window::INTERFACE_CHAOSCASTLE_TIME},
     {L"dstime", mu::ui::window::INTERFACE_DEVILSQUARE_TIME},
+    {L"oxquiz", mu::ui::window::INTERFACE_OX_QUIZ},
     {L"soccer", mu::ui::window::INTERFACE_BATTLE_SOCCER_SCORE},
     {L"duel", mu::ui::window::INTERFACE_DUEL_WINDOW},
     {L"kanturuinfo", mu::ui::window::INTERFACE_KANTURU_INFO},

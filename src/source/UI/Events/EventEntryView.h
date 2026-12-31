@@ -14,7 +14,7 @@ class ElementDocument;
 namespace mu::ui::window
 {
 // The RmlUi side of the right-docked event entry windows that share the original's layout
-// (CEnterBloodCastle, CEnterDevilSquare): the docked frame, a bold title, description lines, a
+// (CEnterBloodCastle, CEnterDevilSquare, CEnterOxQuiz): the docked frame, a bold title, description lines, a
 // column of level buttons of which one is enabled, the exit button. Each window owns one,
 // with its own document and data model; the window keeps its data, its hit tests and requests.
 class EventEntryView
@@ -41,6 +41,9 @@ public:
     // the window with the original's title or with the NPC's name.
     void SetContent(const wchar_t* title, const wchar_t* npcName, const std::vector<std::wstring>& lines,
                     const std::vector<Button>& buttons);
+
+    // The word on the enabled room's button; "Enter" when not set.
+    void SetEnterText(const wchar_t* text);
 
     // A room's row texts; both limits 0 for the master level room.
     static void SetRoom(Button& button, const wchar_t* roomName, int number, int minLevel, int maxLevel);
