@@ -346,6 +346,8 @@ constexpr int MAX_ITEM = MAX_ITEM_TYPE * MAX_ITEM_INDEX;
 #define MAX_EVENT_ITEM     35
 
 #define MAX_SOCKETS			5
+// The most rarities a Jewel of Mystery gives an item (GameLogic/Items/ItemRarities.h).
+#define MAX_ITEM_RARITIES	2
 #define SOCKET_EMPTY		0xFE
 
 constexpr int ITEM_GROUP_SWORD = 0;

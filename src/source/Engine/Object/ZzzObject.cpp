@@ -2,6 +2,8 @@
 
 #include "stdafx.h"
 #include "Render/Terrain/TerrainFileFormat.h"
+#include "GameLogic/Items/ItemRarities.h"
+#include "Render/Items/ScopedItemTint.h"
 #include "Core/Utilities/Log/MuLogger.h"
 #include "Core/Utilities/StringUtils.h"
 #include "Core/Platform/Quit.h"
@@ -6204,6 +6206,12 @@ void RenderItems()
                     Vector(1.0f, 1.0f, 1.0f, Light);
                 }
 
+                const Render::Items::ScopedItemTint scopedTint(GameLogic::Items::ItemTintOf(Items[i].Item));
+                if (const auto& tint = Render::Items::ItemTint())
+                {
+                    Vector(Light[0] * (*tint)[0], Light[1] * (*tint)[1], Light[2] * (*tint)[2], Light);
+                }
+
                 // Drawn from a copy at the item's drawn place.
                 OBJECT drawn = *o;
                 const Random::DrawnAs drawnAs(&drawn, o);
@@ -6235,7 +6243,7 @@ void PartObjectColor(int Type, float Alpha, float Bright, vec3_t Light, bool inM
     }
     else
     {
-        color = Render::Items::Glow::GetColors(Type).color;
+        color = Render::Items::ItemTint().value_or(Render::Items::Glow::GetColors(Type).color);
     }
 
     Bright *= Alpha;
@@ -6251,14 +6259,15 @@ void PartObjectColor2(int Type, float Alpha, float Bright, vec3_t Light, bool in
         return;
     }
 
-    const Render::Items::Glow::Color& color = colors.shineColor;
+    const Render::Items::Glow::Color color = Render::Items::ItemTint().value_or(colors.shineColor);
     Bright *= Alpha;
     Vector(Bright * color[0] * Light[0], Bright * color[1] * Light[1], Bright * color[2] * Light[2], Light);
 }
 
 void PartObjectColor3(int Type, float Alpha, float Bright, vec3_t Light, bool inMonsterHands)
 {
-    const Render::Items::Glow::Color& color = Render::Items::Glow::GetColors(Type).ancientColor;
+    const Render::Items::Glow::Color color =
+        Render::Items::ItemTint().value_or(Render::Items::Glow::GetColors(Type).ancientColor);
     Vector(color[0], color[1], color[2], Light);
 }
 

@@ -3,6 +3,7 @@
 
 #include "stdafx.h"
 #include "I18N/All.h"
+#include "GameLogic/Items/ItemRarities.h"
 
 #include "GIPetManager.h"
 #include "GameLogic/Pets/PetStats.h"
@@ -803,6 +804,8 @@ static std::uint8_t g_tabBar = 0;
             appendLine(TEXT_COLOR_BLUE, false, true, I18N::Game::AbsorbDAdditionalDamage, (30 + pPetInfo->m_wLevel) / 2);
             appendLine(TEXT_COLOR_BLUE, false, false, I18N::Game::IncreaseDPossibleAttackDistance, 2);
         }
+
+        TextNum = GameLogic::Items::AttachItemRarityTooltip(*pItem, TextNum, SkipNum);
 
         g_pRenderText->SetFont(TextBold[0] ? g_hFontBold : g_hFont);
         const SIZE TextSize = g_pRenderText->MeasureText(L"Q", 1);

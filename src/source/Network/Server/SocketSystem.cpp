@@ -66,7 +66,7 @@ BOOL CSocketItemMgr::IsSocketItem(const OBJECT* pObject)
 
 bool CSocketItemMgr::AreSocketOptionsActive(const ITEM* pItem)
 {
-    return IsSocketItem(pItem) && pItem->Durability != 0;
+    return pItem->SocketCount > 0 && pItem->Durability != 0;
 }
 
 BOOL CSocketItemMgr::IsSocketItem(int iItemType)

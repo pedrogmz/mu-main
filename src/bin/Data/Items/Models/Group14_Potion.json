@@ -1965,6 +1965,90 @@
         "rotation": [270, 0, -45],
         "scale": 1
       }
+    },
+    {
+      "number": 170,
+      "file": "Data/Item/KryonJewels/JewelOfLuck.glb",
+      "textureFolders": ["Item/KryonJewels"],
+      "inventory": {
+        "anchor": [0.5, 0.94],
+        "scale": 0.004
+      },
+      "ground": {
+        "rotation": [-35, 0, 45]
+      }
+    },
+    {
+      "number": 171,
+      "file": "Data/Item/KryonJewels/JewelOfExcellent.glb",
+      "textureFolders": ["Item/KryonJewels"],
+      "inventory": {
+        "anchor": [0.5, 0.94],
+        "scale": 0.004
+      },
+      "ground": {
+        "rotation": [-35, 0, 45]
+      }
+    },
+    {
+      "number": 172,
+      "file": "Data/Item/KryonJewels/JewelOfSocket.glb",
+      "textureFolders": ["Item/KryonJewels"],
+      "inventory": {
+        "anchor": [0.5, 0.94],
+        "scale": 0.004
+      },
+      "ground": {
+        "rotation": [-35, 0, 45]
+      }
+    },
+    {
+      "number": 173,
+      "file": "Data/Item/KryonJewels/JewelOfLevel.glb",
+      "textureFolders": ["Item/KryonJewels"],
+      "inventory": {
+        "anchor": [0.5, 0.94],
+        "scale": 0.004
+      },
+      "ground": {
+        "rotation": [-35, 0, 45]
+      }
+    },
+    {
+      "number": 174,
+      "file": "Data/Item/KryonJewels/JewelOfMystery.glb",
+      "textureFolders": ["Item/KryonJewels"],
+      "inventory": {
+        "anchor": [0.5, 0.94],
+        "scale": 0.004
+      },
+      "ground": {
+        "rotation": [-35, 0, 45]
+      }
+    },
+    {
+      "number": 175,
+      "file": "Data/Item/KryonJewels/JewelOfRebirth.glb",
+      "textureFolders": ["Item/KryonJewels"],
+      "inventory": {
+        "anchor": [0.5, 0.94],
+        "scale": 0.004
+      },
+      "ground": {
+        "rotation": [-35, 0, 45]
+      }
+    },
+    {
+      "number": 176,
+      "file": "Data/Item/KryonJewels/JewelOfCleansing.glb",
+      "textureFolders": ["Item/KryonJewels"],
+      "inventory": {
+        "anchor": [0.5, 0.94],
+        "scale": 0.004
+      },
+      "ground": {
+        "rotation": [-35, 0, 45]
+      }
     }
   ]
 }

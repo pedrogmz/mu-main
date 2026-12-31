@@ -1,5 +1,7 @@
 #include "stdafx.h"
 #include "UI/Market/MarketItems.h"
+#include "GameLogic/Items/ItemRarities.h"
+#include "Render/Items/ScopedItemTint.h"
 
 #include "Engine/Object/ZzzInventory.h"
 #include "I18N/All.h"
@@ -170,6 +172,7 @@ void MarketItems::DrawIcons()
         Rml::Vector2f size;
         if (item != nullptr && UI::RmlBridge::DrawnBox(*box, Rml::BoxArea::Border, offset, size))
         {
+            const Render::Items::ScopedItemTint tint(GameLogic::Items::ItemTintOf(*item));
             RenderItem3D(offset.x, offset.y, size.x, size.y, item->Type, item->Level, item->ExcellentFlags,
                          item->AncientDiscriminator, true);
         }

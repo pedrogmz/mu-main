@@ -1,6 +1,8 @@
 ﻿
 #include "stdafx.h"
 #include "UI/Core/UIManager.h"
+#include "GameLogic/Items/ItemRarities.h"
+#include "Render/Items/ScopedItemTint.h"
 #include "UI/Inventory/InventoryCtrl.h"
 #include "UI/Inventory/InventoryActionController.h"
 #include "UI/Inventory/JewelDropRules.h"
@@ -284,6 +286,7 @@ void mu::ui::window::CPickedItem::Render3D()
         // The held item has the size of the cells it is over, like the box SizeIn() gives it.
         const CInventoryCtrl* grid = SizingGrid();
         const Render::Items::ScopedItemDrawScale drawScale(grid ? grid->Geometry().ItemScale() : 1.f);
+        const Render::Items::ScopedItemTint tint(GameLogic::Items::ItemTintOf(*m_pPickedItem));
         RenderItem3D(m_Pos.x, m_Pos.y, m_Size.cx, m_Size.cy, m_pPickedItem->Type, m_pPickedItem->Level,
                      m_pPickedItem->ExcellentFlags, m_pPickedItem->AncientDiscriminator, true);
     }
@@ -1080,6 +1083,11 @@ bool mu::ui::window::CInventoryCtrl::DropActsOn(ITEM* pPickItem, ITEM* pTargetIt
     const int iType = pTargetItem->Type;
     const int iDurability = pTargetItem->Durability;
 
+    if (pPickItem->Type >= ITEM_JEWEL_OF_LUCK && pPickItem->Type <= ITEM_JEWEL_OF_CLEANSING)
+    {
+        return UI::Inventory::JewelAppliesTo(pPickItem, pTargetItem);
+    }
+
     if ((pPickItem->Type == ITEM_JEWEL_OF_BLESS) || (pPickItem->Type == ITEM_JEWEL_OF_SOUL))
     {
         bSuccess = CanUpgradeItem(pPickItem, pTargetItem);
@@ -1640,6 +1648,7 @@ void mu::ui::window::CInventoryCtrl::Render3D()
             m_Geometry.ItemRect(pItem->x, pItem->y, pItemAttr->Width, pItemAttr->Height, fit);
         const Render::Items::ScopedItemDrawScale drawScale(m_Geometry.ItemScale() * fit);
 
+        const Render::Items::ScopedItemTint tint(GameLogic::Items::ItemTintOf(*pItem));
         RenderItem3D(box.x, box.y, box.width, box.height, pItem->Type, pItem->Level, pItem->ExcellentFlags, pItem->AncientDiscriminator,
                      false);
     }

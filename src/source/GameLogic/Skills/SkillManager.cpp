@@ -3,6 +3,7 @@
 
 #include "stdafx.h"
 #include "SkillManager.h"
+#include "GameLogic/Items/ItemRarities.h"
 #include "Character/CharacterManager.h"
 #include "World/MapInfra/MapManager.h"
 #include "Engine/Object/ZzzCharacter.h"
@@ -380,7 +381,8 @@ void CSkillManager::RebuildSkillAttributeRequirementsCache()
         skillRequirements.SkillEnergy = static_cast<WORD>(reqEnergy);
         skillRequirements.SkillCharisma = g_SkillDatabase.Get(baseSkill).Charisma;
 
-        m_aSkillAttributeRequirementsMet[skillType] = (skillRequirements <= heroCharacterInfo);
+        m_aSkillAttributeRequirementsMet[skillType] =
+            (skillRequirements <= heroCharacterInfo) || GameLogic::Items::IsSkillGrantedToHero(baseSkill);
     }
 
     m_bSkillAttributeRequirementsCacheDirty = false;

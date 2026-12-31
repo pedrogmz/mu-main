@@ -39,6 +39,10 @@ struct ItemCreationParams
     BYTE SocketOptions[MAX_SOCKETS];
     BYTE SocketBonusOption;
 
+    BYTE RarityCount;
+    BYTE RarityNumbers[MAX_ITEM_RARITIES];
+    BYTE RarityRolls[MAX_ITEM_RARITIES];
+
     bool WithExpiration;
     bool IsExpired;
 };

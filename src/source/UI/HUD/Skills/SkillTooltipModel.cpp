@@ -9,6 +9,7 @@
 #include "Engine/Object/ZzzInventory.h"   // PartyNumber, STRP_*
 #include "Data/GameData/SkillData/MasterSkillDatabase.h"
 #include "GameLogic/Buffs/SkillBuffValues.h"
+#include "GameLogic/Items/ItemRarities.h"
 #include "GameLogic/Skills/SkillManager.h"
 #include "UI/HUD/Skills/SkillBuffLines.h"
 #include "UI/HUD/Skills/SkillDamageLine.h"
@@ -438,6 +439,12 @@ void EmitBodyStats(Model& m, int skillType, int iDistance, int iMana, int iSkill
 
 void EmitRequirements(Model& m, const BuildOptions& options, int skillType)
 {
+    // A skill granted by a rarity of the equipment has no requirements.
+    if (options.includeCharacterSpecific && GameLogic::Items::IsSkillGrantedToHero(skillType))
+    {
+        return;
+    }
+
     const int before = m.count;
 
     int reqEnergy = 0;

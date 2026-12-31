@@ -73,6 +73,9 @@ enum ItemOptionFlags : BYTE
 
 DEFINE_ENUM_FLAG_OPERATORS(ItemOptionFlags);
 
+// The bit of the level byte (the third) of an item's data which says that its rarities follow at the end.
+constexpr BYTE ItemRaritiesFlag = 0x20;
+
 // scene start
 constexpr const char* MUSIC_PUB = "data\\music\\Pub.mp3";
 constexpr const char* MUSIC_MUTHEME = "data\\music\\Mutheme.mp3";
@@ -2973,6 +2976,13 @@ enum
     ITEM_KALT_STONE = ITEM_POTION + 154,
     ITEM_TANTALOS_ARMOR = ITEM_POTION + 155,
     ITEM_BURNT_MURDERERS_CLUB = ITEM_POTION + 156,
+    ITEM_JEWEL_OF_LUCK = ITEM_POTION + 170,
+    ITEM_JEWEL_OF_EXCELLENT = ITEM_POTION + 171,
+    ITEM_JEWEL_OF_SOCKET = ITEM_POTION + 172,
+    ITEM_JEWEL_OF_LEVEL = ITEM_POTION + 173,
+    ITEM_JEWEL_OF_MYSTERY = ITEM_POTION + 174,
+    ITEM_JEWEL_OF_REBIRTH = ITEM_POTION + 175,
+    ITEM_JEWEL_OF_CLEANSING = ITEM_POTION + 176,
     ITEM_SCROLL_OF_POISON = ITEM_ETC + 0,
     ITEM_SCROLL_OF_METEORITE = ITEM_ETC + 1,
     ITEM_SCROLL_OF_LIGHTING = ITEM_ETC + 2,

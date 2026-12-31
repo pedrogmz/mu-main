@@ -206,6 +206,11 @@ typedef struct tagITEM
     BYTE SocketSphereLv[MAX_SOCKETS];
     BYTE SocketSeedSetOption;
 
+    // The rarities of a Jewel of Mystery (GameLogic/Items/ItemRarities.h): each one's number and its roll, 1 to 100.
+    BYTE RarityCount;
+    BYTE RarityNumber[MAX_ITEM_RARITIES];
+    BYTE RarityRoll[MAX_ITEM_RARITIES];
+
     int   Number;
     BYTE  Color;
 

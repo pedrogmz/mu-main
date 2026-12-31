@@ -5,6 +5,7 @@
 
 #include "doctest.h"
 
+#include "../data/ClientDataScope.h"
 #include "../data/ShippedItemsScope.h"
 #include "UI/Inventory/JewelDropRules.h"
 
@@ -111,4 +112,64 @@ TEST_CASE("The preview class of a cell under the held item [ui][inventory]")
     CHECK(std::string(DropPreviewClass(DropCell{false, false, true, false})) == "drop-invalid");
     CHECK(std::string(DropPreviewClass(DropCell{true, false, true, true})) == "drop-invalid");
     CHECK(std::string(DropPreviewClass(DropCell{true, false, false, false})) == "drop-invalid");
+}
+
+TEST_CASE("The equipment jewels act on worn equipment, each with its own limits [ui][inventory]")
+{
+    ShippedItemsScope items;
+    // The slot in which an item is worn comes from the item data.
+    ClientDataScope client(std::filesystem::path(MU_TEST_DATA_DIR).parent_path());
+    std::string errorMessage;
+    REQUIRE(g_ItemDataHandler.Load(errorMessage));
+    const ITEM mystery = Item(ITEM_JEWEL_OF_MYSTERY);
+    const ITEM sword = Item(ITEM_SHORT_SWORD);
+    const ITEM horn = Item(ITEM_HORN_OF_FENRIR);
+    CHECK(JewelAppliesTo(&mystery, &sword));
+    CHECK(JewelAppliesTo(&mystery, &horn));
+    const ITEM arrows = Item(ITEM_ARROWS);
+    const ITEM apple = Item(ITEM_APPLE);
+    CHECK_FALSE(JewelAppliesTo(&mystery, &arrows));
+    CHECK_FALSE(JewelAppliesTo(&mystery, &apple));
+    ITEM rented = sword;
+    rented.bPeriodItem = true;
+    CHECK_FALSE(JewelAppliesTo(&mystery, &rented));
+
+    const ITEM levelJewel = Item(ITEM_JEWEL_OF_LEVEL);
+    const ITEM plusEight = Item(ITEM_SHORT_SWORD, 8);
+    const ITEM plusNine = Item(ITEM_SHORT_SWORD, 9);
+    const ITEM plusFourteen = Item(ITEM_SHORT_SWORD, 14);
+    const ITEM plusFifteen = Item(ITEM_SHORT_SWORD, 15);
+    CHECK_FALSE(JewelAppliesTo(&levelJewel, &plusEight));
+    CHECK(JewelAppliesTo(&levelJewel, &plusNine));
+    CHECK(JewelAppliesTo(&levelJewel, &plusFourteen));
+    CHECK_FALSE(JewelAppliesTo(&levelJewel, &plusFifteen));
+
+    const ITEM luck = Item(ITEM_JEWEL_OF_LUCK);
+    ITEM lucky = sword;
+    lucky.HasLuck = true;
+    CHECK(JewelAppliesTo(&luck, &sword));
+    CHECK_FALSE(JewelAppliesTo(&luck, &lucky));
+
+    const ITEM socket = Item(ITEM_JEWEL_OF_SOCKET);
+    ITEM full = sword;
+    full.SocketCount = MAX_SOCKETS;
+    CHECK(JewelAppliesTo(&socket, &horn));
+    CHECK_FALSE(JewelAppliesTo(&socket, &full));
+
+    const ITEM rebirth = Item(ITEM_JEWEL_OF_REBIRTH);
+    const ITEM cleansing = Item(ITEM_JEWEL_OF_CLEANSING);
+    ITEM fixed = sword;
+    fixed.RarityCount = 1;
+    fixed.RarityNumber[0] = 128;
+    ITEM rolled = fixed;
+    rolled.RarityNumber[0] = 1;
+    ITEM twoRarities = rolled;
+    twoRarities.RarityCount = MAX_ITEM_RARITIES;
+    CHECK(JewelAppliesTo(&mystery, &rolled));
+    CHECK_FALSE(JewelAppliesTo(&mystery, &twoRarities));
+    CHECK_FALSE(JewelAppliesTo(&rebirth, &sword));
+    CHECK_FALSE(JewelAppliesTo(&rebirth, &fixed));
+    CHECK(JewelAppliesTo(&rebirth, &rolled));
+    CHECK_FALSE(JewelAppliesTo(&cleansing, &sword));
+    CHECK(JewelAppliesTo(&cleansing, &fixed));
 }

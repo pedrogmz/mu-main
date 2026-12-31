@@ -3,6 +3,7 @@
 
 #include "stdafx.h"
 #include "GameLogic/Buffs/BuffValues.h"
+#include "GameLogic/Items/ItemRarities.h"
 #include "GameLogic/Buffs/BuffServerValues.h"
 #include "GameLogic/Buffs/PartyBuffs.h"
 #include "Core/Utilities/Random.h"
@@ -318,8 +319,11 @@ void SetItemAttributes(ITEM* ip)
     ip->Defense = static_cast<WORD>(stats.defense);
     ip->MagicDefense = static_cast<WORD>(stats.magicDefense);
     ip->RequireLevel = static_cast<WORD>(stats.requireLevel);
-    ip->RequireStrength = static_cast<WORD>(stats.requireStrength);
-    ip->RequireDexterity = static_cast<WORD>(stats.requireDexterity);
+    // The Lightness and Dexterity rarities lower what the item asks for, not below nothing.
+    const auto lowered = [ip](int required, GameLogic::Items::ItemRarityKind rarity)
+    { return static_cast<WORD>(std::max(0, required - GameLogic::Items::ItemRarityValue(*ip, rarity))); };
+    ip->RequireStrength = lowered(stats.requireStrength, GameLogic::Items::ItemRarityKind::Lightness);
+    ip->RequireDexterity = lowered(stats.requireDexterity, GameLogic::Items::ItemRarityKind::Dexterity);
     ip->RequireEnergy = static_cast<WORD>(stats.requireEnergy);
     ip->RequireVitality = static_cast<WORD>(stats.requireVitality);
     ip->RequireCharisma = static_cast<WORD>(stats.requireLeadership);
