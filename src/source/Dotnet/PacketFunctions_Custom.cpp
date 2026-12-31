@@ -151,6 +151,14 @@ void PacketFunctions_ClientToServer_Custom::SendJewelBankDepositAllRequest()
     Connection_SendRaw(this->GetHandle(), packet, sizeof(packet));
 }
 
+void PacketFunctions_ClientToServer_Custom::SendOxQuizEnterRequest()
+{
+    constexpr BYTE OxQuizCode = 0xF5;
+    constexpr BYTE OxQuizEnterRequestSubCode = 0x28;
+    const BYTE packet[4] = {0xC1, sizeof(packet), OxQuizCode, OxQuizEnterRequestSubCode};
+    Connection_SendRaw(this->GetHandle(), packet, sizeof(packet));
+}
+
 namespace
 {
 constexpr BYTE MarketCode = 0xF5;

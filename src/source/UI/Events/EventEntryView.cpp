@@ -82,6 +82,13 @@ void mu::ui::window::EventEntryView::SetContent(const wchar_t* title, const wcha
     m_View.MarkDirty("buttons");
 }
 
+void mu::ui::window::EventEntryView::SetEnterText(const wchar_t* text)
+{
+    Build();
+    SyncField(m_View.Binder(), &EventEntryRmlModel::enterText, "enter_text",
+              Rml::String(StringUtils::WideToNarrow(text)));
+}
+
 void mu::ui::window::EventEntryView::SetRoom(Button& button, const wchar_t* roomName, int number, int minLevel,
                                              int maxLevel)
 {

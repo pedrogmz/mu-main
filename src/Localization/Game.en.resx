@@ -10431,6 +10431,69 @@ Fullscreen changes the monitor to the chosen resolution.</value>
   <data name="DevilSquareScore" xml:space="preserve">
     <value>Score: %u</value>
   </data>
+  <data name="OxQuizTitle" xml:space="preserve">
+    <value>OX event</value>
+  </data>
+  <data name="OxQuizRuleAnswer" xml:space="preserve">
+    <value>A statement appears: is it true or false? Answer by standing on the O (true) or on the X (false) before the time is up.</value>
+  </data>
+  <data name="OxQuizRuleWinner" xml:space="preserve">
+    <value>Whoever is wrong, or on neither field, is out. The last one standing wins.</value>
+  </data>
+  <data name="OxQuizRuleLeave" xml:space="preserve">
+    <value>You are also out if you leave or lose the connection.</value>
+  </data>
+  <data name="OxQuizClosesIn" xml:space="preserve">
+    <value>Closes in</value>
+  </data>
+  <data name="OxQuizPlayers" xml:space="preserve">
+    <value>Registered</value>
+  </data>
+  <data name="OxQuizPlayersMinimum" xml:space="preserve">
+    <value>%d (min. %d)</value>
+  </data>
+  <data name="OxQuizQuestions" xml:space="preserve">
+    <value>Questions</value>
+  </data>
+  <data name="OxQuizAnswerTime" xml:space="preserve">
+    <value>Time to answer</value>
+  </data>
+  <data name="OxQuizSeconds" xml:space="preserve">
+    <value>%d s</value>
+  </data>
+  <data name="OxQuizMinimumLevel" xml:space="preserve">
+    <value>Minimum level %d</value>
+  </data>
+  <data name="OxQuizParticipate" xml:space="preserve">
+    <value>Participate</value>
+  </data>
+  <data name="OxQuizRound" xml:space="preserve">
+    <value>Question %d / %d</value>
+  </data>
+  <data name="OxQuizPlayersLeft" xml:space="preserve">
+    <value>Players left: %d</value>
+  </data>
+  <data name="OxQuizTrue" xml:space="preserve">
+    <value>True</value>
+  </data>
+  <data name="OxQuizFalse" xml:space="preserve">
+    <value>False</value>
+  </data>
+  <data name="OxQuizIntroduction" xml:space="preserve">
+    <value>The gate is closed. The first question is coming!</value>
+  </data>
+  <data name="OxQuizChoose" xml:space="preserve">
+    <value>Stand on the O or on the X</value>
+  </data>
+  <data name="OxQuizRight" xml:space="preserve">
+    <value>Correct! You are still in.</value>
+  </data>
+  <data name="OxQuizWrong" xml:space="preserve">
+    <value>Wrong. You are out, but you can keep watching.</value>
+  </data>
+  <data name="OxQuizWatching" xml:space="preserve">
+    <value>You are watching the event</value>
+  </data>
   <data name="EventResultCongratulationsS" xml:space="preserve">
     <value>Congratulations, %ls!</value>
   </data>

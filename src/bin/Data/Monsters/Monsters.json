@@ -3121,7 +3121,7 @@
       "kind": "npc",
       "model": "MODEL_TOURNAMENT",
       "numbers": [
-        {"number": 239, "maps": [6]}
+        {"number": 239, "maps": [0, 6]}
       ]
     },
     {

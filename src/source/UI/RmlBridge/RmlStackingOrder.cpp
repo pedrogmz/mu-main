@@ -73,6 +73,7 @@ constexpr DocumentPlacement Placements[] = {
     {"mu_helper_detail.rml", 3.4f, MainScene},
     {"item_endurance.rml", 3.5f, MainScene},
     {"devil_square_enter.rml", 4.0f, MainScene},
+    {"ox_quiz_enter.rml", 4.0f, MainScene},
     {"blood_castle_enter.rml", 4.1f, MainScene},
     {"my_inventory.rml", 4.2f, MainScene},
     {"gens_ranking.rml", 4.2f, MainScene},
@@ -107,6 +108,8 @@ constexpr DocumentPlacement Placements[] = {
     {"letter_write.rml", 6.0f, MainScene},
     {"system_log.rml", 6.05f, MainScene},
     {"chat_log.rml", 6.1f, MainScene},
+    // Over the chat: a long line may not hide the question.
+    {"ox_quiz.rml", 6.15f, MainScene},
     {"chat_input.rml", 6.2f, MainScene},
     {"item_explanation.rml", 6.5f, MainScene},
     {"set_item_explanation.rml", 6.6f, MainScene},

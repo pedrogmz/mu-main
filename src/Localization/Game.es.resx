@@ -9804,6 +9804,69 @@ Pantalla completa cambia el monitor a la resolución elegida.</value>
   <data name="DevilSquareScore" xml:space="preserve">
     <value>Puntos: %u</value>
   </data>
+  <data name="OxQuizTitle" xml:space="preserve">
+    <value>Evento OX</value>
+  </data>
+  <data name="OxQuizRuleAnswer" xml:space="preserve">
+    <value>Aparece una frase: ¿es verdadera o falsa? Responde colocándote sobre la O (verdadero) o sobre la X (falso) antes de que acabe el tiempo.</value>
+  </data>
+  <data name="OxQuizRuleWinner" xml:space="preserve">
+    <value>Quien falle, o no esté en ningún campo, queda fuera. Gana el último en pie.</value>
+  </data>
+  <data name="OxQuizRuleLeave" xml:space="preserve">
+    <value>También quedas fuera si te vas o pierdes la conexión.</value>
+  </data>
+  <data name="OxQuizClosesIn" xml:space="preserve">
+    <value>Cierra en</value>
+  </data>
+  <data name="OxQuizPlayers" xml:space="preserve">
+    <value>Inscritos</value>
+  </data>
+  <data name="OxQuizPlayersMinimum" xml:space="preserve">
+    <value>%d (mín. %d)</value>
+  </data>
+  <data name="OxQuizQuestions" xml:space="preserve">
+    <value>Preguntas</value>
+  </data>
+  <data name="OxQuizAnswerTime" xml:space="preserve">
+    <value>Tiempo para responder</value>
+  </data>
+  <data name="OxQuizSeconds" xml:space="preserve">
+    <value>%d s</value>
+  </data>
+  <data name="OxQuizMinimumLevel" xml:space="preserve">
+    <value>Nivel mínimo %d</value>
+  </data>
+  <data name="OxQuizParticipate" xml:space="preserve">
+    <value>Participar</value>
+  </data>
+  <data name="OxQuizRound" xml:space="preserve">
+    <value>Pregunta %d / %d</value>
+  </data>
+  <data name="OxQuizPlayersLeft" xml:space="preserve">
+    <value>Quedan: %d</value>
+  </data>
+  <data name="OxQuizTrue" xml:space="preserve">
+    <value>Verdadero</value>
+  </data>
+  <data name="OxQuizFalse" xml:space="preserve">
+    <value>Falso</value>
+  </data>
+  <data name="OxQuizIntroduction" xml:space="preserve">
+    <value>La puerta está cerrada. ¡Llega la primera pregunta!</value>
+  </data>
+  <data name="OxQuizChoose" xml:space="preserve">
+    <value>Colócate sobre la O o sobre la X</value>
+  </data>
+  <data name="OxQuizRight" xml:space="preserve">
+    <value>¡Correcto! Sigues dentro.</value>
+  </data>
+  <data name="OxQuizWrong" xml:space="preserve">
+    <value>Fallaste. Quedas fuera, pero puedes seguir mirando.</value>
+  </data>
+  <data name="OxQuizWatching" xml:space="preserve">
+    <value>Estás viendo el evento</value>
+  </data>
   <data name="EventResultCongratulationsS" xml:space="preserve">
     <value>¡Felicidades, %ls!</value>
   </data>

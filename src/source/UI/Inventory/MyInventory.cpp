@@ -725,6 +725,7 @@ bool CMyInventory::UpdateMouseEvent()
         if (g_pNewUISystem->IsVisible(INTERFACE_NPCSHOP) == true
             || g_pNewUISystem->IsVisible(INTERFACE_TRADE) == true
             || g_pNewUISystem->IsVisible(INTERFACE_DEVILSQUARE) == true
+            || g_pNewUISystem->IsVisible(INTERFACE_OX_QUIZ)
             || g_pNewUISystem->IsVisible(INTERFACE_BLOODCASTLE) == true
             || g_pNewUISystem->IsVisible(INTERFACE_MIXINVENTORY) == true
             || g_pNewUISystem->IsVisible(INTERFACE_STORAGE) == true
@@ -1008,6 +1009,7 @@ void CMyInventory::SyncRmlModel()
     const bool otherWindowOpen = g_pNewUISystem->IsVisible(INTERFACE_NPCSHOP)
         || g_pNewUISystem->IsVisible(INTERFACE_TRADE)
         || g_pNewUISystem->IsVisible(INTERFACE_DEVILSQUARE)
+        || g_pNewUISystem->IsVisible(INTERFACE_OX_QUIZ)
         || g_pNewUISystem->IsVisible(INTERFACE_BLOODCASTLE)
         || g_pNewUISystem->IsVisible(INTERFACE_MIXINVENTORY)
         || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_LUCKYITEMWND)
