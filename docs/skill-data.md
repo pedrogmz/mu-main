@@ -179,6 +179,10 @@ that has the buff, also one that comes into view with it, and ends with the buff
 }
 ```
 
+A visual with a `whileMonster`, the number of a monster (`Data/Monsters/Monsters.json`), shows in the same way on every
+monster of that number for as long as it lives, such as the ring under the Illusion Knight's avatar. A visual has a
+`whileBuff` or a `whileMonster`, not both.
+
 A visual is a list of parts. All parts start together when the cast arrives, unless a part has a `delay`. Each part
 has one of these nine keys:
 
@@ -211,6 +215,7 @@ The other fields of a part are all optional:
 | `onWeapon` | none | For a sprite in a visual with a `weapon` part: how far along that weapon it stands, from `0` at the grip to `1` at the tip. It shows only while the weapon is drawn, and only on a weapon model with the bones `grip` and `tip`. |
 | `follow` | `false` | Whether the part moves with its character. Without it, the part stays where the character was when the part started. |
 | `travel` | `false` | Whether the part goes from where it stands to the target over its `duration`, like a projectile: it follows the target if it moves, keeps the height of its `offset`, and faces the way it goes. Not for a part at the target. |
+| `toCaster` | `false` | Whether a part with `travel` goes to the caster in place of the target, also when the skill is aimed at a tile: streaks that gather in the caster's body. |
 | `goalHeight` | as `offset` | How high above the target a part that travels, or a ray, ends. |
 | `goalBone` | none | The bone of the target a part that travels, or a ray, ends at, by its number. `goalHeight` is then measured from it, 0 when left out. |
 | `bend` | `[0, 0, 0]` | How far a part that travels, or a ray, swings out of its straight way half way there: right, forward and up, at random up to this much either way. |
@@ -283,7 +288,8 @@ These problems stop the game:
   model with a `bone`.
 - `onWeapon` on a part that is not a sprite.
 - `subtract` with `glow`, or on a particle, trail, effect or sound.
-- A sound or an effect in a visual with `whileBuff`.
+- A sound or an effect in a visual with `whileBuff` or `whileMonster`, or a visual with both.
+- `toCaster` on a part without `travel`.
 - A skill whose `castVisual` or `hitVisual` names no visual of the file.
 
 A field the game doesn't know is a warning. All these problems go to the log and show in the editor's Data Checks

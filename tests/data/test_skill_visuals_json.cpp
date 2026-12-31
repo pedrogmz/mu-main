@@ -419,6 +419,33 @@ TEST_CASE("SkillVisuals.json: a visual can show for as long as a buff lasts [dat
     CHECK(FatalField(Read(head + R"(174, "parts": [{"effect": "stone"}]}]})").issues) == "visuals[0].parts[0]");
 }
 
+TEST_CASE("SkillVisuals.json: a visual can show on a monster as long as it lives [data][skills]")
+{
+    const std::string head = R"({"formatVersion": 1, "visuals": [{"name": "v", "whileMonster": )";
+    const ReadResult result = Read(head + R"(918, "parts": [{"sprite": "flare", "follow": true}]}]})");
+    REQUIRE(result.issues.empty());
+    CHECK(result.data.visuals.front().whileMonster == 918);
+    const std::string text = Data::Skills::WriteSkillVisualsJson(result.data);
+    CHECK(text.find(R"("whileMonster": 918)") != std::string::npos);
+    CHECK(Read(text).data == result.data);
+    CHECK(FatalField(Read(head + R"(1024, "parts": [{"sprite": "flare"}]}]})").issues) == "visuals[0].whileMonster");
+    CHECK(FatalField(Read(head + R"(918, "whileBuff": 174, "parts": [{"sprite": "flare"}]}]})").issues) ==
+          "visuals[0].whileMonster");
+    CHECK(FatalField(Read(head + R"(918, "parts": [{"effect": "stone"}]}]})").issues) == "visuals[0].parts[0]");
+}
+
+TEST_CASE("SkillVisuals.json: a part that travels can go to the caster [data][skills]")
+{
+    const std::string part = R"({"sprite": "flare", "travel": true, "toCaster": true, "offset": [100, 0, 0]})";
+    const ReadResult result = ReadParts(part);
+    REQUIRE(result.issues.empty());
+    CHECK(result.data.visuals.front().parts.front().toCaster);
+    const std::string text = Data::Skills::WriteSkillVisualsJson(result.data);
+    CHECK(text.find(part) != std::string::npos);
+    CHECK(Read(text).data == result.data);
+    CHECK(FatalField(ReadParts(R"({"sprite": "flare", "toCaster": true})").issues) == "visuals[0].parts[0].toCaster");
+}
+
 TEST_CASE("SkillVisuals.json: a part can move on its own and go through a middle value [data][skills]")
 {
     const std::string part = R"({"model": "ring", "offset": [0, 10, 0], "velocity": [0, 1250, 0], )"

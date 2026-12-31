@@ -108,6 +108,8 @@ struct VisualPart
     // Whether it goes from the caster to the target over its duration, following the target (a projectile); only for
     // a part at the caster or at the target before.
     bool travel = false;
+    // Whether what travels goes to the caster in place of the target, also when the skill was aimed somewhere else.
+    bool toCaster = false;
     // How high above the target it ends when it travels, or when it is a ray; as high as its offset when unset.
     std::optional<double> goalHeight;
     // The bone of the target it ends at when it travels, or when it is a ray, by its number.
@@ -201,6 +203,9 @@ struct SkillVisual
     double speedUp = 1.0;
     // The buff that shows it: it plays again and again on every character that has the buff, without a cast; 0 for none.
     int whileBuff = 0;
+    // The monster that shows it: it plays again and again on every monster of this number, as long as it lives; 0 for
+    // none.
+    int whileMonster = 0;
     std::vector<VisualPart> parts;
 
     bool operator==(const SkillVisual&) const = default;

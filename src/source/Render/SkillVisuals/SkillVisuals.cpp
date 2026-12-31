@@ -87,8 +87,8 @@ struct Instance
     // Whose cast of which skill it shows: hit visuals find a source part by them.
     int casterKey = 0;
     int skill = -1;
-    // The visual with a buff it plays for as long as its character has it, or -1.
-    int buffVisual = -1;
+    // The visual it plays for as long as its character has a buff or is a monster, or -1.
+    int lastingVisual = -1;
     // How far it swings out half way to its goal (right, forward, up), and how many times faster it gets each game
     // frame on the way.
     vec3_t bend{};
@@ -121,6 +121,7 @@ struct VisualTiming
     double speed = 0.0;
     double speedUp = 1.0;
     int whileBuff = 0;
+    int whileMonster = 0;
 };
 
 // By visual.
@@ -128,8 +129,8 @@ std::vector<VisualTiming> s_timings;
 // By skill number: the visual its cast shows, and the one each target it hit shows, or -1.
 std::vector<int> s_castVisuals;
 std::vector<int> s_hitVisuals;
-// The visuals that show for as long as a character has a buff.
-std::vector<int> s_buffVisuals;
+// The visuals that show for as long as a character has a buff or is a monster.
+std::vector<int> s_lastingVisuals;
 std::array<Instance, MaxInstances> s_instances;
 
 // Where a weapon drawn again was last drawn, for the sprites that stand on it.
@@ -788,8 +789,8 @@ struct Scene
     CHARACTER* target = nullptr;
     const float* targetPoint = nullptr;
     int order = 0;
-    // The visual with a buff that plays, or -1.
-    int buffVisual = -1;
+    // The visual with a buff or a monster that plays, or -1.
+    int lastingVisual = -1;
     // Picks the bone of the parts at a random one.
     int anyBone = Random::Rand();
 };
@@ -837,11 +838,12 @@ void PickAnchor(const VisualPart& part, const Scene& scene, Instance& instance)
     CHARACTER* caster = scene.caster;
     CHARACTER* target = scene.target;
     const float* targetPoint = scene.targetPoint;
-    instance.goal = target;
-    instance.goalKey = target != nullptr ? target->Key : 0;
-    if (target != nullptr)
+    CHARACTER* goal = part.toCaster ? caster : target;
+    instance.goal = goal;
+    instance.goalKey = goal != nullptr ? goal->Key : 0;
+    if (goal != nullptr)
     {
-        VectorCopy(target->Object.Position, instance.goalBase);
+        VectorCopy(goal->Object.Position, instance.goalBase);
     }
     else if (targetPoint != nullptr)
     {
@@ -866,7 +868,7 @@ void PickAnchor(const VisualPart& part, const Scene& scene, Instance& instance)
     instance.bone = PickBone(part, scene, *anchor);
     VectorCopy(anchor->Object.Position, instance.base);
     BonePlace(anchor, instance.bone, instance.base);
-    BonePlace(target, part.goalBone.value_or(-1), instance.goalBase);
+    BonePlace(goal, part.goalBone.value_or(-1), instance.goalBase);
     if (part.anchor == VisualAnchor::Target && target == nullptr && targetPoint != nullptr)
     {
         instance.anchor = nullptr;
@@ -953,7 +955,7 @@ void StartVisual(int visual, const Scene& scene, double delay)
         instance->facing = facing;
         instance->casterKey = scene.caster->Key;
         instance->skill = scene.skill;
-        instance->buffVisual = scene.buffVisual;
+        instance->lastingVisual = scene.lastingVisual;
         TimeInstance(timing, flight, delay + part.delay / divisor, *instance);
         instance->object.Live = false;
         instance->pictureReady = false;
@@ -966,29 +968,38 @@ void StartVisual(int visual, const Scene& scene, double delay)
     }
 }
 
-// Whether the character has the buff of the visual, and is alive to show it.
-bool ShowsBuffVisual(const CHARACTER& character, int visual)
+// Whether the character has the buff of the visual, or is its monster, and is alive to show it.
+bool ShowsLastingVisual(const CHARACTER& character, int visual)
 {
     const OBJECT& o = character.Object;
-    return o.Live && character.Dead == 0 &&
-           o.m_BuffMap.isBuff(static_cast<eBuffState>(s_timings[static_cast<size_t>(visual)].whileBuff));
+    if (!o.Live || character.Dead != 0)
+    {
+        return false;
+    }
+    const VisualTiming& timing = s_timings[static_cast<size_t>(visual)];
+    if (timing.whileMonster != 0)
+    {
+        // Not by its kind: a summoned monster has a player's.
+        return static_cast<int>(character.MonsterIndex) == timing.whileMonster;
+    }
+    return o.m_BuffMap.isBuff(static_cast<eBuffState>(timing.whileBuff));
 }
 
-// Whether the part may go on: one that shows for a buff ends with it.
-bool HasItsBuff(const Instance& instance)
+// Whether the part may go on: one that shows for a buff or on a monster ends with it.
+bool MayStillShow(const Instance& instance)
 {
-    return instance.buffVisual < 0 || (instance.anchor != nullptr && instance.anchor->Key == instance.anchorKey &&
-                                       ShowsBuffVisual(*instance.anchor, instance.buffVisual));
+    return instance.lastingVisual < 0 || (instance.anchor != nullptr && instance.anchor->Key == instance.anchorKey &&
+                                          ShowsLastingVisual(*instance.anchor, instance.lastingVisual));
 }
 
-// Moves the part, and starts it again at its end when it shows for a buff; false once it has ended.
+// Moves the part, and starts it again at its end when it shows for a buff or on a monster; false once it has ended.
 bool MoveOrRepeat(Instance& instance, double now)
 {
     if (MoveInstance(instance, now))
     {
         return true;
     }
-    if (instance.buffVisual < 0)
+    if (instance.lastingVisual < 0)
     {
         return false;
     }
@@ -1005,26 +1016,26 @@ bool MoveOrRepeat(Instance& instance, double now)
     return true;
 }
 
-// Starts the visuals of the buffs on the characters that have one and don't show it yet.
-void StartBuffVisuals()
+// Starts the visuals of the buffs and monsters on the characters that have or are one and don't show it yet.
+void StartLastingVisuals()
 {
-    for (const int visual : s_buffVisuals)
+    for (const int visual : s_lastingVisuals)
     {
         for (int i = 0; i < MAX_CHARACTERS_CLIENT; ++i)
         {
             CHARACTER& character = CharactersClient[i];
-            if (!ShowsBuffVisual(character, visual))
+            if (!ShowsLastingVisual(character, visual))
             {
                 continue;
             }
             const auto plays = [&character, visual](const Instance& instance)
             {
-                return instance.live && instance.buffVisual == visual && instance.anchor == &character &&
+                return instance.live && instance.lastingVisual == visual && instance.anchor == &character &&
                        instance.anchorKey == character.Key;
             };
             if (std::ranges::none_of(s_instances, plays))
             {
-                StartVisual(visual, {.caster = &character, .target = &character, .buffVisual = visual}, 0.0);
+                StartVisual(visual, {.caster = &character, .target = &character, .lastingVisual = visual}, 0.0);
             }
         }
     }
@@ -1244,13 +1255,14 @@ void LoadAssets()
     const std::vector<int> textureIndices = LoadTextures(data);
     s_visuals.clear();
     s_timings.clear();
-    s_buffVisuals.clear();
+    s_lastingVisuals.clear();
     for (const SkillVisual& visual : data.visuals)
     {
-        s_timings.push_back({visual.hitDelay, visual.attackSpeedUp, visual.speed, visual.speedUp, visual.whileBuff});
-        if (visual.whileBuff != 0)
+        s_timings.push_back({visual.hitDelay, visual.attackSpeedUp, visual.speed, visual.speedUp, visual.whileBuff,
+                             visual.whileMonster});
+        if (visual.whileBuff != 0 || visual.whileMonster != 0)
         {
-            s_buffVisuals.push_back(static_cast<int>(s_timings.size()) - 1);
+            s_lastingVisuals.push_back(static_cast<int>(s_timings.size()) - 1);
         }
         std::vector<ResolvedPart>& parts = s_visuals.emplace_back();
         for (const VisualPart& part : visual.parts)
@@ -1288,10 +1300,10 @@ void PlayHit(int skill, CHARACTER* caster, CHARACTER* previous, CHARACTER* targe
 void Move()
 {
     const double now = WorldTime;
-    StartBuffVisuals();
+    StartLastingVisuals();
     for (Instance& instance : s_instances)
     {
-        if (instance.live && !(HasItsBuff(instance) && MoveOrRepeat(instance, now)))
+        if (instance.live && !(MayStillShow(instance) && MoveOrRepeat(instance, now)))
         {
             instance.live = false;
             instance.object.Live = false;

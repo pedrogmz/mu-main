@@ -149,17 +149,25 @@ std::vector<std::string> TexturesNotInFolders(const std::string& file, const std
     }
     return missing;
 }
+
+// Its files are not in the repository: a client operator adds them (docs/monster-data.md).
+constexpr std::string_view OwnFilesModel = "MONSTER_MODEL_ILLUSION_AVATAR";
 } // namespace
 
-TEST_CASE("Monster models: the shipped model list loads, its only warning is Molt's missing file [data][monsters]")
+TEST_CASE("Monster models: the shipped model list loads, its only warnings are the missing files [data][monsters]")
 {
     const Data::Monsters::MonsterModelsLoadResult result = LoadShipped();
     INFO(Messages(result.issues));
     CHECK_FALSE(HasFatal(result.issues));
-    REQUIRE(result.issues.size() == 1);
-    CHECK(result.issues[0].severity == ItemDataIssueSeverity::Warning);
-    CHECK(result.issues[0].field == "model MONSTER_MODEL_MOLT file");
-    CHECK(result.models.size() == 295);
+    // The Illusion Avatar's file is the client operator's own (see docs/monster-data.md); where it is there, it warns not.
+    const auto isKnown = [](const ItemDataIssue& issue)
+    {
+        return issue.severity == ItemDataIssueSeverity::Warning &&
+               (issue.field == "model MONSTER_MODEL_MOLT file" ||
+                issue.field == "model " + std::string(OwnFilesModel) + " file");
+    };
+    CHECK(std::ranges::all_of(result.issues, isKnown));
+    CHECK(result.models.size() == 296);
 }
 
 TEST_CASE("Monster models: the shipped model list is written as its writer writes it [data][monsters]")
@@ -179,6 +187,10 @@ TEST_CASE("Monster models: the files and texture folders of the shipped list are
     for (const MonsterModelDefinition& model : result.models)
     {
         INFO(model.slot);
+        if (model.slot == OwnFilesModel)
+        {
+            continue;
+        }
         // Molt's file is missing, here and in the original client (P1).
         if (model.slot != "MONSTER_MODEL_MOLT")
         {
@@ -221,7 +233,7 @@ TEST_CASE("Monster models: the shipped models' textures are in their folders [da
     const Data::Monsters::MonsterModelsLoadResult result = LoadShipped();
     for (const MonsterModelDefinition& model : result.models)
     {
-        if (model.slot == "MONSTER_MODEL_MOLT")
+        if (model.slot == "MONSTER_MODEL_MOLT" || model.slot == OwnFilesModel)
         {
             continue;
         }

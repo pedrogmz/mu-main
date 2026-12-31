@@ -43,12 +43,14 @@ constexpr const char* Weapon = "weapon";
 constexpr const char* Effect = "effect";
 constexpr const char* Sound = "sound";
 constexpr const char* WhileBuff = "whileBuff";
+constexpr const char* WhileMonster = "whileMonster";
 constexpr const char* At = "at";
 constexpr const char* Bone = "bone";
 constexpr const char* PointsTo = "pointsTo";
 constexpr const char* OnWeapon = "onWeapon";
 constexpr const char* Follow = "follow";
 constexpr const char* Travel = "travel";
+constexpr const char* ToCaster = "toCaster";
 constexpr const char* GoalHeight = "goalHeight";
 constexpr const char* GoalBone = "goalBone";
 constexpr const char* Bend = "bend";
@@ -104,6 +106,7 @@ constexpr int MaxSubType = 255;
 // The highest bone and buff number, and the most times a part appears.
 constexpr int MaxBone = 199;
 constexpr int MaxBuff = 255;
+constexpr int MaxMonster = 1023;
 constexpr int MaxPulses = 50;
 // The most pictures in a row of a sheet.
 constexpr int MaxPictureSide = 16;
@@ -199,6 +202,12 @@ public:
         ok = ReadAmount(json, Keys::Speed, field, visual.speed) && ok;
         ok = ReadSpeedUp(json, field, visual.speedUp) && ok;
         ok = ReadWhole(json, Keys::WhileBuff, field, 1, MaxBuff, visual.whileBuff) && ok;
+        ok = ReadWhole(json, Keys::WhileMonster, field, 1, MaxMonster, visual.whileMonster) && ok;
+        if (visual.whileBuff != 0 && visual.whileMonster != 0)
+        {
+            Fatal(field + "." + Keys::WhileMonster, std::string("not together with \"") + Keys::WhileBuff + "\"");
+            ok = false;
+        }
         const auto parts = json.find(Keys::Parts);
         if (parts == json.end() || !parts->is_array() || parts->empty())
         {
@@ -212,7 +221,7 @@ public:
                 VisualPart part;
                 const std::string partField = Indexed(field, Keys::Parts, i);
                 if (ReadPart((*parts)[i], partField, data, part) && CheckArrival(part, partField, visual) &&
-                    CheckWhileBuff(part, partField, visual))
+                    CheckLasting(part, partField, visual))
                 {
                     visual.parts.push_back(std::move(part));
                 }
@@ -223,7 +232,7 @@ public:
             }
         }
         WarnAboutUnknownKeys(json, field, {Keys::Name, Keys::HitDelay, Keys::AttackSpeedUp, Keys::Speed, Keys::SpeedUp,
-                                           Keys::WhileBuff, Keys::Parts});
+                                           Keys::WhileBuff, Keys::WhileMonster, Keys::Parts});
         return ok;
     }
 
@@ -240,12 +249,13 @@ private:
     }
 
     // A visual that plays again and again would start its sounds and effects again each time.
-    bool CheckWhileBuff(const VisualPart& part, const std::string& field, const SkillVisual& visual) const
+    bool CheckLasting(const VisualPart& part, const std::string& field, const SkillVisual& visual) const
     {
         const bool startsOnce = part.kind == VisualPartKind::Sound || part.kind == VisualPartKind::Effect;
-        if (visual.whileBuff != 0 && startsOnce)
+        if ((visual.whileBuff != 0 || visual.whileMonster != 0) && startsOnce)
         {
-            Fatal(field, std::string("a visual with \"") + Keys::WhileBuff + "\" can't have a sound or an effect");
+            const char* key = visual.whileBuff != 0 ? Keys::WhileBuff : Keys::WhileMonster;
+            Fatal(field, std::string("a visual with \"") + key + "\" can't have a sound or an effect");
             return false;
         }
         return true;
@@ -791,6 +801,12 @@ private:
             Fatal(field + "." + Keys::Travel, "a part that travels goes to the target: it can't start there");
             ok = false;
         }
+        ok = ReadBool(json, Keys::ToCaster, field, part.toCaster) && ok;
+        if (part.toCaster && !part.travel)
+        {
+            Fatal(field + "." + Keys::ToCaster, std::string("needs \"") + Keys::Travel + "\"");
+            ok = false;
+        }
         ok = ReadGoalHeight(json, field, part) && ok;
         ok = ReadBone(json, Keys::GoalBone, field, false, part.goalBone) && ok;
         ok = ReadVector(json, Keys::Bend, field, part.bend) && ok;
@@ -835,7 +851,7 @@ private:
                               Keys::MeshColors, Keys::Scroll, Keys::Tail,         Keys::Repeat, Keys::Jitter,
                               Keys::Center,   Keys::Bone,   Keys::GoalBone,       Keys::Swirl,  Keys::Pulses,
                               Keys::Subtract, Keys::Cross,  Keys::PointsTo,       Keys::Pictures,
-                              Keys::Weapon});
+                              Keys::Weapon,   Keys::ToCaster});
         return ok;
     }
 
@@ -920,6 +936,10 @@ OrderedJson WritePart(const VisualPart& part)
     if (part.travel)
     {
         json[Keys::Travel] = true;
+    }
+    if (part.toCaster)
+    {
+        json[Keys::ToCaster] = true;
     }
     const auto writeNumber = [&json](const char* key, double value, double unset)
     {
@@ -1096,6 +1116,10 @@ std::string WriteSkillVisualsJson(const SkillVisualsData& data)
         if (visual.whileBuff != 0)
         {
             json[Keys::WhileBuff] = visual.whileBuff;
+        }
+        if (visual.whileMonster != 0)
+        {
+            json[Keys::WhileMonster] = visual.whileMonster;
         }
         OrderedJson parts = OrderedJson::array();
         for (const VisualPart& part : visual.parts)

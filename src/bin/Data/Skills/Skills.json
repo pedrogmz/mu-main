@@ -2367,6 +2367,8 @@
       "damage": 200,
       "mana": 40,
       "distance": 6,
+      "castType": "area",
+      "aimsAtTile": true,
       "castSound": "SOUND_ILLUSIONKNIGHT_ILLUSION_AVATAR",
       "castVisual": "ikIllusionAvatar"
     },
@@ -6813,6 +6815,8 @@
       "mana": 40,
       "distance": 6,
       "useType": "masterTreeCast",
+      "castType": "area",
+      "aimsAtTile": true,
       "castSound": "SOUND_ILLUSIONKNIGHT_ILLUSION_AVATAR",
       "castVisual": "ikIllusionAvatar"
     },
