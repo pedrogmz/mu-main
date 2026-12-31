@@ -112,7 +112,7 @@ std::array<float, 3> ColorOfHue(float hue)
     return {channel(0.f), channel(2.f / 3.f), channel(1.f / 3.f)};
 }
 
-int WriteLine(int textNum, std::wstring_view text, int color)
+int WriteLine(int textNum, std::wstring_view text, int color, ItemTooltipPart part)
 {
     if (textNum >= MaxTextListRows)
     {
@@ -121,10 +121,11 @@ int WriteLine(int textNum, std::wstring_view text, int color)
     mu_swprintf(TextList[textNum], L"%ls", std::wstring(text).c_str());
     TextListColor[textNum] = color;
     TextBold[textNum] = false;
+    TextListPart[textNum] = part;
     return textNum + 1;
 }
 
-int WriteBrokenLine(int textNum, std::wstring_view text, int color)
+int WriteBrokenLine(int textNum, std::wstring_view text, int color, ItemTooltipPart part)
 {
     while (text.size() > TooltipLineLength)
     {
@@ -133,10 +134,10 @@ int WriteBrokenLine(int textNum, std::wstring_view text, int color)
         {
             break;
         }
-        textNum = WriteLine(textNum, text.substr(0, space), color);
+        textNum = WriteLine(textNum, text.substr(0, space), color, part);
         text.remove_prefix(space + 1);
     }
-    return WriteLine(textNum, text, color);
+    return WriteLine(textNum, text, color, part);
 }
 } // namespace
 
@@ -249,13 +250,13 @@ int AttachItemRarityTooltip(const ITEM& item, int textNum, int& skipNum)
     const bool spanish = IsSpanish();
     const auto writeGap = [&]
     {
-        const int next = WriteLine(textNum, L"\n", TEXT_COLOR_WHITE);
+        const int next = WriteLine(textNum, L"\n", TEXT_COLOR_WHITE, ItemTooltipPart::Other);
         skipNum += next - textNum;
         textNum = next;
     };
 
     writeGap();
-    textNum = WriteLine(textNum, spanish ? L"Rarezas" : L"Rarities", TEXT_COLOR_PURPLE);
+    textNum = WriteLine(textNum, spanish ? L"Rarezas" : L"Rarities", TEXT_COLOR_PURPLE, ItemTooltipPart::RarityTitle);
     writeGap();
     for (int i = 0; i < count; ++i)
     {
@@ -271,7 +272,7 @@ int AttachItemRarityTooltip(const ITEM& item, int textNum, int& skipNum)
         name += L" (";
         name += spanish ? look.nameEs : look.nameEn;
         name += L")";
-        textNum = WriteLine(textNum, name, look.color);
+        textNum = WriteLine(textNum, name, look.color, ItemTooltipPart::RarityName);
 
         constexpr std::wstring_view placeholder = L"{v}";
         std::wstring effect = spanish ? text->textEs : text->textEn;
@@ -280,7 +281,7 @@ int AttachItemRarityTooltip(const ITEM& item, int textNum, int& skipNum)
             effect.replace(at, placeholder.size(),
                            ValueText(ItemRarityValueInTenths(text->minimumTenths, text->maximumTenths, roll)));
         }
-        textNum = WriteBrokenLine(textNum, effect, TEXT_COLOR_BLUE);
+        textNum = WriteBrokenLine(textNum, effect, TEXT_COLOR_BLUE, ItemTooltipPart::RarityText);
     }
     return textNum;
 }
