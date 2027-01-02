@@ -9,8 +9,7 @@
     },
     {
       "number": 1,
-      "file": "Data/Item/Book02.glb",
-      "textureFolders": ["Item"]
+      "model": "skillBook"
     },
     {
       "number": 2,
@@ -299,6 +298,26 @@
         "scale": 0.0023
       },
       "renderStyle": "skillParchment"
+    },
+    {
+      "number": 37,
+      "model": "skillBook"
+    },
+    {
+      "number": 38,
+      "model": "skillBook"
+    },
+    {
+      "number": 39,
+      "model": "skillBook"
+    },
+    {
+      "number": 70,
+      "model": "skillBook"
+    },
+    {
+      "number": 71,
+      "model": "skillBook"
     }
   ]
 }

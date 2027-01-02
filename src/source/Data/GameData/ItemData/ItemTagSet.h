@@ -41,6 +41,8 @@ enum class ItemTag : uint8_t
     SecondClassQuestItem,
     ThirdClassQuestItem,
     NeedsHeroStatusQuest,
+    // Skill books, scrolls and orbs
+    SkillItem,
     // Class equipment
     SummonerBook,
     DivineArchangelWeapon,
