@@ -805,7 +805,7 @@ defense and magic defense, and how its requirements grow. It is in a folder of i
     "magicDefense": {"table": "magicDefenseIncrease", "excellent": "none", "ancient": "none"},
     "requirements": {
       "levelPerItemLevel": 0,
-      "excellentLevelAdd": 20,
+      "excellentLevelAdd": 0,
       "strength": {"add": 20, "levelWeight": 3, "percent": 3},
       "leadership": "base",
       "strengthPerOptionLevel": 0
@@ -855,16 +855,16 @@ defense and magic defense, and how its requirements grow. It is in a folder of i
     `excellentRaisesLevel: false`;
   - `strength`, `dexterity`, `energy`, `vitality`, `leadership`: each
     `add + base * (drop level + item level * levelWeight) * percent / 100`,
-    where the drop level is the item's `level` plus `dropLevelBonus.excellent`
-    for an item with excellent options, else plus `dropLevelBonus.ancient`
-    for an ancient item; `"base"` keeps the base value, and `"basis":
+    where the drop level is the item's `level` plus `dropLevelBonus.ancient`
+    for an ancient item, else plus `dropLevelBonus.excellent` for an item
+    with excellent options; `"base"` keeps the base value, and `"basis":
     "levelRequirement"` takes the item's level requirement (its base value,
     or the one `requirementsByLevel` gives at the item's level) instead of
     the drop level (without the item level) when it has one. A requirement the item
     does not have stays 0;
   - `strengthPerOptionLevel`: the strength requirement grows by this much per
-    level the additional option counts at (also when the item has no
-    strength requirement): none when no option turns on (no option linked,
+    level the additional option counts at (an item without a strength
+    requirement keeps none): none when no option turns on (no option linked,
     or an option type that picks none), the value list's last level above
     the list, as OpenMU adds it for the option the item has. The wings'
     options, still code, count at their option level, the Horn of
@@ -893,23 +893,26 @@ The shipped profiles:
 
 | Profile | Differs from the default |
 |---|---|
-| `weapon` | 5 strength per option level: the other weapons (staffs and the Magic Gladiator's swords included) |
+| `weapon` | 4 strength per option level: the other weapons (staffs and the Magic Gladiator's swords included) |
 | `armor` | 5 strength per option level: helms, armour, pants, gloves and boots |
-| `book` | Energy `20 + base * (drop level + item level) * 3 / 100`; 5 strength per option level: summoner books |
-| `helper` | Level requirement +4 per level: the items of groups 13 and 14 with a base level requirement (in the shipped data the rings, pendants, pets and Loch's Feather of group 13); the Horn of Fenrir names `"default"` |
-| `scroll` | Level requirement +4 per level; the stat requirements as stored (`"base"`): the skill scrolls and parchments of group 15 |
+| `book` | Energy `20 + base * (drop level + item level) * 3 / 100`; 4 strength per option level: summoner books |
+| `fixedWeapon`, `fixedArmor`, `fixedShield` | As `weapon`, `armor` and `shield`, but with the stat requirements as stored (`"base"`): the equipment of the Grow Lancer, Rune Wizard and Illusion Knight, whose item data holds the final values |
+| `helper` | Nothing: the items of groups 13 and 14 with a base level requirement (in the shipped data the rings, pendants, pets and Loch's Feather of group 13); the Horn of Fenrir names `"default"` |
+| `scroll` | The stat requirements as stored (`"base"`): the skill scrolls and parchments of group 15 |
 | `orb` | The stat requirements as stored (`"base"`): the orbs, crystals and the Dark Lord's scrolls of group 12 |
-| `sceptre` | No magic power per level after halving; 5 strength per option level: the Dark Lord's sceptres |
+| `sceptre` | No magic power per level after halving; 4 strength per option level: the Dark Lord's sceptres |
 | `shield` | Defense +1 per level (`defenseIncreaseShields`), no excellent part, ancient part `(defense + level) * 20 / d + 2` |
-| `firstTierWing` | Defense from `defenseBonus1stWings`; level requirement +4 per level |
+| `firstTierWing` | Defense from `defenseBonus1stWings` |
 | `smallWing` | Defense from `defenseBonus1stWings` |
-| `secondTierWing` | Defense from `defenseBonus2ndWings` (2 per level up to +9, then 4 to 9 more per level); level requirement +5 per level |
-| `secondTierCape` | Defense from `defenseBonus2ndWings`; level requirement +4 per level |
+| `secondTierWing` | Defense from `defenseBonus2ndWings` (2 per level up to +9, then 4 to 9 more per level) |
+| `secondTierCape` | Defense from `defenseBonus2ndWings` |
 | `thirdTierWing` | Defense from `defenseBonus3rdWings`: 4 per level up to +9, then 5 to 10 more per level |
 
-The shield also adds 5 strength per option level. Items without a profile
+The shield also adds 4 strength per option level. The requirement terms are the
+ones of the server (OpenMU's item stat profiles): the level requirement grows
+neither with the + level nor with excellent options. Items without a profile
 or with `"default"` (arrows and bolts, jewels, potions, the Horn of Fenrir,
-…) have the default: their level requirement does not grow.
+…) have the default.
 
 The shipped profile rules, in order, with the items each gives its profile:
 
@@ -932,7 +935,9 @@ The shipped profile rules, in order, with the items each gives its profile:
 | 15 | `helper` | groups 13 and 14, a base level requirement | 32 |
 
 The other 340 items match no rule and have the default. Rule 15 reaches the
-Horn of Fenrir, which names `"default"`.
+Horn of Fenrir, which names `"default"`. The rules 4, 5 and 6 reach the equipment of
+the Grow Lancer, Rune Wizard and Illusion Knight, which names `"fixedShield"`,
+`"fixedWeapon"` and `"fixedArmor"`.
 
 **Errors** in the file stop the start like errors in the item files: a file
 that cannot be read, invalid JSON, a top level that is not an object, a

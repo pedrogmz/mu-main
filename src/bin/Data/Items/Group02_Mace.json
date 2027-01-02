@@ -470,7 +470,7 @@
     {
       "number": 14,
       "name": {
-        "en": "Soleil Sceptor",
+        "en": "Soleil Scepter",
         "de": "Sonnenzepter",
         "es": "Cetro Soleil",
         "pl": "Berło Soleil",
@@ -636,7 +636,7 @@
       "height": 3,
       "slot": "mainHand",
       "weaponKind": "mace",
-      "statProfile": "weapon",
+      "statProfile": "fixedWeapon",
       "level": 52,
       "durability": 0,
       "damageMin": 22,
@@ -655,14 +655,14 @@
     {
       "number": 29,
       "name": {
-        "en": "El Hazard Mace"
+        "en": "El Haz Rune Mace"
       },
       "options": ["luck", "physicalDamageOption", "excellentPhysicalAttack"],
       "width": 1,
       "height": 3,
       "slot": "mainHand",
       "weaponKind": "mace",
-      "statProfile": "weapon",
+      "statProfile": "fixedWeapon",
       "level": 90,
       "durability": 0,
       "damageMin": 55,
@@ -689,7 +689,7 @@
       "height": 3,
       "slot": "mainHand",
       "weaponKind": "mace",
-      "statProfile": "weapon",
+      "statProfile": "fixedWeapon",
       "level": 122,
       "durability": 0,
       "damageMin": 62,
@@ -710,14 +710,14 @@
     {
       "number": 31,
       "name": {
-        "en": "Light Road Runic Mace"
+        "en": "Light Lord Rune Mace"
       },
       "options": ["luck", "physicalDamageOption", "excellentPhysicalAttack"],
       "width": 1,
       "height": 3,
       "slot": "mainHand",
       "weaponKind": "mace",
-      "statProfile": "weapon",
+      "statProfile": "fixedWeapon",
       "level": 148,
       "durability": 0,
       "damageMin": 72,

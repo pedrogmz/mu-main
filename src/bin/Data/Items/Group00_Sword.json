@@ -467,11 +467,11 @@
     {
       "number": 14,
       "name": {
-        "en": "Lighting Sword",
+        "en": "Lightning Sword",
         "de": "Blitzschwert",
-        "es": "Espada Lumínica",
+        "es": "Espada del Rayo",
         "pl": "Miecz błyskawic",
-        "pt": "Espada de luz"
+        "pt": "Espada do relâmpago"
       },
       "options": ["luck", "physicalDamageOption", "excellentPhysicalAttack"],
       "width": 1,
@@ -1023,7 +1023,7 @@
     {
       "number": 33,
       "name": {
-        "en": "Holy Storm Claw",
+        "en": "Holy Storm Claws",
         "de": "Heilige Sturmklaue",
         "es": "Garra de Tormenta Sagrada",
         "pl": "Pazur Świętej Burzy",
@@ -1118,7 +1118,7 @@
       "height": 4,
       "slot": "mainHand",
       "weaponKind": "sword",
-      "statProfile": "weapon",
+      "statProfile": "fixedWeapon",
       "level": 45,
       "durability": 45,
       "damageMin": 55,
@@ -1136,14 +1136,14 @@
     {
       "number": 102,
       "name": {
-        "en": "Xeno Blade"
+        "en": "Zeno Blade"
       },
       "options": ["luck", "physicalDamageOption", "excellentPhysicalAttack"],
       "width": 1,
       "height": 4,
       "slot": "mainHand",
       "weaponKind": "sword",
-      "statProfile": "weapon",
+      "statProfile": "fixedWeapon",
       "level": 85,
       "durability": 80,
       "damageMin": 85,
@@ -1168,7 +1168,7 @@
       "height": 4,
       "slot": "mainHand",
       "weaponKind": "sword",
-      "statProfile": "weapon",
+      "statProfile": "fixedWeapon",
       "level": 133,
       "durability": 100,
       "damageMin": 125,
@@ -1193,7 +1193,7 @@
       "height": 4,
       "slot": "mainHand",
       "weaponKind": "sword",
-      "statProfile": "weapon",
+      "statProfile": "fixedWeapon",
       "level": 149,
       "durability": 100,
       "damageMin": 150,

@@ -954,9 +954,9 @@
     {
       "number": 26,
       "name": {
-        "en": "gem of secret",
+        "en": "Gem of Secret",
         "de": "Edelstein des Geheimnisses",
-        "es": "gema del secreto",
+        "es": "Gema del Secreto",
         "pl": "Klejnot tajemnicy",
         "pt": "gema do segredo"
       },
@@ -1627,9 +1627,9 @@
     {
       "number": 42,
       "name": {
-        "en": "Wind of Despair",
+        "en": "Wing of Despair",
         "de": "Flügel der Verzweiflung",
-        "es": "Viento de Desesperación",
+        "es": "Ala de Desesperación",
         "pl": "Skrzydło Rozpaczy",
         "pt": "Asa do desespero"
       },
@@ -4086,7 +4086,7 @@
     {
       "number": 173,
       "name": {
-        "en": "Iron Cloak"
+        "en": "Steel Cloak"
       },
       "tags": ["cape", "valuable"],
       "description": [
@@ -4121,7 +4121,7 @@
     {
       "number": 174,
       "name": {
-        "en": "Black Cloak"
+        "en": "Pitch Black Cloak"
       },
       "tags": ["cape", "valuable"],
       "description": [
@@ -4191,7 +4191,7 @@
     {
       "number": 176,
       "name": {
-        "en": "Cloak of Death"
+        "en": "Cloak of Sacrifice"
       },
       "tags": ["cape", "valuable"],
       "description": [

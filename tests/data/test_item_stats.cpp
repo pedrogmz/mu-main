@@ -27,6 +27,7 @@
 #include <algorithm>
 #include <array>
 #include <filesystem>
+#include <map>
 #include <iterator>
 #include <optional>
 #include <string>
@@ -159,11 +160,15 @@ TEST_CASE("The shipped item stat file loads without problems and is in the writt
 
 // The bmd import and the item editor keep a profile the profile rules give; the shipped data
 // follows the same rule, so nothing changes when an item is saved again. The Horn of Fenrir is
-// no helper: its level requirement does not grow, so it names the default.
+// no helper: its level requirement does not grow, so it names the default. The equipment of the Grow Lancer,
+// Rune Wizard and Illusion Knight names the profile of its kind with fixed requirements: its data holds final values.
 TEST_CASE("Every shipped item names the stat profile the profile rules give [data][items]")
 {
     ShippedItemAttributes items;
+    const std::map<std::string, std::string> kinds = {
+        {"fixedArmor", "armor"}, {"fixedShield", "shield"}, {"fixedWeapon", "weapon"}};
     int itemsWithProfile = 0;
+    int itemsWithFixedRequirements = 0;
     for (const ItemDefinition& definition : g_ItemDatabase.GetAllSlots())
     {
         if (!definition.Exists())
@@ -172,11 +177,14 @@ TEST_CASE("Every shipped item names the stat profile the profile rules give [dat
         }
         CAPTURE(g_ItemDatabase.GetLogName(MakeItemType(definition.group, definition.number)));
         const bool hornOfFenrir = MakeItemType(definition.group, definition.number) == ITEM_HORN_OF_FENRIR;
-        CHECK(definition.statProfile ==
+        const auto kind = kinds.find(definition.statProfile);
+        itemsWithFixedRequirements += kind != kinds.end() ? 1 : 0;
+        CHECK((kind != kinds.end() ? kind->second : definition.statProfile) ==
               (hornOfFenrir ? "default" : DeriveStatProfile(g_ItemDatabase.GetStatProfiles(), definition)));
         itemsWithProfile += definition.statProfile.empty() || hornOfFenrir ? 0 : 1;
     }
     CHECK(DeriveStatProfile(g_ItemDatabase.GetStatProfiles(), *g_ItemDatabase.Find(ITEM_HORN_OF_FENRIR)) == "helper");
+    CHECK(itemsWithFixedRequirements == 118);
     CHECK(itemsWithProfile == 578);
 }
 
@@ -276,6 +284,22 @@ TEST_CASE("The items each shipped profile rule gives its profile [data][items]")
     CHECK(withoutRule == 340);
 }
 
+// The equipment of the newer classes needs the values of its item data at every level, as on the server; only the
+// additional option adds strength.
+TEST_CASE("The requirements of the newer classes' equipment do not grow [data][items]")
+{
+    ShippedItemAttributes items;
+    const int DragonBlade = MakeItemType(0, 103);
+    const int RuneLightGloves = MakeItemType(10, 121);
+    for (int level = 0; level <= 15; ++level)
+    {
+        CHECK(ComputeItem(DragonBlade, level).RequireStrength == 236);
+        CHECK(ComputeItem(DragonBlade, level).RequireDexterity == 860);
+        CHECK(ComputeItem(RuneLightGloves, level).RequireStrength == 216);
+        CHECK(ComputeItem(RuneLightGloves, level).RequireEnergy == 779);
+    }
+}
+
 // The fixed excellent bonus of the three chaos weapons is item data.
 TEST_CASE("The chaos weapons' fixed excellent bonus is item data [data][items]")
 {
@@ -341,23 +365,22 @@ TEST_CASE("Item requirements come from the item's stat profile [data][items]")
     // The checks against ComputeItem (the item SetItemAttributes fills) hold before and after it uses the profiles.
     HeroScope hero;
 
-    // Weapon: 20 + base * (drop level + 3 * level) * 3 / 100; excellent drop level + 25; 5 strength per option level.
+    // Weapon: 20 + base * (drop level + 3 * level) * 3 / 100; excellent drop level + 25; 4 strength per option level.
     CHECK(stats(ITEM_BLADE, 0).requireStrength == 106);
     CHECK(stats(ITEM_BLADE, 0).requireDexterity == 74);
     CHECK(stats(ITEM_BLADE, 9, 0x01).requireStrength == 231);
     CHECK(stats(ITEM_BLADE, 15, 0, 1, 4).requireStrength == ComputeItem(ITEM_BLADE, 15, 0, 1, 4).RequireStrength);
-    CHECK(stats(ITEM_BLADE, 15, 0, 1, 4).requireStrength == 306);
-    // Excellent and ancient: the excellent drop level bonus counts.
-    CHECK(stats(ITEM_DRAGON_ARMOR, 9, 0x01, 1).requireStrength == 419);
+    CHECK(stats(ITEM_BLADE, 15, 0, 1, 4).requireStrength == 302);
+    // Excellent and ancient: the ancient drop level bonus counts, as on the server.
+    CHECK(stats(ITEM_DRAGON_ARMOR, 9, 0x01, 1).requireStrength == 437);
+    CHECK(stats(ITEM_DRAGON_ARMOR, 9, 0x01).requireStrength == 419);
     CHECK(stats(ITEM_DRAGON_ARMOR, 9, 0, 1).requireStrength == 437);
 
-    // Level requirement growth: second tier wings 5 per level, capes and group 13 4; no +20 for wings.
-    CHECK(stats(ITEM_WINGS_OF_DRAGON, 15, 0x01).requireLevel == 290);
-    CHECK(stats(ITEM_CAPE_OF_LORD, 15).requireLevel == 240);
-    CHECK(stats(ITEM_RING_OF_ICE, 4).requireLevel == 36);
-    CHECK(stats(ITEM_RING_OF_ICE, 4, 0x01).requireLevel == 56);
-    // excellentRaisesLevel false: the Dragon Knight Helm needs 380 also when excellent, and the
-    // Horn of Fenrir keeps 300 at every level.
+    // The level requirement grows neither with the + level nor with excellent options, as on the server.
+    CHECK(stats(ITEM_WINGS_OF_DRAGON, 15, 0x01).requireLevel == 215);
+    CHECK(stats(ITEM_CAPE_OF_LORD, 15).requireLevel == 180);
+    CHECK(stats(ITEM_RING_OF_ICE, 4).requireLevel == 20);
+    CHECK(stats(ITEM_RING_OF_ICE, 4, 0x01).requireLevel == 20);
     CHECK(stats(ITEM_DRAGON_KNIGHT_HELM, 0, 0x01).requireLevel == 380);
     CHECK(stats(ITEM_HORN_OF_FENRIR, 15, 0x01).requireLevel == 300);
 
@@ -368,7 +391,7 @@ TEST_CASE("Item requirements come from the item's stat profile [data][items]")
     CHECK(stats(ITEM_TRANSFORMATION_RING, 2).requireLevel == 20);
     // A transformation ring links no excellent options, so the excellent byte doesn't raise it (OpenMU never sends one).
     CHECK(stats(ITEM_TRANSFORMATION_RING, 3, 0x01).requireLevel == 50);
-    // A level requirement given by level gets the excellent +20 too: a Ring of Ice with one.
+    // A level requirement given by level does not rise with excellent options either: a Ring of Ice with one.
     ItemDefinition ringByLevel = *g_ItemDatabase.Find(ITEM_RING_OF_ICE);
     RequirementByLevel ringLevels{};
     ringLevels.fill(30);
@@ -377,21 +400,20 @@ TEST_CASE("Item requirements come from the item's stat profile [data][items]")
                                                         g_ItemDatabase.GetStatProfile(ITEM_RING_OF_ICE),
                                                         g_ItemDatabase.GetOptionLinks(ITEM_RING_OF_ICE)};
     CHECK(GameLogic::Items::ComputeItemStats(ringSources, {ITEM_RING_OF_ICE, 3}).requireLevel == 30);
-    CHECK(GameLogic::Items::ComputeItemStats(ringSources, {ITEM_RING_OF_ICE, 3, 0x01}).requireLevel == 50);
+    CHECK(GameLogic::Items::ComputeItemStats(ringSources, {ITEM_RING_OF_ICE, 3, 0x01}).requireLevel == 30);
 
-    // Books: energy with one per level; their strength grows with the option even from 0. The item counts its option
-    // at its value list's last level above the list (GetAdditionalOptionLevel): 4.
+    // Books: energy with one per level; without a strength requirement the option adds none, as on the server.
     CHECK(stats(ITEM_BOOK_OF_SAHAMUTT, 0).requireEnergy == ComputeItem(ITEM_BOOK_OF_SAHAMUTT, 0).RequireEnergy);
-    CHECK(stats(ITEM_BOOK_OF_SAHAMUTT, 15, 0, 0, 12).requireStrength == 60);
+    CHECK(stats(ITEM_BOOK_OF_SAHAMUTT, 15, 0, 0, 12).requireStrength == 0);
     CHECK(stats(ITEM_BOOK_OF_SAHAMUTT, 15, 0, 0, 4).requireStrength ==
           ComputeItem(ITEM_BOOK_OF_SAHAMUTT, 15, 0, 0, 4).RequireStrength);
     CHECK(ComputeItem(ITEM_BOOK_OF_SAHAMUTT, 15, 0, 0, 12).RequireStrength ==
           ComputeItem(ITEM_BOOK_OF_SAHAMUTT, 15, 0, 0, 4).RequireStrength);
 
-    // Scrolls: the energy as stored, the level requirement + 4 per level.
+    // Scrolls: the energy as stored, and the level requirement too.
     const int wizardryEnhance = MakeItemType(15, 28);
     CHECK(stats(wizardryEnhance, 5).requireEnergy == 1058);
-    CHECK(stats(wizardryEnhance, 5).requireLevel == 240);
+    CHECK(stats(wizardryEnhance, 5).requireLevel == 220);
 
     // The "levelRequirement" basis, which no shipped profile uses any more: the energy comes
     // from the level requirement, also one given by level.
@@ -556,10 +578,10 @@ TEST_CASE("The late wings, crystals and small wings keep their level requirement
             CHECK(ComputeItem(type, level).RequireLevel == 1);
         }
 
-        // Unchanged: the other third tier wings keep theirs, the Cape of Fighter's grows.
+        // Unchanged: the other third tier wings and the Cape of Fighter keep theirs.
         CHECK(ComputeItem(ITEM_WING_OF_STORM, level).RequireLevel == 400);
         CHECK(ComputeItem(ITEM_CAPE_OF_EMPEROR, level).RequireLevel == 400);
-        CHECK(ComputeItem(ITEM_CAPE_OF_FIGHTER, level).RequireLevel == 180 + level * 4);
+        CHECK(ComputeItem(ITEM_CAPE_OF_FIGHTER, level).RequireLevel == 180);
     }
 }
 
