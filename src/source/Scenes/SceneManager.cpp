@@ -23,6 +23,7 @@
 #include <SDL3/SDL_timer.h>
 #include "SceneManager.h"
 #include "Core/Utilities/FrameProfiler.h"
+#include "UI/Inventory/ItemSheet.h"
 #include "UI/Diagnostics/DiagnosticsOverlay.h"
 #include "UI/Diagnostics/PingOverlay.h"
 #include "Network/RoundTripMeter.h"
@@ -1359,6 +1360,11 @@ void PrepareSceneBeforeFrame()
 
 void RenderScene(HDC hDC)
 {
+    if (UI::Items::Sheet::RenderInsteadOfScene())
+    {
+        return;
+    }
+
     CalcFPS();
     UpdateSceneState();
 
