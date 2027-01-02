@@ -283,6 +283,7 @@
       "number": 23,
       "file": "Data/Item/NewClasses/GrowLancer/growlance400weapon.bmd",
       "textureFolders": ["Item/NewClasses/GrowLancer"],
+      "noneBlendMeshes": [2],
       "inventory": {
         "anchor": [0.6, 0.65],
         "rotation": [180, 270, 20],
