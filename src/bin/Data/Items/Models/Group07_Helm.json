@@ -985,6 +985,11 @@
         "rotation": [250, 180, 45],
         "bodyHeight": -160
       },
+      "glow": {
+        "meshes": ["head helmet Luck 40"],
+        "shineMeshes": ["head helmet Luck 40"],
+        "excellentMesh": "head helmet Luck 40"
+      },
       "renderStyle": "luckyItem",
       "renderStyleValues": {"inventoryMeshes": ["head helmet Luck 40"], "meshes": ["head helmet Luck 40"]}
     },
@@ -1061,6 +1066,11 @@
       "ground": {
         "rotation": [250, 180, 45],
         "bodyHeight": -160
+      },
+      "glow": {
+        "meshes": ["head helmet Luck 40"],
+        "shineMeshes": ["head helmet Luck 40"],
+        "excellentMesh": "head helmet Luck 40"
       },
       "renderStyle": "luckyItem",
       "renderStyleValues": {"inventoryMeshes": ["head helmet Luck 40"], "meshes": ["head helmet Luck 40"]}
@@ -1338,6 +1348,11 @@
       },
       "ground": {
         "bodyHeight": -160
+      },
+      "glow": {
+        "meshes": ["head_11"],
+        "shineMeshes": ["head_11"],
+        "excellentMesh": "head_11"
       },
       "material": {
         "specular": 0.6

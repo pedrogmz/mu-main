@@ -1551,7 +1551,8 @@ TEST_CASE("The glow of shipped item models is on meshes the models have [data][i
         std::vector<std::pair<std::string, Data::MeshRef>> meshes;
         GlowJson::ForEachMesh(model.glow, [&](const std::string& field, const Data::MeshRef& mesh)
                               { meshes.emplace_back(field, mesh); });
-        if (meshes.empty())
+        // Models that may not be published are not in the repository; the test of the model files names them.
+        if (meshes.empty() || !std::filesystem::is_regular_file(ClientDirectory / model.file))
         {
             continue;
         }
