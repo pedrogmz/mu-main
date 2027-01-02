@@ -272,6 +272,16 @@ option(ENABLE_EDITOR "Enable editor features for admin builds" OFF)
 # not exist in the binary (enforced by the control_socket_leak test).
 option(ENABLE_CONTROL_SOCKET "Developer control socket for scripted clients (never for player builds)" OFF)
 
+# The item sheet, from which a script makes the item pictures of the admin panel (docs/item-icons.md): web builds
+# of developers only. Set on its own files, so that turning it on or off compiles only those.
+option(MU_ITEM_SHEET "Item sheet for the item pictures of the admin panel (never for player builds)" OFF)
+if(MU_ITEM_SHEET)
+  set_source_files_properties(
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/UI/Inventory/ItemSheet.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/Scenes/SceneManager.cpp"
+    PROPERTIES COMPILE_DEFINITIONS MU_ITEM_SHEET)
+endif()
+
 # In-game tests (docs/in-game-tests.md): publishes the tester, which plays test
 # scenarios with the client through the control socket, next to Main, and adds
 # the InGameTests / InGameTestsGui targets. Developers only, like the socket.
