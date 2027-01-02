@@ -140,7 +140,7 @@
     "magicDefense": {"table": "magicDefenseIncrease", "excellent": "none", "ancient": "none"},
     "requirements": {
       "levelPerItemLevel": 0,
-      "excellentLevelAdd": 20,
+      "excellentLevelAdd": 0,
       "strength": {"add": 20, "levelWeight": 3, "percent": 3},
       "dexterity": {"add": 20, "levelWeight": 3, "percent": 3},
       "energy": {"add": 20, "levelWeight": 3, "percent": 4},
@@ -160,21 +160,46 @@
       "name": "book",
       "requirements": {
         "energy": {"add": 20, "levelWeight": 1, "percent": 3},
-        "strengthPerOptionLevel": 5
+        "strengthPerOptionLevel": 4
       }
     },
     {
       "name": "firstTierWing",
-      "defense": {"table": "defenseBonus1stWings"},
+      "defense": {"table": "defenseBonus1stWings"}
+    },
+    {
+      "name": "fixedArmor",
       "requirements": {
-        "levelPerItemLevel": 4
+        "strength": "base",
+        "dexterity": "base",
+        "energy": "base",
+        "vitality": "base",
+        "strengthPerOptionLevel": 5
       }
     },
     {
-      "name": "helper",
+      "name": "fixedShield",
+      "defense": {"table": "defenseIncreaseShields", "excellent": "none", "ancient": {"times": 20, "add": 2, "afterLevelBonus": true}},
       "requirements": {
-        "levelPerItemLevel": 4
+        "strength": "base",
+        "dexterity": "base",
+        "energy": "base",
+        "vitality": "base",
+        "strengthPerOptionLevel": 4
       }
+    },
+    {
+      "name": "fixedWeapon",
+      "requirements": {
+        "strength": "base",
+        "dexterity": "base",
+        "energy": "base",
+        "vitality": "base",
+        "strengthPerOptionLevel": 4
+      }
+    },
+    {
+      "name": "helper"
     },
     {
       "name": "orb",
@@ -189,13 +214,12 @@
       "name": "sceptre",
       "magicPower": {"perLevelAfterHalving": 0},
       "requirements": {
-        "strengthPerOptionLevel": 5
+        "strengthPerOptionLevel": 4
       }
     },
     {
       "name": "scroll",
       "requirements": {
-        "levelPerItemLevel": 4,
         "strength": "base",
         "dexterity": "base",
         "energy": "base",
@@ -204,23 +228,17 @@
     },
     {
       "name": "secondTierCape",
-      "defense": {"table": "defenseBonus2ndWings"},
-      "requirements": {
-        "levelPerItemLevel": 4
-      }
+      "defense": {"table": "defenseBonus2ndWings"}
     },
     {
       "name": "secondTierWing",
-      "defense": {"table": "defenseBonus2ndWings"},
-      "requirements": {
-        "levelPerItemLevel": 5
-      }
+      "defense": {"table": "defenseBonus2ndWings"}
     },
     {
       "name": "shield",
       "defense": {"table": "defenseIncreaseShields", "excellent": "none", "ancient": {"times": 20, "add": 2, "afterLevelBonus": true}},
       "requirements": {
-        "strengthPerOptionLevel": 5
+        "strengthPerOptionLevel": 4
       }
     },
     {
@@ -234,7 +252,7 @@
     {
       "name": "weapon",
       "requirements": {
-        "strengthPerOptionLevel": 5
+        "strengthPerOptionLevel": 4
       }
     }
   ],
