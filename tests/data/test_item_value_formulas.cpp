@@ -115,7 +115,7 @@ TEST_CASE("The item tools show the formula of each value of an item [data][items
     CHECK(stat(0, 0, ItemStat::Damage) ==
           "6 + damageIncreaseWeapons; excellent +30 (6 × 25 / 6 + 5); ancient +5 (5 + 36 / 40) [default]");
     CHECK(requirement(0, 0, ItemRequirement::Strength) ==
-          "20 + 40 × (6 + 3 × item level) × 3 / 100 [default]; + 5 × option level [weapon]");
+          "20 + 40 × (6 + 3 × item level) × 3 / 100 [default]; + 4 × option level [weapon]");
     CHECK(requirement(0, 0, ItemRequirement::Energy) ==
           "none (weight 0); with a weight: 20 + weight × (6 + 3 × item level) × 4 / 100 [default]");
     CHECK(requirement(0, 0, ItemRequirement::Level) == "none");
@@ -135,7 +135,7 @@ TEST_CASE("The item tools show the formula of each value of an item [data][items
           "10 + defenseBonus1stWings [firstTierWing]; excellent +25 (10 × 12 / 100 + 4 + 100 / 5) only when ancient: "
           "a wing's excellent options are wing options; ancient +6 ((10 + 25) × 3 / 130 + 2 + 130 / 30) [default]");
     CHECK(requirement(12, 0, ItemRequirement::Level) ==
-          "180 + 4 × item level [firstTierWing]; a wing's excellent options are wing options and do not raise it");
+          "180 at every item level [default]; a wing's excellent options are wing options and do not raise it");
     // Skull Staff and Battle Scepter: magic power is halved.
     CHECK(stat(5, 0, ItemStat::MagicPower) ==
           "(6 + magicPowerIncrease; excellent +30 (6 × 25 / 6 + 5); ancient +2 (2 + 36 / 60) [default]) / 2 + 2 × "
@@ -144,11 +144,11 @@ TEST_CASE("The item tools show the formula of each value of an item [data][items
           "(3 + magicPowerIncrease; excellent +6 (3 × 25 / 54 + 5); ancient +3 (2 + 84 / 60) [default]) / 2 "
           "[sceptre]");
     // Ring of Ice, the Lucky Dragon Helm and the Transformation Ring
-    CHECK(requirement(13, 8, ItemRequirement::Level) == "20 + 4 × item level [helper]; excellent +20 [default]");
+    CHECK(requirement(13, 8, ItemRequirement::Level) == "20 at every item level [default]");
     CHECK(requirement(7, 67, ItemRequirement::Level) ==
           "150 at every item level [default]; excellent options do not raise it [item: excellentRaisesLevel]");
     CHECK(requirement(13, 10, ItemRequirement::Level) == "given by item level: 20 (+0 to +2), 50 (+3 to +15) [item: "
-                                                         "requirementsByLevel]; excellent +20 [default]");
+                                                         "requirementsByLevel]");
     // Orb of Summoning
     CHECK(requirement(12, 11, ItemRequirement::Energy) ==
           "given by item level: 30 (+0), 60 (+1), 90 (+2), 130 (+3), 170 (+4), 210 (+5), 300 (+6), 500 (+7), 0 (+8 "
@@ -194,7 +194,7 @@ TEST_CASE("The item tools show the formula of each value of an item [data][items
               "20 + 100 × level requirement × 4 / 100 (the level requirement given at each item level) [scroll]");
     }
 
-    // Excellent options raise only a level requirement above 0.
+    // A level requirement given by level, with and without levels at 0.
     ItemDefinition krisByLevel = *g_ItemDatabase.Find(MakeItemType(0, 0));
     RequirementByLevel level{};
     krisByLevel.requirementsByLevel.Set(ItemRequirement::Level, level);
@@ -205,8 +205,7 @@ TEST_CASE("The item tools show the formula of each value of an item [data][items
     level[1] = 0;
     krisByLevel.requirementsByLevel.Set(ItemRequirement::Level, level);
     CHECK(DescribeRequirementFormula(krisByLevel, ItemRequirement::Level, ExpandItemStatProfile(krisByLevel)).text ==
-          "given by item level: 0 (+0 to +1), 50 (+2 to +15) [item: requirementsByLevel]; excellent +20 where it is "
-          "above 0 [default]");
+          "given by item level: 0 (+0 to +1), 50 (+2 to +15) [item: requirementsByLevel]");
 
     // A draft follows what is typed.
     ItemDefinition kris = *g_ItemDatabase.Find(MakeItemType(0, 0));
