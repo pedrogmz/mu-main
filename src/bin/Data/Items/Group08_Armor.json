@@ -509,11 +509,11 @@
     {
       "number": 19,
       "name": {
-        "en": "Divine Armor",
-        "de": "Göttliche Rüstung",
-        "es": "Armadura Divina",
-        "pl": "Boska zbroja",
-        "pt": "Armadura divina"
+        "en": "Holy Spirit Armor",
+        "de": "Rüstung des Heiligen Geistes",
+        "es": "Armadura del Espíritu Santo",
+        "pl": "Zbroja Ducha Świętego",
+        "pt": "Armadura do Espírito Santo"
       },
       "options": ["luck", "defenseOption", "excellentDefense"],
       "width": 2,
@@ -639,7 +639,7 @@
     {
       "number": 24,
       "name": {
-        "en": "Red Sprit Armor",
+        "en": "Red Spirit Armor",
         "de": "Rotgeisterrüstung",
         "es": "Armadura Espíritu Rojo",
         "pl": "Zbroja Czerwonego Ducha",
@@ -1321,11 +1321,11 @@
     {
       "number": 50,
       "name": {
-        "en": "Faith Armor",
-        "de": "Glaubensrüstung",
-        "es": "Armadura de Fe",
-        "pl": "Zbroja Wiary",
-        "pt": "Armadura da fé"
+        "en": "Divine Armor",
+        "de": "Göttliche Rüstung",
+        "es": "Armadura Divina",
+        "pl": "Boska zbroja",
+        "pt": "Armadura divina"
       },
       "options": ["luck", "defenseOption", "excellentDefense"],
       "width": 2,
@@ -1996,7 +1996,7 @@
     {
       "number": 117,
       "name": {
-        "en": "Rune Spink Armor"
+        "en": "Rune Sphinx Armor"
       },
       "options": ["luck", "defenseOption", "excellentDefense"],
       "width": 2,
@@ -2039,7 +2039,7 @@
     {
       "number": 119,
       "name": {
-        "en": "Kanaz Armor"
+        "en": "Kenaz Armor"
       },
       "options": ["luck", "defenseOption", "excellentDefense"],
       "width": 2,
@@ -2085,7 +2085,7 @@
     {
       "number": 121,
       "name": {
-        "en": "Rune Light Armor"
+        "en": "Light Lord Rune Armor"
       },
       "options": ["luck", "defenseOption", "excellentDefense"],
       "width": 2,

@@ -831,7 +831,7 @@
     {
       "number": 42,
       "name": {
-        "en": "El Hazard Shield"
+        "en": "El Haz Shield"
       },
       "options": ["luck", "defenseRateOption", "excellentDefense"],
       "width": 2,

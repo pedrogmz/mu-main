@@ -521,11 +521,11 @@
     {
       "number": 19,
       "name": {
-        "en": "Divine Boots",
-        "de": "Göttliche Stiefel",
-        "es": "Botas Divinas",
-        "pl": "Boskie buty",
-        "pt": "Botas divinas"
+        "en": "Holy Spirit Boots",
+        "de": "Stiefel des Heiligen Geistes",
+        "es": "Botas del Espíritu Santo",
+        "pl": "Buty Ducha Świętego",
+        "pt": "Botas do Espírito Santo"
       },
       "options": ["luck", "defenseOption", "excellentDefense"],
       "width": 2,
@@ -1334,11 +1334,11 @@
     {
       "number": 50,
       "name": {
-        "en": "Faith Boots",
-        "de": "Glaubensstiefel",
-        "es": "Botas de Fe",
-        "pl": "Buty Wiary",
-        "pt": "Botas da fé"
+        "en": "Divine Boots",
+        "de": "Göttliche Stiefel",
+        "es": "Botas Divinas",
+        "pl": "Boskie buty",
+        "pt": "Botas divinas"
       },
       "options": ["luck", "defenseOption", "excellentDefense"],
       "width": 2,
@@ -2015,7 +2015,7 @@
     {
       "number": 117,
       "name": {
-        "en": "Rune Spink Boots"
+        "en": "Rune Sphinx Boots"
       },
       "options": ["luck", "defenseOption", "excellentDefense"],
       "width": 2,
@@ -2058,7 +2058,7 @@
     {
       "number": 119,
       "name": {
-        "en": "Kanaz Boots"
+        "en": "Kenaz Boots"
       },
       "options": ["luck", "defenseOption", "excellentDefense"],
       "width": 2,
@@ -2104,7 +2104,7 @@
     {
       "number": 121,
       "name": {
-        "en": "Rune Light Boots"
+        "en": "Light Lord Rune Boots"
       },
       "options": ["luck", "defenseOption", "excellentDefense"],
       "width": 2,

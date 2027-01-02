@@ -520,11 +520,11 @@
     {
       "number": 19,
       "name": {
-        "en": "Divine Gloves",
-        "de": "Göttliche Handschuhe",
-        "es": "Guantes Divinos",
-        "pl": "Boskie rękawice",
-        "pt": "Luvas divinas"
+        "en": "Holy Spirit Gloves",
+        "de": "Handschuhe des Heiligen Geistes",
+        "es": "Guantes del Espíritu Santo",
+        "pl": "Rękawice Ducha Świętego",
+        "pt": "Luvas do Espírito Santo"
       },
       "options": ["luck", "defenseOption", "excellentDefense"],
       "width": 2,
@@ -1362,11 +1362,11 @@
     {
       "number": 50,
       "name": {
-        "en": "Faith Gloves",
-        "de": "Glaubenshandschuhe",
-        "es": "Guantes de Fe",
-        "pl": "Rękawice Wiary",
-        "pt": "Luvas da fé"
+        "en": "Divine Gloves",
+        "de": "Göttliche Handschuhe",
+        "es": "Guantes Divinos",
+        "pl": "Boskie rękawice",
+        "pt": "Luvas divinas"
       },
       "options": ["luck", "defenseOption", "excellentDefense"],
       "width": 2,
@@ -1921,7 +1921,7 @@
     {
       "number": 117,
       "name": {
-        "en": "Rune Spink Gloves"
+        "en": "Rune Sphinx Gloves"
       },
       "options": ["luck", "defenseOption", "excellentDefense"],
       "width": 2,
@@ -1966,7 +1966,7 @@
     {
       "number": 119,
       "name": {
-        "en": "Kanaz Gloves"
+        "en": "Kenaz Gloves"
       },
       "options": ["luck", "defenseOption", "excellentDefense"],
       "width": 2,
@@ -2014,7 +2014,7 @@
     {
       "number": 121,
       "name": {
-        "en": "Rune Light Gloves"
+        "en": "Light Lord Rune Gloves"
       },
       "options": ["luck", "defenseOption", "excellentDefense"],
       "width": 2,

@@ -126,7 +126,7 @@ glowing:
 - `glowingMeshes` draws the item's `otherMeshes` plainly and its `glowMeshes` glowing:
   `"renderStyleValues": {"glowMeshes": [2], "otherMeshes": {"allBut": [2]}}`.
 - `bloodBlade` (sword 0/104) and `cloakOfDeath` (cloak 12/176) also step their fire meshes
-  through the frames of the texture, 20 a second (the Cloak of Death's fires use their first
+  through the frames of the texture, 20 a second (the Cloak of Sacrifice's fires use their first
   12 frames, since the last row of `fire_sq` and `fire_15f_blue` is not full).
 
 The same meshes are listed in the entry's `noneBlendMeshes` too. Otherwise the level glow (the

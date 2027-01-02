@@ -1623,6 +1623,7 @@
       "ground": {
         "rotation": [270, 0, 45]
       },
+      "linkBone": 19,
       "glow": {
         "level": 0,
         "excellent": false

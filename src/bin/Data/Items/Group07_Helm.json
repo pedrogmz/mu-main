@@ -473,11 +473,11 @@
     {
       "number": 19,
       "name": {
-        "en": "Divine Helm",
-        "de": "Göttlicher Helm",
-        "es": "Yelmo Divino",
-        "pl": "Boski hełm",
-        "pt": "Elmo divino"
+        "en": "Holy Spirit Helm",
+        "de": "Helm des Heiligen Geistes",
+        "es": "Yelmo del Espíritu Santo",
+        "pl": "Hełm Ducha Świętego",
+        "pt": "Elmo do Espírito Santo"
       },
       "options": ["luck", "defenseOption", "excellentDefense"],
       "width": 2,
@@ -1126,11 +1126,11 @@
     {
       "number": 50,
       "name": {
-        "en": "Faith Helm",
-        "de": "Glaubenshelm",
-        "es": "Yelmo de Fe",
-        "pl": "Hełm Wiary",
-        "pt": "Elmo da fé"
+        "en": "Divine Helm",
+        "de": "Göttlicher Helm",
+        "es": "Yelmo Divino",
+        "pl": "Boski hełm",
+        "pt": "Elmo divino"
       },
       "options": ["luck", "defenseOption", "excellentDefense"],
       "width": 2,
@@ -1766,7 +1766,7 @@
     {
       "number": 117,
       "name": {
-        "en": "Rune Spink Mask"
+        "en": "Rune Sphinx Mask"
       },
       "options": ["luck", "defenseOption", "excellentDefense"],
       "width": 2,
@@ -1809,7 +1809,7 @@
     {
       "number": 119,
       "name": {
-        "en": "Kanaz Hood"
+        "en": "Kenaz Hood"
       },
       "options": ["luck", "defenseOption", "excellentDefense"],
       "width": 2,
@@ -1855,7 +1855,7 @@
     {
       "number": 121,
       "name": {
-        "en": "Rune Light Helmet"
+        "en": "Light Lord Rune Helm"
       },
       "options": ["luck", "defenseOption", "excellentDefense"],
       "width": 2,
