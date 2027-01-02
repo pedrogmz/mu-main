@@ -81,6 +81,8 @@ namespace GameLogic::Items
     bool IsThirdClassQuestItem(const ITEM* pItem);
     // Can only be read after the hero status quest.
     bool NeedsHeroStatusQuest(const ITEM* pItem);
+    // Teaches the character a skill when used.
+    bool IsSkillItem(const ITEM* pItem);
 
     // Class equipment
     bool IsDivineArchangelWeapon(const ITEM* pItem);

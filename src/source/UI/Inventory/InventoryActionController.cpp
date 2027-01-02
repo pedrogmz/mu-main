@@ -41,6 +41,29 @@ bool IsFromInventorySystem(const CInventoryCtrl* targetControl, const CPickedIte
     return pPickedItem->GetOwnerInventory() == targetControl ||
            (g_pMyInventoryExt != nullptr && g_pMyInventoryExt->GetOwnerOf(pPickedItem) != nullptr);
 }
+
+bool MeetsSkillItemRequirements(const ITEM& item)
+{
+    const int strength = CharacterAttribute->Strength + CharacterAttribute->AddStrength;
+    const int dexterity = CharacterAttribute->Dexterity + CharacterAttribute->AddDexterity;
+    const int energy = CharacterAttribute->Energy + CharacterAttribute->AddEnergy;
+    return gCharacterManager.GetHeroTotalLevel() >= ItemAttribute[item.Type].RequireLevel &&
+           strength >= item.RequireStrength && dexterity >= item.RequireDexterity && energy >= item.RequireEnergy;
+}
+
+// Asks the server to teach the item's skill, when the hero has what the item asks for.
+void LearnFromSkillItem(const ITEM& item, int index)
+{
+    const bool questMissing = GameLogic::Items::NeedsHeroStatusQuest(&item) &&
+                              g_csQuest.getQuestState2(QUEST_CHANGE_UP_3) != QUEST_END;
+    // SendRequestUse() sends nothing while the vault or a trade is open or the last use is unanswered.
+    if (!questMissing && MeetsSkillItemRequirements(item) && SendRequestUse(index, 0))
+    {
+        mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::SkillItemSent});
+    }
+
+    mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::SkillItemChecked});
+}
 } // namespace
 
 CInventoryActionController::CInventoryActionController() : m_pContext(nullptr) {}
@@ -849,38 +872,9 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
         return true;
     }
 
-    if ((pItem->Type >= ITEM_SCROLL_OF_POISON && pItem->Type < ITEM_ETC + MAX_ITEM_INDEX) ||
-        (pItem->Type >= ITEM_ORB_OF_TWISTING_SLASH && pItem->Type <= ITEM_ORB_OF_GREATER_FORTITUDE) ||
-        (pItem->Type >= ITEM_ORB_OF_FIRE_SLASH && pItem->Type <= ITEM_ORB_OF_DEATH_STAB) ||
-        (pItem->Type == ITEM_WING + 20) ||
-        (pItem->Type >= ITEM_SCROLL_OF_FIREBURST && pItem->Type <= ITEM_SCROLL_OF_ELECTRIC_SPARK) ||
-        (pItem->Type == ITEM_SCROLL_OF_FIRE_SCREAM) || (pItem->Type == ITEM_CRYSTAL_OF_DESTRUCTION) ||
-        (pItem->Type == ITEM_CRYSTAL_OF_FLAME_STRIKE) || (pItem->Type == ITEM_CRYSTAL_OF_RECOVERY) ||
-        (pItem->Type == ITEM_CRYSTAL_OF_MULTI_SHOT) || (pItem->Type == ITEM_SCROLL_OF_CHAOTIC_DISEIER) ||
-        (pItem->Type == ITEM_SCROLL_OF_GIGANTIC_STORM) || (pItem->Type == ITEM_SCROLL_OF_WIZARDRY_ENHANCE))
+    if (GameLogic::Items::IsSkillItem(pItem))
     {
-        bool bReadBookGem = true;
-
-        if (GameLogic::Items::NeedsHeroStatusQuest(pItem) && g_csQuest.getQuestState2(QUEST_CHANGE_UP_3) != QUEST_END)
-        {
-            bReadBookGem = false;
-        }
-
-        if (bReadBookGem)
-        {
-            const int wStrength = CharacterAttribute->Strength + CharacterAttribute->AddStrength;
-            const int wEnergy = CharacterAttribute->Energy + CharacterAttribute->AddEnergy;
-
-            if (gCharacterManager.GetHeroTotalLevel() >= ItemAttribute[pItem->Type].RequireLevel &&
-                wEnergy >= pItem->RequireEnergy && wStrength >= pItem->RequireStrength)
-            {
-                // SendRequestUse() sends nothing while the vault or a trade is open or the last use is unanswered.
-                if (SendRequestUse(iIndex, 0))
-                    mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::SkillItemSent});
-            }
-        }
-
-        mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::SkillItemChecked});
+        LearnFromSkillItem(*pItem, iIndex);
         return true;
     }
 

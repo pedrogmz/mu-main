@@ -147,6 +147,16 @@
       "textureFolders": ["Item/Ingameshop"]
     },
     {
+      "name": "skillBead",
+      "file": "Data/Item/Gem01.glb",
+      "textureFolders": ["Item"]
+    },
+    {
+      "name": "skillBook",
+      "file": "Data/Item/Book02.glb",
+      "textureFolders": ["Item"]
+    },
+    {
       "name": "skillCrystal",
       "file": "Data/Item/Gem06.glb",
       "textureFolders": ["Item"]

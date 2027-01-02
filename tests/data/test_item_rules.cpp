@@ -3,6 +3,7 @@
 #include "doctest.h"
 #include "ShippedItemsScope.h"
 
+#include "Data/DataHandler/SkillData/SkillStorage.h"
 #include "Data/GameData/ItemData/ItemDatabase.h"
 #include "Data/GameData/ItemData/ItemModelSlots.h"
 #include "Data/GameData/ItemData/ItemType.h"
@@ -15,6 +16,7 @@
 #include "World/MapInfra/MapManager.h"
 
 #include <algorithm>
+#include <filesystem>
 #include <vector>
 
 extern CHARACTER* Hero;
@@ -172,6 +174,69 @@ TEST_CASE("Scrolls and crystals need the hero status quest by their tag [data][i
     g_ItemDatabase.SetMany(untagged);
     const ITEM nova = MakeItem(ITEM_SCROLL_OF_NOVA);
     CHECK_FALSE(NeedsHeroStatusQuest(&nova));
+}
+
+// The list of types InventoryActionController had before the tag, for the items of that time.
+bool WasSkillItemInCode(int type)
+{
+    return (type >= ITEM_SCROLL_OF_POISON && type < ITEM_ETC + MAX_ITEM_INDEX) ||
+           (type >= ITEM_ORB_OF_TWISTING_SLASH && type <= ITEM_ORB_OF_GREATER_FORTITUDE) ||
+           (type >= ITEM_ORB_OF_FIRE_SLASH && type <= ITEM_ORB_OF_DEATH_STAB) ||
+           (type >= ITEM_SCROLL_OF_FIREBURST && type <= ITEM_SCROLL_OF_ELECTRIC_SPARK) ||
+           type == ITEM_SCROLL_OF_FIRE_SCREAM || type == ITEM_CRYSTAL_OF_DESTRUCTION ||
+           type == ITEM_CRYSTAL_OF_FLAME_STRIKE || type == ITEM_CRYSTAL_OF_RECOVERY ||
+           type == ITEM_CRYSTAL_OF_MULTI_SHOT || type == ITEM_SCROLL_OF_CHAOTIC_DISEIER;
+}
+
+// The beads of the Illusion Knight and the scrolls of the Grow Lancer, which the code never listed.
+bool IsNewClassOrbOrScroll(int type)
+{
+    constexpr int OrbGroup = 12;
+    constexpr int Numbers[] = {87, 88, 89, 90, 91, 95, 98, 271, 272, 273, 274, 275, 276, 277};
+    return std::ranges::any_of(Numbers, [type](int number) { return type == MakeItemType(OrbGroup, number); });
+}
+
+TEST_CASE("Skill items are the ones the code listed and those of the later classes [data][items][rules]")
+{
+    ShippedItemsWithHero items;
+
+    for (int type = 0; type < MAX_ITEM; ++type)
+    {
+        if (g_ItemDatabase.Find(type) == nullptr)
+        {
+            continue;
+        }
+        CAPTURE(type);
+        const ITEM item = MakeItem(type);
+        CHECK(IsSkillItem(&item) == (WasSkillItemInCode(type) || IsNewClassOrbOrScroll(type)));
+    }
+}
+
+// The books show the damage in the item data; it has to be the one of the skill they teach.
+TEST_CASE("Rune Wizard books show the damage of their skill [data][items][rules]")
+{
+    ShippedItemsWithHero items;
+    const std::filesystem::path skillFile = std::filesystem::path(MU_TEST_DATA_DIR) / "Skills" / "Skills.json";
+    const std::vector<Data::Skills::SkillDefinition> skills = Data::Skills::LoadSkillsFile(skillFile).skills;
+    struct Book
+    {
+        int number;
+        ActionSkillType skill;
+    };
+    constexpr int BookGroup = 15;
+    for (const Book& book :
+         {Book{37, AT_SKILL_MAGIC_ARROW}, Book{38, AT_SKILL_PLASMA_BALL}, Book{39, AT_SKILL_LIGHTNING_STORM},
+          Book{70, AT_SKILL_RUNIC_SPEAR}, Book{71, AT_SKILL_RUNE_PHRASE}})
+    {
+        CAPTURE(book.number);
+        const ItemDefinition* definition = g_ItemDatabase.Find(MakeItemType(BookGroup, book.number));
+        const auto skill = std::ranges::find(skills, static_cast<int>(book.skill), [](const auto& entry)
+                                             { return static_cast<int>(entry.number); });
+        REQUIRE(definition != nullptr);
+        REQUIRE((skill != skills.end()));
+        CHECK(definition->damageMin == skill->attribute.Damage);
+        CHECK(definition->damageMax == skill->attribute.Damage + skill->attribute.Damage / 2);
+    }
 }
 
 // The inventory has no check of its own for it any more.

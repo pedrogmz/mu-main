@@ -121,8 +121,7 @@
     },
     {
       "number": 7,
-      "file": "Data/Item/Gem01.glb",
-      "textureFolders": ["Item"],
+      "model": "skillBead",
       "inventory": {
         "offset": [0.005, -0.015],
         "rotation": [270, 0, 0],
@@ -865,6 +864,103 @@
       "glow": {
         "level": 0
       }
+    },
+    {
+      "number": 87,
+      "model": "skillBead",
+      "inventory": {
+        "offset": [0.005, -0.015],
+        "rotation": [270, 0, 0],
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
+      "glow": {
+        "level": 9
+      }
+    },
+    {
+      "number": 88,
+      "model": "skillBead",
+      "inventory": {
+        "offset": [0.005, -0.015],
+        "rotation": [270, 0, 0],
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
+      "glow": {
+        "level": 9
+      }
+    },
+    {
+      "number": 89,
+      "model": "skillBead",
+      "inventory": {
+        "offset": [0.005, -0.015],
+        "rotation": [270, 0, 0],
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
+      "glow": {
+        "level": 9
+      }
+    },
+    {
+      "number": 90,
+      "model": "skillBead",
+      "inventory": {
+        "offset": [0.005, -0.015],
+        "rotation": [270, 0, 0],
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
+      "glow": {
+        "level": 9
+      }
+    },
+    {
+      "number": 91,
+      "model": "skillBead",
+      "inventory": {
+        "offset": [0.005, -0.015],
+        "rotation": [270, 0, 0],
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
+      "glow": {
+        "level": 9
+      }
+    },
+    {
+      "number": 95,
+      "model": "darkLordScroll",
+      "inventory": {
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
+      "renderStyle": "darkLordScroll"
+    },
+    {
+      "number": 98,
+      "model": "darkLordScroll",
+      "inventory": {
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
+      "renderStyle": "darkLordScroll"
     },
     {
       "number": 100,
@@ -1713,6 +1809,83 @@
       },
       "renderStyle": "glowingMeshes",
       "renderStyleValues": {"glowMeshes": [2, 4], "otherMeshes": {"allBut": [2, 4]}}
+    },
+    {
+      "number": 271,
+      "model": "darkLordScroll",
+      "inventory": {
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
+      "renderStyle": "darkLordScroll"
+    },
+    {
+      "number": 272,
+      "model": "darkLordScroll",
+      "inventory": {
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
+      "renderStyle": "darkLordScroll"
+    },
+    {
+      "number": 273,
+      "model": "darkLordScroll",
+      "inventory": {
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
+      "renderStyle": "darkLordScroll"
+    },
+    {
+      "number": 274,
+      "model": "darkLordScroll",
+      "inventory": {
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
+      "renderStyle": "darkLordScroll"
+    },
+    {
+      "number": 275,
+      "model": "darkLordScroll",
+      "inventory": {
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
+      "renderStyle": "darkLordScroll"
+    },
+    {
+      "number": 276,
+      "model": "darkLordScroll",
+      "inventory": {
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
+      "renderStyle": "darkLordScroll"
+    },
+    {
+      "number": 277,
+      "model": "darkLordScroll",
+      "inventory": {
+        "scale": 0.002
+      },
+      "ground": {
+        "rotation": [270, 0, 45]
+      },
+      "renderStyle": "darkLordScroll"
     },
     {
       "number": 414,

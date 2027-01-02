@@ -217,6 +217,7 @@ can have several tags; the file lists them in the order below.
 | `bloodCastleTicketPart` | Scroll of Archangel and Blood Bone |
 | `secondClassQuestItem`, `thirdClassQuestItem` | Class change quest items |
 | `needsHeroStatusQuest` | A scroll or crystal the client only asks the server to learn after the hero status quest (the third quest of the second class): Nova, Wizardry Enhance, Destruction, Multi-Shot and Recovery |
+| `skillItem` | A skill book, scroll, orb or crystal: using it asks the server to teach its skill when the hero has the level, strength, agility and energy it asks for. Without the tag using the item does nothing |
 | `summonerBook` | Summoner books |
 | `divineArchangelWeapon` | The Divine weapons of the Archangel |
 | `sceptre` | The Dark Lord's sceptres |
@@ -929,11 +930,11 @@ The shipped profile rules, in order, with the items each gives its profile:
 | 10 | `secondTierWing` | slot `wings`, wing tier `second` | 5 |
 | 11 | `thirdTierWing` | slot `wings`, wing tier `third` | 7 |
 | 12 | `default` | slot `wings` (wings without a tier) | 0 |
-| 13 | `orb` | group 12, a base stat requirement | 12 |
-| 14 | `scroll` | group 15, any base requirement | 36 |
+| 13 | `orb` | group 12, a base stat requirement | 25 |
+| 14 | `scroll` | group 15, any base requirement | 41 |
 | 15 | `helper` | groups 13 and 14, a base level requirement | 32 |
 
-The other 330 items match no rule and have the default. Rule 15 reaches the
+The other 340 items match no rule and have the default. Rule 15 reaches the
 Horn of Fenrir, which names `"default"`. The rules 4, 5 and 6 reach the equipment of
 the Grow Lancer, Rune Wizard and Illusion Knight, which names `"fixedShield"`,
 `"fixedWeapon"` and `"fixedArmor"`.

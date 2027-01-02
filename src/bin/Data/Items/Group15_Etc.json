@@ -11,6 +11,7 @@
         "pl": "Zwój: Poison",
         "pt": "Pergaminho de veneno"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -36,6 +37,7 @@
         "pl": "Zwój: Meteorite",
         "pt": "Pergaminho de meteorito"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -62,6 +64,7 @@
         "pl": "Zwój: Lightning",
         "pt": "Pergaminho de relâmpago"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -87,6 +90,7 @@
         "pl": "Zwój: Fire Ball",
         "pt": "Pergaminho de bola de fogo"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -113,6 +117,7 @@
         "pl": "Zwój: Flame",
         "pt": "Pergaminho de chama"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -138,6 +143,7 @@
         "pl": "Zwój: Teleport",
         "pt": "Pergaminho de teletransporte"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -162,6 +168,7 @@
         "pl": "Zwój: Ice",
         "pt": "Pergaminho de gelo"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -188,6 +195,7 @@
         "pl": "Zwój: Twister",
         "pt": "Pergaminho de ciclone"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -213,6 +221,7 @@
         "pl": "Zwój: Evil Spirit",
         "pt": "Pergaminho Espírito Diabólico"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -238,6 +247,7 @@
         "pl": "Zwój: Hellfire",
         "pt": "Pergaminho de fogo infernal"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -263,6 +273,7 @@
         "pl": "Zwój: Power Wave",
         "pt": "Pergaminho de onda poderosa"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -289,6 +300,7 @@
         "pl": "Zwój: Aqua Beam",
         "pt": "Pergaminho de raio de água"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -314,6 +326,7 @@
         "pl": "Zwój: Cometfall",
         "pt": "Pergaminho de queda de cometa"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -339,6 +352,7 @@
         "pl": "Zwój: Inferno",
         "pt": "Pergaminho de inferno"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -364,6 +378,7 @@
         "pl": "Zwój: Teleport Ally",
         "pt": "Pergaminho Teletr. De Aliado"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -388,6 +403,7 @@
         "pl": "Zwój: Soul Barrier",
         "pt": "Pergaminho Barr. da Alma"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -412,6 +428,7 @@
         "pl": "Zwój: Decay",
         "pt": "Pergaminho de apodrecimento"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -436,6 +453,7 @@
         "pl": "Zwój: Ice Storm",
         "pt": "Pergaminho Tempestade de Gelo"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -460,7 +478,7 @@
         "pl": "Zwój: Nova",
         "pt": "Pergaminho de nova"
       },
-      "tags": ["needsHeroStatusQuest"],
+      "tags": ["needsHeroStatusQuest", "skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -485,6 +503,7 @@
         "pl": "Pergamin: Chain Lightning",
         "pt": "Pergaminho de raio em cadeia"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -509,6 +528,7 @@
         "pl": "Pergamin: Drain Life",
         "pt": "Pergaminho de drenar vida"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -533,6 +553,7 @@
         "pl": "Pergamin: Lightning Shock",
         "pt": "Pergaminho Choque Relâmpago"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -557,6 +578,7 @@
         "pl": "Pergamin: Damage Reflection",
         "pt": "Pergaminho Reflexo de Dano"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -581,6 +603,7 @@
         "pl": "Pergamin: Berserker",
         "pt": "Pergaminho de berserker"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -605,6 +628,7 @@
         "pl": "Pergamin: Sleep",
         "pt": "Pergaminho de dormir"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -632,6 +656,7 @@
         "pl": "Pergamin: Weakness",
         "pt": "Pergaminho de fraqueza"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -656,6 +681,7 @@
         "pl": "Pergamin: Innovation",
         "pt": "Pergaminho de inovação"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -680,7 +706,7 @@
         "pl": "Zwój: Wizardry Enhance",
         "pt": "Perg. Aum. Poder de Magia"
       },
-      "tags": ["needsHeroStatusQuest"],
+      "tags": ["needsHeroStatusQuest", "skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -706,6 +732,7 @@
         "pl": "Zwój: Gigantic Storm",
         "pt": "Perg. Tempestade Gigante"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -731,6 +758,7 @@
         "pl": "Pergamin: Chain Drive",
         "pt": "Pergaminho de Correia"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -755,6 +783,7 @@
         "pl": "Pergamin: Dark Side",
         "pt": "Pergaminho do Lado Negro"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -779,6 +808,7 @@
         "pl": "Pergamin: Dragon Roar",
         "pt": "Pergaminho do Rugido do Dragão"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -803,6 +833,7 @@
         "pl": "Pergamin: Dragon Slasher",
         "pt": "Pergaminho Retalhador de Dragões"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -827,6 +858,7 @@
         "pl": "Pergamin: Ignore Defense",
         "pt": "Pergaminho de Ignorar Defesa"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -852,6 +884,7 @@
         "pl": "Pergamin: Increase Health",
         "pt": "Pergaminho de Aumento de Vida"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -877,6 +910,7 @@
         "pl": "Pergamin: Increase Block",
         "pt": "Pergaminho de Aumento de Bloqueio"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "scroll",
@@ -891,6 +925,107 @@
       },
       "classRequirements": {
         "rageFighter": 1
+      }
+    },
+    {
+      "number": 37,
+      "name": {
+        "en": "Magic Arrow Act"
+      },
+      "tags": ["skillItem"],
+      "width": 1,
+      "height": 2,
+      "statProfile": "scroll",
+      "level": 50,
+      "damageMin": 10,
+      "damageMax": 15,
+      "buyPrice": 17000,
+      "requirements": {
+        "energy": 60
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 38,
+      "name": {
+        "en": "Plasma Ball Act"
+      },
+      "tags": ["skillItem"],
+      "width": 1,
+      "height": 2,
+      "statProfile": "scroll",
+      "level": 80,
+      "damageMin": 40,
+      "damageMax": 60,
+      "buyPrice": 120000,
+      "requirements": {
+        "energy": 300
+      },
+      "classRequirements": {
+        "runeWizard": 1
+      }
+    },
+    {
+      "number": 39,
+      "name": {
+        "en": "Lightning Storm Act"
+      },
+      "tags": ["skillItem"],
+      "width": 1,
+      "height": 2,
+      "statProfile": "scroll",
+      "level": 100,
+      "damageMin": 300,
+      "damageMax": 450,
+      "buyPrice": 900000,
+      "requirements": {
+        "energy": 1080
+      },
+      "classRequirements": {
+        "runeWizard": 3
+      }
+    },
+    {
+      "number": 70,
+      "name": {
+        "en": "Runic Spear Law Book"
+      },
+      "tags": ["skillItem"],
+      "width": 1,
+      "height": 2,
+      "statProfile": "scroll",
+      "level": 80,
+      "damageMin": 20,
+      "damageMax": 30,
+      "buyPrice": 50000,
+      "requirements": {
+        "energy": 600
+      },
+      "classRequirements": {
+        "runeWizard": 2
+      }
+    },
+    {
+      "number": 71,
+      "name": {
+        "en": "Rune Phrase Book"
+      },
+      "tags": ["skillItem"],
+      "width": 1,
+      "height": 2,
+      "statProfile": "scroll",
+      "level": 100,
+      "damageMin": 160,
+      "damageMax": 240,
+      "buyPrice": 900000,
+      "requirements": {
+        "level": 400,
+        "energy": 1180
+      },
+      "classRequirements": {
+        "runeWizard": 3
       }
     }
   ]

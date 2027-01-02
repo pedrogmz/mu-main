@@ -428,6 +428,7 @@
         "pl": "Kula: Twisting Slash",
         "pt": "Orbe de golpe torcido"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 1,
       "level": 47,
@@ -450,6 +451,7 @@
         "pl": "Kula: Heal",
         "pt": "Orbe de cura"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 1,
       "statProfile": "orb",
@@ -472,6 +474,7 @@
         "pl": "Kula: Greater Defense",
         "pt": "Orbe da defesa maior"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 1,
       "statProfile": "orb",
@@ -494,6 +497,7 @@
         "pl": "Kula: Greater Damage",
         "pt": "Orbe do dano maior"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 1,
       "statProfile": "orb",
@@ -516,6 +520,7 @@
         "pl": "Kula: Summon",
         "pt": "Orbe da invocação"
       },
+      "tags": ["skillItem"],
       "nameLines": [
         {
           "text": {
@@ -657,6 +662,7 @@
         "pl": "Kula: Rageful Blow",
         "pt": "Orbe do golpe raivoso"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 1,
       "level": 78,
@@ -678,6 +684,7 @@
         "pl": "Kula: Impale",
         "pt": "Orbe de empalar"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 1,
       "level": 20,
@@ -700,6 +707,7 @@
         "pl": "Kula: Greater Fortitude",
         "pt": "Orbe da sorte maior"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 1,
       "level": 60,
@@ -768,6 +776,7 @@
         "pl": "Kula: Fire Slash",
         "pt": "Orbe do golpe de fogo"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 1,
       "statProfile": "orb",
@@ -790,6 +799,7 @@
         "pl": "Kula: Penetration",
         "pt": "Orbe da penetração"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 1,
       "level": 64,
@@ -811,6 +821,7 @@
         "pl": "Kula: Ice Arrow",
         "pt": "Orbe da flecha de gelo"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 1,
       "statProfile": "orb",
@@ -833,6 +844,7 @@
         "pl": "Kula: Death Stab",
         "pt": "Orbe da facada mortal"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 1,
       "level": 72,
@@ -857,6 +869,7 @@
         "pl": "Zwój: Fire Burst",
         "pt": "Pergaminho Explosão de Fogo"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "orb",
@@ -878,6 +891,7 @@
         "pl": "Zwój: Summon",
         "pt": "Pergaminho de invocação"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "orb",
@@ -900,6 +914,7 @@
         "pl": "Zwój: Critical Damage",
         "pt": "Pergaminho de dano crítico"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "orb",
@@ -922,6 +937,7 @@
         "pl": "Zwój: Electric Spark",
         "pt": "Pergaminho Centelha Elétrica"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 2,
       "statProfile": "orb",
@@ -1176,6 +1192,7 @@
         "pl": "Zwój: Fire Scream",
         "pt": "Pergaminho de grito de fogo"
       },
+      "tags": ["skillItem"],
       "nameLines": [
         {
           "text": {
@@ -1764,7 +1781,7 @@
         "pl": "Kryształ: Destruction",
         "pt": "Cristal da destruição"
       },
-      "tags": ["needsHeroStatusQuest"],
+      "tags": ["needsHeroStatusQuest", "skillItem"],
       "width": 1,
       "height": 1,
       "level": 100,
@@ -1785,7 +1802,7 @@
         "pl": "Kryształ: Multi-Shot",
         "pt": "Cristal de multidisparo"
       },
-      "tags": ["needsHeroStatusQuest"],
+      "tags": ["needsHeroStatusQuest", "skillItem"],
       "width": 1,
       "height": 1,
       "level": 100,
@@ -1806,7 +1823,7 @@
         "pl": "Kryształ: Recovery",
         "pt": "Cristal da recuperação"
       },
-      "tags": ["needsHeroStatusQuest"],
+      "tags": ["needsHeroStatusQuest", "skillItem"],
       "width": 1,
       "height": 1,
       "statProfile": "orb",
@@ -1829,6 +1846,7 @@
         "pl": "Kryształ: Flame Strike",
         "pt": "Cristal do golpe de chamas"
       },
+      "tags": ["skillItem"],
       "width": 1,
       "height": 1,
       "level": 100,
@@ -1849,6 +1867,7 @@
         "pl": "Zwój: Chaotic Diseier",
         "pt": "Pergaminho Diseier Caótico"
       },
+      "tags": ["skillItem"],
       "groundLabels": [{"style": "white"}],
       "width": 1,
       "height": 2,
@@ -2369,6 +2388,132 @@
         "darkLord": 1,
         "summoner": 1,
         "rageFighter": 1
+      }
+    },
+    {
+      "number": 87,
+      "name": {
+        "en": "Illusion Blade Bead"
+      },
+      "tags": ["skillItem"],
+      "width": 1,
+      "height": 1,
+      "level": 15,
+      "buyPrice": 10000,
+      "requirements": {
+        "level": 25
+      },
+      "classRequirements": {
+        "illusionKnight": 1
+      }
+    },
+    {
+      "number": 88,
+      "name": {
+        "en": "Illusion Avatar Bead"
+      },
+      "tags": ["skillItem"],
+      "width": 1,
+      "height": 1,
+      "statProfile": "orb",
+      "level": 90,
+      "buyPrice": 15000,
+      "requirements": {
+        "dexterity": 900
+      },
+      "classRequirements": {
+        "illusionKnight": 2
+      }
+    },
+    {
+      "number": 89,
+      "name": {
+        "en": "Charge Slash Bead"
+      },
+      "tags": ["skillItem"],
+      "width": 1,
+      "height": 1,
+      "statProfile": "orb",
+      "level": 50,
+      "buyPrice": 17000,
+      "requirements": {
+        "dexterity": 80
+      },
+      "classRequirements": {
+        "illusionKnight": 1
+      }
+    },
+    {
+      "number": 90,
+      "name": {
+        "en": "Wind Glaive Beads"
+      },
+      "tags": ["skillItem"],
+      "width": 1,
+      "height": 1,
+      "statProfile": "orb",
+      "level": 80,
+      "buyPrice": 45000,
+      "requirements": {
+        "dexterity": 650
+      },
+      "classRequirements": {
+        "illusionKnight": 1
+      }
+    },
+    {
+      "number": 91,
+      "name": {
+        "en": "Blade Storm Orb"
+      },
+      "tags": ["skillItem"],
+      "width": 1,
+      "height": 1,
+      "statProfile": "orb",
+      "level": 100,
+      "buyPrice": 900000,
+      "requirements": {
+        "level": 400,
+        "dexterity": 1150
+      },
+      "classRequirements": {
+        "illusionKnight": 3
+      }
+    },
+    {
+      "number": 95,
+      "name": {
+        "en": "Oversting Scroll"
+      },
+      "tags": ["skillItem"],
+      "width": 1,
+      "height": 2,
+      "statProfile": "orb",
+      "level": 100,
+      "buyPrice": 500000,
+      "requirements": {
+        "dexterity": 1470
+      },
+      "classRequirements": {
+        "growLancer": 3
+      }
+    },
+    {
+      "number": 98,
+      "name": {
+        "en": "Wild Breath Scroll"
+      },
+      "tags": ["skillItem"],
+      "width": 1,
+      "height": 2,
+      "statProfile": "orb",
+      "level": 100,
+      "buyPrice": 500000,
+      "requirements": {
+        "strength": 1020
+      },
+      "classRequirements": {
+        "growLancer": 3
       }
     },
     {
@@ -4550,6 +4695,135 @@
       },
       "classRequirements": {
         "growLancer": 3
+      }
+    },
+    {
+      "number": 271,
+      "name": {
+        "en": "Spin Step Scroll"
+      },
+      "tags": ["skillItem"],
+      "width": 1,
+      "height": 2,
+      "statProfile": "orb",
+      "level": 53,
+      "buyPrice": 100000,
+      "requirements": {
+        "dexterity": 150
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 272,
+      "name": {
+        "en": "Obsidian Scroll"
+      },
+      "tags": ["skillItem"],
+      "width": 1,
+      "height": 2,
+      "statProfile": "orb",
+      "level": 74,
+      "buyPrice": 120000,
+      "requirements": {
+        "energy": 200
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 273,
+      "name": {
+        "en": "Magic Pin Scroll"
+      },
+      "tags": ["skillItem"],
+      "width": 1,
+      "height": 2,
+      "statProfile": "orb",
+      "level": 80,
+      "buyPrice": 200000,
+      "requirements": {
+        "strength": 200,
+        "dexterity": 200
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 274,
+      "name": {
+        "en": "Harsh Strike Scroll"
+      },
+      "tags": ["skillItem"],
+      "width": 1,
+      "height": 2,
+      "statProfile": "orb",
+      "level": 58,
+      "buyPrice": 100000,
+      "requirements": {
+        "strength": 150
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 275,
+      "name": {
+        "en": "Shining Peak Scroll"
+      },
+      "tags": ["skillItem"],
+      "width": 1,
+      "height": 2,
+      "statProfile": "orb",
+      "level": 92,
+      "buyPrice": 300000,
+      "requirements": {
+        "strength": 600
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 276,
+      "name": {
+        "en": "Wrath Scroll"
+      },
+      "tags": ["skillItem"],
+      "width": 1,
+      "height": 2,
+      "statProfile": "orb",
+      "level": 66,
+      "buyPrice": 120000,
+      "requirements": {
+        "strength": 200,
+        "dexterity": 200
+      },
+      "classRequirements": {
+        "growLancer": 1
+      }
+    },
+    {
+      "number": 277,
+      "name": {
+        "en": "Breche Scroll"
+      },
+      "tags": ["skillItem"],
+      "width": 1,
+      "height": 2,
+      "statProfile": "orb",
+      "level": 92,
+      "buyPrice": 200000,
+      "requirements": {
+        "strength": 300,
+        "dexterity": 300
+      },
+      "classRequirements": {
+        "growLancer": 1
       }
     },
     {
