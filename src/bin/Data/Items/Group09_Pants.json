@@ -509,11 +509,11 @@
     {
       "number": 19,
       "name": {
-        "en": "Divine Pants",
-        "de": "Göttliche Hose",
-        "es": "Pantalones Divinos",
-        "pl": "Boskie spodnie",
-        "pt": "Calças divinas"
+        "en": "Holy Spirit Pants",
+        "de": "Hose des Heiligen Geistes",
+        "es": "Pantalones del Espíritu Santo",
+        "pl": "Spodnie Ducha Świętego",
+        "pt": "Calças do Espírito Santo"
       },
       "options": ["luck", "defenseOption", "excellentDefense"],
       "width": 2,
@@ -1321,11 +1321,11 @@
     {
       "number": 50,
       "name": {
-        "en": "Faith Pants",
-        "de": "Glaubenshose",
-        "es": "Pantalones de Fe",
-        "pl": "Spodnie Wiary",
-        "pt": "Calças da fé"
+        "en": "Divine Pants",
+        "de": "Göttliche Hose",
+        "es": "Pantalones Divinos",
+        "pl": "Boskie spodnie",
+        "pt": "Calças divinas"
       },
       "options": ["luck", "defenseOption", "excellentDefense"],
       "width": 2,
@@ -1996,7 +1996,7 @@
     {
       "number": 117,
       "name": {
-        "en": "Rune Spink Pants"
+        "en": "Rune Sphinx Pants"
       },
       "options": ["luck", "defenseOption", "excellentDefense"],
       "width": 2,
@@ -2039,7 +2039,7 @@
     {
       "number": 119,
       "name": {
-        "en": "Kanaz Pants"
+        "en": "Kenaz Pants"
       },
       "options": ["luck", "defenseOption", "excellentDefense"],
       "width": 2,
@@ -2085,7 +2085,7 @@
     {
       "number": 121,
       "name": {
-        "en": "Rune Light Pants"
+        "en": "Light Lord Rune Pants"
       },
       "options": ["luck", "defenseOption", "excellentDefense"],
       "width": 2,

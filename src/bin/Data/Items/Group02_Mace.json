@@ -470,7 +470,7 @@
     {
       "number": 14,
       "name": {
-        "en": "Soleil Sceptor",
+        "en": "Soleil Scepter",
         "de": "Sonnenzepter",
         "es": "Cetro Soleil",
         "pl": "Berło Soleil",
@@ -655,7 +655,7 @@
     {
       "number": 29,
       "name": {
-        "en": "El Hazard Mace"
+        "en": "El Haz Rune Mace"
       },
       "options": ["luck", "physicalDamageOption", "excellentPhysicalAttack"],
       "width": 1,
@@ -710,7 +710,7 @@
     {
       "number": 31,
       "name": {
-        "en": "Light Road Runic Mace"
+        "en": "Light Lord Rune Mace"
       },
       "options": ["luck", "physicalDamageOption", "excellentPhysicalAttack"],
       "width": 1,
